@@ -77,6 +77,7 @@ public sealed partial class Words
         "limit" => T("Exceeds the configured pixel or safety limit.","Supera el límite de píxeles o de seguridad."),
         "metadata-limit" => T("Metadata exceeds 8 MiB. Choose whether to strip it.","Los metadatos superan 8 MiB. Decide si quieres eliminarlos."),
         "mismatch" => T("The stream does not match the expected format.","El flujo no coincide con el formato esperado."),
+        "default-tool" => T("The custom pair is unavailable. Atlas is using its included engine.","El motor personalizado no está disponible. Atlas usa el motor incluido."),
         "engine" => T("MediaKit unavailable. Repair Atlas or choose a trusted FFmpeg pair.","MediaKit no está disponible. Repara Atlas o elige FFmpeg y FFprobe de confianza."),
         "unsafe-tool" => T("Choose the trusted FFmpeg pair outside Unity projects.","Elige FFmpeg y FFprobe de confianza fuera de proyectos Unity."),
         "unavailable" => T("No working encoder for these settings.","No hay codificador disponible con estos ajustes."),

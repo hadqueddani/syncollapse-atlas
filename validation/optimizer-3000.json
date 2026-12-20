@@ -1,0 +1,50 @@
+{
+  "utc": "2026-12-20T17:13:47.2047934Z",
+  "os": "Microsoft Windows NT 10.0.26200.0",
+  "processors": 12,
+  "engine": "FFmpeg 8.1.4",
+  "hardwareDetected": [
+    "h264_nvenc",
+    "hevc_nvenc"
+  ],
+  "countPerFamily": 1000,
+  "note": "384x216 RGBA PNG to PNG, 1.7 s stereo WAV to FLAC, 0.75 s 320x256 FFV1 / PCM to software H.264 / AAC. Audio and video inputs repeated under distinct names. Includes verification. No UI.",
+  "workers": 2,
+  "threads": 2,
+  "coldMs": 41241,
+  "warmMs": 3089,
+  "queueMs": 289431,
+  "result": {
+    "processed": 3000,
+    "failed": 0,
+    "cancelled": 0,
+    "saved": 698292839,
+    "outputBytes": 143966394,
+    "pending": 0
+  },
+  "sampleCount": 975,
+  "peakSampledWorkingSetBytes": 151261184,
+  "averageSampledCpuPercent": 13.69,
+  "peakSampledCpuPercent": 21.83,
+  "peakSampledGpuPercent": null,
+  "groups": [
+    {
+      "family": "Video",
+      "files": 1000,
+      "sourceBytes": 229286000,
+      "outputBytes": 82317000
+    },
+    {
+      "family": "Audio",
+      "files": 1000,
+      "sourceBytes": 299958000,
+      "outputBytes": 23765000
+    },
+    {
+      "family": "Image",
+      "files": 1000,
+      "sourceBytes": 313015233,
+      "outputBytes": 37884394
+    }
+  ]
+}

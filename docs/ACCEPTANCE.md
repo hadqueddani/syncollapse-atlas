@@ -17,4 +17,15 @@ Use only synthetic projects for writes. The demonstration project must be copied
 | A11 | Exercise English, Spanish, both themes, keyboard navigation, compact window and restart | Readable, functional controls and stored preferences |
 | A12 | Verify packaging, icon, notices, local privacy, version and documentation | Installer and portable hashes, dependency inventory and honest limits |
 
+## Media acceptance matrix
+
+| ID | Exercise | Required evidence |
+| --- | --- | --- |
+| M01 | Start the published application with system directories only on PATH | Local .NET, SQLite, FFmpeg, FFprobe, Git and software conversion work in the extracted and installed packages |
+| M02 | Discover real formats, convert images and inspect Unity metadata | Decode the results, preserve supported alpha and profiles, protect data textures, verify GIF timing and leave GUIDs alone |
+| M03 | Convert audio and video and exercise playback | Verify rates, duration, channels, codecs, optional audio, lossless sample hashes and CPU paths. Test available hardware separately |
+| M04 | Run a large mixed batch | Cold and incremental scans, bounded queue, resource samples, output count and hashes, JSON totals and CSV rows |
+| M05 | Cancel, interrupt, lock, damage or change inputs and targets | Preserve original bytes, refuse unsafe writes, distinguish foreign files, recover verified backups and avoid automatic replay |
+| M06 | Operate the desktop in both languages and themes | Review paths, edit profiles, import/export recipes, compare outputs, page history and keep the dispatcher responsive |
+
 A successful test on Windows 11 alone does not verify Windows 10. A synthetic benchmark does not guarantee performance on every disk or project.

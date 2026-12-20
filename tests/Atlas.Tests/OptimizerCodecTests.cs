@@ -196,6 +196,30 @@ public sealed class OptimizerCodecTests(ITestOutputHelper log)
     }
 
     [Fact]
+    public async Task AutomaticVideoCompletesWithoutHardwareAndRetriesWhenAnEncoderDisappears()
+    {
+        using var lab=new MediaLab();
+        var caps=await Discover(lab);
+        var video=await Movie(lab);
+        var cpuOnly=caps with {ActiveHardware=[]};
+        var settings=new Recipe(Family.Video,"mp4",Rate:RateControl.Bitrate,VideoKbps:1200);
+        var cpu=await Encode(lab,video,cpuOnly,settings);
+        Assert.Equal(cpuOnly.Cpu("H.264"),cpu.Encoder);
+        Assert.False(cpu.Fallback);
+        var input=Assert.Single((await lab.Catalog.AnalyzeAsync([video],caps,new(),Ct)).Files);
+        Assert.Equal("hardware",Assert.Throws<MediaException>(()=>MediaRules.Validate(input,
+            settings with {Device=DeviceChoice.Hardware},OutputMode.External,cpuOnly,new())).Code);
+        // Stale capability entry. Invoke the real binary with a genuinely absent encoder.
+        var missing=Formats.Hardware("H.264").FirstOrDefault(name=>!caps.Encoders.Contains(name));
+        if(missing==null)return;
+        var stale=caps with {ActiveHardware=[missing]};
+        var retried=await Encode(lab,video,stale,settings);
+        Assert.True(retried.Fallback);
+        Assert.Equal(cpu.Encoder,retried.Encoder);
+        Assert.Equal(0,lab.Runner.Active);
+    }
+
+    [Fact]
     public async Task VideoAlphaAndHardwareWhenPresent()
     {
         using var lab=new MediaLab();

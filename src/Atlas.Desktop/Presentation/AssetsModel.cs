@@ -362,7 +362,7 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
         var format = MediaExporter.Target(selected.Entry);
         if (format == null) return;
         string tool = Shell.Options.ConverterExecutable;
-        if(format!="png" && string.IsNullOrWhiteSpace(tool))tool=Atlas.Optimizer.ToolPair.Resolve()?.FFmpeg??"";
+        if(format!="png")tool=Atlas.Optimizer.ToolPair.Preferred(tool)?.FFmpeg??"";
         if (format != "png" && string.IsNullOrWhiteSpace(tool))
         {
             Shell.Notify(L.ConverterHint, true);

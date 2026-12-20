@@ -64,6 +64,35 @@ public sealed class OptimizerQueueTests
     }
 
     [Fact]
+    public async Task DamagedRecoveryFileBeforePublicationPreventsReplacement()
+    {
+        using var lab=new MediaLab();
+        var (planner,_,queue)=Services(lab);
+        var src=lab.Png("Assets/race.png");
+        var meta=lab.Fixture.Put("Assets/race.png.meta","guid: aaaa1111aaaa1111aaaa1111aaaa1111\n");
+        var job=Assert.Single(await Queue(lab,src));
+        var plan=Review(lab,planner,OutputMode.Replace);
+        bool changed=false;
+        var result=await queue.RunAsync(plan,new Observer(e=>
+        {
+            if(e.Stage!="publishing")return;
+            var backup=planner.BackupPath(job);
+            var bytes=File.ReadAllBytes(backup);
+            bytes[^1]^=1; // Keep the exact length.
+            File.WriteAllBytes(backup,bytes);
+            changed=true;
+        }),Ct,plan.Batch);
+        Assert.True(changed);
+        Assert.Equal(1,result.Failed);
+        var record=Assert.Single(lab.Db.History());
+        Assert.Equal("backup",record.Error);
+        Assert.False(record.Verified);
+        Assert.Equal(job.Source.Sha256,await Streams.HashAsync(src,Ct));
+        Assert.Equal(job.Source.Unity.MetaHash,await Streams.HashAsync(meta,Ct));
+        Assert.False(File.Exists(plan.Jobs[0].Temp));
+    }
+
+    [Fact]
     public async Task ChangedSidecarsLockedSourcesLowSpaceAndLateCollisionsAreSafe()
     {
         using var lab=new MediaLab();

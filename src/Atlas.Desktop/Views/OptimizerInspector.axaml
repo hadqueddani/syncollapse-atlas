@@ -6,7 +6,7 @@
       <StackPanel IsVisible="{Binding ShowEngine}" Spacing="12">
         <TextBlock Text="{Binding L.MediaEngine}" Classes="h2"/>
         <TextBlock Text="{Binding EngineName}" Classes="accent small wrap"/>
-        <TextBlock Text="{Binding EngineIssue}" Classes="small wrap" IsVisible="{Binding !HasEngine}"/>
+        <TextBlock Text="{Binding EngineIssue}" Classes="small wrap" IsVisible="{Binding EngineNotice}"/>
         <TextBlock Text="{Binding L.MediaEngineHint}" Classes="small dim wrap"/>
         <Border Classes="rule"/>
         <TextBlock Text="CPU" Classes="caption"/>

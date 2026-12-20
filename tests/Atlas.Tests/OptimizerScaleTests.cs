@@ -62,13 +62,20 @@ public sealed class OptimizerScaleTests(ITestOutputHelper output)
             lab.Db.SaveJobs(jobs);
             var plan=planner.Prepare(jobs,OutputMode.External,limits,caps,ct);
             Assert.Equal(0,plan.Blocked);
-            var result=await queue.RunAsync(plan,null,ct);
+            var events=new OptimizerQueueTests.Observer(e=>
+            {
+                if(e.Job is {} settled && e.Stage=="done" && !settled.Verified)
+                    output.WriteLine($"{settled.Source.Name} {settled.Status} {settled.Error} {settled.Detail}");
+            });
+            var result=await queue.RunAsync(plan,events,ct);
             long queueMs=timer.ElapsedMilliseconds;
             await cancel.CancelAsync();
             await sampling;
             var history=lab.Db.History(count*3);
+            output.WriteLine($"Processing {result.Processed} of {jobs.Length}, history={history.Count}, import {coldMs} ms, reimport {warmMs} ms, batch {queueMs} ms.");
             Assert.True(result.Processed==jobs.Length,string.Join(" ",history.Where(x=>!x.Verified)
-                .Select(j=>j.Error).Distinct()));
+                .Take(15).Select(j=>$"{j.Source.Name} {j.Error} / {j.Detail}")));
+            Assert.Equal(jobs.Length,history.Count);
             Assert.Equal(0,lab.Runner.Active);
             Assert.Equal(jobs.Length,Directory.GetFiles(limits.Destination).Length);
             foreach(var job in history)

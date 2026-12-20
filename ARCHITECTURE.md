@@ -15,6 +15,7 @@ Atlas is a single-user, offline-first desktop application. The initial target is
 | Atlas.Analytics | Indexing pipeline, storage reports, duplicate detection, optimization, diagnostics, graph resolution and recovery workflow |
 | Atlas.VersionControl | Bounded Git process adapter, porcelain parsing, configuration inspection and explicit changes |
 | Atlas.Backups | Local backup format, integrity checks, journal, snapshot creation and isolated restore |
+| Atlas.Optimizer | Media discovery, recipes, Unity sidecar analysis, bounded playback, transactional encoding, recovery and its own SQLite journal |
 | Atlas.Desktop | Avalonia views, MVVM state and commands, localizable presentation, dialogs, charts, accessibility and DI composition root |
 | Atlas.Tests | Unit, integration, UI and fault injection tests using disposable projects |
 
@@ -36,6 +37,16 @@ Project content, imported JSON, Git filenames, sidecars and backup manifests are
 Git uses a resolved executable, argument lists, no shell, bounded output and explicit actions for network access. Do not store credentials or automatically stage unrelated files. Git repositories and Unity code may execute project-defined code in their own tools. Trust is required before opening projects or authorizing Git writes. Keep logs free of file contents, command output and credentials.
 
 Only named generated files can enter a cleanup plan. Re-check each file after review, keep recovery data, never remove project directories automatically, and never modify GUIDs. A finding is evidence with a confidence level, not permission to modify an asset. All restore and conversion outputs default to new files. Backup manifests protect against accidental corruption and are not proof of authenticity against coordinated malicious edits.
+
+## AssetOptimizer
+
+The desktop composes a separate media workspace with the same project selector, themes, cancellation scope and dispatcher as the project tools. The shell coordinates views. MediaCatalog streams supported paths through bounded workers, reads Unity importer evidence and caches results by path, size, timestamp and sidecar signature. The source is hashed again under a read lock before processing. Unity paths are classified independently of the active project.
+
+MediaStore opens `optimizer.sqlite3` lazily. Keeping the journal separate prevents project indexing from holding a write lock on the media queue. The planner allocates unique outputs and checks free space across destinations and the recovery volume. An immutable, single-use plan captures all settings and reviewed paths. A replacement additionally requires the ID of this approved plan. MediaQueue schedules work according to priority, worker limit and estimated working memory. Pause gates dispatch. Active processes use argument lists, cancellation, timeout and bounded output.
+
+NativeImages uses SkiaSharp. ToolPair resolves FFmpeg and FFprobe beside Atlas, or a trusted explicit override. EngineDiscovery enumerates capabilities and tests encoders. Atlas uses the CLI boundary for the shared FFmpeg build and the independent Git CLI. No multimedia process needs network access. Optional GPU drivers are detected at runtime. Source archives, build recipes and notices accompany both standalone tools.
+
+A conversion stages data next to its destination in a newly reserved file. Recovery checks the recorded file identity and owning paths. Encoded output is inspected, decoded, checked against the requested geometry, streams and timing, and hashed before publication. Same-rate lossless PCM can be checked sample by sample. A same-format replacement adds a durable verified backup before the final atomic operation. Startup reports unfinished publication without assuming completion or replaying a write. See [engineering notes](docs/OPTIMIZER-ENGINEERING.md).
 
 ## Evolution
 

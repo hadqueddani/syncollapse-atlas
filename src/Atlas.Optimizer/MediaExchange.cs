@@ -39,7 +39,7 @@ public sealed class MediaExchange(LocalState state)
             if(csv)
             {
                 await using var text=new StreamWriter(stream,new UTF8Encoding(true),65536,true);
-                await text.WriteLineAsync("id,batch,updated_utc,status,error,mode,source,output,backup,source_sha256,output_sha256,input_bytes,verified_bytes,difference_bytes,reduction_pct,elapsed_ms,preset,encoder,fallback,format_in,format_out,width_in,height_in,width_out,height_out,seconds_in,seconds_out,fps_in,fps_out,channels_in,channels_out,hz_in,hz_out,psnr_db,metric,same_pixels,options_json,alerts_json,input_metadata_json,output_metadata_json,sound_json,engine,pcm_sha256");
+                await text.WriteLineAsync("id,batch,updated_utc,status,error,mode,source,output,backup,source_sha256,output_sha256,input_bytes,verified_bytes,difference_bytes,reduction_pct,elapsed_ms,preset,encoder,fallback,format_in,format_out,width_in,height_in,width_out,height_out,seconds_in,seconds_out,fps_in,fps_out,channels_in,channels_out,hz_in,hz_out,psnr_db,metric,same_pixels,options_json,alerts_json,input_metadata_json,output_metadata_json,sound_json,engine,pcm_sha256,error_detail");
                 foreach(var j in jobs)
                 {
                     token.ThrowIfCancellationRequested();
@@ -52,7 +52,7 @@ public sealed class MediaExchange(LocalState state)
                         before.Width,before.Height,after?.Width,after?.Height,before.Duration,after?.Duration,
                         before.Fps,after?.Fps,before.Channels,after?.Channels,before.SampleRate,after?.SampleRate,
                         ok?.Psnr,ok?.Metric,ok?.IdenticalPixels,MediaJson.Pack(j.Options),MediaJson.Pack(j.Warnings),
-                        MediaJson.Pack(before),MediaJson.Pack(after),MediaJson.Pack(ok?.Audio),ok?.Engine,ok?.PcmSha256));
+                        MediaJson.Pack(before),MediaJson.Pack(after),MediaJson.Pack(ok?.Audio),ok?.Engine,ok?.PcmSha256,j.Detail));
                 }
             }
             else
@@ -99,15 +99,16 @@ public sealed class MediaExchange(LocalState state)
             ProjectPaths.UnityRoot(root)!=null)throw new MediaException("external");
         var target=OutputPlanner.FreeName(root,stem,extension);
         var part=SafeFileSystem.Child(root,".atlas-report-"+Guid.NewGuid().ToString("N")+".pending");
-        bool own=false;
+        string? key=null;
         try
         {
-            await using(var stream=new FileStream(part,FileMode.CreateNew,FileAccess.Write,FileShare.None,65536,true))
+            using(var file=new StagingFile(part,allowExternalWriter:false))
             {
-                own=true;
-                await write(stream,ct);
-                await stream.FlushAsync(ct);
-                stream.Flush(true);
+                key=file.Identity;
+                await write(file.Writer,ct);
+                await file.Writer.FlushAsync(ct);
+                file.Writer.Flush(true);
+                file.RequireOwned();
             }
             ct.ThrowIfCancellationRequested();
             SafeFileSystem.Root(root);
@@ -116,7 +117,7 @@ public sealed class MediaExchange(LocalState state)
         }
         finally
         {
-            if(own && File.Exists(part))File.Delete(SafeFileSystem.ExistingFile(part));
+            StagingFile.RemoveOwned(part,key);
         }
     }
 }

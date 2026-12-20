@@ -26,3 +26,14 @@ If a project folder moved outside Atlas, add the correct current folder and arch
 ## Why a file is missing
 
 Local scans reject symbolic links, junctions, unsupported names, network roots and inaccessible paths. Incomplete projects can be inspected when enough markers remain to identify them. An empty inspector may mean the file is binary, too large for preview, changed since indexing or unavailable. **Rebuild index** forces a new read when another tool has preserved both length and modification time. No dependency report can prove that it is safe to delete a source asset.
+
+## Media conversions and replacements
+
+After a crash, open **AssetOptimizer → History** and inspect the affected rows. Jobs caught during processing or publication stay interrupted. If the published bytes match a recorded result, check the destination before choosing to retry. Atlas never restarts a replacement by itself.
+
+1. Keep the source, its Unity `.meta` sidecar and the full Atlas data folder. Close Unity before working on copies.
+2. For a replacement, select the row and use **Recover original copy**. Choose a separate local directory outside the project. Atlas checks the backup against the recorded original digest and publishes a new file without overwriting another.
+3. Compare the files and verify the expected importer and GUID before making any project change. A backup of one asset cannot restore unrelated project edits.
+4. If recovery cannot read the journal, retain `optimizer.sqlite3`, its sidecar files, `OptimizerDamaged-*` and `OptimizerRecovery`. Do not delete a folder to make a warning disappear. Use a copy of the data for investigation. A newer database schema requires a compatible version of Atlas.
+
+The queue records the identity of its temporary output. Cleanup can leave a file for manual review if it is locked or its identity changed. A pending file alone cannot prove success. In particular, do not remove another application's pending files based on a filename pattern.

@@ -25,6 +25,24 @@ public sealed record Capabilities(ToolPair? Tools, string Version, HashSet<strin
 
 public sealed class EngineDiscovery(ToolProcess tools)
 {
+    public async Task<Capabilities> SelectAsync(string? configured,CancellationToken ct,string? application=null)
+    {
+        ct.ThrowIfCancellationRequested();
+        bool custom=!string.IsNullOrWhiteSpace(configured);
+        var pair=ToolPair.Preferred(configured,application);
+        if(custom && pair is {Bundled:false})
+        {
+            try {return await DetectAsync(pair,ct).ConfigureAwait(false);}
+            catch(Exception e) when(e is MediaException or IOException or TimeoutException or System.ComponentModel.Win32Exception)
+            {
+                pair=ToolPair.Resolve(null,application);
+            }
+        }
+        if(pair==null)return Capabilities.Native("engine");
+        var engine=await DetectAsync(pair,ct).ConfigureAwait(false);
+        return custom?engine with {Issue="default-tool"}:engine;
+    }
+
     public async Task<Capabilities> DetectAsync(ToolPair? pair,CancellationToken ct)
     {
         if(pair==null) return Capabilities.Native();
@@ -51,7 +69,7 @@ public sealed class EngineDiscovery(ToolProcess tools)
         var decoders=Names(await Query(pair.FFmpeg,"-decoders"));
         var muxers=Names(await Query(pair.FFmpeg,"-muxers"));
         var audio=Formats.Outputs(Family.Audio).Select(Formats.SoundEncoder)
-            .Concat(["pcm_s24le","pcm_s32le","pcm_f32le"]).ToHashSet();
+            .Concat(["pcm_s24le","pcm_s32le","pcm_f32le","pcm_f64le"]).ToHashSet();
         var images=Formats.Outputs(Family.Image).Select(Formats.ImageEncoder).ToHashSet();
         var hardware=Formats.VideoCodecs.SelectMany(Formats.Hardware).ToArray();
         var candidates=audio.Concat(images).Concat(Formats.VideoCodecs.SelectMany(Formats.Software)).Concat(hardware)

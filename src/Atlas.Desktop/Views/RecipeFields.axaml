@@ -64,7 +64,7 @@
     </Grid>
     <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding HasSound}">
       <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaHertz}"/>
-      <ComboBox ItemsSource="{Binding Sampling}" SelectedIndex="{Binding SampleRate, Mode=TwoWay}" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaHertz}" FontSize="12" HorizontalAlignment="Stretch"/>
+      <ComboBox IsEnabled="{Binding CanSelectRate}" ItemsSource="{Binding Sampling}" SelectedIndex="{Binding SampleRate, Mode=TwoWay}" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaHertz}" FontSize="12" HorizontalAlignment="Stretch"/>
     </Grid>
     <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding HasSound}">
       <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaChannels}"/>

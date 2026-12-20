@@ -15,6 +15,44 @@ public sealed class OptimizerResilienceTests
     }
 
     [Fact]
+    public async Task MissingOverrideFallsBackToTheShippedEngineAndCancellationStillWins()
+    {
+        using var lab=new MediaLab();
+        var discovery=new EngineDiscovery(lab.Runner);
+        var missing=Path.Combine(lab.Fixture.Home,"other-machine","ffmpeg.exe");
+        var fallback=await discovery.SelectAsync(missing,MediaLab.Token);
+        Assert.True(fallback.Tools!.Bundled);
+        Assert.Equal("default-tool",fallback.Issue);
+        Assert.True(fallback.Supports("mp4"));
+        Assert.True(fallback.Supports("flac"));
+        var limited=await discovery.SelectAsync(missing,MediaLab.Token,lab.Fixture.Home);
+        Assert.True(limited.Supports("png"));
+        Assert.False(limited.Supports("mp4"));
+        Assert.Equal("engine",limited.Issue);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>discovery.SelectAsync(missing,new CancellationToken(true)));
+    }
+
+    [Fact]
+    public async Task BatchWriterCommitsEveryTransitionForIndependentReadersAndReleasesOnFailure()
+    {
+        using var lab=new MediaLab();
+        var media=Assert.Single((await lab.Catalog.AnalyzeAsync([lab.Png()],Capabilities.Native(),new(),MediaLab.Token)).Files);
+        var record=MediaJob.New(media,Presets.Default(media));
+        using(lab.Db.BeginBatch())
+        {
+            Assert.Throws<MediaException>(()=>lab.Db.BeginBatch());
+            lab.Db.Save(record);
+            Assert.Equal(record.Id,Assert.Single(new MediaStore(lab.State).Pending()).Id);
+            Assert.Throws<MediaException>(()=>lab.Db.Save(record with {Id="bad id"}));
+            lab.Db.Save(record with {Status=MediaStatus.Running});
+            Assert.Equal(record.Id,Assert.Single(new MediaStore(lab.State).Unfinished()).Id);
+        }
+        using var next=lab.Db.BeginBatch();
+        lab.Db.Save(record with {Status=MediaStatus.Cancelled});
+        Assert.Empty(new MediaStore(lab.State).Pending());
+    }
+
+    [Fact]
     public void PreservesCorruptJournalWithoutTouchingProjectCatalogOrBackups()
     {
         using var lab=new MediaLab();

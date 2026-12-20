@@ -87,7 +87,7 @@ public sealed partial class OptimizerModel
             }
         }
         if(r.Family==Family.Image && job.Source.Info.Profile)
-            lines.Add(r.KeepProfile?L.MediaColor:L.T("Convert color to sRGB","Convertir a sRGB"));
+            lines.Add(r.KeepProfile?L.MediaColor:L.T("Profile retention off","Conservación de perfil desactivada"));
         if(r.Family!=Family.Audio && job.Source.Info.Alpha)
             lines.Add(r.FlattenAlpha?L.MediaAlpha:L.T("Preserve alpha","Conservar alfa"));
         if(r.Normalize)lines.Add(L.MediaNormalize);
@@ -107,7 +107,7 @@ public sealed partial class OptimizerModel
             if(Selected is not { } row)return "";
             var j=row.Job;
             var notes=new List<string>();
-            if(j.Error!=null)notes.Add(L.MediaError(j.Error));
+            if(j.Error!=null)notes.Add(L.MediaError(j.Error)+(string.IsNullOrWhiteSpace(j.Detail)?"":"  ·  "+j.Detail));
             if(row.Pending)
             {
                 try{MediaRules.Validate(j.Source,j.Options,Limits.Mode,Engine,Limits);}

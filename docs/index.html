@@ -49,17 +49,25 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <div class="shell">
 <nav aria-label="User guide">
 <div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M6 51L27 10H37L16 51Z M41 18L58 51H47L36 29Z M22 51L32 32L42 51Z"/></svg><div><span>SYNCOLLAPSE</span>Atlas</div></div>
-<div class="version">User guide · 1.0.0-rc.1</div>
+<div class="version">User guide · 1.1.0-rc.1</div>
 <a class="chapter" href="#work-with-atlas">Work with Atlas</a>
 <a class="child" href="#try-the-included-project">Try the included project</a>
 <a class="child" href="#projects">Projects</a>
 <a class="child" href="#assets-and-storage">Assets and storage</a>
 <a class="child" href="#diagnostics-and-optimization">Diagnostics and optimization</a>
 <a class="child" href="#shortcuts-and-preferences">Shortcuts and preferences</a>
+<a class="chapter" href="#assetoptimizer">AssetOptimizer</a>
+<a class="child" href="#your-first-batch">Your first batch</a>
+<a class="child" href="#choose-an-output-policy">Choose an output policy</a>
+<a class="child" href="#image-settings">Image settings</a>
+<a class="child" href="#audio-settings-and-timing">Audio settings and timing</a>
+<a class="child" href="#video-settings-and-comparison">Video settings and comparison</a>
+<a class="child" href="#presets-reports-and-performance">Presets, reports and performance</a>
 <a class="chapter" href="#install-syncollapse-atlas">Install SYNCOLLAPSE Atlas</a>
 <a class="child" href="#check-your-download">Check your download</a>
 <a class="child" href="#windows-installer">Windows Installer</a>
 <a class="child" href="#portable-zip">Portable ZIP</a>
+<a class="child" href="#check-a-local-installation">Check a local installation</a>
 <a class="child" href="#optional-tools">Optional tools</a>
 <a class="chapter" href="#optional-unity-companion">Optional Unity companion</a>
 <a class="child" href="#exchange-v1">Exchange v1</a>
@@ -74,14 +82,18 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <a class="child" href="#startup-and-data">Startup and data</a>
 <a class="child" href="#if-an-operation-stops">If an operation stops</a>
 <a class="child" href="#why-a-file-is-missing">Why a file is missing</a>
+<a class="child" href="#media-conversions-and-replacements">Media conversions and replacements</a>
 <a class="chapter" href="#privacy-and-local-data">Privacy and local data</a>
 <a class="child" href="#what-is-stored">What is stored</a>
 <a class="child" href="#when-data-can-leave-this-computer">When data can leave this computer</a>
 <a class="child" href="#your-controls">Your controls</a>
 <a class="chapter" href="#release-notes">Release notes</a>
-<a class="child" href="#rc-1-20-december-2026">1.0.0 RC 1 · 20 December 2026</a>
+<a class="child" href="#rc-1-20-december-2026">1.1.0 RC 1 · 20 December 2026</a>
+<a class="child" href="#rc-1-20-december-2026-1">1.0.0 RC 1 · 20 December 2026</a>
 <a class="child" href="#scope-of-this-candidate">Scope of this candidate</a>
 <a class="chapter" href="#syncollapse-atlas-third-party-notices">SYNCOLLAPSE Atlas · Third-party notices</a>
+<a class="child" href="#ffmpeg-ffprobe-and-media-libraries">FFmpeg, FFprobe and media libraries</a>
+<a class="child" href="#independent-git-command-line-tools">Independent Git command-line tools</a>
 <a class="language" href="es.html">Leer en español</a>
 </nav>
 <main id="start">
@@ -111,7 +123,7 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <li>Select a file to preview its content and inspect metadata. The inspector can copy the GUID and paths. <strong>Related files</strong> shows same-folder name matches. Use Dependencies for reference evidence.</li>
 <li>Images include PNG, JPEG, BMP, GIF and WebP where the decoder supports them. The inspector bounds the preview to 640 pixels, uses the first frame and skips inputs over 96 MiB or an excessive decoded size. Thumbnails have stricter limits. Text displays up to 32,768 characters. Sidecar previews show up to 16,384 characters.</li>
 <li>Play supported PCM or float WAV and MP3 files under 256 MiB using Windows audio. Press <strong>Space</strong> to play or stop a selected supported clip. External opening requires confirmation. Use Explorer for programs, installers and executable scripts. File associations can run software. Open only trusted data.</li>
-<li><strong>Export optimized copy</strong> writes a new file outside the project. PNG output has a 1,024 pixel maximum edge. With a separately configured FFmpeg installation, supported streamable audio becomes Ogg Vorbis and video becomes VP9 WebM with optional Opus audio and at most 720 pixels in height. Some containers require seeking and cannot be read over the restricted pipes. Review quality, transparency, size, orientation and metadata before importing a copy. A conversion can increase size.</li>
+<li><strong>Export optimized copy</strong> writes a new file outside the project. PNG output has a 1,024 pixel maximum edge. With the included FFmpeg engine, supported streamable audio becomes Ogg Vorbis and video becomes VP9 WebM with optional Opus audio and at most 720 pixels in height. Some containers require seeking and cannot be read over the restricted pipes. Review quality, transparency, size, orientation and metadata before importing a copy. A conversion can increase size.</li>
 </ul>
 <p><strong>Storage</strong> uses logical file lengths, including source, generated data, .git and metadata. This differs from physical allocation on compressed, sparse or hard-linked storage. Click directory or category blocks, bars and file rows to browse the indexed files. The directory map shows the 24 largest root entries when necessary. The heavy-folder list includes descendants so its bars can overlap in coverage. Switch to categories for a disjoint breakdown.</p>
 <p>Run a second scan to compare project size, file count and generated data. The history plot and comparison selector display up to 180 recent scans. Historical points are summaries. File navigation uses the latest published index.</p>
@@ -178,13 +190,69 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 </table>
 <p>Set language, light or dark theme, trusted executable paths, backup directory and thresholds in <strong>Settings</strong> and choose <strong>Save</strong>. The default thresholds are 50 MiB for a large file and 100 MiB for a Git size warning. Match the latter to your repository rules. Size warnings apply even when a file may be ignored or handled by LFS.</p>
 
+<h1 id="assetoptimizer">AssetOptimizer</h1>
+<p>Use <strong>Ctrl+Shift+O</strong> to switch between the project workspace and AssetOptimizer. The two workspaces share your projects, language and theme. Media files can come from any trusted local folder. A Unity project is optional.</p>
+<h2 id="your-first-batch">Your first batch</h2>
+<ol>
+<li>Open <strong>Overview</strong>. The inspector shows the processing engine, tested encoders and available formats. Leave the custom FFmpeg path empty to use the bundled engine. If a portable installation loses access to a custom pair, the workspace reports the fallback to its included engine.</li>
+<li>Drop files or folders onto the media workspace, press <strong>Ctrl+O</strong> or choose <strong>Add folder</strong>. To inspect the active project, select <strong>Analyze project</strong>. This scans its Assets folder. Review <strong>Import issues</strong> for unreadable, unsupported or blocked files.</li>
+<li>Open <strong>Images</strong>, <strong>Audio</strong>, <strong>Video</strong> or <strong>Queue</strong>. Type part of a path, name or preset into the search box. Press Enter from Overview to see matches in Queue. Filter by suffix, minimum MiB, status, recommendations, duplicates or checked items. The queue can contain files from multiple projects.</li>
+<li>Select one pending file. Pick a preset and edit its parameters in the inspector. Changes apply to the selected file. Choose <strong>Apply to checked</strong> or <strong>Apply to visible type</strong> to copy those settings to other visible pending files of the same type. <strong>Run first</strong> raises priority for the next run.</li>
+<li>Start with <strong>External folder</strong> and choose a separate writable location outside Unity projects. Check only the items you want. If no visible row is checked, the batch includes all pending rows in the current view. Confirm the count on <strong>Review &amp; run</strong> and read the exact paths and warnings. Cancel the preview to make changes.</li>
+<li>Choose <strong>Start batch</strong>. Pause stops scheduling after active files. Resume continues the same run. <strong>Stop file</strong> cancels the selected active job. The global cancellation control stops the batch. Verified outputs stay on disk, and jobs that never started remain pending. Inspect failures and select <strong>Queue again</strong> to rescan the current source into a new job.</li>
+<li>Select a result and choose <strong>Compare</strong>. Review it at its intended use size and listen to synchronization cues. Export CSV or JSON before clearing the session. <strong>Clear finished</strong> only clears the working list. History remains in the local catalog.</li>
+</ol>
+<h2 id="choose-an-output-policy">Choose an output policy</h2>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>External folder</td>
+<td>Default. Exports to a separate folder, with numeric suffixes for collisions.</td>
+</tr>
+<tr>
+<td>Copy beside each source</td>
+<td>Creates a new file with an Atlas suffix. In Assets, Unity may assign it a new GUID on the next import. Existing links continue to point to the original.</td>
+</tr>
+<tr>
+<td>Replace with backup</td>
+<td>Requires compatible same-format content and two reviews for this batch. Each file needs an independently verified recovery copy before replacement. Atlas resets the mode after the batch.</td>
+</tr>
+</tbody>
+</table>
+<p>Close Unity and other writers before working next to sources or replacing files. Atlas checks the original, import sidecar and output path again before publishing. It never rewrites .meta files or redirects references. A missing or invalid GUID blocks replacement inside a recognized project. Generated folders, Packages and ProjectSettings cannot be replacement destinations. An unrelated file, a late output collision, a locked source, an active editor or insufficient room can block a job. Use an external copy when the filesystem cannot provide the required guarantees.</p>
+<p>The media queue uses <code>optimizer.sqlite3</code> in the active data folder. <strong>Recover original copy</strong> verifies the file under <code>OptimizerRecovery</code> and writes a new copy to another folder. Keep the entire data folder, including backups, when moving a portable installation. An interrupted job is recorded for review, even if its output was already published. Check the destination, sidecar and recovery copy before retrying. Atlas never replays a replacement at startup. A damaged SQLite journal may be preserved under <code>OptimizerDamaged-*</code> before a fresh one is opened. A newer database version requires a compatible Atlas release.</p>
+<h2 id="image-settings">Image settings</h2>
+<ul>
+<li>Output choices include PNG, JPEG, WebP, AVIF, BMP, TIFF, TGA and GIF. Quality affects lossy encoders. PNG compression and FLAC compression trade encoding work for size. WebP offers a lossless setting. A longest edge of 0 keeps the dimensions. A positive value shrinks oversized images while maintaining the aspect ratio. Resizing changes pixels even with lossless encoding.</li>
+<li>For UI artwork, check the alpha channel and color profile. The native path handles compatible PNG, JPEG and WebP files. Same-format recompression can preserve supported color and ancillary chunks up to 8 MiB. Removing metadata can affect provenance. Cross-format tags may be lost. Check the output profile and colors.</li>
+<li><strong>Allow transparency loss</strong> is required when the target cannot carry the source alpha. GIF has binary transparency. Animated GIF export checks frame count, the delay sequence and the loop setting. Other animated images may be inspection-only. High precision, HDR, rotated images, layered inputs and unusual color profiles can block conversions.</li>
+<li>Names and available Unity importer fields help identify masks, normal maps and linear data. Misclassification is possible. These textures are limited to compatible native PNG at original size with profile, data and supported metadata intact. Atlas checks the decoded pixels. Treat the importer and runtime result as authoritative.</li>
+</ul>
+<h2 id="audio-settings-and-timing">Audio settings and timing</h2>
+<p>WAV, FLAC, Ogg Vorbis, MP3, AAC in M4A or ADTS and Opus are available with the included engine. Keep original channels and sample rate for synchronized material. Opus uses 48 kHz. Optional normalization targets −16 LUFS in one pass. Lossy encoders, resampling and normalization can change transients or timing. Use a compatible WAV or FLAC for beat maps and loops. With unchanged layout and rate, supported lossless PCM transfers compare a hash over the decoded samples. Reducing bitrate cannot recover lost detail.</p>
+<p>The waveform estimates levels using an 8 kHz stereo analysis stream. A silence interval requires at least 350 ms below approximately −50 dBFS in 10 ms windows. The detector reports gaps without cutting them. This approximation can miss high-frequency detail. Compare the original and result before replacing anything.</p>
+<h2 id="video-settings-and-comparison">Video settings and comparison</h2>
+<p>Choose MP4, WebM, MOV, MKV or AVI and a compatible encoder. H.264, H.265, VP8, VP9 and AV1 have software paths. QTRLE and FFV1 support specialized workflows. For transparency try VP9 WebM or QTRLE MOV, then confirm support in the destination player. A constant quality value is encoder-specific. Lower values favor fidelity. Bitrate targets and approximate output size use one pass. Duration, overhead, content complexity and audio affect the result. Leave FPS at zero to retain source timing. Odd frame dimensions may be rounded for chroma subsampling.</p>
+<p><strong>Auto</strong> uses a tested hardware encoder when available and can retry on CPU. The included build checks NVIDIA NVENC. CPU mode works without a compatible GPU. An explicit GPU choice does not silently switch processors. Audio can be copied when container-compatible, re-encoded or removed. Artwork, extra audio and other streams require an explicit discard choice where supported. Verify dialogue sync, aspect ratio and color in the target engine.</p>
+<p>Drag the image divider or adjust the comparison control. For sound and video, choose the original or result and use the timeline for A/B playback. Playback uses scaled frames and stereo audio. A compatible Windows output device is needed to hear audio. PSNR identifies its comparison scope. Full image comparisons use decoded BGRA pixels. A video sample is taken near the middle and may be scaled. A matching sample does not prove every frame matches.</p>
+<h2 id="presets-reports-and-performance">Presets, reports and performance</h2>
+<p>Built-in profiles cover textures, UI, web images, music, sound effects, speech, ambience, recordings, cinematics, maximum compression and lossless workflows. Start from <strong>Custom</strong> to design your own. Choose <strong>Save preset</strong> to name a copy. On <strong>Presets</strong>, import or export schema 1 JSON. Recipes have typed fields and never carry a destination, executable, shell switches or permission to replace files.</p>
+<p>CSV and JSON use checked rows in the current view, or all visible rows if none are checked. History is paged in groups of 250. A batch of hundreds can be exported directly from Queue. Reports can contain local paths, importer settings and hashes. Check them before sharing. Cumulative reduction equals original bytes minus verified output bytes. A negative value means the result grew. Copies and recovery data consume additional space.</p>
+<p>Overview lets you limit simultaneous jobs (1–6), requested threads per job (1–8), decoding pixels and disk reserve. Start with one worker on low-memory machines. A codec may allocate extra helper threads. CPU and memory cover the Atlas process and tracked tools. GPU is a sampled Windows engine counter. A dash means no usable measurement. Recommendations come from observed sizes, resolutions, bitrates, audio formats and matching hashes. They never authorize cleanup. Reimporting an unchanged file can reuse cached data. Atlas rechecks content hashes during processing.</p>
+
 <h1 id="install-syncollapse-atlas">Install SYNCOLLAPSE Atlas</h1>
-<p>This guide covers <strong>1.0.0 RC 1 for Windows x64</strong>. The release targets Windows 11 and Windows 10 22H2. The operating system used for package validation was Windows 11 Pro build 26200. Windows 10 and other Windows configurations still need independent validation.</p>
-<p>The application includes the .NET runtime. Local project browsing, analysis, backups and recovery work without installing an editor, SDK, command-line tools or an account. Allow room for the application, a growing index and any copies or backups you plan to make. Use local, writable storage.</p>
+<p>This guide covers <strong>1.1.0 RC 1 for Windows x64</strong>. The release targets Windows 11 and Windows 10 22H2. The operating system used for package validation was Windows 11 Pro build 26200. Windows 10 and other Windows configurations still need independent validation.</p>
+<p>The application includes the .NET runtime, SkiaSharp, SQLite, FFmpeg, FFprobe, software codecs and a compact Git CLI. AssetOptimizer works offline with no driver-specific encoder required. Hardware acceleration is optional. Use the entire installation folder, including the two tool directories. Local project browsing, analysis, backups and recovery work without installing an editor, SDK, command-line tools or an account. Allow room for the application, a growing index and any copies or backups you plan to make. Use local, writable storage.</p>
 <h2 id="check-your-download">Check your download</h2>
 <p>This release candidate is <strong>unsigned</strong>. Windows may show an unknown publisher. Use only a copy obtained from a trusted source. If you cannot establish its origin, stop. Compare the SHA-256 digest with a trusted copy of <code>SHA256SUMS.txt</code>. In PowerShell, inside the download directory, run</p>
-<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-x64.msi'
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-x64-portable.zip'
+<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64.msi'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64-portable.zip'
 </code></pre>
 <p>A matching digest detects changed bytes. It cannot authenticate the publisher on its own.</p>
 <h2 id="windows-installer">Windows Installer</h2>
@@ -198,10 +266,12 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 <p>Keep the default Windows Installer location. For a different drive, use the portable ZIP. In a test with a command-line override to a second drive, Windows Installer reported permission errors on its rollback files. Do not change system folder permissions to work around that issue.</p>
 <h2 id="portable-zip">Portable ZIP</h2>
 <ol>
-<li>Extract the entire ZIP to a private writable folder outside all Unity projects. Keep all libraries, the <code>Extras</code> and <code>Documentation</code> folders, the licenses and <code>portable.flag</code> together.</li>
+<li>Extract the entire ZIP to a private writable folder outside all Unity projects. Keep all libraries, the <code>Extras</code>, <code>MediaKit</code>, <code>GitKit</code> and <code>Documentation</code> folders, the licenses and <code>portable.flag</code> together.</li>
 <li>Run <strong>Atlas.Desktop.exe</strong> from the extracted directory. The catalog goes into <strong>Data</strong> beside the executable. The MSI and portable editions have separate catalogs.</li>
 <li>Before moving a portable installation, close Atlas. Preserve the complete Data directory if you want the catalog and recovery payloads. Absolute project, backup and tool paths may need updating on a different machine. Do not send a used portable folder to someone else.</li>
 </ol>
+<h2 id="check-a-local-installation">Check a local installation</h2>
+<p>Open AssetOptimizer and choose <strong>Check capabilities</strong>. The right panel lists the CPU encoders, working hardware encoders and available output formats. If files are missing, repair the MSI or extract a fresh portable copy. To run a diagnostic from PowerShell in the program folder, run <code>.\Atlas.Desktop.exe --verify-installation | Out-String</code>. A successful run returns JSON with <code>ok</code> set to true and three verified conversions. The diagnostic uses a temporary folder and generated content. It does not open your catalog or Unity projects.</p>
 <h2 id="optional-tools">Optional tools</h2>
 <table>
 <thead>
@@ -223,14 +293,14 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 <td>Copy Extras/com.syncollapse.atlas outside Atlas and install that copy from disk in Unity Package Manager.</td>
 </tr>
 <tr>
-<td>Git for Windows</td>
-<td>Version Control</td>
-<td>Configure a trusted git.exe in Settings if automatic detection fails. Install Git LFS separately if needed.</td>
+<td>Full Git for Windows</td>
+<td>LFS, user credential managers, shell hooks and custom repository workflows</td>
+<td>Atlas checks standard Git locations and falls back to its own Git CLI. Select a trusted executable in Settings if necessary.</td>
 </tr>
 <tr>
-<td>FFmpeg</td>
-<td>Ogg Vorbis and WebM export</td>
-<td>Select a trusted ffmpeg.exe in Settings. It must provide the chosen decoders and libvorbis or libvpx-vp9 and libopus.</td>
+<td>Custom FFmpeg</td>
+<td>Optional alternative codecs</td>
+<td>Leave the path blank for the included engine. A custom trusted directory must contain both ffmpeg.exe and ffprobe.exe.</td>
 </tr>
 </tbody>
 </table>
@@ -280,11 +350,11 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 <p>The package declares Unity 2022.3 as a minimum. The actual validation editor was 6000.3.8f1. SYNCOLLAPSE is independent of Unity Technologies.</p>
 
 <h1 id="git-in-atlas">Git in Atlas</h1>
-<p>Git is an optional external dependency. Install a supported Git client from <a href="https://gitforwindows.org/">Git for Windows</a> and keep it updated. The client validated here was Git 2.46.2.windows.1. Atlas looks for Git in standard Windows program directories. Use <strong>Settings → Git executable</strong> for a different trusted installation. The desktop package includes neither Git nor Git LFS.</p>
+<p>Atlas first uses an explicit <strong>Settings → Custom Git path</strong>, then a standard Git for Windows installation if no path is set. When no standard installation is present, Atlas uses the included Git 2.56.1.windows.2.atlas.1 CLI. It handles basic worktrees, local remotes and HTTPS. For Git LFS, shell-based hooks, signing, SSH or credential helpers, install and configure the relevant tools with a full <a href="https://gitforwindows.org/">Git for Windows</a> client. Atlas refuses to add content marked with the LFS filter when the filter or LFS command is missing.</p>
 <ol>
 <li>Open <strong>Version Control</strong> and inspect the repository root and exact Git executable. Trust only repositories you have reviewed. Git configuration, helpers, filters and hooks can run other software with your permissions. Atlas keeps this decision in memory. Choose <strong>End repository session</strong> to revoke it.</li>
 <li>Select a change. The two-character code shows the <a href="https://git-scm.com/docs/git-status">index and worktree status</a> in that order. A dot is unchanged. A means added, M modified, D deleted and ?? untracked. Renames are displayed as deletion and addition. Diff switches between staged and unstaged changes. Untracked files show a bounded preview. Binary and large changes can have a summary or truncated output.</li>
-<li><strong>Stage file</strong> explicitly adds the current file or deletion. Atlas refuses to stage a replacement directory with a single-file confirmation. Handle the matching .meta individually. <strong>Commit staged</strong> lists every staged path in the repository, including paths staged by another tool. The branch, HEAD and staged entries are checked again before <a href="https://git-scm.com/docs/git-commit">commit</a>. Close other Git clients during writes. Initial commits are supported. An external Git client is required to unstage, resolve conflicts, switch branches or configure the author.</li>
+<li><strong>Stage file</strong> explicitly adds the current file or deletion. Atlas refuses to stage a replacement directory with a single-file confirmation. Handle the matching .meta individually. <strong>Commit staged</strong> lists every staged path in the repository, including paths staged by another tool. The branch, HEAD and staged entries are checked again before <a href="https://git-scm.com/docs/git-commit">commit</a>. Close other Git clients during writes. Initial commits are supported. If an author identity is missing, Atlas prompts for a name and email for that commit only. The commit stores both values and they are shared with anyone who receives it. Use an external Git client to unstage, resolve conflicts, switch branches or set a persistent identity.</li>
 <li>The history view reads local commits affecting this project, in pages of 100. Select a commit for its changed-file statistics. Existing .gitignore and .gitattributes files can be read and proposals copied. Atlas can create missing files after review. Attributes can select LFS filters. Verify LFS installation and hosting support first. The size-limit view lists indexed sources independently of tracking and LFS coverage.</li>
 <li>For a repository rooted above the project, paths and history are scoped to the project and Git writes are disabled. Linked worktrees are also read-only. Atlas supports one origin endpoint per operation, over HTTPS, SSH or a local absolute directory. Use your external credential manager. No password fields or remote URLs are stored by Atlas.</li>
 </ol>
@@ -399,9 +469,18 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 <p>If a project folder moved outside Atlas, add the correct current folder and archive an obsolete listing after checking the new one. Existing backup records remain associated with the earlier catalog entry. A trusted pack can also be opened from disk.</p>
 <h2 id="why-a-file-is-missing">Why a file is missing</h2>
 <p>Local scans reject symbolic links, junctions, unsupported names, network roots and inaccessible paths. Incomplete projects can be inspected when enough markers remain to identify them. An empty inspector may mean the file is binary, too large for preview, changed since indexing or unavailable. <strong>Rebuild index</strong> forces a new read when another tool has preserved both length and modification time. No dependency report can prove that it is safe to delete a source asset.</p>
+<h2 id="media-conversions-and-replacements">Media conversions and replacements</h2>
+<p>After a crash, open <strong>AssetOptimizer → History</strong> and inspect the affected rows. Jobs caught during processing or publication stay interrupted. If the published bytes match a recorded result, check the destination before choosing to retry. Atlas never restarts a replacement by itself.</p>
+<ol>
+<li>Keep the source, its Unity <code>.meta</code> sidecar and the full Atlas data folder. Close Unity before working on copies.</li>
+<li>For a replacement, select the row and use <strong>Recover original copy</strong>. Choose a separate local directory outside the project. Atlas checks the backup against the recorded original digest and publishes a new file without overwriting another.</li>
+<li>Compare the files and verify the expected importer and GUID before making any project change. A backup of one asset cannot restore unrelated project edits.</li>
+<li>If recovery cannot read the journal, retain <code>optimizer.sqlite3</code>, its sidecar files, <code>OptimizerDamaged-*</code> and <code>OptimizerRecovery</code>. Do not delete a folder to make a warning disappear. Use a copy of the data for investigation. A newer database schema requires a compatible version of Atlas.</li>
+</ol>
+<p>The queue records the identity of its temporary output. Cleanup can leave a file for manual review if it is locked or its identity changed. A pending file alone cannot prove success. In particular, do not remove another application's pending files based on a filename pattern.</p>
 
 <h1 id="privacy-and-local-data">Privacy and local data</h1>
-<p><strong>SYNCOLLAPSE Atlas 1.0.0 RC 1 · 20 December 2026</strong></p>
+<p><strong>SYNCOLLAPSE Atlas 1.1.0 RC 1 · 20 December 2026</strong></p>
 <p>Atlas works on this computer without an account. SYNCOLLAPSE Atlas has no embedded analytics, advertising SDK, remote activation, update polling or automatic crash upload. Its catalog, scanner, reports, backup engine and optional Unity exporter use local files. There is no listening network service.</p>
 <h2 id="what-is-stored">What is stored</h2>
 <table>
@@ -421,6 +500,14 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 <td>The equivalent local catalog, preferences and recovery information. Keep it private.</td>
 </tr>
 <tr>
+<td><code>optimizer.sqlite3</code> and SQLite side files</td>
+<td>Cached paths, file sizes, modification times, metadata, GUID and importer details when present, hashes, recipes, presets, settings, pending jobs, errors and conversion outcomes</td>
+</tr>
+<tr>
+<td><code>OptimizerRecovery</code> and <code>OptimizerDamaged-*</code></td>
+<td>Verified pre-replacement files and preserved damaged optimizer journals. Manually protect and retain needed copies.</td>
+</tr>
+<tr>
 <td>Local <code>Recovery</code> folder</td>
 <td>Review manifests and the actual verified copies of generated files moved out of a project. Incomplete operations can leave partial copies.</td>
 </tr>
@@ -438,11 +525,12 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 </tr>
 </tbody>
 </table>
+<p>AssetOptimizer reports can include full source, destination and backup paths, hashes, metadata and recipe details. Inspect these files before sharing. Media files can retain identifying metadata. The strip option only removes supported tags. CPU, working-set and GPU counters are sampled locally. The bundled FFmpeg build has networking disabled and accepts file and pipe protocols. Custom tool overrides run under the signed-in Windows user.</p>
 <p>Asset previews, text differences and command results are shown in memory. Files may be read to compute hashes, parse metadata, preview media or verify backups. Backups include actual file contents and can contain secrets, scripts, Git history, local configuration and credentials already present in those files. The catalog, exports, backups and recovery data are <strong>not encrypted by Atlas</strong>. Protect their locations with operating system permissions and appropriate storage protection. A display, clipboard history or screenshot can expose the same data to other people or applications.</p>
 <h2 id="when-data-can-leave-this-computer">When data can leave this computer</h2>
 <ul>
-<li>Git inspection requires trust in a local repository. An explicit fetch, pull or push uses the configured Git installation and origin. Push can transfer source, history and LFS objects. Your credentials are handled outside Atlas. Atlas provides no password store.</li>
-<li>Git hooks, filters, credential managers, Unity Editor, Package Manager, FFmpeg, associated document viewers, browsers, Windows and any sync software you use have their own behavior. Even local Git commands can invoke configured helpers. Only use trusted projects and tools. Avoid cloud-synchronized paths if you want strictly local storage.</li>
+<li>Git inspection requires trust in a local repository. An explicit fetch, pull or push uses the configured Git installation and origin. Push can transfer source, history and LFS objects. A commit records author name and email, including any values supplied for a single commit. Your credentials are handled outside Atlas. Atlas provides no password store.</li>
+<li>Git hooks, filters, credential managers, Unity Editor, Package Manager, alternative FFmpeg installations, associated document viewers, browsers, Windows and any sync software you use have their own behavior. Even local Git commands can invoke configured helpers. Only use trusted projects and tools. Avoid cloud-synchronized paths if you want strictly local storage.</li>
 <li>Choosing a link to vendor documentation or a source repository can contact that site through your browser. The offline manual loads without third-party scripts, external media or a remote font.</li>
 </ul>
 <h2 id="your-controls">Your controls</h2>
@@ -450,7 +538,16 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 <p>Before retiring a workspace, restore any needed recovery files, verify backups independently, close the application and keep a private copy of the entire data directory. Removing that directory manually resets the catalog and preferences and permanently discards any remaining recovery copies there. Backups, exported media, editor snapshots, restored files, demo projects and other copies are separate. Manage those where you stored them. Windows Installer maintains its own registration and shortcut for the installed edition.</p>
 
 <h1 id="release-notes">Release notes</h1>
-<h2 id="rc-1-20-december-2026">1.0.0 RC 1 · 20 December 2026</h2>
+<h2 id="rc-1-20-december-2026">1.1.0 RC 1 · 20 December 2026</h2>
+<ul>
+<li>Added AssetOptimizer to Atlas with a shared project selector, drag and drop, recommendations, searchable queue, editable presets, comparison and history. Switch with Ctrl+Shift+O.</li>
+<li>Added local image, audio and video conversion using SkiaSharp and the included FFmpeg 8.1.4 and FFprobe tools. Tested CPU encoders remain available when GPU acceleration is absent.</li>
+<li>Added bounded parallel batches, pause at file boundaries, cancellation, retry, a progress and resource monitor, verified output metrics, and CSV and JSON reports.</li>
+<li>Added output review, protection for Unity importer data, optional replacement with a separate recovery copy and interruption handling. Originals are preserved by default.</li>
+<li>Included a compact Git fallback with local and HTTPS transports. Added one-commit identity prompts and an LFS staging guard.</li>
+<li>Added tool source archives, build instructions, expanded notices, bilingual offline help and a local installation self-test. Review codec rights before public distribution.</li>
+</ul>
+<h2 id="rc-1-20-december-2026-1">1.0.0 RC 1 · 20 December 2026</h2>
 <p>First Windows x64 release candidate of SYNCOLLAPSE Atlas. Includes a self-contained per-user MSI, a portable ZIP, local manuals, the Signal Harbor sample and optional editor companion 1.0.0.</p>
 <ul>
 <li>Added a searchable Unity catalog, exact editor selection, protected copies and renames, tags, favorites and reversible archiving.</li>
@@ -466,7 +563,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 <p>The index is a point-in-time observation. Rebuild after size-preserving edits with unchanged timestamps. Dynamic loads may have no discoverable edge. Backups are unencrypted and incremental packs need the packs they reference. Media support is bounded. Some stream inputs require a different external converter. Read the guide before performing any operation that changes files.</p>
 
 <h1 id="syncollapse-atlas-third-party-notices">SYNCOLLAPSE Atlas · Third-party notices</h1>
-<p>Distribution reviewed for the self-contained Windows x64 build of 1.0.0 RC 1. Atlas ships unmodified open-source libraries. Each component remains subject to its own terms. Keep this file, the <strong>licenses</strong> directory and the dependency inventory with all copies. No endorsement or affiliation is implied.</p>
+<p>Inventory for SYNCOLLAPSE Atlas 1.1.0 RC 1 on Windows x64. Atlas includes open-source libraries and independent command-line programs. Each component remains subject to its own terms. Keep this file, the <strong>licenses</strong> directory and the dependency inventory with all copies. No endorsement or affiliation is implied.</p>
 <table>
 <thead>
 <tr>
@@ -544,7 +641,70 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 </tbody>
 </table>
 <p><strong>Dependency inventory.</strong> The published build also contains <strong>licenses/runtime-packages.json</strong> generated from the resolved Windows publish graph. The supplied native notices are retained intact. Some upstream notices cover optional tools or codecs outside this particular configuration. Refer to the <a href="https://github.com/mono/skia/blob/7dbfc07dd33181f84e0958afb7ee805c6c769f0b/BUILD.gn">Skia build rules</a> and <a href="https://github.com/dotnet/SkiaSharp/blob/f568ac94dd768ef9a2f593537cfde2dd0d348ef5/native/windows/build.cake">Windows build recipe</a> when reviewing an updated version.</p>
-<p><strong>Separately installed tools.</strong> Unity Editor, Unity Hub, Git, Git LFS, FFmpeg, the .NET SDK, Windows SDK, OS fonts, xUnit and test infrastructure are not included in the Windows application. Their own licenses and applicable codec or platform terms govern separate use. No third-party music, font files or stock artwork are bundled. Signal Harbor uses original scripts, audio, materials, texture and Unity-authored scene data. Its package manifest references built-in Unity modules resolved by a separately installed editor. Atlas is independent software by SYNCOLLAPSE.</p>
+<h2 id="ffmpeg-ffprobe-and-media-libraries">FFmpeg, FFprobe and media libraries</h2>
+<p>This software uses <a href="https://ffmpeg.org/">FFmpeg</a> 8.1.4 under the GNU Lesser General Public License version 2.1 or later. The FFmpeg executables, their replaceable DLLs and the codec inputs are distributed together as MediaKit. The desktop launches them as separate processes. This configuration omits GPL-only and nonfree components and uses only the file and pipe protocols. No source modifications were made to FFmpeg or LAME. See the <a href="../licenses/MediaKit/FFmpeg-LGPL-2.1.txt">license</a>, <a href="../licenses/MediaKit/FFmpeg-LICENSE.md">component notes</a> and <a href="https://ffmpeg.org/legal.html">upstream guidance</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Included component</th>
+<th>Version</th>
+<th>License material</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAME MP3 encoder, credited to the <a href="https://lame.sourceforge.io/">LAME Project</a>, <code>www.mp3dev.org</code></td>
+<td>3.100</td>
+<td><a href="../licenses/MediaKit/lame-3.100-COPYING.txt">GNU Library GPL</a> and <a href="../licenses/MediaKit/lame-3.100-LICENSE.txt">authors’ guidance</a></td>
+</tr>
+<tr>
+<td>Xiph.Org Ogg, Vorbis and Opus</td>
+<td>1.3.6, 1.3.7, 1.6.1</td>
+<td><a href="../licenses/MediaKit/libogg-1.3.6-COPYING.txt">Ogg</a>, <a href="../licenses/MediaKit/libvorbis-1.3.7-COPYING.txt">Vorbis</a>, <a href="../licenses/MediaKit/opus-1.6.1-COPYING.txt">Opus</a></td>
+</tr>
+<tr>
+<td>WebP</td>
+<td>1.6.0</td>
+<td><a href="../licenses/MediaKit/libwebp-1.6.0-COPYING.txt">BSD</a>, <a href="../licenses/MediaKit/libwebp-1.6.0-PATENTS.txt">patents</a></td>
+</tr>
+<tr>
+<td>libvpx</td>
+<td>1.16.0</td>
+<td><a href="../licenses/MediaKit/libvpx-1.16.0-LICENSE.txt">BSD</a>, <a href="../licenses/MediaKit/libvpx-1.16.0-PATENTS.txt">patents</a></td>
+</tr>
+<tr>
+<td>libaom</td>
+<td>3.13.3</td>
+<td><a href="../licenses/MediaKit/libaom-3.13.3-LICENSE.txt">BSD</a>, <a href="../licenses/MediaKit/libaom-3.13.3-PATENTS.txt">patents</a></td>
+</tr>
+<tr>
+<td>OpenH264 built from Cisco source</td>
+<td>2.6.0</td>
+<td><a href="../licenses/MediaKit/openh264-2.6.0-LICENSE.txt">BSD</a></td>
+</tr>
+<tr>
+<td>Kvazaar</td>
+<td>2.3.2</td>
+<td><a href="../licenses/MediaKit/kvazaar-2.3.2-LICENSE.txt">BSD</a></td>
+</tr>
+<tr>
+<td>NVIDIA codec API headers</td>
+<td>12.2.72.0</td>
+<td><a href="../licenses/MediaKit/NVIDIA-headers.txt">Header notice</a>. The graphics driver is supplied by the system.</td>
+</tr>
+<tr>
+<td>zlib</td>
+<td>1.3.2</td>
+<td><a href="../licenses/MediaKit/zlib-1.3.2-LICENSE.txt">zlib license</a></td>
+</tr>
+</tbody>
+</table>
+<p><code>MediaKit/MediaKit-source.tar</code> is provided with every Windows copy. It contains the corresponding sources, related build and relink scripts, configuration, checksums and upstream locations. The OpenH264 input omits test media only. The codec inputs are linked into the shared build. To modify them, extract the archive on an x86-64 Linux build host, follow its README and run <code>bash build.sh</code> from the extracted directory. The resulting programs and replaceable libraries are in <code>install/atlas/bin</code>. Settings also accepts a trusted alternative FFmpeg pair. The third-party notices for bundled subcomponents are under <code>licenses/MediaKit</code> and in the corresponding sources. All applicable rights to use, study, modify, relink, replace and redistribute these programs and to reverse engineer for debugging such modifications are preserved. They are supplied without warranty under the terms of their respective licenses.</p>
+<p>Software licenses and patent rights are separate. Check applicable codec rights for the audience, territories and distribution model, including AVC, HEVC and AAC. This independently compiled OpenH264 build does not receive Cisco’s royalty coverage for its own binary module. See the <a href="https://www.openh264.org/faq.html">Cisco FAQ</a>.</p>
+<h2 id="independent-git-command-line-tools">Independent Git command-line tools</h2>
+<p>SYNCOLLAPSE modified <code>connect.c</code> from <a href="https://github.com/git-for-windows/git/tree/v2.56.1.windows.2">Git for Windows v2.56.1.windows.2</a> on 20 December 2026. The <code>.atlas.1</code> variant runs standard local upload and receive services with built-in Git subcommands and separate arguments to work without a POSIX shell. This is a custom build. The separate Git executables are distributed under <a href="../licenses/GitKit/Git-GPL-2.txt">GPL version 2</a>, without warranty. Atlas communicates with them by command line. Included materials cover <a href="../licenses/GitKit/reftable.txt">reftable</a>, <a href="../licenses/GitKit/sha1dc.txt">sha1dc</a>, <a href="../licenses/GitKit/curl.txt">curl 8.24.0</a> and <a href="../licenses/GitKit/zlib.txt">zlib 1.3.2</a>.</p>
+<p><code>GitKit/GitKit-source.tar</code> accompanies the Windows distribution. It contains the upstream sources, dated modification, dependency sources, checksums and complete build scripts for the distributed variant. Extract the archive and follow its README to rebuild offline. Preserve the GPL rights of users who receive copies, including source access and redistribution. Both kits include runtime material covered by the <a href="../licenses/MediaKit/MinGW-w64-and-winpthreads.txt">MinGW-w64 and winpthreads notices</a>, <a href="../licenses/MediaKit/GCC-runtime-and-exception.txt">GCC runtime exception</a> and <a href="../licenses/MediaKit/GPL-3-runtime.txt">associated license</a>.</p>
+<p><strong>Separately installed tools.</strong> Unity Editor, Unity Hub, a full Git for Windows installation, Git LFS, any replacement FFmpeg build, the .NET SDK, Windows SDK, OS fonts, xUnit and test infrastructure are not included in the Windows application. Their own licenses and applicable codec or platform terms govern separate use. No third-party music, font files or stock artwork are bundled. Signal Harbor uses original scripts, audio, materials, texture and Unity-authored scene data. Its package manifest references built-in Unity modules resolved by a separately installed editor. Atlas is independent software by SYNCOLLAPSE.</p>
 
 <footer>© 2026 SYNCOLLAPSE · Independent software for Unity developers.</footer>
 </main>

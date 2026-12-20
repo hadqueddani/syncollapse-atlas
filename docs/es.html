@@ -49,7 +49,7 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <div class="shell">
 <nav aria-label="Guía de uso">
 <div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M6 51L27 10H37L16 51Z M41 18L58 51H47L36 29Z M22 51L32 32L42 51Z"/></svg><div><span>SYNCOLLAPSE</span>Atlas</div></div>
-<div class="version">Guía de uso · 1.0.0-rc.1</div>
+<div class="version">Guía de uso · 1.1.0-rc.1</div>
 <a class="chapter" href="#guia-de-syncollapse-atlas">Guía de SYNCOLLAPSE Atlas</a>
 <a class="chapter" href="#instalacion-y-primer-inicio">Instalación y primer inicio</a>
 <a class="chapter" href="#recorrido-con-signal-harbor">Recorrido con Signal Harbor</a>
@@ -62,16 +62,24 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <a class="chapter" href="#si-se-interrumpe-una-operacion">Si se interrumpe una operación</a>
 <a class="chapter" href="#privacidad-y-conservacion">Privacidad y conservación</a>
 <a class="chapter" href="#atajos-de-teclado">Atajos de teclado</a>
+<a class="chapter" href="#assetoptimizer">AssetOptimizer</a>
+<a class="chapter" href="#primer-lote-de-archivos">Primer lote de archivos</a>
+<a class="chapter" href="#destinos-y-proteccion-del-proyecto">Destinos y protección del proyecto</a>
+<a class="chapter" href="#imagenes-y-texturas-para-juegos">Imágenes y texturas para juegos</a>
+<a class="chapter" href="#audio-y-sincronizacion">Audio y sincronización</a>
+<a class="chapter" href="#video-y-comparacion">Video y comparación</a>
+<a class="chapter" href="#perfiles-informes-y-rendimiento">Perfiles, informes y rendimiento</a>
+<a class="chapter" href="#motor-y-privacidad-de-los-archivos">Motor y privacidad de los archivos</a>
 <a class="language" href="index.html">Read in English</a>
 </nav>
 <main id="start">
 <h1 id="guia-de-syncollapse-atlas">Guía de SYNCOLLAPSE Atlas</h1>
 <p>Atlas permite gestionar proyectos de Unity desde Windows y funciona sin cuenta. Puedes explorar archivos, ver las dependencias disponibles, detectar problemas y crear o restaurar respaldos con el Editor cerrado. La aplicación es independiente de Unity Technologies.</p>
 <h2 id="instalacion-y-primer-inicio">Instalación y primer inicio</h2>
-<p>Esta versión candidata 1.0.0 RC 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluye el entorno de ejecución de .NET.</p>
+<p>Esta versión candidata 1.1.0 RC 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluyen .NET, SQLite, SkiaSharp, FFmpeg, FFprobe, códecs por CPU y Git básico. Mantén las carpetas MediaKit y GitKit junto al ejecutable. Puedes procesar archivos locales sin instalar componentes adicionales.</p>
 <p><strong>El instalador y el programa carecen de firma de editor en esta versión.</strong> Usa una copia de procedencia conocida. Compara el SHA-256 con una copia de confianza del archivo <code>SHA256SUMS.txt</code>. La coincidencia ayuda a comprobar la integridad, pero por sí sola no identifica al editor. Desde PowerShell en la carpeta de descarga puedes ejecutar</p>
-<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-x64.msi'
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-x64-portable.zip'
+<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64.msi'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64-portable.zip'
 </code></pre>
 <ul>
 <li><strong>Instalador</strong>. Cierra Atlas, abre el MSI y elige <strong>Install</strong>. Se instala para tu usuario en <code>%LOCALAPPDATA%\Programs\SYNCOLLAPSE\Atlas</code>. Ábrelo desde Inicio. Puedes reparar la instalación con el mismo MSI o desinstalarla desde Aplicaciones de Windows. El catálogo se guarda por separado.</li>
@@ -104,7 +112,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 <ul>
 <li>Las vistas previas admiten PNG, JPEG, BMP, GIF y WebP compatibles. Se muestra el primer fotograma y se aplican límites de tamaño y memoria. El texto tiene un máximo de 32.768 caracteres y la vista de .meta, 16.384.</li>
 <li>Se puede reproducir audio WAV PCM o flotante y MP3 compatibles de menos de 256 MiB. Usa la barra espaciadora sobre el archivo.</li>
-<li><strong>Exportar copia optimizada</strong> crea un archivo nuevo fuera del proyecto. Ofrece PNG de hasta 1.024 píxeles en el lado mayor. Si indicas un FFmpeg externo de confianza, los formatos admitidos pueden convertirse a Ogg Vorbis o WebM VP9 con audio Opus opcional y hasta 720 píxeles de alto. Algunos contenedores necesitan acceso aleatorio y fallan con la entrada secuencial. Comprueba el tamaño, la calidad, la transparencia y los metadatos antes de importar la copia.</li>
+<li><strong>Exportar copia optimizada</strong> crea un archivo nuevo fuera del proyecto. Ofrece PNG de hasta 1.024 píxeles en el lado mayor. Con el FFmpeg incluido, los formatos admitidos pueden convertirse a Ogg Vorbis o WebM VP9 con audio Opus opcional y hasta 720 píxeles de alto. Algunos contenedores necesitan acceso aleatorio y fallan con la entrada secuencial. Comprueba el tamaño, la calidad, la transparencia y los metadatos antes de importar la copia.</li>
 </ul>
 <p><strong>Almacenamiento</strong> suma las longitudes lógicas, incluidos los archivos .meta, .git y los generados. El espacio físico puede diferir. Haz clic en los bloques del mapa, las barras o los archivos para abrir las rutas correspondientes. El mapa de carpetas muestra hasta 24 entradas principales. Las carpetas grandes pueden contener otras de la misma lista. La distribución por categorías evita ese solapamiento. Tras otro análisis puedes comparar los cambios de tamaño y cantidad de archivos entre los últimos 180 registros. Los puntos históricos guardan resúmenes. La navegación de archivos usa el índice más reciente.</p>
 <h2 id="diagnostico-duplicados-y-recuperacion">Diagnóstico, duplicados y recuperación</h2>
@@ -127,14 +135,14 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 </ol>
 <p>El complemento es exclusivo del Editor. Declara compatibilidad desde Unity 2022.3 y se probó con 6000.3.8f1. No abre puertos, no modifica escenas ni instala servicios.</p>
 <h2 id="control-de-versiones">Control de versiones</h2>
-<p>Instala Git por separado. En Ajustes puedes indicar un git.exe de confianza. Revisa la raíz y el ejecutable antes de elegir <strong>Inspeccionar repositorio</strong>. Las configuraciones, los filtros y los hooks pueden ejecutar programas. Finaliza la sesión de Git al terminar. La autorización no se guarda para sesiones futuras.</p>
+<p>Atlas detecta Git en ubicaciones habituales y usa el Git incluido cuando falta. En Ajustes puedes indicar un git.exe de confianza. Para Git LFS, hooks con intérprete, firmas y gestores de credenciales usa una instalación completa con esas herramientas. Revisa la raíz y el ejecutable antes de elegir <strong>Inspeccionar repositorio</strong>. Las configuraciones, los filtros y los hooks pueden ejecutar programas. Finaliza la sesión de Git al terminar. La autorización no se guarda para sesiones futuras.</p>
 <p>Selecciona un cambio para ver diferencias de texto y el filtro LFS de la ruta. El primer símbolo indica el índice y el segundo, el directorio de trabajo. El historial ofrece páginas de 100 commits. <strong>Preparar archivo</strong> incluye el contenido actual o la eliminación. Revisa el .meta por separado. <strong>Crear commit</strong> incluye todo lo preparado, también desde otras herramientas. Comprueba la lista. Los repositorios superiores y los árboles vinculados se abren en modo de solo lectura para Git.</p>
 <p>Puedes revisar .gitignore y .gitattributes, copiar la propuesta o crear el archivo faltante después de confirmar. Comprueba Git LFS y el soporte del servidor antes de adoptar las reglas. El aviso de tamaño se aplica a archivos fuente indexados, incluso si Git los ignora o usa LFS.</p>
 <ul>
 <li><strong>Fetch</strong> obtiene información de origin.</li>
 <li><strong>Pull</strong> exige el Editor cerrado, un árbol limpio y avance rápido en la rama del mismo nombre. Atlas comprueba otra vez el estado local tras la descarga y protege los archivos ignorados ante colisiones. Si se detiene la integración, los objetos descargados y la referencia de seguimiento remoto pueden permanecer. Los cambios pueden incorporar código ejecutable. Haz un respaldo antes.</li>
 <li><strong>Push</strong> envía la rama actual y su historial a la misma rama de origin. Verifica el destino, los permisos y que todo el historial esté libre de secretos. No hay opción para forzar el envío.</li>
-<li>Configura credenciales y autor fuera de Atlas. Cancelar no revierte una acción ya completada. Si se interrumpe Git, comprueba el repositorio y el remoto antes de reintentar.</li>
+<li>Configura las credenciales fuera de Atlas. Si falta la identidad, Atlas solicitará el autor y su correo para ese commit. Quedarán visibles en el historial que compartas. Cancelar no revierte una acción ya completada. Si se interrumpe Git, comprueba el repositorio y el remoto antes de reintentar.</li>
 </ul>
 <h2 id="respaldos-y-restauracion">Respaldos y restauración</h2>
 <p>Cierra Unity y pausa otras escrituras. Selecciona una carpeta local privada fuera de los proyectos y con espacio suficiente. Los archivos .atlas carecen de cifrado y pueden incluir código, historial, credenciales que estuvieran en los archivos y otros datos privados.</p>
@@ -247,6 +255,65 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 </tbody>
 </table>
 <p>La documentación técnica del formato de respaldo, Git, el complemento y las licencias de terceros está disponible en la guía en inglés y en los archivos instalados.</p>
+
+<h1 id="assetoptimizer">AssetOptimizer</h1>
+<p>Pulsa <strong>Ctrl+Mayús+O</strong> para alternar entre el espacio de proyectos y AssetOptimizer. Ambos comparten los proyectos, el idioma y el tema. Puedes optimizar archivos locales sin abrir Unity ni registrar un proyecto.</p>
+<h2 id="primer-lote-de-archivos">Primer lote de archivos</h2>
+<ol>
+<li>En la vista general, abre el inspector con <strong>Ctrl+I</strong> si está oculto. <strong>Comprobar compatibilidad</strong> prueba los codificadores disponibles. Deja en blanco la ruta personalizada de FFmpeg para usar el motor incluido. Si tras mover la edición portable se pierde el acceso al par personalizado, el optimizador avisa y utiliza el motor incluido.</li>
+<li>Arrastra archivos o directorios a la ventana, pulsa <strong>Ctrl+O</strong> o selecciona <strong>Añadir carpeta</strong>. <strong>Analizar proyecto</strong> examina la carpeta Assets del proyecto activo. Consulta <strong>Problemas de importación</strong> si faltan archivos o hay medios dañados.</li>
+<li>En <strong>Imágenes</strong>, <strong>Audio</strong>, <strong>Video</strong> o <strong>Cola</strong>, filtra por extensión, tamaño mínimo en MiB, estado, duplicados, recomendaciones o archivos marcados. Busca por nombre, ruta o perfil. Al pulsar Enter desde la vista general, la búsqueda abre la cola. Puede contener archivos de varios proyectos.</li>
+<li>Elige un pendiente y ajusta el perfil desde el inspector. Los cambios afectan a esa fila. <strong>Aplicar a marcados</strong> y <strong>Aplicar al tipo visible</strong> permiten copiar los parámetros a otros pendientes visibles del mismo tipo. Usa <strong>Priorizar</strong> para adelantar un trabajo.</li>
+<li>Elige <strong>Carpeta externa</strong> y una ubicación local separada fuera de Unity. Si marcas filas, solo se procesan las pendientes marcadas de la vista actual. Si no hay marcas visibles, se incluyen todos los pendientes visibles. Comprueba la cantidad indicada en <strong>Revisar e iniciar</strong>. Revisa las rutas de origen y salida y los avisos antes de elegir <strong>Iniciar lote</strong>.</li>
+<li><strong>Pausar tras los activos</strong> deja que acaben los trabajos en curso. <strong>Reanudar</strong> continúa el lote. <strong>Detener archivo</strong> cancela la conversión activa seleccionada. La cancelación general detiene el lote, mantiene los resultados ya verificados y conserva los trabajos sin iniciar. Elige <strong>Volver a la cola</strong> para analizar de nuevo el origen actual y crear otro trabajo.</li>
+<li>Selecciona un resultado y pulsa <strong>Comparar</strong>. Revisa la imagen, el audio o el video antes de usarlo. Exporta el informe CSV o JSON desde la cola. <strong>Quitar finalizados</strong> limpia la vista de trabajo y conserva el historial local.</li>
+</ol>
+<h2 id="destinos-y-proteccion-del-proyecto">Destinos y protección del proyecto</h2>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué ocurre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carpeta externa</td>
+<td>Modo inicial. Crea archivos nuevos. Si un nombre ya está ocupado, elige un sufijo numérico.</td>
+</tr>
+<tr>
+<td>Copia junto al original</td>
+<td>Añade un sufijo al nombre. Si está en Assets, Unity puede asignar otro GUID. Las referencias existentes siguen apuntando al original.</td>
+</tr>
+<tr>
+<td>Reemplazar con respaldo</td>
+<td>Exige un formato compatible con el original, dos confirmaciones para ese lote y una copia de recuperación verificada por archivo. El modo vuelve a carpeta externa al terminar.</td>
+</tr>
+</tbody>
+</table>
+<p>Cierra Unity y los programas que escriban en las mismas carpetas antes de copiar junto al original o reemplazarlo. Atlas comprueba de nuevo el contenido, la ruta y los datos de importación antes de publicar. Los archivos .meta y sus GUID permanecen intactos. Un GUID ausente o inválido bloquea el reemplazo dentro de un proyecto reconocido. Las carpetas generadas, Packages y ProjectSettings están protegidas. Una colisión posterior a la revisión, un archivo bloqueado, el editor activo o la falta de espacio pueden impedir la operación.</p>
+<p>El historial y los pendientes se guardan en <code>optimizer.sqlite3</code> dentro de los datos de Atlas. <strong>Recuperar copia original</strong> verifica el contenido conservado en <code>OptimizerRecovery</code> y crea una copia en otra carpeta. Guarda el directorio de datos completo al mover la edición portable. Tras un cierre inesperado, revisa los trabajos interrumpidos, el destino y la copia de recuperación. Atlas no vuelve a ejecutar un reemplazo al iniciar. Si SQLite detecta daños al abrir el registro, los archivos afectados pueden quedar en <code>OptimizerDamaged-*</code>. Una base más reciente requiere una versión compatible.</p>
+<h2 id="imagenes-y-texturas-para-juegos">Imágenes y texturas para juegos</h2>
+<ul>
+<li>El motor incluye PNG, JPEG, WebP, AVIF, BMP, TIFF, TGA y GIF. La calidad controla los formatos con pérdida. El nivel de PNG cambia el esfuerzo de compresión. WebP ofrece compresión sin pérdida. El lado mayor en cero conserva las dimensiones. Un límite positivo reduce solo los archivos mayores. Cambiar las dimensiones modifica los píxeles.</li>
+<li>El motor nativo admite imágenes compatibles PNG, JPEG y WebP. Al volver a guardar en el mismo formato puede conservar perfiles y etiquetas admitidas, con un límite de 8 MiB para esos datos. Cambiar de formato puede descartar etiquetas. Verifica el color y los bordes transparentes.</li>
+<li>Para un destino incompatible con el canal alfa, debes aceptar expresamente la pérdida de transparencia. GIF solo permite transparencia binaria. En un GIF animado se comprueban los fotogramas, sus pausas y las repeticiones. Otras animaciones y ciertos recursos HDR, de alta precisión, rotados o con varias capas pueden quedar limitados a inspección.</li>
+<li>El nombre y los ajustes de importación disponibles ayudan a detectar normales, máscaras y texturas lineales. La clasificación puede fallar. Para los mapas de datos detectados usa PNG nativo al tamaño original y conserva el perfil y los metadatos. Atlas compara los píxeles decodificados. Verifica el resultado en el importador de Unity y en el juego.</li>
+</ul>
+<h2 id="audio-y-sincronizacion">Audio y sincronización</h2>
+<p>Se incluyen WAV, FLAC, Ogg Vorbis, MP3, AAC en M4A o ADTS y Opus. Conserva los canales y el muestreo de origen para música sincronizada. Opus trabaja a 48 kHz. La normalización opcional apunta a −16 LUFS en una pasada. El remuestreo, la normalización y la compresión con pérdida pueden alterar los ataques o la sincronización. En juegos de ritmo y bucles, prueba un WAV o FLAC compatible. En transferencias PCM sin pérdida, sin cambios de frecuencia ni de canales, Atlas compara una huella de todas las muestras decodificadas.</p>
+<p>La forma de onda estima los niveles con audio estéreo a 8 kHz. Se registra un silencio a partir de 350 ms por debajo de aproximadamente −50 dBFS, en intervalos de 10 ms. Es una aproximación que puede omitir información de alta frecuencia. El análisis conserva los silencios en el archivo.</p>
+<h2 id="video-y-comparacion">Video y comparación</h2>
+<p>Selecciona MP4, WebM, MOV, MKV o AVI y uno de los códecs disponibles. H.264, H.265, VP8, VP9 y AV1 tienen codificación por CPU. También hay opciones FFV1 y QTRLE. Para transparencia prueba VP9 en WebM o QTRLE en MOV y comprueba la compatibilidad del reproductor. Un valor menor del control de calidad suele dar mayor fidelidad. El bitrate y el tamaño objetivo son aproximados. Dependen del contenido, el audio y el contenedor. Con FPS en cero se mantiene la frecuencia original. Algunas dimensiones impares se redondean para admitir el muestreo de color.</p>
+<p><strong>Auto</strong> puede usar una GPU comprobada y volver a intentar la operación por CPU si el codificador falla. La versión incluida prueba NVIDIA NVENC. En equipos sin aceleración compatible utiliza CPU. Si exiges GPU, Atlas respeta esa elección. Puedes copiar el audio cuando el contenedor lo permita, convertirlo o quitarlo. El descarte de carátulas y pistas adicionales requiere una elección explícita. Revisa la sincronización, los colores y la relación de aspecto.</p>
+<p>Arrastra el divisor de la imagen o usa el control de comparación. Para audio y video, elige original o resultado y cambia la posición en la línea de tiempo. La reproducción usa cuadros de tamaño reducido y audio estéreo. Necesitas una salida de sonido de Windows para escucharlo. El PSNR indica el alcance de la comparación. Puede medir todos los píxeles BGRA de una imagen o una muestra reducida cerca de la mitad de un video. Una muestra idéntica no permite asegurar que todo el video sea idéntico.</p>
+<h2 id="perfiles-informes-y-rendimiento">Perfiles, informes y rendimiento</h2>
+<p>Los perfiles incluyen texturas, interfaz, imágenes web, música, efectos, voz, ambientes, grabaciones, video cinematográfico y opciones de compresión máxima y sin pérdida. Puedes partir de <strong>Custom</strong>, ajustar los campos y elegir <strong>Guardar perfil</strong>. En <strong>Perfiles</strong> puedes importar o exportar JSON de versión 1. Los perfiles guardan parámetros de conversión. No incluyen rutas de destino, programas externos, comandos ni permisos para reemplazar archivos.</p>
+<p>Los informes CSV y JSON recogen las filas marcadas de la vista o todas las visibles si no hay marcas. El historial usa páginas de 250 elementos. Para exportar cientos de resultados juntos, utiliza la cola antes de quitar los finalizados. Los informes pueden incluir rutas locales, ajustes de importación y huellas. Revísalos antes de compartirlos. La reducción acumulada es el tamaño original menos el tamaño de los resultados verificados. Un valor negativo indica crecimiento. Las copias y los respaldos ocupan espacio adicional.</p>
+<p>La vista general permite ajustar de 1 a 6 trabajos simultáneos, de 1 a 8 hilos solicitados por trabajo, el límite de píxeles y la reserva de espacio. En equipos con poca memoria empieza con un trabajo. Los códecs pueden crear hilos auxiliares. La medición de CPU y memoria incluye Atlas y sus procesos multimedia. GPU muestra un contador de Windows cuando está disponible. Un guion indica ausencia de medición. Las recomendaciones se basan en tamaños, resolución, bitrate, formato y huellas coincidentes. Cada operación requiere tu revisión.</p>
+<h2 id="motor-y-privacidad-de-los-archivos">Motor y privacidad de los archivos</h2>
+<p>El paquete funciona sin descargar FFmpeg. Para comprobar una instalación, abre PowerShell en la carpeta del programa y ejecuta <code>.\Atlas.Desktop.exe --verify-installation | Out-String</code>. Una prueba correcta devuelve <code>ok</code> con valor verdadero y tres conversiones verificadas de archivos sintéticos en una carpeta temporal. Si falta un componente, repara la instalación o extrae una copia completa del ZIP. Un motor personalizado requiere ffmpeg.exe y ffprobe.exe en la misma carpeta de confianza.</p>
+<p>El motor incluido usa archivos y tuberías locales y tiene la red desactivada. Las preferencias, las rutas, los ajustes de importación, las huellas y el historial permanecen en el equipo. Protege los datos, las copias y los informes con los permisos del sistema operativo. Las versiones de los componentes, sus avisos y los archivos de código fuente de las herramientas independientes acompañan a la instalación.</p>
 
 <footer>© 2026 SYNCOLLAPSE · Software independiente para desarrolladores de Unity.</footer>
 </main>

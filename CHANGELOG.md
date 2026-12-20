@@ -1,5 +1,14 @@
 # Release notes
 
+## 1.1.0 RC 1 · 20 December 2026
+
+- Added AssetOptimizer to Atlas with a shared project selector, drag and drop, recommendations, searchable queue, editable presets, comparison and history. Switch with Ctrl+Shift+O.
+- Added local image, audio and video conversion using SkiaSharp and the included FFmpeg 8.1.4 and FFprobe tools. Tested CPU encoders remain available when GPU acceleration is absent.
+- Added bounded parallel batches, pause at file boundaries, cancellation, retry, a progress and resource monitor, verified output metrics, and CSV and JSON reports.
+- Added output review, protection for Unity importer data, optional replacement with a separate recovery copy and interruption handling. Originals are preserved by default.
+- Included a compact Git fallback with local and HTTPS transports. Added one-commit identity prompts and an LFS staging guard.
+- Added tool source archives, build instructions, expanded notices, bilingual offline help and a local installation self-test. Review codec rights before public distribution.
+
 ## 1.0.0 RC 1 · 20 December 2026
 
 First Windows x64 release candidate of SYNCOLLAPSE Atlas. Includes a self-contained per-user MSI, a portable ZIP, local manuals, the Signal Harbor sample and optional editor companion 1.0.0.

@@ -7,6 +7,29 @@ namespace Atlas.Tests;
 public sealed class OptimizerExchangeTests
 {
     static CancellationToken Ct=>MediaLab.Token;
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CancellingAnExportLeavesExistingFilesIntact(bool csv)
+    {
+        using var lab=new MediaLab();
+        var exchange=new MediaExchange(lab.State);
+        var output=lab.Fixture.Destination;
+        var existing=Path.Combine(output,".atlas-report-unrelated.pending");
+        await File.WriteAllTextAsync(existing,"user data",Ct);
+        using var cancel=CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        IEnumerable<MediaJob> StopWhenWriting()
+        {
+            Assert.Equal(2,Directory.GetFiles(output).Length);
+            cancel.Cancel();
+            yield return null!; // The cancellation check must precede reading this row.
+        }
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>
+            exchange.ReportAsync(StopWhenWriting(),output,csv,cancel.Token));
+        Assert.Equal(existing,Assert.Single(Directory.GetFiles(output)));
+        Assert.Equal("user data",await File.ReadAllTextAsync(existing,Ct));
+    }
+
     [Fact]
     public async Task JsonCsvAndTypedPresetsRoundTrip()
     {

@@ -54,3 +54,13 @@ A marker named `.atlasignore` omits a tree from discovery without parsing any in
 Treat narrow layouts as transient presentation decisions. Preserve manual sidebar choices and store the requested inspector width independently of the width available on a smaller display. The [Avalonia GridSplitter](https://github.com/AvaloniaUI/Avalonia/blob/544998eebf83ef4682b3201b40118a5554f9a69d/src/Avalonia.Controls/GridSplitter.cs) supports keyboard and mouse operation. Only compact pages with stacked panes get an extra scroll range. Keep dialog choices on screen by bounding the explanation and review list separately.
 
 Use a separate native process for the Win32 test, with its dedicated desktop assigned before COM initialization. [Assigning a desktop after a thread owns a window](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setthreaddesktop) can fail. Measure live message handling and headless layout/dispatcher behavior separately. Load the actual release executable and check native module paths for the installer and portable launch tests.
+
+## 20 December 2026 · AssetOptimizer
+
+Use a separate optimizer module behind the existing Avalonia shell. Keep recipes, process execution, media metadata, output plans and publication independent of the UI. Select SkiaSharp for stills and a source-built FFmpeg pair for the broader codec matrix, software fallback and streaming verification. A developer workstation’s installed codec set cannot define the shipping feature set.
+
+Keep external tools as independent processes. Ship corresponding source and complete notices with every archive. Select a full configured Git first when possible, with a compact fallback for ordinary repositories. The package review distinguishes copyright licenses from patent permissions. Commercial distribution requires a market-specific decision on applicable codec rights.
+
+Record a job in a separate WAL journal. Use an immutable plan, a second approval for replacement and a full verified recovery copy. Store identifiers for owned temporary files. Check content and importer hashes again after encoding. A crash during publication requires review. Historical reduction is signed input size minus verified output size. A separate exported copy can increase total disk usage.
+
+See [the optimizer engineering record](OPTIMIZER-ENGINEERING.md) for codec, performance and validation decisions.

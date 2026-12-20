@@ -106,9 +106,13 @@ public sealed partial class VersionControlModel(ShellModel shell) : SectionModel
     {
         if (Active is not {} p || Repository=="") return;
         string program;
-        try { program=GitSession.Locate(Shell.Options.GitExecutable); }
+        var configured=Shell.Options.GitExecutable;
+        bool missing=!string.IsNullOrWhiteSpace(configured) && !File.Exists(configured);
+        try { program=GitSession.Locate(missing?GitSession.Included:configured); }
         catch(FileNotFoundException) { Shell.Notify(L.GitNeedInstall,true); return; }
-        if (!await Ui.Confirm(L.GitTrust,L.GitTrustHint,L.Continue,[Repository,program])) return;
+        var warning=missing?L.T("Custom Git path unavailable. Review the included executable below.",
+            "La ruta de Git no está disponible. Revisa el ejecutable incluido.")+"\n\n":"";
+        if (!await Ui.Confirm(L.GitTrust,warning+L.GitTrustHint,L.Continue,[Repository,program])) return;
         var established = await Task.Run(()=>GitSession.ConnectAsync(p.Root,Repository,program,true,ct),ct);
         bool available = await established.HasLfsAsync(ct);
         if (disposed || Active?.Id!=p.Id) return;

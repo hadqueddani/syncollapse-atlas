@@ -49,6 +49,7 @@ public sealed class MediaQueue(MediaTransaction transaction,MediaStore store)
         try
         {
             using var lease=transaction.Lease();
+            using var journal=store.BeginBatch();
             var stored=store.Pending().ToDictionary(j=>j.Id);
             foreach(var job in plan.Jobs)
             {

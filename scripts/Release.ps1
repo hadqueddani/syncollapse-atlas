@@ -46,7 +46,7 @@ if ($CompanionLab) {
     if (!(Test-Path -LiteralPath (Join-Path $CompanionLab 'Library\SyncollapseAtlas\export-v1.ndjson'))) { throw 'Companion fixture missing.' }
 }
 $previous=@{}
-foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT','ATLAS_OPTIMIZER_COUNT','ATLAS_MEASUREMENTS')) {
+foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT','ATLAS_OPTIMIZER_COUNT','ATLAS_MEASUREMENTS','ATLAS_MONITOR_REPORT')) {
     $previous[$name]=[Environment]::GetEnvironmentVariable($name)
     [Environment]::SetEnvironmentVariable($name,$null)
 }
@@ -65,6 +65,9 @@ try {
     $counters=([xml](Get-Content -LiteralPath (Join-Path $results 'atlas.trx') -Raw)).TestRun.ResultSummary.Counters
     $proof.tests=[ordered]@{total=[int]$counters.total; passed=[int]$counters.passed; failed=[int]$counters.failed; skipped=([int]$counters.total-[int]$counters.executed); unity=[bool]$CompanionLab; ffmpeg=[bool]$FFmpeg}
     if (!$proof.tests.passed -or $proof.tests.failed) { throw 'Incomplete test evidence.' }
+    if ($CompanionLab -and ($proof.tests.skipped -or $proof.tests.passed -ne $proof.tests.total)) {
+        throw 'The fully provisioned release requires every integration check to run and pass.'
+    }
     $audit=(Invoke-AtlasDotnet package list --project src/Atlas.Desktop --vulnerable --include-transitive --format json --no-restore | Out-String) | ConvertFrom-Json
     if ($audit.problems -or $audit.projects.Count -ne 1 -or $audit.projects[0].frameworks -or !$audit.sources) {
         throw 'Review the package audit before proceeding.'

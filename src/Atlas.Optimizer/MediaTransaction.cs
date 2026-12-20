@@ -57,14 +57,12 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
         SafeFileSystem.RequireVacant(part);
         try
         {
-            using(var reserve=new StagingFile(part))
+            using(var reserve=new StagingFile(part,allowExternalWriter:false))
             {
                 job=job with {BackupIdentity=reserve.Identity};
                 store.Save(job);
                 await reserve.CopyVerifiedAsync(job.Source,ct);
             }
-            if(await Streams.HashAsync(SafeFileSystem.ExistingFile(part),ct)!=job.Source.Sha256)
-                throw new MediaException("backup");
             ct.ThrowIfCancellationRequested();
             File.Move(part,path,false);
             return path;
@@ -132,6 +130,15 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
                 store.Save(job);
             }
             Progress(95,"publishing");
+            // The copy was verified before the rename. Reopen and verify its final name,
+            // holding it and the importer read-only until publication has finished.
+            await using var saved=job.Mode==OutputMode.Replace
+                ? Streams.Read(SafeFileSystem.ExistingFile(planner.BackupPath(job)),true) : null;
+            if(saved!=null && (saved.Length!=input.Size || Convert.ToHexStringLower(
+                await System.Security.Cryptography.SHA256.HashDataAsync(saved,ct))!=input.Sha256))
+                throw new MediaException("backup");
+            await using var sidecar=job.Mode==OutputMode.Replace && input.Unity.MetaHash!=null
+                ? Streams.Read(SafeFileSystem.ExistingFile(src+".meta")) : null;
             await Recheck(job,ct);
             planner.RequireSpace(dest,0,limits);
             if(target!=SafeFileSystem.Child(SafeFileSystem.Root(dest),Path.GetFileName(target)))
@@ -182,7 +189,8 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
             if(ex is not OperationCanceledException)state.Log("media-"+code,ex);
             job=job with {Status=published ? MediaStatus.Interrupted :
                 ex is OperationCanceledException ? MediaStatus.Cancelled : MediaStatus.Failed,
-                Error=code, Detail=(ex as MediaException)?.Detail,Result=published?job.Result:null};
+                Error=code, Detail=(ex as MediaException)?.Detail??$"{last??"preflight"} · {ex.GetType().Name} {ex.HResult:X8}",
+                Result=published?job.Result:null};
         }
         finally { if(ownTemp && !published)Clean(job); }
         job=job with {Elapsed=timer.ElapsedMilliseconds,Updated=Units.Now};
@@ -243,7 +251,7 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
         string? key=null;
         try
         {
-            using(var writer=new StagingFile(partial))
+            using(var writer=new StagingFile(partial,allowExternalWriter:false))
             {
                 key=writer.Identity;
                 await writer.CopyVerifiedAsync(job.Source with {Path=backup},ct);

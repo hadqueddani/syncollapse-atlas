@@ -30,7 +30,7 @@ function Add-AtlasWindow([string]$Id,[string]$Heading,[string]$First,[string]$Ba
     Add-AtlasMsiRow Dialog @($Id,50,50,375,221,$Flags,'SYNCOLLAPSE Atlas Setup',$First,$First,$Back)
     Add-AtlasMsiRow Control @($Id,'Icon','Icon',16,12,32,32,3,$null,'Brand',$null,$null)
     Add-AtlasMsiRow Control @($Id,'Title','Text',55,10,306,25,3,$null,('{&AtlasTitle}'+$Heading),$null,$null)
-    Add-AtlasMsiRow Control @($Id,'Release','Text',56,35,295,15,3,$null,'{&AtlasBlue}SYNCOLLAPSE    /    1.0.0 RC 1    /    Windows x64',$null,$null)
+    Add-AtlasMsiRow Control @($Id,'Release','Text',56,35,295,15,3,$null,('{&AtlasBlue}SYNCOLLAPSE    /    '+($release.label -replace '-rc\.',' RC ')+'    /    Windows x64'),$null,$null)
     Add-AtlasMsiRow Control @($Id,'Top','Line',0,57,375,1,1,$null,$null,$null,$null)
     Add-AtlasMsiRow Control @($Id,'Bottom','Line',0,180,375,1,1,$null,$null,$null,$null)
 }
@@ -40,7 +40,7 @@ function Add-AtlasControlButton([string]$Dialog,[string]$Name,[int]$X,[string]$L
 }
 
 Add-AtlasWindow Welcome 'Install Atlas' Install Cancel
-Add-AtlasMsiRow Control @('Welcome','Overview','Text',20,71,337,36,3,$null,'Install Atlas for your Windows account, including the Signal Harbor example, offline guides and optional Unity companion. A shortcut will appear in Start.',$null,$null)
+Add-AtlasMsiRow Control @('Welcome','Overview','Text',20,71,337,36,3,$null,'Install Atlas, AssetOptimizer, FFmpeg, Git, offline guides and the Signal Harbor project for your Windows account. Open Atlas from Start.',$null,$null)
 Add-AtlasMsiRow Control @('Welcome','Destination','Text',20,112,337,32,3,$null,'[INSTALLDIR]',$null,$null)
 Add-AtlasMsiRow Control @('Welcome','Hint','Text',20,145,337,25,3,$null,'Setup leaves Unity installations and projects unchanged. Close any running copy of Atlas before continuing.',$null,$null)
 Add-AtlasControlButton Welcome Install 204 '&Install' Cancel Return

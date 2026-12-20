@@ -165,6 +165,8 @@ public sealed partial class OptimizerWindowTests
             await task;
             Assert.True(ticks>=4 && captured);
             Assert.Equal(250,media.Totals.Completed);
+            Assert.Equal(0,media.Marked);
+            Assert.False(media.AllChecked);
             Assert.Equal(250,Directory.GetFiles(fx.Destination).Length);
             Assert.Empty(lab.Db.Pending());
         }

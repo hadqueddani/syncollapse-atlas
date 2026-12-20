@@ -56,7 +56,7 @@ public sealed class MediaTests
     [Fact]
     public async Task LocalFfmpegConvertsSyntheticAudioAndVideo()
     {
-        string? tool = Environment.GetEnvironmentVariable("ATLAS_TEST_FFMPEG");
+        string? tool = Environment.GetEnvironmentVariable("ATLAS_TEST_FFMPEG")??Atlas.Optimizer.ToolPair.Resolve()?.FFmpeg;
         Assert.SkipUnless(!string.IsNullOrWhiteSpace(tool), "Set ATLAS_TEST_FFMPEG to a trusted FFmpeg binary.");
         using var fx = new Fixture().Unity();
         var ct = TestContext.Current.CancellationToken;

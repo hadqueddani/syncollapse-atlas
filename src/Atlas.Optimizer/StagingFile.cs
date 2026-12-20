@@ -14,11 +14,11 @@ internal sealed class StagingFile : IDisposable
     public string Identity { get; }
     public FileStream Writer { get; }
 
-    public StagingFile(string path)
+    public StagingFile(string path,bool allowExternalWriter=true)
     {
         Path=SafeFileSystem.Child(SafeFileSystem.Root(System.IO.Path.GetDirectoryName(path)!),
             System.IO.Path.GetFileName(path));
-        Writer=new FileStream(Path,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.ReadWrite,
+        Writer=new FileStream(Path,FileMode.CreateNew,FileAccess.ReadWrite,allowExternalWriter?FileShare.ReadWrite:FileShare.Read,
             65536,FileOptions.SequentialScan|FileOptions.Asynchronous);
         try { Identity=Identify(Writer.SafeFileHandle); }
         catch {Writer.Dispose();throw;}

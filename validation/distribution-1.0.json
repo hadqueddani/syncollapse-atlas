@@ -1,0 +1,180 @@
+{
+  "source": "27f228c12f1386642c11697ba9d0728605108eaf",
+  "label": "1.0.0-rc.1",
+  "startedUtc": "2026-12-20T08:29:27.2172011Z",
+  "platform": "Microsoft Windows NT 10.0.26200.0",
+  "sourceZipSha256": "8ACE05C3DDCEF4238AF45EA8BCED3A591AB83BFBAAEBC94C360B14530D757C9C",
+  "sdk": "10.0.405",
+  "tests": {
+    "total": 99,
+    "passed": 99,
+    "failed": 0,
+    "skipped": 0,
+    "unity": true,
+    "ffmpeg": true
+  },
+  "nuget": {
+    "sources": [
+      "https://api.nuget.org/v3/index.json"
+    ],
+    "vulnerablePackagesReported": 0,
+    "includesTransitive": true
+  },
+  "runtimePackages": 24,
+  "privacy": {
+    "files": 320,
+    "containers": 2,
+    "assemblies": 8,
+    "debugReferences": 0,
+    "privatePathMatches": 0
+  },
+  "defaultLocation": {
+    "platform": "Microsoft Windows NT 10.0.26200.0",
+    "release": "1.0.0-rc.1",
+    "startedUtc": "2026-12-20T08:30:31.3009334Z",
+    "wizard": {
+      "Cancel": [
+        "Install Atlas",
+        "Setup cancelled"
+      ],
+      "Install": [
+        "Install Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ],
+      "Repair": [
+        "Manage Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ],
+      "Remove": [
+        "Manage Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ]
+    },
+    "installer": {
+      "defaultLocation": true,
+      "sha256": "5488861F35FD3D61699AF1F0DE4AB373E27DEC60E9FCF3F21226A85CAE61B7CD",
+      "productRegistered": true,
+      "startShortcut": true,
+      "filesVerified": 320,
+      "repair": true,
+      "uninstall": true,
+      "cleanupDiagnostics": 2
+    },
+    "finishedUtc": "2026-12-20T08:30:56.7262748Z"
+  },
+  "isolatedLaunch": {
+    "platform": "Microsoft Windows NT 10.0.26200.0",
+    "release": "1.0.0-rc.1",
+    "startedUtc": "2026-12-20T08:30:56.7482446Z",
+    "wizard": {
+      "Cancel": [
+        "Install Atlas",
+        "Setup cancelled"
+      ],
+      "Install": [
+        "Install Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ],
+      "Repair": [
+        "Manage Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ],
+      "Remove": [
+        "Manage Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ]
+    },
+    "installer": {
+      "defaultLocation": false,
+      "sha256": "5488861F35FD3D61699AF1F0DE4AB373E27DEC60E9FCF3F21226A85CAE61B7CD",
+      "productRegistered": true,
+      "startShortcut": true,
+      "filesVerified": 320,
+      "runs": [
+        {
+          "run": 1,
+          "windowReadyMs": 1463,
+          "workingSet": 164073472,
+          "cpuMs": 0.0,
+          "idleSampleMs": 2014,
+          "responding": true,
+          "title": "SYNCOLLAPSE Atlas",
+          "privateModules": [
+            "coreclr.dll",
+            "hostpolicy.dll",
+            "e_sqlite3.dll",
+            "libHarfBuzzSharp.dll",
+            "libSkiaSharp.dll"
+          ]
+        },
+        {
+          "run": 2,
+          "windowReadyMs": 1286,
+          "workingSet": 164806656,
+          "cpuMs": 0.0,
+          "idleSampleMs": 2017,
+          "responding": true,
+          "title": "SYNCOLLAPSE Atlas",
+          "privateModules": [
+            "coreclr.dll",
+            "hostpolicy.dll",
+            "e_sqlite3.dll",
+            "libHarfBuzzSharp.dll",
+            "libSkiaSharp.dll"
+          ]
+        }
+      ],
+      "repair": true,
+      "replacedMissingFile": true,
+      "uninstall": true,
+      "cleanupDiagnostics": 2,
+      "catalogPreserved": true
+    },
+    "portable": {
+      "sha256": "7C2E629087080E95307FA2DA1A6ABA2C32CE9F8AD3EBF9BA68387534506EEE0F",
+      "filesVerified": 320,
+      "runs": [
+        {
+          "run": 1,
+          "windowReadyMs": 1961,
+          "workingSet": 163373056,
+          "cpuMs": 0.0,
+          "idleSampleMs": 2007,
+          "responding": true,
+          "title": "SYNCOLLAPSE Atlas",
+          "privateModules": [
+            "coreclr.dll",
+            "hostpolicy.dll",
+            "e_sqlite3.dll",
+            "libHarfBuzzSharp.dll",
+            "libSkiaSharp.dll"
+          ]
+        },
+        {
+          "run": 2,
+          "windowReadyMs": 1520,
+          "workingSet": 167854080,
+          "cpuMs": 15.62,
+          "idleSampleMs": 2017,
+          "responding": true,
+          "title": "SYNCOLLAPSE Atlas",
+          "privateModules": [
+            "coreclr.dll",
+            "hostpolicy.dll",
+            "e_sqlite3.dll",
+            "libHarfBuzzSharp.dll",
+            "libSkiaSharp.dll"
+          ]
+        }
+      ]
+    },
+    "finishedUtc": "2026-12-20T08:31:42.7101451Z"
+  },
+  "finishedUtc": "2026-12-20T08:31:43.812374Z"
+}

@@ -1,0 +1,58 @@
+{
+  "utc": "2026-12-20T17:06:27.4882277Z",
+  "os": "Microsoft Windows NT 10.0.26200.0",
+  "cpuCount": 12,
+  "runtime": "10.0.16",
+  "processWorkingSetBefore": 177938432,
+  "initial": {
+    "phase": "initial",
+    "Count": 240005,
+    "Bytes": 25776603990,
+    "Reused": 0,
+    "wallMs": 27524.3,
+    "cpuMs": 72953.1,
+    "peakProcessWorkingSet": 217804800,
+    "processWorkingSet": 197267456,
+    "managedBytes": 45566384,
+    "dispatcherTicks": 945,
+    "p95GapMs": 36.4,
+    "longestGapMs": 91
+  },
+  "incremental": {
+    "phase": "incremental",
+    "Count": 240005,
+    "Bytes": 25776603994,
+    "Reused": 240004,
+    "wallMs": 1884.2,
+    "cpuMs": 2343.8,
+    "peakProcessWorkingSet": 217804800,
+    "processWorkingSet": 199979008,
+    "managedBytes": 48839296,
+    "dispatcherTicks": 66,
+    "p95GapMs": 34.5,
+    "longestGapMs": 37.8
+  },
+  "checks": {
+    "topic": "checks",
+    "found": 801,
+    "wallMs": 284.6,
+    "cpuMs": 250,
+    "peakProcessWorkingSet": 222253056,
+    "dispatcherTicks": 8,
+    "p95GapMs": 38.7,
+    "longestGapMs": 38.7
+  },
+  "duplicates": {
+    "topic": "duplicates",
+    "found": 1,
+    "wallMs": 48658.9,
+    "cpuMs": 91734.4,
+    "peakProcessWorkingSet": 232845312,
+    "dispatcherTicks": 1730,
+    "p95GapMs": 34.1,
+    "longestGapMs": 48.6
+  },
+  "searchMs": 172,
+  "searchMatches": 20000,
+  "databaseBytes": 132485120
+}

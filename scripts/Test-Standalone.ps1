@@ -4,6 +4,7 @@ $ErrorActionPreference='Stop'
 . "$PSScriptRoot\IsolatedProcess.ps1"
 $root=(Resolve-Path -LiteralPath $Application).Path
 $tools=& "$PSScriptRoot\Check-Tools.ps1" -Application $root
+$imports=& "$PSScriptRoot\Check-Imports.ps1" -Application $root
 function Invoke-AtlasIsolated([string]$File,[string[]]$Options) {
     $start=New-AtlasIsolatedProcess (Join-Path $root $File)
     $start.RedirectStandardOutput=$start.RedirectStandardError=$true
@@ -23,4 +24,4 @@ $license=Invoke-AtlasIsolated 'MediaKit\ffmpeg.exe' @('-hide_banner','-L')
 if ($license -notmatch 'GNU Lesser General Public') {throw 'Unexpected media engine license.'}
 $proof=Invoke-AtlasIsolated 'Atlas.Desktop.exe' @('--verify-installation') | ConvertFrom-Json
 if (!$proof.ok -or $proof.verified -ne 3 -or !$proof.git -or !$proof.engine -or !$proof.report) {throw 'Incomplete installation test.'}
-return [ordered]@{toolFiles=$tools; protocols=@('file','pipe'); systemPathOnly=$true; selfTest=$proof}
+return [ordered]@{toolFiles=$tools; nativeImports=$imports; protocols=@('file','pipe'); systemPathOnly=$true; selfTest=$proof}

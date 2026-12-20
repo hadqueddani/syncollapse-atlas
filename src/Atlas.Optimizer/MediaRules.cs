@@ -110,7 +110,7 @@ public static class MediaRules
             string fmt=AudioFormat(recipe);
             if(fmt=="copy" && (recipe.SampleRate>0 || recipe.Normalize || recipe.Channels!=ChannelMode.Original))
                 throw new MediaException("audio-copy");
-            if(fmt is not ("remove" or "copy") && !caps.Encoders.Contains(Formats.SoundEncoder(fmt)))
+            if(fmt is not ("remove" or "copy") && !caps.Encoders.Contains(EncodeCommand.AudioEncoder(m,fmt)))
                 throw new MediaException("unavailable");
             if(recipe.Format=="webm" && fmt is not ("opus" or "remove" or "copy") ||
                 recipe.Format=="avi" && fmt=="opus" || recipe.Format=="mov" && fmt=="opus")

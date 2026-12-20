@@ -8,6 +8,16 @@ namespace Atlas.Optimizer;
 
 public sealed record ToolPair(string FFmpeg, string FFprobe, bool Bundled)
 {
+    public static ToolPair? Preferred(string? configured=null,string? application=null)
+    {
+        try { return Resolve(configured,application); }
+        catch(Exception error) when(!string.IsNullOrWhiteSpace(configured) &&
+            (SafeFileSystem.Recoverable(error) || error is MediaException))
+        {
+            return Resolve(null,application);
+        }
+    }
+
     public static ToolPair? Resolve(string? configured=null, string? application=null)
     {
         bool builtIn = string.IsNullOrWhiteSpace(configured);

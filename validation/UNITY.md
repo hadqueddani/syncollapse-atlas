@@ -21,11 +21,11 @@ Use `-DeployedExtras` with `VerifyCompanion.ps1` to read the two inputs from the
 ```powershell
 . .\scripts\Environment.ps1
 $env:ATLAS_COMPANION_LAB = (Resolve-Path 'artifacts\UnityLab\LinkedCheck01').Path
-$env:ATLAS_TEST_FFMPEG = (Get-Command ffmpeg.exe).Source
+$env:ATLAS_TEST_FFMPEG = (Resolve-Path 'vendor\MediaKit\ffmpeg.exe').Path
 Invoke-AtlasDotnet test tests/Atlas.Tests -c Release --no-restore
 ```
 
-Use only a known FFmpeg installation. The test generates a WAV, a short FFV1 video and two derivative files. It checks the Ogg and WebM output containers. It never invokes an editor on a user's project. The FFmpeg test does not establish subjective quality, all codec combinations or speaker output.
+Use the pinned build from the repository. The test generates a WAV, a short FFV1 video and two derivative files. It checks the Ogg and WebM output containers. It never invokes an editor on a user's project. The FFmpeg test does not establish subjective quality, all codec combinations or speaker output.
 
 ## Recreating the scene
 

@@ -138,7 +138,17 @@ public sealed partial class OptimizerModel
             BatchInfo="";
             // Reconcile from the committed journal even if dispatcher progress was coalesced at shutdown.
             var current=await Task.Run(()=>work.Store.GetBatch(plan.Batch));
-            foreach(var job in current)if(map.TryGetValue(job.Id,out var row)){row.Update(job);row.Marked=false;}
+            bulk=true;
+            try
+            {
+                foreach(var job in current)
+                {
+                    if(!map.TryGetValue(job.Id,out var row))continue;
+                    row.Update(job);
+                    row.Marked=false;
+                }
+            }
+            finally {bulk=false;}
             if(limits.Mode==OutputMode.Replace)ModeAfterReplace();
             await StatisticsAsync();
             if(History)await HistoryAsync();

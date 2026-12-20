@@ -4,13 +4,13 @@ Atlas permite gestionar proyectos de Unity desde Windows y funciona sin cuenta. 
 
 ## Instalación y primer inicio
 
-Esta versión candidata 1.0.0 RC 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluye el entorno de ejecución de .NET.
+Esta versión candidata 1.1.0 RC 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluyen .NET, SQLite, SkiaSharp, FFmpeg, FFprobe, códecs por CPU y Git básico. Mantén las carpetas MediaKit y GitKit junto al ejecutable. Puedes procesar archivos locales sin instalar componentes adicionales.
 
 **El instalador y el programa carecen de firma de editor en esta versión.** Usa una copia de procedencia conocida. Compara el SHA-256 con una copia de confianza del archivo `SHA256SUMS.txt`. La coincidencia ayuda a comprobar la integridad, pero por sí sola no identifica al editor. Desde PowerShell en la carpeta de descarga puedes ejecutar
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-x64.msi'
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-x64-portable.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64.msi'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64-portable.zip'
 ```
 
 - **Instalador**. Cierra Atlas, abre el MSI y elige **Install**. Se instala para tu usuario en `%LOCALAPPDATA%\Programs\SYNCOLLAPSE\Atlas`. Ábrelo desde Inicio. Puedes reparar la instalación con el mismo MSI o desinstalarla desde Aplicaciones de Windows. El catálogo se guarda por separado.
@@ -49,7 +49,7 @@ El inspector permite copiar rutas y GUID, localizar archivos, ver coincidencias 
 
 - Las vistas previas admiten PNG, JPEG, BMP, GIF y WebP compatibles. Se muestra el primer fotograma y se aplican límites de tamaño y memoria. El texto tiene un máximo de 32.768 caracteres y la vista de .meta, 16.384.
 - Se puede reproducir audio WAV PCM o flotante y MP3 compatibles de menos de 256 MiB. Usa la barra espaciadora sobre el archivo.
-- **Exportar copia optimizada** crea un archivo nuevo fuera del proyecto. Ofrece PNG de hasta 1.024 píxeles en el lado mayor. Si indicas un FFmpeg externo de confianza, los formatos admitidos pueden convertirse a Ogg Vorbis o WebM VP9 con audio Opus opcional y hasta 720 píxeles de alto. Algunos contenedores necesitan acceso aleatorio y fallan con la entrada secuencial. Comprueba el tamaño, la calidad, la transparencia y los metadatos antes de importar la copia.
+- **Exportar copia optimizada** crea un archivo nuevo fuera del proyecto. Ofrece PNG de hasta 1.024 píxeles en el lado mayor. Con el FFmpeg incluido, los formatos admitidos pueden convertirse a Ogg Vorbis o WebM VP9 con audio Opus opcional y hasta 720 píxeles de alto. Algunos contenedores necesitan acceso aleatorio y fallan con la entrada secuencial. Comprueba el tamaño, la calidad, la transparencia y los metadatos antes de importar la copia.
 
 **Almacenamiento** suma las longitudes lógicas, incluidos los archivos .meta, .git y los generados. El espacio físico puede diferir. Haz clic en los bloques del mapa, las barras o los archivos para abrir las rutas correspondientes. El mapa de carpetas muestra hasta 24 entradas principales. Las carpetas grandes pueden contener otras de la misma lista. La distribución por categorías evita ese solapamiento. Tras otro análisis puedes comparar los cambios de tamaño y cantidad de archivos entre los últimos 180 registros. Los puntos históricos guardan resúmenes. La navegación de archivos usa el índice más reciente.
 
@@ -78,7 +78,7 @@ El complemento es exclusivo del Editor. Declara compatibilidad desde Unity 2022.
 
 ## Control de versiones
 
-Instala Git por separado. En Ajustes puedes indicar un git.exe de confianza. Revisa la raíz y el ejecutable antes de elegir **Inspeccionar repositorio**. Las configuraciones, los filtros y los hooks pueden ejecutar programas. Finaliza la sesión de Git al terminar. La autorización no se guarda para sesiones futuras.
+Atlas detecta Git en ubicaciones habituales y usa el Git incluido cuando falta. En Ajustes puedes indicar un git.exe de confianza. Para Git LFS, hooks con intérprete, firmas y gestores de credenciales usa una instalación completa con esas herramientas. Revisa la raíz y el ejecutable antes de elegir **Inspeccionar repositorio**. Las configuraciones, los filtros y los hooks pueden ejecutar programas. Finaliza la sesión de Git al terminar. La autorización no se guarda para sesiones futuras.
 
 Selecciona un cambio para ver diferencias de texto y el filtro LFS de la ruta. El primer símbolo indica el índice y el segundo, el directorio de trabajo. El historial ofrece páginas de 100 commits. **Preparar archivo** incluye el contenido actual o la eliminación. Revisa el .meta por separado. **Crear commit** incluye todo lo preparado, también desde otras herramientas. Comprueba la lista. Los repositorios superiores y los árboles vinculados se abren en modo de solo lectura para Git.
 
@@ -87,7 +87,7 @@ Puedes revisar .gitignore y .gitattributes, copiar la propuesta o crear el archi
 - **Fetch** obtiene información de origin.
 - **Pull** exige el Editor cerrado, un árbol limpio y avance rápido en la rama del mismo nombre. Atlas comprueba otra vez el estado local tras la descarga y protege los archivos ignorados ante colisiones. Si se detiene la integración, los objetos descargados y la referencia de seguimiento remoto pueden permanecer. Los cambios pueden incorporar código ejecutable. Haz un respaldo antes.
 - **Push** envía la rama actual y su historial a la misma rama de origin. Verifica el destino, los permisos y que todo el historial esté libre de secretos. No hay opción para forzar el envío.
-- Configura credenciales y autor fuera de Atlas. Cancelar no revierte una acción ya completada. Si se interrumpe Git, comprueba el repositorio y el remoto antes de reintentar.
+- Configura las credenciales fuera de Atlas. Si falta la identidad, Atlas solicitará el autor y su correo para ese commit. Quedarán visibles en el historial que compartas. Cancelar no revierte una acción ya completada. Si se interrumpe Git, comprueba el repositorio y el remoto antes de reintentar.
 
 ## Respaldos y restauración
 

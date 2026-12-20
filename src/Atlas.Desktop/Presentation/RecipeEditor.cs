@@ -15,6 +15,7 @@ public sealed class RecipeEditor(OptimizerModel owner,Recipe recipe):ObservableO
     public bool ShowQuality=>Image && (Value.Format=="jpg" || Value.Format=="avif" || Value.Format=="webp" && !Value.Lossless);
     public bool ShowCompression=>Value.Format is "png" or "flac";
     public bool HasSound=>Audio || Video && Value.Sound is not (VideoAudio.Remove or VideoAudio.Copy);
+    public bool CanSelectRate=>HasSound && MediaRules.AudioFormat(Value)!="opus";
     public bool HasBitrate=>HasSound && Value.Format is not ("flac" or "wav");
     public bool HasVideoRate=>Video && Value.Codec is not ("QTRLE" or "FFV1");
     public bool ShowQuantizer=>HasVideoRate && Value.Rate==RateControl.Quality;
@@ -63,7 +64,7 @@ public sealed class RecipeEditor(OptimizerModel owner,Recipe recipe):ObservableO
             OnPropertyChanged(nameof(Channels));
         }
         foreach(var key in new[]{nameof(SupportsLossless),nameof(ShowQuality),nameof(ShowCompression),
-            nameof(HasSound),nameof(HasBitrate),nameof(HasVideoRate),nameof(ShowQuantizer),
+            nameof(HasSound),nameof(CanSelectRate),nameof(HasBitrate),nameof(HasVideoRate),nameof(ShowQuantizer),
             nameof(ShowKbps),nameof(ShowTarget),nameof(SupportsGpu),nameof(ActualEncoder)})OnPropertyChanged(key);
     }
     public int FormatIndex
@@ -91,7 +92,7 @@ public sealed class RecipeEditor(OptimizerModel owner,Recipe recipe):ObservableO
                 next=next with {Device=DeviceChoice.Auto,Sound=VideoAudio.Auto};
                 if(next.Codec is "QTRLE" or "FFV1")next=next with {Rate=RateControl.Quality};
             }
-            if(value=="opus")next=next with {SampleRate=48000};
+            if(MediaRules.AudioFormat(next)=="opus")next=next with {SampleRate=48000};
             Set(next);
         }
     }
@@ -110,8 +111,8 @@ public sealed class RecipeEditor(OptimizerModel owner,Recipe recipe):ObservableO
     public int Rate { get=>(int)Value.Rate; set {if(value is >=0 and <3)Set(Value with {Rate=(RateControl)value});} }
     public int SampleRate
     {
-        get=>Array.IndexOf(Formats.Rates,Value.SampleRate);
-        set {if(value>=0 && value<Formats.Rates.Length)Set(Value with {SampleRate=Formats.Rates[value]});}
+        get=>Array.IndexOf(Formats.Rates,MediaRules.AudioFormat(Value)=="opus"?48000:Value.SampleRate);
+        set {if(CanSelectRate && value>=0 && value<Formats.Rates.Length)Set(Value with {SampleRate=Formats.Rates[value]});}
     }
     public int Channels { get=>(int)Value.Channels; set {if(value is >=0 and <3)Set(Value with {Channels=(ChannelMode)value});} }
     public int Sound
@@ -121,6 +122,7 @@ public sealed class RecipeEditor(OptimizerModel owner,Recipe recipe):ObservableO
         {
             if(value is <0 or >5 || value==Sound)return;
             var next=Value with {Sound=(VideoAudio)value};
+            if(MediaRules.AudioFormat(next)=="opus")next=next with {SampleRate=48000};
             if(next.Sound is VideoAudio.Copy or VideoAudio.Remove)
                 next=next with {Normalize=false,Channels=ChannelMode.Original,SampleRate=0};
             Set(next);

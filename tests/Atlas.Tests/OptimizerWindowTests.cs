@@ -122,6 +122,8 @@ public sealed partial class OptimizerWindowTests
             await Settle(media);
             Assert.Equal("webm",media.Editor.Format);
             Assert.Equal("VP8",Box("CodecBox").SelectedItem);
+            Assert.False(media.Editor.CanSelectRate);
+            Assert.Equal(48000,Formats.Rates[media.Editor.SampleRate]);
             Box("CodecBox").SelectedIndex=1;
             Assert.Equal("VP9",media.Editor.Value.Codec);
             ui.Answer="Atlas Studio 1440";

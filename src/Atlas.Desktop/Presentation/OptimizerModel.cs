@@ -60,6 +60,7 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable
     public bool ProfileOnly=>!Profiles;
     public bool RemovablePreset=>Profiles && Profile is { BuiltIn:false };
     public bool HasEngine=>Engine.Tools!=null;
+    public bool EngineNotice=>Engine.Issue!=null;
     public int ProblemCount {get;private set;}
     public List<string> Problems {get;private set;}=[];
     public string IssuesLabel=>L.MediaErrors+" · "+ProblemCount;
@@ -302,7 +303,7 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable
     async Task DiscoverAsync(CancellationToken ct)
     {
         string configured=Shell.Options.ConverterExecutable;
-        if(tool==configured && Engine.Issue==null)return;
+        if(tool==configured && Engine.Tools!=null)return;
         if(discovery!=null){await discovery;return;}
         try
         {
@@ -314,7 +315,7 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable
         {
             try
             {
-                Engine=await Task.Run(()=>work.Discovery.DetectAsync(ToolPair.Resolve(configured),ct),ct);
+                Engine=await Task.Run(()=>work.Discovery.SelectAsync(configured,ct),ct);
                 if(Engine.Tools==null)Engine=Capabilities.Native("engine");
                 tool=configured;
             }

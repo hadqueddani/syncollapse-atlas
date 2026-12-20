@@ -2,7 +2,7 @@
 
 The deliverable is a standalone, local Windows x64 workstation for Unity developers. Release work is tracked in [PROGRESS.md](PROGRESS.md). A phase is complete when its implementation, relevant automated tests and evidence exist. Failed checks and pending hardware or platform checks remain explicit.
 
-**20 December 2026** · The six phases are implemented for the local Windows x64 1.0.0 RC 1 delivery. [QA results and remaining release checks](validation/QA.md) cover the acceptance matrix. [Build and distribution evidence](validation/distribution.json) identifies the exact source revision behind the installer and portable edition. Public release is separate and requires publisher review.
+**20 December 2026** · The initial six phases shipped locally as 1.0.0 RC 1. The 1.1.0 RC 1 milestone adds the integrated AssetOptimizer and self-contained tool distributions. [QA results and remaining release checks](validation/QA.md) cover the acceptance matrix. [Build and distribution evidence](validation/distribution.json) identifies the exact source revision behind the installer and portable edition. Public release is separate and requires publisher review.
 
 ## 1 · Foundations
 
@@ -40,3 +40,10 @@ The deliverable is a standalone, local Windows x64 workstation for Unity develop
 ## Acceptance
 
 [Acceptance test matrix](docs/ACCEPTANCE.md) is the release checklist. Each milestone is tested on isolated fixtures before integration. An unavailable feature must be disabled or identified explicitly. No fabricated projects, charts or health signals are permitted.
+
+## 7 · AssetOptimizer and independent deployment
+
+- Integrate a second media workspace with one shared project catalog, separate SQLite queue, startup recovery and bilingual documentation.
+- Add image, audio, video, project analysis, typed presets, controlled parallelism, verification, A/B comparison, measurable results and report export.
+- Ship built-in software codecs, optional GPU detection and a Git CLI fallback. Carry notices, matching source inputs and build recipes with all Windows packages.
+- Validate installed and portable behavior under a reduced Windows environment. Keep testing on additional OS, driver, audio device and hardware combinations on the release checklist.

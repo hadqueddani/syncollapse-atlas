@@ -14,7 +14,9 @@ try {
     $env:ATLAS_OPTIMIZER_COUNT="$PerFamily"
     $env:ATLAS_MEASUREMENTS=$report
     Invoke-AtlasDotnet restore Atlas.slnx --locked-mode --verbosity quiet
-    Invoke-AtlasDotnet test tests/Atlas.Tests -c Release --no-restore --filter 'FullyQualifiedName~OptimizerScaleTests' --verbosity quiet
+    $trx=([IO.Path]::GetFileNameWithoutExtension($report)+'.trx')
+    Write-Host "Evidence folder $lab $trx"
+    Invoke-AtlasDotnet test tests/Atlas.Tests -c Release --no-restore --filter 'FullyQualifiedName~OptimizerScaleTests' --verbosity minimal --logger "trx;LogFileName=$trx" --results-directory $lab
     $r=Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
     if ($r.result.processed -ne $PerFamily*3 -or $r.result.failed -or $r.result.pending) {throw 'Incomplete benchmark.'}
     Write-Host ("Verified {0} files. Scan {1} ms. Warm scan {2} ms. Queue {3} ms." -f $r.result.processed,$r.coldMs,$r.warmMs,$r.queueMs)

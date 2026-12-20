@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-20T17:01:45.6857722Z",
+  "engine": "FFmpeg 8.1.4",
+  "encoder": "h264_nvenc",
+  "samples": 11,
+  "note": "One FFmpeg child at real time, synthetic 1280x720 30 fps H.264 for 3.2 seconds. 240 ms sampling interval.",
+  "gpuSamples": 8,
+  "peakSampledGpuPercent": 19.428222763996494,
+  "peakSampledCpuPercent": 15.36309004098135,
+  "peakSampledWorkingSetBytes": 415109120,
+  "decoded": true,
+  "activeAtEnd": 0
+}

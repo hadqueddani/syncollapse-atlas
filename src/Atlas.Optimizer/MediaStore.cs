@@ -224,12 +224,38 @@ public sealed class MediaStore
         }
     }
 
+    // Keep WAL and the write connection open for the lifetime of one batch. Each state transition
+    // still gets a committed transaction with synchronous=FULL. No transaction spans an encode.
+    SqliteConnection? batchWriter;
+    internal IDisposable BeginBatch()
+    {
+        lock(gate)
+        {
+            if(batchWriter!=null)throw new MediaException("in-use");
+            batchWriter=Open();
+            return new BatchLease(this,batchWriter);
+        }
+    }
+    sealed class BatchLease(MediaStore owner,SqliteConnection db):IDisposable
+    {
+        public void Dispose()
+        {
+            lock(owner.gate)
+            {
+                if(!ReferenceEquals(owner.batchWriter,db))return;
+                owner.batchWriter=null;
+                db.Dispose();
+            }
+        }
+    }
+
     public void Save(MediaJob job)=>SaveJobs([job]);
     public void SaveJobs(IEnumerable<MediaJob> jobs)
     {
         lock(gate)
         {
-            using var db=Open();
+            using var temporary=batchWriter==null?Open():null;
+            var db=batchWriter??temporary!;
             using var tx=db.BeginTransaction();
             using var cmd=Command(db,"INSERT OR REPLACE INTO jobs VALUES($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7)","",0,0L,0L,0L,0L,"","");
             cmd.Transaction=tx;

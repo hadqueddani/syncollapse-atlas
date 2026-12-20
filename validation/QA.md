@@ -1,82 +1,64 @@
 # SYNCOLLAPSE Atlas · Quality report
 
-**Windows x64, 1.0.0 RC 1 · 20 December 2026**
+**1.1.0 RC 1 · Windows x64 · 20 December 2026**
 
-Validated locally on Windows 11 Pro build 26200 with 12 logical processors available, SDK 10.0.405 and runtime 10.0.16. All file mutations involved isolated fixtures, the Atlas checkout, sample copies or fresh test installations. No production Unity repository or external Git remote was used for write tests.
+Evidence uses Windows 11 Pro build 26200, .NET SDK 10.0.405, runtime 10.0.16 and 12 logical processors. All work involving file changes used the Atlas checkout, generated fixtures, demo copies or isolated test installations. No production Unity project's assets were converted. The [1.0 report](QA-1.0.md) and [previous package record](distribution-1.0.json) remain available.
 
-The [Windows distribution report](distribution.json) identifies the release sources as `27f228c12f1386642c11697ba9d0728605108eaf`. The clean export built without warnings or errors. All **99 tests passed** with a real Unity snapshot and the external FFmpeg converter. Running the same test binaries without optional inputs passed 96 tests and skipped the two editor-data tests and the FFmpeg test. The published graph contained 24 reviewed runtime packages. The configured NuGet source reported no known vulnerable direct or transitive dependency during this build.
+## Test scope
 
-## Delivered packages
+See the [acceptance matrix](../docs/ACCEPTANCE.md) and [engineering notes](../docs/OPTIMIZER-ENGINEERING.md). The [release script](../scripts/Release.ps1) uses a clean Git export, locked NuGet restore, a Release build and the integration suite. With the [Unity fixture](UNITY.md) supplied, every test must run and pass. The latest completed package evidence is in [distribution.json](distribution.json). Use the label and source commit in that file to identify a verified build.
 
-| Windows x64 | Bytes | SHA-256 |
-| --- | ---: | --- |
-| Per-user MSI | 49,250,304 | `5488861f35fd3d61699af1f0de4ab373e27dec60e9fcf3f21226a85cae61b7cd` |
-| Portable ZIP | 51,369,621 | `7c2e629087080e95307fa2da1a6aba2c32ce9f8ad3ebf9ba68387534506eee0f` |
+| Area | Checks and limitations |
+| --- | --- |
+| A01–A06 | Windows installation, discovery and catalog, native and virtualized scans, interactive storage, asset inspection, diagnostics and recovery. The actual editor stays closed during ordinary project operations. |
+| A07–A09 | Trusted Git checkouts and a local bare remote, staged changes, commits, fetch, pull, push, divergence and LFS checks. Full and incremental backup, restore, tampering, interrupted operations, dependencies from Unity YAML and an editor snapshot. Hosted authentication and dynamic references need independent testing. |
+| A10–A12 | Native window probes, large project and backup runs below. Rendered dialogs, themes, both languages, commands, compact navigation, local manuals, privacy checks and package inventory. |
+| M01 | `Test-Standalone.ps1` checks pinned tools, native DLL imports, permitted protocols and the LGPL banner. A restricted child environment has Windows directories on PATH, an unavailable .NET installation root and no inherited engine settings. The published app generates and verifies three conversions and exercises the bundled Git, SQLite and reporting. |
+| M02–M03 | Controlled images, profile and alpha retention, precision and texture constraints, animated GIF timing and loop count, video alpha, multitrack selection, software conversion, optional GPU, hardware fallback and complete decoding. Lossless transfers also compare decoded integer and float PCM where applicable. A/B playback used a PCM test sink. Physical speakers and every driver combination remain untested. |
+| M04 | Mixed batches exercise both scans, the real queue, post-operation file hashes, CSV row counts and JSON totals. A separate 250-image batch checks Avalonia row virtualization, updates and dispatcher responsiveness. |
+| M05 | Unreadable, damaged and locked files, changed sidecars, late name collisions, insufficient-space simulation, paths, cancellation, child processes, foreign temporary files, recovery copies, interrupted publication, damaged SQLite records and future schemas. |
+| M06 | [Rendered workspace](assetoptimizer.png), English and Spanish, light and dark modes, responsive layout, selections, presets, A/B views, parameters and history. The render comes from the application consuming actual local encoder results on this test host. |
 
-The [release procedure](../packaging/README.md) explains the two MSI environments. Both exercised Cancel, Install, Repair and Remove through the native wizard. Installation registered the user shortcut and all 320 files matched their hashes before and after repair. The isolated run also withheld a guide and confirmed its recovery. Removal preserved the separate test catalog. Each pass recorded two Windows Installer debug messages with code 2911 during repair and removal. Both operations returned success, the system rollback folder was absent and no restart was requested. No test installation or Start menu shortcut remained.
+## Media measurements
 
-The two installed launches and two ZIP launches used the delivered native libraries. Time to a responding window ranged from 1.286 to 1.961 seconds. Working set at sampling ranged from 155.8 to 160.1 MiB. The four idle intervals lasted 2.007 to 2.017 seconds and registered between 0 and 15.62 ms of process CPU time. The short idle samples cannot predict long-term use or scan performance.
+The test imports equal numbers of 384 × 216 RGBA PNG files, 1.7-second stereo WAV files and 0.75-second 320 × 256 FFV1/PCM videos with Unicode paths. Audio and video use repeated short clips under different names. Images vary by seed. Two workers request two threads per encoder. Outputs are PNG, FLAC and software H.264/AAC in MP4. Timings below use the engine without a GUI. The queue interval includes scheduling, journal writes, conversion, validation and publication. A separate pass then rehashes every original and output and checks both report formats.
 
-A check across the published files, MSI and ZIP found zero matches for known private build roots. The eight Atlas assemblies contained no CodeView links or embedded symbols. The app host and all eight assemblies carried the source revision above. All 321 ZIP entries matched the separate ready-to-run copy byte for byte, including `portable.flag`. The working data folder is created on first launch. The 48 Signal Harbor files and 11 companion files matched the inputs copied into the [external UPM lab](UNITY.md). Keep the private QA workspace, diagnostic logs and screenshots outside customer downloads.
+| Evidence | Verified | First scan | Cached scan | Queue |
+| --- | ---: | ---: | ---: | ---: |
+| [Initial run](optimizer-600.json) | 600 | 8.180 s | 0.672 s | 63.705 s |
+| [Before journal change](optimizer-baseline.json) | 1,500 | 20.671 s | 1.566 s | 183.948 s |
+| [Shared batch connection](optimizer.json) | 1,500 | 20.486 s | 1.551 s | 138.676 s |
+| [1,000 of each type](optimizer-3000.json) | 3,000 | 41.241 s | 3.089 s | 289.431 s |
 
-## Acceptance evidence
+The 3,000-file run verified 842,259,233 original bytes and 143,966,394 output bytes. Zero failed, canceled or pending jobs. The peak sampled process working set including tracked children was 151,261,184 bytes across 975 samples. Mean sampled CPU was 13.69% on this machine. The guest-environment check started partway through that run, so treat the execution time as a workload measurement.
 
-| ID | Checks performed | Evidence and limitations |
-| --- | --- | --- |
-| A01 | Per-user installer, shortcut, cancel, repair, uninstall, portable startup, SQLite reopen and separate catalogs | A wizard pass uses the default target. Native startup tests isolate the data folder with a marker. Loaded DLL checks verify that .NET, Skia, HarfBuzz and SQLite come from the delivered directory. An SDK is present on this machine. |
-| A02 | Discovery, registration, opt-out trees, incomplete roots, built-in and package evidence, active editor lock, exact executable selection, duplicates, archive and rename | ProjectTests, CatalogTests, JournalTests and Windows integration. Confirmed installed Unity metadata `6000.3.8f1_1c7db571dde0` and launch arguments. No external project was opened by Atlas. |
-| A03 | Unicode tree, junction loop, denied directory, locked files, changed lengths, stale results, cancellation and transactional index publication | InfrastructureTests, ScanTests, IndexTests and FailureLabTests. Rebuild after changes that preserve both timestamp and length. |
-| A04 | Three scans, summary changes, map area, folders, categories and opening real index results from charts | StorageWindowTests and TreemapTests. The historical series stores summaries. File lists reflect the last published index. |
-| A05 | Folder expansion, list, grid, search, inspection, metadata, decoded images and WAV, bounded text, explicit export and source preservation | AssetWindowTests, PreviewTests and MediaTests. Tested a real optional FFmpeg on synthetic WAV and MKV inputs. A physical speaker and arbitrary codec combinations remain unverified. |
-| A06 | Matching SHA-256, duplicate and missing sidecars, conflicting or unresolved references, malformed dependencies, generated-file review and quarantine | DiagnosticTests, RecoveryTests, DiagnosticWindowTests and DialogTests. Cancel and default focus kept files untouched. Approved relocation, conflict refusal, recovery and purge were tested separately. |
-| A07 | Status, text differences, commits, stale index refusal, literal paths, per-file staging, ignored-file conflicts, origin change, fetch, pull, push and divergence | Git 2.46.2.windows.1 and Git LFS 3.5.1. Used local temporary checkouts and a bare remote. No external credentials, hosted LFS service or network availability presumed. |
-| A08 | Full and incremental packs, inventory, individual and project restore, unrelated destination, tampering, absent base, abrupt exit and external recovery | BackupTests, BackupWindowTests, ArchiveFormatTests, FailureLabTests and [backup lab](backup-scale.json). Child process exited during verification. A new session recovered its sealed pack. |
-| A09 | Bidirectional traversal, edge filters, pagination, parser limits, incomplete and stale snapshots, duplicate GUIDs and editor evidence | SerializationTests, GraphTests, GraphWindowTests and [real editor checks](UNITY.md). Runtime loads, Resources, Addressables and custom references can escape both methods. |
-| A10 | Large index, duplicate search, concurrent reads, deferred settings, dispatcher ticks and actual Win32 message handling | [Large tree](scale.json) and [native window](native-window.json). Different processes and fixtures. Timings include local machine load and disk cache effects. |
-| A11 | English and Spanish, both themes, navigation shortcuts, actual dialogs, 2,000 review rows, mouse and keyboard resizing, saved preferences and small windows | WindowTests, LayoutTests, DialogTests and LocalizationTests. Rendered the nine modules at 1280 × 740, 950 × 650 and 830 × 455. The compact confirmation kept both actions visible at an owner height of 440. |
-| A12 | Original icon and scene, About, generated local help, privacy, notices, pinned dependencies and self-contained packages | [Third-party notices](../THIRD-PARTY-NOTICES.md), [release tools](../scripts/Release.ps1) and [first-run capture](first-use.png). The product is unsigned. |
+The second successful 1,500-file run processed 421,111,088 original bytes and wrote 71,985,066 bytes. The difference of 349,126,022 bytes describes these particular contents. Both copies still occupy space. The 471 samples include the test process and tracked children, with 144,621,568 peak working-set bytes, 13.74% mean CPU and 21.90% peak CPU. Short processes and peaks may fall between observations. No GPU figure was available in this software run.
 
-## Reproduce the measurements
+An earlier 1,500-file trial returned a failure with quiet test output. The log did not identify a job or cause. Subsequent runs record the operation stage, error code and TRX. Both 1,500-file repeats above passed. Reusing the journal connection removes repeated open and close operations while retaining individual commits. These observations do not establish the cause of the first failure.
 
-Use a disposable Windows developer workspace with a writable local NTFS temporary folder and several GiB of free space. Run the commands separately after the locked restore. The tests overwrite only their designated measurement reports. Load and cache state can change results.
+The [GPU test](optimizer-gpu.json) produced and decoded a synthetic 1280 × 720, 30 fps, 3.2-second H.264 video through NVENC. Eight of eleven readings reported GPU activity, peaking at 19.43%. Active child count returned to zero. Separate tests remove hardware support and exercise a retry on CPU. GPU support varies by device and driver.
+
+## Project measurements
+
+| Evidence | Result |
+| --- | --- |
+| [Native window](native-110.json) | 120,048 files scanned from a 1420 × 900 Win32 window in 12.825 s and 0.965 s. The second pass reused 120,047 entries. All 295 message probes responded, with a maximum of 79.86 ms. The measurements cover message processing and do not measure frame rate. |
+| [Large project](scale-110.json) | 240,005 files, including a sparse 24 GiB file. Initial scan 27.524 s, incremental scan 1.884 s with 240,004 entries reused. Duplicate search 48.659 s. The dispatcher continued to run. Logical size includes unwritten sparse regions. |
+| [Backup](backup-110.json) | 1,107,296,470 written bytes. Full pack 11.122 s, incremental pack 2.473 s and 228,055 bytes, verification 0.843 s, complete restore 9.132 s. Independent SHA-256 comparison covered all 2,053 restored files. |
+
+## Reproduction
+
+Use the [build instructions](../README.md) on a disposable local Windows test account. Keep ample free space. The measurement scripts write fresh evidence under `artifacts/Measurements`. Local disk, caches and other work affect these numbers.
 
 ```powershell
-.\scripts\Benchmark.ps1
+.\scripts\Measure-Optimizer.ps1 -PerFamily 500
 .\scripts\Benchmark-Native.ps1
 .\scripts\Benchmark-Backup.ps1
+.\scripts\Benchmark.ps1
 ```
 
-### Large file index
+For the complete package procedure see [Windows packaging](../packaging/README.md). `Check-Imports.ps1` reads regular and delayed native import tables and rejects unreviewed dependencies. A separate check with `avfilter-11.dll` intentionally omitted from a disposable test copy identified all three dependents. Static imports cannot cover dynamically loaded drivers. The isolated launch tests complement this check. The host itself has development tools installed.
 
-The [240,005-file run](scale.json) used 80,000 text assets, sidecars, generated cache entries, four project markers and a **24 GiB sparse file**. This measures indexing of logical lengths, not reading or transferring 24 GiB. Peak process working set is a cumulative high-water mark for the test process. CPU time can exceed elapsed time with concurrent processing.
+## Limits before wider distribution
 
-| Phase | Wall time | Peak working set | Observation |
-| --- | ---: | ---: | --- |
-| First index | 21.088 s | 207.8 MiB | 240,005 entries |
-| Incremental | 1.624 s | 207.8 MiB | 240,004 reused after one edit |
-| Checks | 0.242 s | 211.7 MiB | 801 findings on intentionally incomplete data |
-| Duplicate search | 38.294 s | 222.4 MiB | One expected duplicate pair |
-
-The paged search matched 20,000 rows in 145.2 ms. The UI test used a headless Avalonia dispatcher. Its 95th percentile tick gaps were 33.4 ms initially and 34.3 ms on rescan. These values measure dispatcher intervals, not input latency or frame rate.
-
-### Native window
-
-The Win32 test launches an isolated process with the production Win32, Skia and HarfBuzz backend on a separate Windows desktop. It copies Signal Harbor, generates 120,000 additional files and executes both scans through the desktop commands with Storage visible. A worker samples the application window with [WM_NULL](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-null) and [SendMessageTimeout](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendmessagetimeoutw). It then selects an asset and checks the intended duplicate pair. Test dialogs supply folder choices.
-
-| Run | Rebuild | One-file rescan | Window probes | Maximum response |
-| --- | ---: | ---: | ---: | ---: |
-| 08:06 UTC | 10.835 s | 0.988 s | 250 | 13.01 ms |
-| [08:18 UTC](native-window.json) | 9.881 s | 0.866 s | 228 | 6.19 ms |
-
-Both runs indexed 120,048 files, reused 120,047 and saw zero timeouts. The later run measured a peak working set of 235,393,024 bytes through the second scan. A message response only shows that the window thread could process a message. It cannot certify physical display refresh, GPU behavior or every real workload.
-
-### Recovery workload
-
-The [backup run](backup-scale.json) wrote **1,107,296,470 real bytes** including an ordinary 1 GiB file and 2,048 additional 16 KiB binaries. One small binary changed while retaining length and modification time. The full pack took 5.118 s, the incremental pack took 2.353 s and occupied 228,055 bytes, and verification took 0.855 s. Complete restore took 10.608 s. The test independently compared SHA-256 for all 2,053 files. This pack format does not preserve NTFS alternate streams, ACLs, sparse allocation or hard-link identity.
-
-## Remaining release checks
-
-- The Windows 11 results do not establish Windows 10 22H2 compatibility. Additional OS images, DPI configurations, assistive technology, GPUs and audio devices remain to be tested. Linux and macOS have no release build.
-- The Unity package declares a 2022.3 minimum. Real integration validation used 6000.3.8f1. Public hosted Git negotiation, credential prompts, server policies and remote LFS transfer are outside the local Git lab.
-- The early forced MSI path on drive D triggered Windows Installer error 1926 for rollback files in that volume's system folder. Do not override the installer target. The default profile location and a portable ZIP on D were tested separately. The final checker records any Windows cleanup diagnostic 2911 only after confirming that its system rollback folder is absent. No Windows system ACL, login, power setting or reboot was changed.
-- Before public sale, obtain publisher approval and code signing, verify deployment on the remaining target systems and review distribution terms. No commercial license, public upload, billing system or activation service was created.
+The target is Windows 10 22H2 and Windows 11 x64. Clean Windows 10, Windows N, other GPU and audio hardware, other security software and updates across older installed versions require independent tests. The candidate is unsigned. Complete signing and commercial review of applicable codec rights and third-party conditions for each intended territory. See [third-party notices](../THIRD-PARTY-NOTICES.md).
