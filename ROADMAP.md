@@ -2,6 +2,8 @@
 
 The deliverable is a standalone, local Windows x64 workstation for Unity developers. Release work is tracked in [PROGRESS.md](PROGRESS.md). A phase is complete when its implementation, relevant automated tests and evidence exist. Failed checks and pending hardware or platform checks remain explicit.
 
+**20 December 2026** · The six phases are implemented for the local Windows x64 1.0.0 RC 1 delivery. [QA results and remaining release checks](validation/QA.md) cover the acceptance matrix. [Build and distribution evidence](validation/distribution.json) identifies the exact source revision behind the installer and portable edition. Public release is separate and requires publisher review.
+
 ## 1 · Foundations
 
 - Create an isolated repository and pin a supported SDK, dependency versions and a repeatable build.

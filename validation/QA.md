@@ -4,7 +4,20 @@
 
 Validated locally on Windows 11 Pro build 26200 with 12 logical processors available, SDK 10.0.405 and runtime 10.0.16. All file mutations involved isolated fixtures, the Atlas checkout, sample copies or fresh test installations. No production Unity repository or external Git remote was used for write tests.
 
-The final packaging evidence is generated separately as `validation/distribution.json`. It records the exact exported source revision, test counters, dependency audit, artifact SHA-256 values, installer pages, file counts, private native modules and startup measurements. The [release procedure](../packaging/README.md) explains the two MSI environments. The test ZIP, MSI, installation path, logs and images of the wizard are private build artifacts. Only the verified delivery directory is intended for use.
+The [Windows distribution report](distribution.json) identifies the release sources as `27f228c12f1386642c11697ba9d0728605108eaf`. The clean export built without warnings or errors. All **99 tests passed** with a real Unity snapshot and the external FFmpeg converter. Running the same test binaries without optional inputs passed 96 tests and skipped the two editor-data tests and the FFmpeg test. The published graph contained 24 reviewed runtime packages. The configured NuGet source reported no known vulnerable direct or transitive dependency during this build.
+
+## Delivered packages
+
+| Windows x64 | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Per-user MSI | 49,250,304 | `5488861f35fd3d61699af1f0de4ab373e27dec60e9fcf3f21226a85cae61b7cd` |
+| Portable ZIP | 51,369,621 | `7c2e629087080e95307fa2da1a6aba2c32ce9f8ad3ebf9ba68387534506eee0f` |
+
+The [release procedure](../packaging/README.md) explains the two MSI environments. Both exercised Cancel, Install, Repair and Remove through the native wizard. Installation registered the user shortcut and all 320 files matched their hashes before and after repair. The isolated run also withheld a guide and confirmed its recovery. Removal preserved the separate test catalog. Each pass recorded two Windows Installer debug messages with code 2911 during repair and removal. Both operations returned success, the system rollback folder was absent and no restart was requested. No test installation or Start menu shortcut remained.
+
+The two installed launches and two ZIP launches used the delivered native libraries. Time to a responding window ranged from 1.286 to 1.961 seconds. Working set at sampling ranged from 155.8 to 160.1 MiB. The four idle intervals lasted 2.007 to 2.017 seconds and registered between 0 and 15.62 ms of process CPU time. The short idle samples cannot predict long-term use or scan performance.
+
+A check across the published files, MSI and ZIP found zero matches for known private build roots. The eight Atlas assemblies contained no CodeView links or embedded symbols. The app host and all eight assemblies carried the source revision above. All 321 ZIP entries matched the separate ready-to-run copy byte for byte, including `portable.flag`. The working data folder is created on first launch. The 48 Signal Harbor files and 11 companion files matched the inputs copied into the [external UPM lab](UNITY.md). Keep the private QA workspace, diagnostic logs and screenshots outside customer downloads.
 
 ## Acceptance evidence
 
