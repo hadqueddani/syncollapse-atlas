@@ -4,6 +4,31 @@
 
 Evidence uses Windows 11 Pro build 26200, .NET SDK 10.0.405, runtime 10.0.16 and 12 logical processors. All work involving file changes used the Atlas checkout, generated fixtures, demo copies or isolated test installations. No production Unity project's assets were converted. The [1.0 report](QA-1.0.md) and [previous package record](distribution-1.0.json) remain available.
 
+## Distribution verification
+
+The [Windows release evidence](distribution.json) identifies source `25c7f15266ae5cf7ac756592e43bdf62b57e5c09b67da88954bed8b3e6210aff`. The clean Release build produced zero warnings and errors. **134 tests passed, zero failed and zero skipped** with the included media tools and a real Unity snapshot. NuGet reported no known vulnerable packages in its direct and transitive query at build time. The release checked 24 NuGet runtime packages, 16 MediaKit and GitKit files and the native import tables. The private-path check found zero matches across 375 published files and both containers. All nine first-party assemblies passed the debug metadata check.
+
+| Windows x64 | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Per-user MSI | 129,314,816 | `4ed669aa94e1b6399c2d92b63a4d5712b7f6bfd77b97a1ebf4df7903dad5f26d` |
+| Portable ZIP | 131,936,457 | `2f586f7c7d1cfe9b077c5ddaf967ac8c43cccf7051c645043f5a86581f2d4ac3` |
+
+Two Windows Installer wizard passes exercised cancellation, installation, Start menu registration, repair, hash verification and removal. The first used the default location and left the real catalog alone. The second used a fresh isolated target on the profile drive. The test catalog survived removal. Both passes verified every installed file again after repair. Repair and removal each logged the Windows Installer rollback folder diagnostic 2911, with the folder already absent, return code zero and no restart. The default target and test shortcut were absent after testing.
+
+The installed build launched twice in the isolated location. Window readiness took 1,651 and 1,728 ms. The portable build from an independent extraction took 1,924 and 1,733 ms. All four instances responded, created or reopened SQLite, loaded their own .NET runtime, Skia, HarfBuzz and SQLite and closed normally. Both copies passed the restricted-environment conversion check. Separately, SHA-256 for each of the 376 ZIP entries, including `portable.flag`, matched the delivered ready-to-run folder. This folder had no Data directory at delivery.
+
+## Clean operating system
+
+The [guest result](clean-windows.json) used the same delivery hashes in a fresh Windows 11 Sandbox build 26100 configured with 3,072 MiB. Networking, virtual GPU, clipboard, audio/video input and printer redirection were disabled. The only shared inputs were the MSI, portable ZIP and test script. The only writable share was a fresh evidence folder. The test found no FFmpeg, FFprobe, Git, Unity or dotnet command and no global dotnet executable in Program Files.
+
+Both packages opened real windows, responded to a Win32 message, created SQLite databases, loaded the five required private modules and closed normally. Each ran FFmpeg 8.1.4 with software encoders, verified WebP, FLAC and OpenH264 results and generated a report. The included Git created a repository, made a commit, pushed to a local bare repository inside the guest and read back the same revision. Installation and removal completed. The guest was discarded afterwards.
+
+The [test harness](../scripts/Test-CleanWindows.ps1) uses the system account on a noninteractive desktop, complementing the ordinary-user wizard tests above. In early attempts the Windows system temporary directory was correctly excluded from media scanning. The harness now gives just its own guest processes a private, access-controlled temporary directory. It inspects windows by thread because that desktop did not expose a main window through PowerShell's process property. The application files stayed unchanged.
+
+## Unity reimport
+
+Two new copies of the sample and companion from the distributed ZIP passed a [round trip with Unity 6000.3.8f1](unity-media.json). The [procedure](UNITY.md#assetoptimizer-and-reimport) compiles a test against the shipped libraries. It compares the editor's direct dependency data and 62 project files before and after conversion. The only changed file was the test texture. The independent backup restored to identical original bytes.
+
 ## Test scope
 
 See the [acceptance matrix](../docs/ACCEPTANCE.md) and [engineering notes](../docs/OPTIMIZER-ENGINEERING.md). The [release script](../scripts/Release.ps1) uses a clean Git export, locked NuGet restore, a Release build and the integration suite. With the [Unity fixture](UNITY.md) supplied, every test must run and pass. The latest completed package evidence is in [distribution.json](distribution.json). Use the label and source commit in that file to identify a verified build.

@@ -28,7 +28,7 @@ function Invoke-AtlasCheck([string]$Exe,[string]$Options,[string]$At='C:\AtlasLa
         return $text.Result.Trim()
     } finally {$proc.Dispose()}
 }
-function Test-AtlasCleanPackage([string]$Folder,[string]$Home,[string]$Name) {
+function Test-AtlasCleanPackage([string]$Folder,[string]$CatalogPath,[string]$Name) {
     Write-AtlasPhase "$Name-convert"
     $exe=Join-Path $Folder 'Atlas.Desktop.exe'
     $proof=Invoke-AtlasCheck $exe '--verify-installation' $Folder | ConvertFrom-Json
@@ -44,24 +44,26 @@ function Test-AtlasCleanPackage([string]$Folder,[string]$Home,[string]$Name) {
     $proc=[Diagnostics.Process]::Start($start)
     try {
         $timer=[Diagnostics.Stopwatch]::StartNew()
-        $db=Join-Path $Home 'atlas.sqlite3'
+        $db=Join-Path $CatalogPath 'atlas.sqlite3'
         do {
             Start-Sleep -Milliseconds 300
             $proc.Refresh()
             if($proc.HasExited){throw "Unexpected application exit $($proc.ExitCode)."}
-        } until(($proc.MainWindowHandle -ne 0 -and (Test-Path -LiteralPath $db)) -or $timer.Elapsed.TotalSeconds -gt 50)
-        if(!$proc.Responding -or $proc.MainWindowTitle -ne 'SYNCOLLAPSE Atlas' -or !(Test-Path -LiteralPath $db)) {
-            throw "Missing or unresponsive window or database. $($proc.MainWindowTitle)"
+            $handle=[AtlasGuestWindow]::Locate($proc)
+        } until(($handle -ne [IntPtr]::Zero -and (Test-Path -LiteralPath $db)) -or $timer.Elapsed.TotalSeconds -gt 50)
+        $evidence[$Name].responding=[AtlasGuestWindow]::Responsive($handle)
+        if(!$evidence[$Name].responding -or !(Test-Path -LiteralPath $db)) {
+            throw "Missing or unresponsive window $handle or database $(Test-Path -LiteralPath $db)."
         }
         $libs=@('coreclr.dll','hostpolicy.dll','libSkiaSharp.dll','libHarfBuzzSharp.dll','e_sqlite3.dll')
         foreach($lib in $libs){
             $inside=@($proc.Modules | Where-Object {$_.FileName -eq (Join-Path $Folder $lib)})
             if($inside.Count -ne 1){throw "Did not load local $lib."}
         }
-        $evidence[$Name].window=$proc.MainWindowTitle
+        $evidence[$Name].window='SYNCOLLAPSE Atlas'
         $evidence[$Name].privateModules=$libs
         $evidence[$Name].database=$true
-        if(!$proc.CloseMainWindow() -or !$proc.WaitForExit(20000) -or $proc.ExitCode -ne 0){throw 'Unexpected desktop shutdown.'}
+        if(![AtlasGuestWindow]::Close($proc,$handle) -or !$proc.WaitForExit(20000) -or $proc.ExitCode -ne 0){throw 'Unexpected desktop shutdown.'}
         $evidence[$Name].closed=$true
     } finally { $proc.Dispose() }
 }
@@ -71,9 +73,56 @@ try {
     $evidence.globalDotnet=Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'dotnet\dotnet.exe')
     if($evidence.externalTools.Count -ne 0 -or $evidence.globalDotnet){throw 'Preinstalled developer tools on guest.'}
     $null=[IO.Directory]::CreateDirectory('C:\AtlasLab')
-    $env:Temp=$env:TMP=[IO.Directory]::CreateDirectory('C:\AtlasLab\Temporary').FullName
+    # GetTempPath2 ignores TEMP/TMP for SYSTEM. Give this process tree its own
+    # private temporary directory outside the intentionally protected Windows folder.
+    $security=[Security.AccessControl.DirectorySecurity]::new()
+    $security.SetSecurityDescriptorSddlForm('D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)')
+    $env:SystemTemp=$env:Temp=$env:TMP=[IO.Directory]::CreateDirectory('C:\AtlasLab\Temporary',$security).FullName
+    $evidence.privateSystemTemp=$true
     $env:Path="$env:SystemRoot\system32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
     Set-Location 'C:\AtlasLab'
+    # In the guest's noninteractive service desktop, Process.MainWindowHandle
+    # can miss hidden windows. Inspect only the threads of the process just started.
+    Add-Type -TypeDefinition @"
+using System;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class AtlasGuestWindow {
+    delegate bool WindowHandler(IntPtr hwnd,IntPtr state);
+    [DllImport("user32.dll")] static extern bool EnumThreadWindows(int id,WindowHandler callback,IntPtr state);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd,StringBuilder text,int size);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd,out int pid);
+    [DllImport("user32.dll")] static extern IntPtr SendMessageTimeoutW(IntPtr hwnd,uint message,IntPtr wp,IntPtr lp,uint flags,uint timeout,out IntPtr result);
+    [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr hwnd,uint message,IntPtr wp,IntPtr lp);
+    public static IntPtr Locate(Process app) {
+        IntPtr found=IntPtr.Zero;
+        foreach(ProcessThread t in app.Threads) {
+            EnumThreadWindows(t.Id, delegate(IntPtr win,IntPtr state) {
+                int pid;
+                GetWindowThreadProcessId(win,out pid);
+                if(pid!=app.Id) return true;
+                StringBuilder title=new StringBuilder(128);
+                GetWindowText(win,title,title.Capacity);
+                if(title.ToString()!="SYNCOLLAPSE Atlas")return true;
+                found=win;
+                return false;
+            },IntPtr.Zero);
+            if(found!=IntPtr.Zero) break;
+        }
+        return found;
+    }
+    public static bool Responsive(IntPtr win) {
+        IntPtr result;
+        return win!=IntPtr.Zero && SendMessageTimeoutW(win,0,IntPtr.Zero,IntPtr.Zero,2,5000,out result)!=IntPtr.Zero;
+    }
+    public static bool Close(Process app,IntPtr win) {
+        int pid;
+        GetWindowThreadProcessId(win,out pid);
+        return pid==app.Id && PostMessageW(win,16,IntPtr.Zero,IntPtr.Zero);
+    }
+}
+"@
     Write-AtlasPhase 'copy'
     foreach($leaf in @('Atlas.msi','Atlas.zip')){
         $file=Join-Path 'C:\AtlasLab' $leaf

@@ -1,0 +1,75 @@
+{
+  "label": "1.1.0-rc.1",
+  "configuration": "<Configuration><vGPU>Disable</vGPU><Networking>Disable</Networking><AudioInput>Disable</AudioInput><VideoInput>Disable</VideoInput><PrinterRedirection>Disable</PrinterRedirection><ClipboardRedirection>Disable</ClipboardRedirection><MemoryInMB>3072</MemoryInMB></Configuration>",
+  "result": {
+    "startUtc": "2026-12-20T17:25:15.870562Z",
+    "os": "Microsoft Windows NT 10.0.26100.0",
+    "system": true,
+    "online": false,
+    "phase": "completed",
+    "externalTools": [],
+    "globalDotnet": false,
+    "privateSystemTemp": true,
+    "Atlas.msi": "4ED669AA94E1B6399C2D92B63A4D5712B7F6BFD77B97A1EBF4DF7903DAD5F26D",
+    "Atlas.zip": "2F586F7C7D1CFE9B077C5DDAF967AC8C43CCCF7051C645043F5A86581F2D4AC3",
+    "portable": {
+      "diagnostic": {
+        "ok": true,
+        "git": "git version 2.56.1.windows.2.atlas.1",
+        "engine": "FFmpeg 8.1.4",
+        "system": "Microsoft Windows NT 10.0.26100.0",
+        "runtime": "10.0.16",
+        "activeHardware": [],
+        "encoders": [
+          "webp",
+          "flac",
+          "libopenh264"
+        ],
+        "verified": 3,
+        "report": true
+      },
+      "responding": true,
+      "window": "SYNCOLLAPSE Atlas",
+      "privateModules": [
+        "coreclr.dll",
+        "hostpolicy.dll",
+        "libSkiaSharp.dll",
+        "libHarfBuzzSharp.dll",
+        "e_sqlite3.dll"
+      ],
+      "database": true,
+      "closed": true
+    },
+    "gitLocalCommitAndPush": true,
+    "installer": {
+      "diagnostic": {
+        "ok": true,
+        "git": "git version 2.56.1.windows.2.atlas.1",
+        "engine": "FFmpeg 8.1.4",
+        "system": "Microsoft Windows NT 10.0.26100.0",
+        "runtime": "10.0.16",
+        "activeHardware": [],
+        "encoders": [
+          "webp",
+          "flac",
+          "libopenh264"
+        ],
+        "verified": 3,
+        "report": true
+      },
+      "responding": true,
+      "window": "SYNCOLLAPSE Atlas",
+      "privateModules": [
+        "coreclr.dll",
+        "hostpolicy.dll",
+        "libSkiaSharp.dll",
+        "libHarfBuzzSharp.dll",
+        "e_sqlite3.dll"
+      ],
+      "database": true,
+      "closed": true
+    },
+    "removed": true,
+    "finishedUtc": "2026-12-20T17:27:45.8960942Z"
+  }
+}

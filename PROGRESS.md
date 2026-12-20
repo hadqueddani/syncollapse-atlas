@@ -54,3 +54,10 @@
 ### Packaging preflight
 
 The first clean build passed 133 of 134 tests. All six media jobs in the failed test succeeded, then its optional benchmark writer attempted to use an empty output path. On this runtime PowerShell bound `$null` to the empty string when calling `SetEnvironmentVariable`. Release now actually removes absent variables, restores previous values and isolates child-test controls. The media test harness treats empty overrides as unset. Five targeted checks with empty variables passed.
+
+### Verified 1.1.0 RC 1 · 20 December 2026
+
+- Source `25c7f15266ae5cf7ac756592e43bdf62b57e5c09b67da88954bed8b3e6210aff` built without warnings or errors. 134 tests passed with zero skips. The MSI and portable ZIP were verified under [normal user conditions](validation/distribution.json). Post-build work below affects only test utilities and evidence.
+- The separate [Windows Sandbox check](validation/clean-windows.json) passed for the same package hashes on Windows build 26100. It disabled network access and the virtual GPU, confirmed the absence of installed CLI tools on PATH and exercised both desktop editions. The guest system account required a private temporary directory outside Windows and a thread-based Win32 window check. No OS policy or Atlas protection was relaxed. A test commit and push targeted an empty local guest repository.
+- Ran [Unity reimport](validation/unity-media.json) twice with fresh copies of the delivered demo, companion and optimizer DLLs. The same 62 project paths were checked. The image was smaller with identical pixels and the FLAC output matched decoded samples. All sidecars and 21 links were unchanged. The second complete 134-test run used the newly generated snapshot and the included engine without a path override.
+- The [quality report](validation/QA.md) gives exact hashes, test details, scope and caveats. The executable and installer remain unsigned. Windows 10, broader hardware compatibility, upgrade testing and legal review remain release checks. Delivered files are local to `Distribution/1.1.0-rc.1`. No Git push or hosted release was made for these changes.

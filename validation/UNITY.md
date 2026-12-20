@@ -27,6 +27,25 @@ Invoke-AtlasDotnet test tests/Atlas.Tests -c Release --no-restore
 
 Use the pinned build from the repository. The test generates a WAV, a short FFV1 video and two derivative files. It checks the Ogg and WebM output containers. It never invokes an editor on a user's project. The FFmpeg test does not establish subjective quality, all codec combinations or speaker output.
 
+## AssetOptimizer and reimport
+
+Use a trusted, complete application folder and the pinned SDK with Editor 6000.3.8f1 installed. The [verification script](../scripts/Verify-UnityMedia.ps1) creates a new project under `artifacts/UnityLab`. It refuses an existing label. The [test runner](../tools/UnityLab/MediaRoundTrip.cs) accepts only the sample media hashes and GUIDs. Assembly inputs are copies of the published binaries.
+
+```powershell
+.\scripts\Verify-UnityMedia.ps1 -Application '.\Distribution\1.1.0-rc.1\Portable\SYNCOLLAPSE Atlas'
+```
+
+Both runs used the linked local package and isolated, batch-mode editors. Unity CLI 1.4.0 returned success without warnings for each export. There was no live Pipeline console cursor. Dedicated editor logs show compilation and import completing. The exported graph had zero errors. The Mono debugger agent reported that it could not listen during shutdown. No debugger was used. The log for the second export confirms the texture was imported again with the original GUID.
+
+| Check | Observed in both independent copies |
+| --- | --- |
+| Tide.png | 74,626 bytes to 33,255 bytes. Every compared BGRA8 pixel matched. Original file recovered to a new path with identical SHA-256. |
+| Signal pair.wav | 176,444 bytes to an external 32,880-byte FLAC. Decoded PCM digests matched and the original remained in the project. |
+| Unity import | All 16 asset records and 21 direct dependencies matched. `Sound.mat` retained the reference to `Tide.png`. The texture was the only changed file in Assets, Packages and ProjectSettings. |
+| Evidence | [Recorded result](unity-media.json), including the optimizer DLL digest, source GUIDs and media hashes. Reports with absolute paths stay in the private lab. |
+
+Start again with a new label to obtain a pristine copy. The original Signal Harbor files and the portable installation are read-only inputs for this test.
+
 ## Recreating the scene
 
 `scripts/UnityLab.ps1` and `tools/UnityLab` contain the isolated scene-generation and refinement utilities. They are separate from the editor companion and never run at application startup. Preserve the serializations and sidecars under `samples/Signal Harbor` when preparing a release. The original sample's two matching textures have intentionally different identifiers.
