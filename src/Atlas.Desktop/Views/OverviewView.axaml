@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.OverviewView" x:DataType="vm:OverviewModel">
+
+  <ScrollViewer>
+    <Grid Margin="26,23">
+      <StackPanel IsVisible="{Binding Shell.NoProject}" MaxWidth="700" Spacing="20" HorizontalAlignment="Stretch">
+        <TextBlock Text="{Binding L.Overview}" Classes="title"/>
+        <Border Classes="rule"/>
+        <StackPanel Spacing="12" Margin="0,38,0,10">
+          <c:Glyph Kind="Brand" Width="72" Height="72" HorizontalAlignment="Left" Ink="{DynamicResource Accent}"/>
+          <TextBlock Text="{Binding L.EmptyTitle}" FontWeight="SemiBold" FontSize="27" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding L.EmptyIntro}" Classes="dim wrap" MaxWidth="490" HorizontalAlignment="Left" FontSize="14" LineHeight="23"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="10" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="primary" Command="{Binding Shell.AddProjectCommand}">
+            <StackPanel Spacing="8" Orientation="Horizontal"><c:Glyph Kind="Plus"/><TextBlock Text="{Binding L.AddProject}"/></StackPanel>
+          </Button>
+          <Button Command="{Binding Shell.DiscoverCommand}" ToolTip.Tip="{Binding L.DiscoveryHint}">
+            <StackPanel Spacing="8" Orientation="Horizontal"><c:Glyph Kind="Search"/><TextBlock Text="{Binding L.Discover}"/></StackPanel>
+          </Button>
+        </StackPanel>
+        <Border Classes="rule" Margin="0,20,0,0"/>
+        <TextBlock Text="{Binding L.EmptyNote}" Classes="small muted wrap"/>
+      </StackPanel>
+      <StackPanel Spacing="22" IsVisible="{Binding Shell.HasProject}">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="5">
+            <TextBlock Text="{Binding L.Overview}" Classes="title"/>
+            <TextBlock Text="{Binding Shell.DisplayName}" Classes="dim ellipsis"/>
+          </StackPanel>
+          <Button Grid.Column="1" IsEnabled="{Binding Shell.CanWork}" Classes="primary" Command="{Binding Shell.OpenCommand}" VerticalAlignment="Center">
+            <StackPanel Spacing="8" Orientation="Horizontal"><c:Glyph Kind="Open"/><TextBlock Text="{Binding L.OpenProject}"/></StackPanel>
+          </Button>
+        </Grid>
+        <Border BorderThickness="0,1" BorderBrush="{DynamicResource Line}" Padding="0,20">
+          <Grid ColumnDefinitions="*,*,*">
+            <StackPanel Spacing="6"><TextBlock Text="{Binding L.Storage}" Classes="label"/><TextBlock Text="{Binding Shell.ProjectBytes}" Classes="metric"/></StackPanel>
+            <StackPanel Grid.Column="1" Spacing="6"><TextBlock Text="{Binding L.Files}" Classes="label"/><TextBlock Text="{Binding Shell.FileCount}" Classes="metric"/></StackPanel>
+            <StackPanel Grid.Column="2" Spacing="6"><TextBlock Text="{Binding L.UnityVersion}" Classes="label"/><TextBlock Text="{Binding Shell.VersionLabel}" Classes="metric"/></StackPanel>
+          </Grid>
+        </Border>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding L.RecentlyOpened}" Classes="h2"/>
+          <Button Grid.Column="1" Classes="link" Command="{Binding Shell.ShowProjectsCommand}" Content="{Binding L.GoProjects}"/>
+        </Grid>
+        <TextBlock Text="{Binding L.NoRecent}" IsVisible="{Binding !HasRecent}" Classes="muted wrap"/>
+        <ItemsControl ItemsSource="{Binding Recent}" IsVisible="{Binding HasRecent}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ProjectRow">
+              <Button Classes="row" HorizontalContentAlignment="Stretch" Command="{Binding $parent[UserControl].((vm:OverviewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                  <c:Glyph Kind="Projects" Ink="{DynamicResource Muted}"/>
+                  <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" Classes="ellipsis"/><TextBlock Text="{Binding VersionDetails}" Classes="small muted"/></StackPanel>
+                  <TextBlock Grid.Column="2" Text="{Binding LastOpen}" Classes="small muted center"/>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Border Classes="rule"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding Shell.Idle}">
+          <Button Content="{Binding L.AddProject}" Command="{Binding Shell.AddProjectCommand}"/>
+          <Button Content="{Binding L.Discover}" Command="{Binding Shell.DiscoverCommand}"/>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.CatalogInspector" x:DataType="vm:ProjectsModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="18,22" Spacing="16">
+      <TextBlock Text="{Binding L.ProjectDetails}" Classes="h2"/>
+      <Border Classes="rule"/>
+      <TextBlock Text="{Binding L.SelectProjectHint}" IsVisible="{Binding !HasSelected}" Classes="wrap muted"/>
+      <StackPanel Spacing="14" IsVisible="{Binding HasSelected}" IsEnabled="{Binding Shell.Idle}">
+        <TextBlock Text="{Binding Selected.Name}" Classes="wrap" FontSize="17" FontWeight="SemiBold"/>
+        <SelectableTextBlock Text="{Binding Selected.Root}" TextWrapping="Wrap" Classes="mono" Foreground="{DynamicResource Secondary}"/>
+        <TextBlock Text="{Binding Selected.Tags}" IsVisible="{Binding Selected.HasTags}" Classes="accent small wrap"/>
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="10">
+          <TextBlock Text="{Binding L.Modified}" Classes="label"/><TextBlock Grid.Column="1" Text="{Binding Selected.Modified}" Classes="value"/>
+          <TextBlock Grid.Row="1" Text="{Binding L.LastOpened}" Classes="label"/><TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding Selected.LastOpen}" Classes="value"/>
+        </Grid>
+        <Button HorizontalAlignment="Stretch" Command="{Binding ActivateCommand}" Content="{Binding L.ChooseProject}" IsVisible="{Binding Selected.Available}" Classes="primary"/>
+        <Button HorizontalAlignment="Stretch" Command="{Binding LaunchSelectedCommand}" Content="{Binding L.OpenProject}" IsVisible="{Binding Selected.Available}"/>
+        <Border Classes="rule"/>
+        <StackPanel Spacing="1">
+          <Button Classes="row" Command="{Binding RevealSelectedCommand}" Content="{Binding L.OpenFolder}"/>
+          <Button Classes="row" Command="{Binding CopySelectedCommand}" Content="{Binding L.CopyPath}"/>
+          <Button Classes="row" Command="{Binding FavoriteCommand}" Content="{Binding Selected.FavoriteText}"/>
+          <Button Classes="row" Command="{Binding TagsCommand}" Content="{Binding L.EditTags}"/>
+          <Button Classes="row" Command="{Binding RenameCommand}" Content="{Binding L.Rename}"/>
+          <Button Classes="row" Command="{Binding DuplicateCommand}" Content="{Binding L.Duplicate}"/>
+          <Button Classes="row" Command="{Binding ArchiveCommand}" Content="{Binding Selected.ArchiveText}"/>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

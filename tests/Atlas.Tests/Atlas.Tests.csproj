@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Atlas.Desktop/Atlas.Desktop.csproj" />
+    <ProjectReference Include="../../src/Atlas.Core/Atlas.Core.csproj" />
+    <ProjectReference Include="../../src/Atlas.Infrastructure/Atlas.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Atlas.Storage/Atlas.Storage.csproj" />
+    <ProjectReference Include="../../src/Atlas.Unity/Atlas.Unity.csproj" />
+    <ProjectReference Include="../../src/Atlas.Analytics/Atlas.Analytics.csproj" />
+    <ProjectReference Include="../../src/Atlas.VersionControl/Atlas.VersionControl.csproj" />
+    <ProjectReference Include="../../src/Atlas.Backups/Atlas.Backups.csproj" />
+
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+  </ItemGroup>
+  <ItemGroup><PackageReference Include="Avalonia.BuildServices" PrivateAssets="all" ExcludeAssets="all" /></ItemGroup>
+</Project>
+

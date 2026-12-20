@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.AboutView" x:DataType="vm:SettingsModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="18,22" Spacing="18">
+      <TextBlock Classes="h2" Text="{Binding L.About}"/>
+      <Border Classes="rule"/>
+      <c:Glyph Kind="Brand" Width="54" Height="54" Ink="{DynamicResource Accent}" HorizontalAlignment="Left"/>
+      <StackPanel Spacing="6">
+        <TextBlock Text="SYNCOLLAPSE Atlas" FontSize="18" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding Shell.Version}" Classes="mono muted"/>
+      </StackPanel>
+      <TextBlock Text="{Binding L.Disclaimer}" Classes="small dim wrap" LineHeight="20"/>
+      <Border Classes="rule"/>
+      <TextBlock Classes="h2" Text="{Binding L.Keyboard}"/>
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="13">
+        <TextBlock Classes="label" Text="{Binding L.Commands}"/><TextBlock Grid.Column="1" Text="Ctrl+K" Classes="mono"/>
+        <TextBlock Grid.Row="1" Classes="label" Text="{Binding L.Search}"/><TextBlock Grid.Row="1" Grid.Column="1" Text="Ctrl+F" Classes="mono"/>
+        <TextBlock Grid.Row="2" Classes="label" Text="{Binding L.AddProject}"/><TextBlock Grid.Row="2" Grid.Column="1" Text="Ctrl+O" Classes="mono"/>
+        <TextBlock Grid.Row="3" Classes="label" Text="{Binding L.Refresh}"/><TextBlock Grid.Row="3" Grid.Column="1" Text="F5" Classes="mono"/>
+        <TextBlock Grid.Row="4" Classes="label" Text="{Binding L.Cancel}"/><TextBlock Grid.Row="4" Grid.Column="1" Text="Esc" Classes="mono"/>
+        <TextBlock Grid.Row="5" Classes="label" Text="{Binding L.ToggleInspector}"/><TextBlock Grid.Row="5" Grid.Column="1" Text="Ctrl+I" Classes="mono"/>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

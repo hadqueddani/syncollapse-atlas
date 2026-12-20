@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>14.0</LangVersion>
+    <Version>1.0.0-rc.1</Version>
+    <Company>SYNCOLLAPSE</Company>
+    <Product>SYNCOLLAPSE Atlas</Product>
+    <Copyright>Copyright © 2026 SYNCOLLAPSE</Copyright>
+    <Deterministic>true</Deterministic>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AvaloniaTelemetryOptOut>true</AvaloniaTelemetryOptOut>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

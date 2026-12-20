@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.ProjectInspector" x:DataType="vm:ShellModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="18,22" Spacing="18">
+      <TextBlock Text="{Binding L.ProjectDetails}" Classes="h2"/>
+      <Border Classes="rule"/>
+      <StackPanel IsVisible="{Binding NoProject}" Spacing="16">
+        <c:Glyph Kind="Projects" Ink="{DynamicResource Muted}" Width="31" Height="31" HorizontalAlignment="Left"/>
+        <TextBlock Text="{Binding L.SelectProjectHint}" Classes="dim wrap" LineHeight="21"/>
+        <TextBlock Text="{Binding L.ShowShortcuts}" Classes="muted wrap small" LineHeight="19"/>
+      </StackPanel>
+      <StackPanel IsVisible="{Binding HasProject}" Spacing="17">
+        <TextBlock Text="{Binding DisplayName}" FontSize="17" FontWeight="SemiBold" Classes="wrap"/>
+        <SelectableTextBlock Text="{Binding Active.Root}" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap" Classes="mono"/>
+        <Border Classes="rule"/>
+        <Grid ColumnDefinitions="*,1.35*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="13" ColumnSpacing="6">
+          <TextBlock Text="{Binding L.UnityVersion}" Classes="label"/><TextBlock Grid.Column="1" Text="{Binding VersionLabel}" Classes="value"/>
+          <TextBlock Grid.Row="1" Text="{Binding L.Pipeline}" Classes="label"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Pipeline}" Classes="value" ToolTip.Tip="{Binding Pipeline}"/>
+          <TextBlock Grid.Row="2" Text="Git" Classes="label"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding GitLabel}" Classes="value"/>
+          <TextBlock Grid.Row="3" Text="{Binding L.Modified}" Classes="label"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Modified}" Classes="value"/>
+          <TextBlock Grid.Row="4" Text="{Binding L.LastScan}" Classes="label"/><TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ScanDate}" Classes="value"/>
+        </Grid>
+        <Border Classes="rule"/>
+        <StackPanel Spacing="3">
+          <Button Classes="row" Command="{Binding ShowFolderCommand}"><StackPanel Orientation="Horizontal" Spacing="10"><c:Glyph Kind="Folder"/><TextBlock Text="{Binding L.OpenFolder}"/></StackPanel></Button>
+          <Button Classes="row" Command="{Binding CopyPathCommand}"><StackPanel Orientation="Horizontal" Spacing="10"><c:Glyph Kind="Copy"/><TextBlock Text="{Binding L.CopyPath}"/></StackPanel></Button>
+          <Button Classes="row" Command="{Binding ShowProjectsCommand}"><StackPanel Orientation="Horizontal" Spacing="10"><c:Glyph Kind="Projects"/><TextBlock Text="{Binding L.GoProjects}"/></StackPanel></Button>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

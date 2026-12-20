@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.ProjectsView" x:DataType="vm:ProjectsModel">
+
+  <Grid Margin="24,22,24,12" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Orientation="Horizontal" Spacing="10">
+        <TextBlock Text="{Binding L.Projects}" Classes="title"/>
+        <TextBlock Text="{Binding Total}" Classes="muted mono center"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding Shell.Idle}">
+        <Button Command="{Binding Shell.DiscoverCommand}" Content="{Binding L.Discover}" ToolTip.Tip="{Binding L.DiscoveryHint}"/>
+        <Button Classes="primary" Command="{Binding Shell.AddProjectCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Glyph Kind="Plus"/><TextBlock Text="{Binding L.AddProject}"/></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="*,140,142,Auto" ColumnSpacing="8">
+      <TextBox Text="{Binding Filter, Mode=TwoWay}" PlaceholderText="{Binding L.SearchProjects}"/>
+      <ComboBox Grid.Column="1" ItemsSource="{Binding Groups}" SelectedIndex="{Binding Group, Mode=TwoWay}" AutomationProperties.Name="{Binding L.Projects}"/>
+      <ComboBox Grid.Column="2" ItemsSource="{Binding Sorts}" SelectedIndex="{Binding Sorting, Mode=TwoWay}" AutomationProperties.Name="{Binding L.Name}"/>
+      <Button Grid.Column="3" Classes="icon" Command="{Binding Shell.RefreshCommand}" ToolTip.Tip="{Binding L.Refresh}" AutomationProperties.Name="{Binding L.Refresh}"><c:Glyph Kind="Refresh"/></Button>
+    </Grid>
+    <Border Grid.Row="2" Classes="tableHead" Margin="0,0,0,-14">
+      <Grid ColumnDefinitions="25,*,140,90" ColumnSpacing="8">
+        <TextBlock Grid.Column="1" Text="{Binding L.Name}" Classes="label"/>
+        <TextBlock Grid.Column="2" Text="{Binding L.Version}" Classes="label"/>
+        <TextBlock Grid.Column="3" Text="{Binding L.Size}" HorizontalAlignment="Right" Classes="label"/>
+      </Grid>
+    </Border>
+    <ListBox Grid.Row="3" Classes="table" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected,Mode=TwoWay}"
+             DoubleTapped="Activate" KeyDown="ProjectKey" AutomationProperties.Name="{Binding L.Projects}">
+      <ListBox.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="{Binding L.Overview}" Command="{Binding ActivateCommand}"/>
+          <MenuItem Header="{Binding L.OpenProject}" Command="{Binding LaunchSelectedCommand}"/>
+          <MenuItem Header="{Binding L.OpenFolder}" Command="{Binding RevealSelectedCommand}"/>
+          <MenuItem Header="{Binding L.CopyPath}" Command="{Binding CopySelectedCommand}"/>
+          <Separator/>
+          <MenuItem Header="{Binding Selected.FavoriteText}" Command="{Binding FavoriteCommand}"/>
+          <MenuItem Header="{Binding L.EditTags}" Command="{Binding TagsCommand}"/>
+          <MenuItem Header="{Binding L.Rename}" Command="{Binding RenameCommand}"/>
+          <MenuItem Header="{Binding L.Duplicate}" Command="{Binding DuplicateCommand}"/>
+          <MenuItem Header="{Binding Selected.ArchiveText}" Command="{Binding ArchiveCommand}"/>
+        </ContextMenu>
+      </ListBox.ContextMenu>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:ProjectRow">
+          <Grid ColumnDefinitions="25,*,140,90" ColumnSpacing="8" Height="64" ToolTip.Tip="{Binding Root}">
+            <TextBlock Text="{Binding Badge}" Classes="center" FontSize="17" Foreground="{DynamicResource Accent}"/>
+            <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Classes="ellipsis"/>
+              <TextBlock Text="{Binding Root}" Classes="muted ellipsis small"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Version}" Classes="mono"/>
+              <TextBlock Text="{Binding Pipeline}" Classes="small muted ellipsis"/>
+            </StackPanel>
+            <TextBlock Grid.Column="3" Text="{Binding Size}" Classes="value"/>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Grid.Row="3" Text="{Binding L.NoMatch}" IsVisible="{Binding Empty}" HorizontalAlignment="Center" Classes="muted" Margin="0,48"/>
+  </Grid>
+</UserControl>

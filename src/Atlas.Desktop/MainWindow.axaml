@@ -1,0 +1,125 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Atlas.Desktop" xmlns:v="using:Atlas.Desktop.Views" xmlns:c="using:Atlas.Desktop.Controls"
+        xmlns:core="using:Atlas.Core" x:Class="Atlas.Desktop.MainWindow" x:DataType="vm:ShellModel"
+        Width="1420" Height="900" MinWidth="940" MinHeight="640" Title="SYNCOLLAPSE Atlas"
+        Icon="/Brand/Atlas.ico" WindowStartupLocation="CenterScreen">
+  <Grid RowDefinitions="*,28">
+    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+      <Border x:Name="Rail" Width="198" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="68,Auto,*,Auto" Margin="10,0">
+          <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" Margin="4,0">
+            <c:Glyph Kind="Brand" Width="34" Height="34" Ink="{DynamicResource Accent}"/>
+            <StackPanel IsVisible="{Binding Expanded}" VerticalAlignment="Center" Spacing="0">
+              <TextBlock Text="SYNCOLLAPSE" FontWeight="SemiBold" FontSize="9" LetterSpacing="1.5" Foreground="{DynamicResource Secondary}"/>
+              <TextBlock Text="Atlas" FontSize="21" FontWeight="SemiBold" LineHeight="24"/>
+            </StackPanel>
+          </StackPanel>
+          <TextBlock Grid.Row="1" Classes="caption" Text="{Binding L.Workspace}" Margin="11,20,0,10" IsVisible="{Binding Expanded}"/>
+          <ListBox Grid.Row="2" Classes="nav" ItemsSource="{Binding Navigation}" SelectedItem="{Binding Current, Mode=TwoWay}"
+                   SelectionMode="AlwaysSelected" x:Name="ModuleList" AutomationProperties.Name="{Binding L.Workspace}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:Navigation">
+                <StackPanel Orientation="Horizontal" Spacing="11" ToolTip.Tip="{Binding Hint}">
+                  <c:Glyph Kind="{Binding Icon}" Width="18" Height="18"/>
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" FontSize="13"
+                             IsVisible="{Binding $parent[Window].((vm:ShellModel)DataContext).Expanded}"/>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Grid.Row="3" Spacing="10" Margin="0,10">
+            <Border Classes="rule"/>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,0,0,0" IsVisible="{Binding Expanded}">
+                <c:Glyph Kind="Info" Width="14" Height="14" Ink="{DynamicResource Muted}"/>
+                <TextBlock Text="{Binding Version}" Classes="mono muted center"/>
+              </StackPanel>
+              <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="{Binding L.ToggleSidebar}"
+                      AutomationProperties.Name="{Binding L.ToggleSidebar}"><c:Glyph Kind="Menu"/></Button>
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid Grid.Column="1" Grid.ColumnSpan="3" RowDefinitions="58,*,Auto">
+        <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="18,0,14,0">
+          <Grid ColumnDefinitions="1.1*,1.8*,Auto,Auto,Auto" ColumnSpacing="10" VerticalAlignment="Center">
+            <ComboBox x:Name="ProjectPicker" ItemsSource="{Binding Catalog}" SelectedItem="{Binding Active, Mode=TwoWay}"
+                      PlaceholderText="{Binding L.ChooseProject}" IsEnabled="{Binding CanWork}" ToolTip.Tip="{Binding DisplayName}"
+                      AutomationProperties.Name="{Binding L.ChooseProject}" MaxDropDownHeight="440">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="core:Project">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <c:Glyph Kind="Projects" Width="16" Height="16" Ink="{DynamicResource Muted}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="ellipsis center"/>
+                  </Grid>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBox x:Name="GlobalSearch" Grid.Column="1" PlaceholderText="{Binding L.Search}" Text="{Binding SearchText,Mode=TwoWay}"
+                     KeyDown="OnSearch" AutomationProperties.Name="{Binding L.Search}">
+              <TextBox.InnerLeftContent><c:Glyph Kind="Search" Width="16" Height="16" Ink="{DynamicResource Muted}" Margin="9,0,0,0"/></TextBox.InnerLeftContent>
+              <TextBox.InnerRightContent><TextBlock Text="Ctrl+F" Classes="muted small center" Margin="0,0,10,0"/></TextBox.InnerRightContent>
+            </TextBox>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="5,0">
+              <Ellipse Width="6" Height="6" Fill="{DynamicResource Accent}"/>
+              <TextBlock Text="{Binding Banner}" MaxWidth="132" Classes="dim small ellipsis center"/>
+            </StackPanel>
+            <Button Grid.Column="3" Classes="plain" Command="{Binding PaletteCommand}" ToolTip.Tip="{Binding L.Commands}"
+                    AutomationProperties.Name="{Binding L.Commands}" Padding="8,4">
+              <StackPanel Orientation="Horizontal" Spacing="7"><c:Glyph Kind="Command"/><TextBlock Text="Ctrl+K" Classes="small center"/></StackPanel>
+            </Button>
+            <Button Grid.Column="4" Classes="icon" Command="{Binding ToggleInspectorCommand}" ToolTip.Tip="{Binding L.ToggleInspector}"
+                    AutomationProperties.Name="{Binding L.ToggleInspector}"><c:Glyph Kind="Panel"/></Button>
+          </Grid>
+        </Border>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto">
+          <ContentControl Content="{Binding Page}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+            <ContentControl.DataTemplates>
+              <DataTemplate DataType="vm:OverviewModel"><v:OverviewView/></DataTemplate>
+              <DataTemplate DataType="vm:ProjectsModel"><v:ProjectsView/></DataTemplate>
+              <DataTemplate DataType="vm:SettingsModel"><v:SettingsView/></DataTemplate>
+            </ContentControl.DataTemplates>
+          </ContentControl>
+          <Border Grid.Column="1" Width="1" Background="{DynamicResource Line}" IsVisible="{Binding ShowInspector}"/>
+          <Border Grid.Column="2" x:Name="DetailsPane" Width="306" Background="{DynamicResource Panel}" IsVisible="{Binding ShowInspector}">
+            <ContentControl Content="{Binding Inspector}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+              <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:ShellModel"><v:ProjectInspector/></DataTemplate>
+                <DataTemplate DataType="vm:ProjectsModel"><v:CatalogInspector/></DataTemplate>
+                <DataTemplate DataType="vm:SettingsModel"><v:AboutView/></DataTemplate>
+              </ContentControl.DataTemplates>
+            </ContentControl>
+          </Border>
+        </Grid>
+        <Border Grid.Row="2" IsVisible="{Binding Busy}" BorderBrush="{DynamicResource Line}" Background="{DynamicResource Panel}" BorderThickness="0,1,0,0" Padding="16,9">
+          <Grid ColumnDefinitions="Auto,*,180,Auto" ColumnSpacing="14">
+            <TextBlock Classes="center" Text="{Binding Operation}"/>
+            <TextBlock Grid.Column="1" Classes="mono muted center ellipsis" Text="{Binding OperationItem}" ToolTip.Tip="{Binding OperationItem}"/>
+            <ProgressBar Grid.Column="2" Value="{Binding Percent}" IsIndeterminate="{Binding UnknownProgress}" Height="4" VerticalAlignment="Center"/>
+            <Button Grid.Column="3" Classes="compact" Command="{Binding CancelCommand}" Content="{Binding L.Cancel}"/>
+          </Grid>
+        </Border>
+        <Border IsVisible="{Binding HasNotice}" Grid.Row="1" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Edge}"
+                BorderThickness="1" CornerRadius="5" Margin="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" MaxWidth="465" Padding="13,8">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <c:Glyph Kind="Info" Ink="{DynamicResource Accent}"/>
+            <TextBlock Grid.Column="1" Text="{Binding Notice}" Classes="center wrap" MaxLines="8"/>
+            <Button Grid.Column="2" Classes="icon" ToolTip.Tip="{Binding L.Close}" Command="{Binding DismissCommand}" AutomationProperties.Name="{Binding L.Close}"><c:Glyph Kind="Close"/></Button>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="1" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="14,0">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="16">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <c:Glyph Kind="Projects" Width="14" Height="14" Ink="{DynamicResource Muted}"/>
+          <TextBlock Text="{Binding DisplayName}" MaxWidth="245" Classes="small dim ellipsis center"/>
+        </StackPanel>
+        <TextBlock Grid.Column="1" IsVisible="{Binding HasProject}" Text="{Binding VersionLabel, StringFormat='Unity {0}'}" Classes="small muted center"/>
+        <TextBlock Grid.Column="2" IsVisible="{Binding HasProject}" Text="{Binding Active.Root}" Classes="small muted center ellipsis"/>
+        <TextBlock Grid.Column="3" IsVisible="{Binding HasProject}" Text="{Binding ProjectBytes}" Classes="small dim center"/>
+        <TextBlock Grid.Column="4" Text="{Binding L.LocalOnly}" Classes="small muted center"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

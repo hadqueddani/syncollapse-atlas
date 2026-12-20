@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon>Brand/Atlas.ico</ApplicationIcon>
+    <AssemblyName>Atlas.Desktop</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Atlas.Core/Atlas.Core.csproj" />
+    <ProjectReference Include="../Atlas.Infrastructure/Atlas.Infrastructure.csproj" />
+    <ProjectReference Include="../Atlas.Storage/Atlas.Storage.csproj" />
+    <ProjectReference Include="../Atlas.Unity/Atlas.Unity.csproj" />
+    <ProjectReference Include="../Atlas.Analytics/Atlas.Analytics.csproj" />
+    <ProjectReference Include="../Atlas.VersionControl/Atlas.VersionControl.csproj" />
+    <ProjectReference Include="../Atlas.Backups/Atlas.Backups.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Win32" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup><PackageReference Include="Avalonia.BuildServices" PrivateAssets="all" ExcludeAssets="all" /></ItemGroup>
+  <ItemGroup><AvaloniaResource Include="Brand/Atlas.ico" /></ItemGroup>
+</Project>
+
+

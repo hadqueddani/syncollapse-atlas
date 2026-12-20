@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.SettingsView" x:DataType="vm:SettingsModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="26,22" Spacing="17" MaxWidth="800" HorizontalAlignment="Stretch">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding L.Settings}" Classes="title"/>
+        <Button Grid.Column="1" Classes="primary" Command="{Binding SaveCommand}" Content="{Binding L.Save}" IsEnabled="{Binding Shell.Idle}" MinWidth="90"/>
+      </Grid>
+      <Border Classes="rule"/>
+      <TextBlock Classes="h2" Text="{Binding L.Appearance}"/>
+      <Grid ColumnDefinitions="*,225">
+        <TextBlock Classes="center" Text="{Binding L.Language}"/>
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedIndex="{Binding Language, Mode=TwoWay}"/>
+      </Grid>
+      <CheckBox IsChecked="{Binding Light,Mode=TwoWay}" Content="{Binding L.LightTheme}"/>
+      <TextBlock Classes="small muted wrap" Text="{Binding L.LanguageHint}"/>
+      <Border Classes="rule"/>
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding L.EditorRoot}"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox Text="{Binding Editors,Mode=TwoWay}" PlaceholderText="{Binding L.Automatic}"/>
+          <Button Grid.Column="1" Content="{Binding L.Browse}" Command="{Binding BrowseEditorsCommand}"/>
+        </Grid>
+      </StackPanel>
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding L.BackupRoot}"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox Text="{Binding Destination,Mode=TwoWay}"/>
+          <Button Grid.Column="1" Content="{Binding L.Browse}" Command="{Binding BrowseBackupsCommand}"/>
+        </Grid>
+      </StackPanel>
+      <Border Classes="rule"/>
+      <TextBlock Classes="h2" Text="{Binding L.Limits}"/>
+      <Grid ColumnDefinitions="*,160" RowDefinitions="Auto,Auto" RowSpacing="12">
+        <TextBlock Text="{Binding L.LargeLimit}" Classes="center"/>
+        <NumericUpDown Grid.Column="1" Value="{Binding Large, Mode=TwoWay}" Minimum="1" Maximum="1048576" Increment="1" FormatString="0"/>
+        <TextBlock Grid.Row="1" Text="{Binding L.GitLimit}" Classes="center"/>
+        <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Limit, Mode=TwoWay}" Minimum="1" Maximum="1048576" Increment="1" FormatString="0"/>
+      </Grid>
+      <Border Classes="rule"/>
+      <TextBlock Classes="h2" Text="{Binding L.LocalData}"/>
+      <TextBlock Text="{Binding L.LocalInfo}" Classes="wrap dim" LineHeight="21"/>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <SelectableTextBlock Text="{Binding Shell.DataPath}" TextWrapping="Wrap" Classes="mono" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Content="{Binding L.OpenFolder}" Command="{Binding OpenDataCommand}"/>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="src/Atlas.Core/Atlas.Core.csproj" />
+  <Project Path="src/Atlas.Infrastructure/Atlas.Infrastructure.csproj" />
+  <Project Path="src/Atlas.Storage/Atlas.Storage.csproj" />
+  <Project Path="src/Atlas.Unity/Atlas.Unity.csproj" />
+  <Project Path="src/Atlas.Analytics/Atlas.Analytics.csproj" />
+  <Project Path="src/Atlas.VersionControl/Atlas.VersionControl.csproj" />
+  <Project Path="src/Atlas.Backups/Atlas.Backups.csproj" />
+  <Project Path="src/Atlas.Desktop/Atlas.Desktop.csproj" />
+  <Project Path="tests/Atlas.Tests/Atlas.Tests.csproj" />
+</Solution>

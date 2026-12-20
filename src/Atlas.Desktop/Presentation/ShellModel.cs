@@ -1,0 +1,340 @@
+using Atlas.Core;
+using Atlas.Infrastructure;
+using Atlas.Storage;
+using Atlas.Unity;
+using Avalonia.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Atlas.Desktop;
+
+public sealed partial class ShellModel : ObservableObject, IDisposable
+{
+    readonly Dictionary<Area, SectionModel> sections = [];
+    readonly LocalState state;
+    public IInteraction Ui { get; }
+    public AtlasDatabase Db { get; }
+    public ProjectManager Manager { get; }
+    public NativeShell Native { get; }
+    public string DataPath => state.Home;
+    public string Version => "1.0.0 RC 1";
+    public Preferences Options { get; private set; }
+    public Words L { get; private set; }
+    public IReadOnlyList<Navigation> Navigation { get; private set; } = [];
+    public IReadOnlyList<Project> Catalog { get; private set; } = [];
+    public bool HasProject => Active != null;
+    public bool NoProject => Active == null;
+    public string VersionLabel => Active?.Info.Version is { Length: > 0 } value ? value : "—";
+    public string Pipeline => Active == null ? "—" : L.PipelineName(Active.Info.Pipeline);
+    public string GitLabel => Active?.Info.HasGit == true ? L.Detected : L.NotDetected;
+    public string ScanDate => L.Date(Active?.ScannedUtc ?? 0);
+    public string Modified => L.Date(Active?.ModifiedUtc ?? 0);
+    public string ProjectBytes => L.SizeOf(Active);
+    public string FileCount => Active?.ScannedUtc > 0 ? Active.FileCount.ToString("N0") : "—";
+    public string DisplayName => Active?.Name ?? L.NoProject;
+    public string Banner => Busy ? Operation : L.Ready;
+    public bool CanWork => !Busy && HasProject;
+    public bool Idle => !Busy;
+    public bool Expanded => !Compact;
+    public bool HasNotice => !string.IsNullOrWhiteSpace(Notice);
+    public object Inspector => Page.Inspector;
+    public SectionModel Page { get; private set; } = null!;
+    CancellationTokenSource? operation;
+    CancellationTokenSource? notification;
+    bool synchronizing, disposed;
+    long generation;
+    [ObservableProperty] private string operationText = "";
+    [ObservableProperty] private string operationItem = "";
+    [ObservableProperty] private double percent;
+    [ObservableProperty] private bool unknownProgress = true;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasNotice))] private string notice = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Idle)), NotifyPropertyChangedFor(nameof(CanWork)), NotifyPropertyChangedFor(nameof(Banner))]
+    private bool busy;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Expanded))] private bool compact;
+    [ObservableProperty] private bool showInspector = true;
+    [ObservableProperty] private string searchText = "";
+    public string Operation => OperationText;
+    partial void OnOperationTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(Operation));
+        OnPropertyChanged(nameof(Banner));
+    }
+
+    Project? active;
+    public Project? Active
+    {
+        get => active;
+        set
+        {
+            if (synchronizing || value == null || value.Id == active?.Id || Busy) return;
+            _ = TryAsync(() => SelectAsync(value.Id));
+        }
+    }
+    Navigation? current;
+    public Navigation? Current
+    {
+        get => current;
+        set
+        {
+            if (synchronizing || value == null || current?.Area == value.Area) return;
+            _ = TryAsync(() => NavigateAsync(value.Area));
+        }
+    }
+
+    public ShellModel(AtlasDatabase db, LocalState state, IInteraction ui, ProjectManager manager,
+        ProjectProbe probe, NativeShell native, IServiceProvider services)
+    {
+        this.state = state;
+        Db = db;
+        Ui = ui;
+        Manager = manager;
+        Native = native;
+        Options = Db.Load();
+        L = new(Options.Language == "es");
+        Compact = Options.CompactSidebar;
+        Ui.ApplyTheme(Options.Light);
+        Add(new OverviewModel(this));
+        Add(new ProjectsModel(this, probe));
+        Add(new SettingsModel(this));
+        RegisterSections(services);
+        RebuildNavigation();
+        current = Navigation[0];
+        Page = sections[current.Area];
+        LoadCatalog(Options.ActiveProject);
+    }
+
+    partial void RegisterSections(IServiceProvider services);
+    void Add(SectionModel page) => sections.Add(page.Area, page);
+    public T Section<T>() where T : SectionModel => sections.Values.OfType<T>().Single();
+
+    void RebuildNavigation()
+    {
+        string[] titles = [L.Overview, L.Projects, L.Assets, L.Storage, L.Dependencies, L.VersionControl, L.Backups, L.Diagnostics, L.Settings];
+        Navigation = sections.Keys.OrderBy(k => k).Select(area => new Navigation(area, titles[(int)area],
+            area.ToString(), titles[(int)area] + "    Ctrl+" + ((int)area + 1))).ToList();
+    }
+
+    public async Task InitializeAsync()
+    {
+        await TryAsync(async () =>
+        {
+            int pending = await Task.Run(Manager.RecoverRenames);
+            if (pending > 0) Notify(L.T("A folder rename needs review in local data.", "Hay un cambio de nombre pendiente en los datos locales."));
+            LoadCatalog(active?.Id);
+            await Page.EnterAsync();
+        });
+    }
+
+    void LoadCatalog(long? selected)
+    {
+        synchronizing = true;
+        try
+        {
+            Catalog = Db.Projects();
+            active = Catalog.FirstOrDefault(x => x.Id == selected) ?? Catalog.FirstOrDefault();
+            Options = Options with { ActiveProject = active?.Id ?? 0 };
+            OnPropertyChanged(nameof(Catalog));
+            OnPropertyChanged(nameof(Active));
+            OnPropertyChanged(string.Empty);
+        }
+        finally { synchronizing = false; }
+    }
+
+    public async Task SelectAsync(long? id, Area? area = null)
+    {
+        LoadCatalog(id);
+        if (area != null && Page.Area != area) await NavigateAsync(area.Value);
+        else await Page.EnterAsync();
+    }
+
+    public async Task NavigateAsync(Area area)
+    {
+        if (!sections.TryGetValue(area, out var target)) return;
+        if (Page != target)
+        {
+            Page.Leave();
+            Page = target;
+            current = Navigation.Single(x => x.Area == area);
+            OnPropertyChanged(nameof(Current));
+            OnPropertyChanged(nameof(Page));
+            OnPropertyChanged(nameof(Inspector));
+        }
+        await target.EnterAsync();
+    }
+
+    public void InvalidateInspector() => OnPropertyChanged(nameof(Inspector));
+    public void SaveOptions(Preferences value)
+    {
+        Options = value.Validated();
+        Db.Save(Options);
+        Ui.ApplyTheme(Options.Light);
+        if (L.Spanish != (Options.Language == "es"))
+        {
+            synchronizing = true;
+            try
+            {
+                L = new(Options.Language == "es");
+                RebuildNavigation();
+                current = Navigation.Single(item => item.Area == Page.Area);
+                OnPropertyChanged(nameof(Navigation));
+                OnPropertyChanged(nameof(Current));
+                OnPropertyChanged(nameof(L));
+                foreach (var section in sections.Values) section.Changed();
+            }
+            finally { synchronizing = false; }
+        }
+    }
+
+    public void SaveWindow(double width, double height, bool maximized, double inspector)
+    {
+        try
+        {
+            Options = (Options with { Width = width, Height = height, Maximized = maximized, CompactSidebar = Compact,
+                InspectorWidth = inspector, ActiveProject = Active?.Id ?? 0 }).Validated();
+            Db.Save(Options);
+        }
+        catch (Exception ex) { state.Log("settings", ex); }
+    }
+
+    public void Notify(string text, bool persistent = false)
+    {
+        notification?.Cancel();
+        notification?.Dispose();
+        Notice = text;
+        if (persistent) { notification = null; return; }
+        notification = new();
+        _ = Expire(notification.Token);
+    }
+
+    async Task Expire(CancellationToken ct)
+    {
+        try { await Task.Delay(4500, ct); if (!ct.IsCancellationRequested) Notice = ""; }
+        catch (OperationCanceledException) { }
+    }
+
+    public async Task TryAsync(Func<Task> action)
+    {
+        try { await action(); }
+        catch (OperationCanceledException) { Notify(L.Cancelled); }
+        catch (Exception ex)
+        {
+            state.Log("operation", ex);
+            Notify(L.Error(ex), true);
+        }
+    }
+
+    public async Task RunAsync(string task, Func<CancellationToken, Task> action)
+    {
+        if (Busy || disposed) return;
+        using var source = new CancellationTokenSource();
+        generation++;
+        operation = source;
+        OperationText = task;
+        OperationItem = "";
+        Percent = 0;
+        UnknownProgress = true;
+        Busy = true;
+        Notice = "";
+        try { await TryAsync(() => action(source.Token)); }
+        finally
+        {
+            operation = null;
+            generation++;
+            Busy = false;
+            OperationText = "";
+            OperationItem = "";
+        }
+    }
+
+    public IProgress<WorkProgress> Progress()
+    {
+        var currentGeneration = generation;
+        return new Progress<WorkProgress>(value =>
+        {
+            if (currentGeneration != generation || disposed) return;
+            UnknownProgress = value.Percent is null;
+            Percent = value.Percent ?? 0;
+            OperationItem = (value.Total.HasValue ? $"{value.Done:N0} / {value.Total:N0}" : $"{value.Done:N0}") +
+                (value.Bytes > 0 ? "   ·   " + Units.Size(value.Bytes) : "") + "   " + value.Item;
+        });
+    }
+
+    [RelayCommand] public void Cancel()
+    {
+        if (operation == null) return;
+        OperationText = L.Stopping;
+        operation.Cancel();
+    }
+
+    [RelayCommand] void Dismiss() => Notice = "";
+    [RelayCommand] void ToggleInspector() => ShowInspector = !ShowInspector;
+    [RelayCommand] void ToggleSidebar() => Compact = !Compact;
+    [RelayCommand] public Task RefreshAsync() => TryAsync(Page.RefreshAsync);
+    [RelayCommand] public Task ShowProjectsAsync() => TryAsync(() => NavigateAsync(Area.Projects));
+    [RelayCommand] public Task ShowSettingsAsync() => TryAsync(() => NavigateAsync(Area.Settings));
+    [RelayCommand] public Task AddProjectAsync() => Section<ProjectsModel>().ImportAsync();
+    [RelayCommand] public Task DiscoverAsync() => Section<ProjectsModel>().DiscoverAsync();
+    [RelayCommand] public Task OpenAsync() => Section<ProjectsModel>().LaunchAsync(Active);
+    [RelayCommand] public Task ShowFolderAsync() => TryAsync(() =>
+    {
+        if (Active != null) Native.ShowFolder(Active.Root);
+        return Task.CompletedTask;
+    });
+    [RelayCommand] public Task CopyPathAsync() => TryAsync(async () =>
+    {
+        if (Active != null) { await Ui.Copy(Active.Root); Notify(L.Copied); }
+    });
+
+    [RelayCommand] public Task PaletteAsync() => TryAsync(async () =>
+    {
+        var list = Navigation.Select(n => new ActionItem(n.Hint, () => NavigateAsync(n.Area))).ToList();
+        if (!Busy)
+        {
+            list.Add(new(L.AddProject + "    Ctrl+O", AddProjectAsync));
+            list.Add(new(L.Discover, DiscoverAsync));
+            list.Add(new(L.Refresh + "    F5", RefreshAsync));
+            if (Active != null)
+            {
+                list.Add(new(L.OpenProject, OpenAsync));
+                list.Add(new(L.OpenFolder, ShowFolderAsync));
+                list.Add(new(L.CopyPath, CopyPathAsync));
+            }
+            list.AddRange(Page.Actions());
+        }
+        else list.Add(new(L.Cancel + "    Esc", () => { Cancel(); return Task.CompletedTask; }));
+        list.Add(new(L.ToggleInspector + "    Ctrl+I", () => { ToggleInspector(); return Task.CompletedTask; }));
+        list.Add(new(L.ToggleSidebar + "    Ctrl+B", () => { ToggleSidebar(); return Task.CompletedTask; }));
+        int? chosen = await Ui.Choose(L.Commands, list.Select(x => x.Title).ToList());
+        if (chosen is int index) await list[index].Execute();
+    });
+
+    [RelayCommand] public Task SearchAsync() => TryAsync(async () =>
+    {
+        string text = SearchText.Trim();
+        if (Busy || text.Length == 0) return;
+        var projects = Db.Projects(text);
+        var matches = projects.Select(p => new ActionItem(L.Project + "    " + p.Name, () => SelectAsync(p.Id, Area.Overview))).ToList();
+        await AddSearchResults(matches, text);
+        if (matches.Count == 0) { Notify(L.NoMatch); return; }
+        int? chosen = await Ui.Choose(L.Search, matches.Select(x => x.Title).ToList());
+        if (chosen is int index) { SearchText = ""; await matches[index].Execute(); }
+    });
+
+    Task AddSearchResults(List<ActionItem> list, string text) =>
+        sections.Values.OfType<ISearchProvider>().SingleOrDefault()?.SearchAsync(list, text) ?? Task.CompletedTask;
+
+    public void Dispose()
+    {
+        if (disposed) return;
+        disposed = true;
+        operation?.Cancel();
+        notification?.Cancel();
+        notification?.Dispose();
+        foreach (var item in sections.Values.OfType<IDisposable>()) item.Dispose();
+    }
+}
+
+public interface ISearchProvider
+{
+    Task SearchAsync(List<ActionItem> actions, string text);
+}

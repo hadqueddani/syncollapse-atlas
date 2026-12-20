@@ -1,0 +1,191 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Atlas.Desktop.Controls"
+             x:Class="Atlas.Desktop.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Base" Color="#13161A"/>
+          <SolidColorBrush x:Key="Rail" Color="#0E1115"/>
+          <SolidColorBrush x:Key="Panel" Color="#171B20"/>
+          <SolidColorBrush x:Key="Raised" Color="#1D2229"/>
+          <SolidColorBrush x:Key="Hover" Color="#252C35"/>
+          <SolidColorBrush x:Key="Line" Color="#2B3139"/>
+          <SolidColorBrush x:Key="Edge" Color="#39414C"/>
+          <SolidColorBrush x:Key="Ink" Color="#EFF3F8"/>
+          <SolidColorBrush x:Key="Secondary" Color="#B6C0CD"/>
+          <SolidColorBrush x:Key="Muted" Color="#929EAE"/>
+          <SolidColorBrush x:Key="Accent" Color="#69ADFF"/>
+          <SolidColorBrush x:Key="Selected" Color="#1A304B"/>
+          <SolidColorBrush x:Key="Primary" Color="#66ABFF"/>
+          <SolidColorBrush x:Key="PrimaryInk" Color="#07192E"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Base" Color="#FFFFFF"/>
+          <SolidColorBrush x:Key="Rail" Color="#F0F3F7"/>
+          <SolidColorBrush x:Key="Panel" Color="#F7F9FB"/>
+          <SolidColorBrush x:Key="Raised" Color="#EDF1F6"/>
+          <SolidColorBrush x:Key="Hover" Color="#E3E9F0"/>
+          <SolidColorBrush x:Key="Line" Color="#DDE2EA"/>
+          <SolidColorBrush x:Key="Edge" Color="#C6CFDB"/>
+          <SolidColorBrush x:Key="Ink" Color="#171D26"/>
+          <SolidColorBrush x:Key="Secondary" Color="#3D4959"/>
+          <SolidColorBrush x:Key="Muted" Color="#57677C"/>
+          <SolidColorBrush x:Key="Accent" Color="#175FBA"/>
+          <SolidColorBrush x:Key="Selected" Color="#DCEBFF"/>
+          <SolidColorBrush x:Key="Primary" Color="#175FBA"/>
+          <SolidColorBrush x:Key="PrimaryInk" Color="#FFFFFF"/>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <x:Double x:Key="ControlContentThemeFontSize">13</x:Double>
+      <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">5</CornerRadius>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact">
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#58A4FF"/>
+        <ColorPaletteResources x:Key="Light" Accent="#246EC7"/>
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource Base}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="FontFamily" Value="Segoe UI, sans-serif"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style Selector="ToolTip">
+      <Setter Property="MaxWidth" Value="430"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="24"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LetterSpacing" Value="-0.45"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.dim"><Setter Property="Foreground" Value="{DynamicResource Secondary}"/></Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource Muted}"/></Style>
+    <Style Selector="TextBlock.small"><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LetterSpacing" Value="0.65"/>
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style Selector="TextBlock.value">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+      <Setter Property="FontFamily" Value="Consolas, monospace"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="TextBlock.accent"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Style>
+    <Style Selector="TextBlock.ellipsis"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+    <Style Selector="TextBlock.wrap"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style Selector="TextBlock.center"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <Style Selector="TextBlock.metric">
+      <Setter Property="FontSize" Value="23"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <Style Selector="Border.rule">
+      <Setter Property="Height" Value="1"/><Setter Property="Background" Value="{DynamicResource Line}"/>
+    </Style>
+    <Style Selector="Border.surface">
+      <Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="4"/>
+    </Style>
+    <Style Selector="Border.tableHead">
+      <Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="BorderThickness" Value="0,1"/><Setter Property="Padding" Value="12,8"/>
+    </Style>
+    <Style Selector="c|Glyph">
+      <Setter Property="Width" Value="17"/><Setter Property="Height" Value="17"/><Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="4"/><Setter Property="FontSize" Value="13"/>
+      <Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="12,6"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Background" Value="{DynamicResource Raised}"/><Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{DynamicResource Primary}"/><Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryInk}"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="Foreground" Value="{DynamicResource PrimaryInk}"/>
+      <Setter Property="Opacity" Value="0.88"/>
+    </Style>
+    <Style Selector="Button.plain, Button.icon, Button.link, Button.row">
+      <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+    </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="Padding" Value="6"/><Setter Property="MinWidth" Value="32"/>
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="Padding" Value="5,2"/>
+    </Style>
+    <Style Selector="Button.row">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Padding" Value="9,7"/>
+    </Style>
+    <Style Selector="Button.active">
+      <Setter Property="Background" Value="{DynamicResource Selected}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+    </Style>
+    <Style Selector="Button.compact"><Setter Property="Padding" Value="7,4"/><Setter Property="MinHeight" Value="28"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="TextBox, ComboBox, NumericUpDown">
+      <Setter Property="FontSize" Value="13"/><Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
+      <Setter Property="CornerRadius" Value="4"/><Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="TextBox"><Setter Property="Padding" Value="10,5"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+    <Style Selector="TextBox.mono"><Setter Property="FontFamily" Value="Consolas, monospace"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="ComboBox"><Setter Property="HorizontalAlignment" Value="Stretch"/></Style>
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0"/>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Margin" Value="0"/>
+      <Setter Property="Padding" Value="10,6"/><Setter Property="CornerRadius" Value="3"/>
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource Hover}"/></Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Selected}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="MinHeight" Value="38"/><Setter Property="Margin" Value="0,1"/>
+      <Setter Property="Padding" Value="10,6"/><Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="Background" Value="{DynamicResource Selected}"/>
+    </Style>
+    <Style Selector="ListBox.table ListBoxItem">
+      <Setter Property="CornerRadius" Value="0"/><Setter Property="Padding" Value="12,0"/><Setter Property="MinHeight" Value="35"/>
+    </Style>
+    <Style Selector="ProgressBar"><Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="Background" Value="{DynamicResource Line}"/></Style>
+  </Application.Styles>
+</Application>

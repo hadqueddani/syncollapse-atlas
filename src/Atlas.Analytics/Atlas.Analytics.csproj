@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Atlas.Core/Atlas.Core.csproj" />
+    <ProjectReference Include="../Atlas.Infrastructure/Atlas.Infrastructure.csproj" />
+    <ProjectReference Include="../Atlas.Storage/Atlas.Storage.csproj" />
+    <ProjectReference Include="../Atlas.Unity/Atlas.Unity.csproj" />
+  </ItemGroup>
+</Project>
