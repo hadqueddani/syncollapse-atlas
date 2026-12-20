@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.VersionInspector" x:DataType="vm:VersionControlModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="17,21" Spacing="14">
+      <TextBlock Classes="h2" Text="{Binding L.Repo}"/>
+      <Border Classes="rule"/>
+      <SelectableTextBlock IsVisible="{Binding IsRepository}" Text="{Binding Repository}" TextWrapping="Wrap"/>
+      <TextBlock IsVisible="{Binding !IsRepository}" Classes="dim wrap" Text="{Binding L.NotDetected}"/>
+      <StackPanel Spacing="11" IsVisible="{Binding Connected}">
+        <TextBlock Text="{Binding L.Branch}" Classes="label"/>
+        <TextBlock Text="{Binding Name}" Classes="wrap" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding Tracking}" Classes="dim wrap small"/>
+        <TextBlock Classes="accent" Text="{Binding StagedCount}"/>
+        <Border Classes="rule"/>
+        <StackPanel IsVisible="{Binding ShowChanges}" Spacing="10">
+          <StackPanel Spacing="10" IsVisible="{Binding HasChanges}">
+            <TextBlock Text="{Binding SelectedPath}" Classes="wrap" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding L.GitFileState}" Classes="label"/>
+            <TextBlock Text="{Binding StateLabel}" Classes="wrap"/>
+            <TextBlock Text="{Binding L.GitTrackedLfs}" Classes="label"/>
+            <TextBlock Text="{Binding LfsCoverage}"/>
+            <WrapPanel IsEnabled="{Binding Shell.Idle}">
+              <Button Content="{Binding L.GitStage}" IsVisible="{Binding CanStage}" Command="{Binding StageCommand}" Margin="0,3,6,3"/>
+              <Button Content="{Binding L.GitViewFile}" IsVisible="{Binding CanInspect}" Command="{Binding InspectCommand}" Margin="0,3"/>
+            </WrapPanel>
+            <Border Classes="rule"/>
+          </StackPanel>
+        </StackPanel>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="Git LFS" Classes="dim"/>
+          <TextBlock Grid.Column="1" Text="{Binding LfsLabel}"/>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <TextBlock Text="{Binding L.GitLfsPatterns}" Classes="dim small wrap"/>
+          <TextBlock Grid.Column="1" Text="{Binding LfsPatterns}" Classes="value"/>
+        </Grid>
+      </StackPanel>
+      <Button IsVisible="{Binding Shell.Indexed}" Classes="link" Command="{Binding LargeCommand}"><TextBlock Text="{Binding SizeLimit}" Classes="small wrap accent"/></Button>
+      <Button IsVisible="{Binding !Shell.Indexed}" IsEnabled="{Binding Shell.CanWork}" Content="{Binding Shell.ScanLabel}" Command="{Binding Shell.ScanCommand}"/>
+      <Border Classes="rule"/>
+      <StackPanel Spacing="10" IsVisible="{Binding Connected}">
+        <TextBlock Classes="label" Text="{Binding L.GitPath}"/>
+        <TextBlock Classes="wrap small dim" Text="{Binding GitVersion}"/>
+        <Button Command="{Binding DisconnectCommand}" Content="{Binding L.GitForgotten}" Classes="plain" IsEnabled="{Binding Shell.Idle}"/>
+      </StackPanel>
+      <Button IsVisible="{Binding !Connected}" Command="{Binding Shell.ShowSettingsCommand}" Content="{Binding L.Settings}"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

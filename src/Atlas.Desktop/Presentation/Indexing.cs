@@ -29,6 +29,7 @@ public sealed partial class ShellModel
     partial void RegisterSections(IServiceProvider services)
     {
         scanner = services.GetRequiredService<Scanner>();
+        Add(new VersionControlModel(this));
         Add(new DependenciesModel(this, services.GetRequiredService<CompanionReader>()));
         Add(new DiagnosticsModel(this, services.GetRequiredService<DiagnosticService>(), services.GetRequiredService<RecoveryService>()));
         Add(new StorageModel(this));

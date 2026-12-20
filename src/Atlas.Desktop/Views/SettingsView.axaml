@@ -42,6 +42,13 @@
         </Grid>
       </StackPanel>
       <Border Classes="rule"/>
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding L.GitPath}"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox Text="{Binding Git,Mode=TwoWay}" PlaceholderText="{Binding L.Automatic}"/>
+          <Button Grid.Column="1" Content="{Binding L.Browse}" Command="{Binding BrowseGitCommand}"/>
+        </Grid>
+      </StackPanel>
       <TextBlock Classes="h2" Text="{Binding L.Limits}"/>
       <Grid ColumnDefinitions="*,160" RowDefinitions="Auto,Auto" RowSpacing="12">
         <TextBlock Text="{Binding L.LargeLimit}" Classes="center"/>

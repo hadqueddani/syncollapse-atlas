@@ -15,3 +15,7 @@ Keep Windows' direct Win32 backend and the same SkiaSharp version as Avalonia. N
 ## 2026-12-20 · Dependency evidence
 
 Prefer an explicit, versioned [local export](COMPANION.md) over an always-open editor bridge. Preserve the offline graph and allow comparisons. Store editor observations separately and label changed evidence. Neither graph is a reachability proof. The original Signal Harbor demonstration and its importer were created and tested entirely in isolated workspaces.
+
+## 2026-12-20 · Git
+
+Use explicit session trust, structured arguments, no shell, literal pathspecs, a null-terminated status protocol and bounded asynchronous streams. Retain the local client's configured author and authentication. Never persist credentials, raw stderr or the reviewed endpoint. Restrict Git writes to ordinary worktrees rooted at the project. Recheck the index at commit time. One origin, explicit refs and fast-forward pulls keep the effect understandable. Details in [GIT.md](GIT.md).

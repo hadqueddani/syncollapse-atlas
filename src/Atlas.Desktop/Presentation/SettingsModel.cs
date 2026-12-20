@@ -9,6 +9,7 @@ public sealed partial class SettingsModel(ShellModel shell) : SectionModel(shell
     public override object Inspector => this;
     [ObservableProperty] private int language;
     [ObservableProperty] private bool light;
+    [ObservableProperty] private string git = "";
     [ObservableProperty] private string converter = "";
     [ObservableProperty] private string editors = "";
     [ObservableProperty] private string destination = "";
@@ -22,6 +23,7 @@ public sealed partial class SettingsModel(ShellModel shell) : SectionModel(shell
         Language = p.Language == "es" ? 1 : 0;
         Light = p.Light;
         Converter = p.ConverterExecutable;
+        Git = p.GitExecutable;
         Editors = p.EditorRoot;
         Destination = p.BackupRoot;
         Large = p.LargeFileMiB;
@@ -34,12 +36,14 @@ public sealed partial class SettingsModel(ShellModel shell) : SectionModel(shell
         Shell.SaveOptions(Shell.Options with
         {
             Language = Language == 1 ? "es" : "en", Light = Light, EditorRoot = Editors.Trim(), BackupRoot = Destination.Trim(),
-            ConverterExecutable = Converter.Trim(),
+            ConverterExecutable = Converter.Trim(), GitExecutable = Git.Trim(),
             LargeFileMiB = (int)Large, GitLimitMiB = (int)Limit
         });
         Shell.Notify(L.Saved);
         return EnterAsync();
     });
+    [RelayCommand] Task BrowseGitAsync() => Safe(async () =>
+        Git = await Ui.File(L.GitPath, ["git.exe"]) ?? Git);
     [RelayCommand] Task BrowseConverterAsync() => Safe(async () =>
         Converter = await Ui.File(L.Converter, ["ffmpeg.exe"]) ?? Converter);
     [RelayCommand] Task BrowseEditorsAsync() => Safe(async () =>

@@ -1,0 +1,120 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:g="using:Atlas.VersionControl" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.VersionControlView" x:DataType="vm:VersionControlModel">
+
+  <Grid Margin="22,21,22,16" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+      <TextBlock Classes="title" Text="{Binding L.VersionControl}"/>
+      <StackPanel Grid.Column="1" IsVisible="{Binding CanRemote}" IsEnabled="{Binding Shell.Idle}" Spacing="6" Orientation="Horizontal" ToolTip.Tip="{Binding L.GitRemote}">
+        <Button Content="{Binding L.GitFetch}" Command="{Binding TransferCommand}" CommandParameter="Fetch" ToolTip.Tip="{Binding L.FetchHint}"/>
+        <Button Content="{Binding L.GitPull}" Command="{Binding TransferCommand}" CommandParameter="Pull" ToolTip.Tip="{Binding L.PullHint}"/>
+        <Button Content="{Binding L.GitPush}" Command="{Binding TransferCommand}" CommandParameter="Push" ToolTip.Tip="{Binding L.PushHint}"/>
+      </StackPanel>
+      <Button Grid.Column="2" Classes="icon" IsVisible="{Binding Connected}" Command="{Binding UpdateCommand}" IsEnabled="{Binding Shell.Idle}" AutomationProperties.Name="{Binding L.Refresh}" ToolTip.Tip="{Binding L.Refresh}"><c:Glyph Kind="Refresh"/></Button>
+    </Grid>
+    <WrapPanel Grid.Row="1" Orientation="Horizontal" IsVisible="{Binding Shell.HasProject}" IsEnabled="{Binding Shell.Idle}">
+      <Button Classes="plain" Classes.active="{Binding ShowChanges}" Content="{Binding L.GitChanges}" Command="{Binding TabCommand}" CommandParameter="0"/>
+      <Button Classes="plain" Classes.active="{Binding ShowHistory}" IsEnabled="{Binding Connected}" Content="{Binding L.GitHistory}" Command="{Binding TabCommand}" CommandParameter="1"/>
+      <Button Classes="plain" Classes.active="{Binding IgnoreTab}" Content=".gitignore" Command="{Binding TabCommand}" CommandParameter="2"/>
+      <Button Classes="plain" Classes.active="{Binding AttributesTab}" Content=".gitattributes" Command="{Binding TabCommand}" CommandParameter="3"/>
+    </WrapPanel>
+    <Border Grid.Row="2" Classes="rule"/>
+    <StackPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420" Spacing="14" IsVisible="{Binding ShowStart}">
+      <c:Glyph Kind="VersionControl" Width="40" Height="40" Ink="{DynamicResource Accent}"/>
+      <TextBlock Classes="wrap dim" LineHeight="21" TextAlignment="Center" Text="{Binding Intro}"/>
+      <Button IsVisible="{Binding IsRepository}" IsEnabled="{Binding Shell.Idle}" Classes="primary" Content="{Binding L.GitTrust}" Command="{Binding ConnectCommand}" HorizontalAlignment="Center"/>
+      <Button IsVisible="{Binding Shell.NoProject}" Classes="primary" Content="{Binding L.AddProject}" Command="{Binding Shell.AddProjectCommand}" HorizontalAlignment="Center"/>
+    </StackPanel>
+    <Grid Grid.Row="3" IsVisible="{Binding ShowDetails}" RowDefinitions="Auto,*,5,1.2*,Auto" RowSpacing="7">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <c:Glyph Kind="VersionControl" Ink="{DynamicResource Accent}"/>
+        <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="h2 ellipsis center"/>
+        <TextBlock Grid.Column="2" Text="{Binding Count}" Classes="dim center" IsVisible="{Binding ShowChanges}"/>
+        <StackPanel Grid.Column="2" IsVisible="{Binding ShowHistory}" Spacing="7" Orientation="Horizontal" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="icon compact" IsEnabled="{Binding Earlier}" Command="{Binding HistoryPageCommand}" CommandParameter="-" ToolTip.Tip="{Binding L.Previous}"><c:Glyph Kind="Back"/></Button>
+          <TextBlock Classes="center dim" Text="{Binding HistoryRange}"/>
+          <Button Classes="icon compact" IsEnabled="{Binding Later}" Command="{Binding HistoryPageCommand}" CommandParameter="+" ToolTip.Tip="{Binding L.Next}"><c:Glyph Kind="Arrow"/></Button>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding ShowChanges}">
+        <Border Classes="tableHead">
+          <Grid ColumnDefinitions="80,*">
+            <TextBlock Classes="label" Text="Git" ToolTip.Tip="{Binding L.GitFileState}"/>
+            <TextBlock Grid.Column="1" Classes="label" Text="{Binding L.Path}"/>
+          </Grid>
+        </Border>
+        <ListBox Grid.Row="1" Classes="table" ItemsSource="{Binding Changes}" SelectedItem="{Binding Selected,Mode=TwoWay}" AutomationProperties.Name="{Binding L.GitChanges}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="g:GitChange">
+              <Grid ColumnDefinitions="80,*" Height="36" ToolTip.Tip="{Binding Path}">
+                <TextBlock Text="{Binding Code}" Classes="mono accent center" LetterSpacing="3"/>
+                <TextBlock Grid.Column="1" Text="{Binding Path}" Classes="ellipsis center"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Grid.Row="1" Classes="muted center" Text="{Binding L.GitReady}" IsVisible="{Binding IsClean}" HorizontalAlignment="Center"/>
+      </Grid>
+      <Grid Grid.Row="1" IsVisible="{Binding ShowHistory}">
+        <ListBox Classes="table" ItemsSource="{Binding Revisions}" SelectedItem="{Binding Revision,Mode=TwoWay}" AutomationProperties.Name="{Binding L.GitHistory}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:RevisionRow">
+              <Grid Height="54" ColumnDefinitions="87,*,138" ColumnSpacing="10">
+                <TextBlock Classes="mono accent center" Text="{Binding Data.Short}"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                  <TextBlock Classes="ellipsis" Text="{Binding Data.Subject}" ToolTip.Tip="{Binding Data.Subject}"/>
+                  <TextBlock Classes="muted small ellipsis" Text="{Binding Data.Author}"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="muted small center" Text="{Binding Date}" HorizontalAlignment="Right"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="{Binding L.GitNoCommits}" IsVisible="{Binding !HasRevisions}" HorizontalAlignment="Center" Classes="center dim"/>
+      </Grid>
+      <GridSplitter Grid.Row="2" Background="{DynamicResource Line}" HorizontalAlignment="Stretch" Height="3" ResizeDirection="Rows"/>
+      <Grid Grid.Row="3" RowDefinitions="Auto,*" RowSpacing="7">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+          <TextBlock Classes="label center ellipsis" Text="{Binding DetailTitle}"/>
+          <TextBlock Grid.Column="1" Text="{Binding L.Truncated}" IsVisible="{Binding Cropped}" Classes="small muted center"/>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" IsVisible="{Binding ShowChanges}" Spacing="6">
+            <Button Classes="plain compact" Classes.active="{Binding !Staged}" Command="{Binding DiffCommand}" CommandParameter="0" Content="{Binding L.GitWork}" IsEnabled="{Binding IsWorking}"/>
+            <Button Classes="plain compact" Classes.active="{Binding Staged}" Command="{Binding DiffCommand}" CommandParameter="1" Content="{Binding L.GitStaged}" IsEnabled="{Binding IsStaged}"/>
+          </StackPanel>
+          <Panel Grid.Column="3" IsVisible="{Binding !Shell.ShowInspector}" IsEnabled="{Binding Shell.Idle}">
+            <Button IsVisible="{Binding CanStage}" Content="{Binding L.GitStage}" Command="{Binding StageCommand}" Classes="compact"/>
+          </Panel>
+        </Grid>
+        <Border Grid.Row="1" Classes="surface" Padding="12,8">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <SelectableTextBlock Text="{Binding Text}" Classes="mono" FontSize="13" LineHeight="19" TextWrapping="NoWrap"/>
+          </ScrollViewer>
+        </Border>
+        <ProgressBar Grid.Row="1" Height="2" VerticalAlignment="Top" IsVisible="{Binding Loading}" IsIndeterminate="{Binding Loading}"/>
+      </Grid>
+      <Panel Grid.Row="4" IsVisible="{Binding ShowChanges}">
+        <Grid IsVisible="{Binding WriteAccess}" ColumnDefinitions="*,Auto" ColumnSpacing="8" IsEnabled="{Binding Shell.Idle}">
+          <TextBox Text="{Binding Message,Mode=TwoWay}" MaxLength="2000" PlaceholderText="{Binding L.GitMessage}"/>
+          <Button Grid.Column="1" Classes="primary" IsEnabled="{Binding CanCommit}" Content="{Binding L.GitCommit}" Command="{Binding CommitCommand}"/>
+        </Grid>
+        <TextBlock Classes="muted wrap small" Text="{Binding L.GitReadOnly}" IsVisible="{Binding ReadOnly}"/>
+      </Panel>
+    </Grid>
+    <Grid Grid.Row="3" IsVisible="{Binding Rules}" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+      <TextBlock Classes="wrap dim" LineHeight="21" Text="{Binding L.GitRuleHint}"/>
+      <StackPanel Grid.Row="1" Spacing="9" Orientation="Horizontal">
+        <CheckBox IsEnabled="{Binding CanCompare}" IsChecked="{Binding Propose,Mode=TwoWay}" Content="{Binding L.GitProposed}"/>
+        <TextBlock Text="{Binding L.GitMissingRule}" IsVisible="{Binding !CanCompare}" Classes="center muted small"/>
+      </StackPanel>
+      <Border Classes="surface" Grid.Row="2" Padding="15">
+        <ScrollViewer HorizontalScrollBarVisibility="Auto"><SelectableTextBlock Classes="mono" LineHeight="20" Text="{Binding RulesText}"/></ScrollViewer>
+      </Border>
+      <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="9" IsEnabled="{Binding Shell.Idle}">
+        <Button Content="{Binding L.GitCopy}" Command="{Binding CopyRuleCommand}"/>
+        <Button Classes="primary" Content="{Binding L.GitCreate}" IsVisible="{Binding CanCreate}" Command="{Binding CreateRuleCommand}"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>
