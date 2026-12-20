@@ -12,7 +12,7 @@ public sealed partial class App
 {
     static partial void ConfigureServices(IServiceCollection services)
     {
-        services.AddSingleton<DiagnosticService>().AddSingleton<RecoveryService>();
+        services.AddSingleton<CompanionReader>().AddSingleton<DiagnosticService>().AddSingleton<RecoveryService>();
         services.AddSingleton<SerializationReader>().AddSingleton<Scanner>()
             .AddSingleton<PreviewService>().AddSingleton<MediaExporter>().AddSingleton<AudioPreview>();
     }
@@ -29,6 +29,7 @@ public sealed partial class ShellModel
     partial void RegisterSections(IServiceProvider services)
     {
         scanner = services.GetRequiredService<Scanner>();
+        Add(new DependenciesModel(this, services.GetRequiredService<CompanionReader>()));
         Add(new DiagnosticsModel(this, services.GetRequiredService<DiagnosticService>(), services.GetRequiredService<RecoveryService>()));
         Add(new StorageModel(this));
         Add(new AssetsModel(this, services.GetRequiredService<PreviewService>(), services.GetRequiredService<AudioPreview>(), services.GetRequiredService<MediaExporter>()));

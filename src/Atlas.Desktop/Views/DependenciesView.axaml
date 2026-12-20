@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.DependenciesView" x:DataType="vm:DependenciesModel">
+
+  <Grid>
+    <Panel IsVisible="{Binding !Shell.Indexed}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
+    <Grid Margin="22,21,22,15" IsVisible="{Binding Shell.Indexed}" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="14">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding L.Dependencies}" Classes="title"/>
+        <CheckBox Grid.Column="1" IsVisible="{Binding Imported}" IsChecked="{Binding UseEditor,Mode=TwoWay}" Content="{Binding L.UseEditor}" VerticalAlignment="Center"/>
+        <Button Grid.Column="2" Command="{Binding ImportCommand}" Content="{Binding L.ImportSnapshot}" ToolTip.Tip="{Binding L.SnapshotGuide}" IsEnabled="{Binding Shell.Idle}" Classes.primary="{Binding Available}"/>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,155" ColumnSpacing="8">
+        <Button Classes="icon" Command="{Binding BackCommand}" ToolTip.Tip="{Binding L.GoBack}" AutomationProperties.Name="{Binding L.GoBack}" IsEnabled="{Binding CanGoBack}"><c:Glyph Kind="Back"/></Button>
+        <TextBox Grid.Column="1" Text="{Binding Query,Mode=TwoWay}" PlaceholderText="{Binding L.AssetSearch}" KeyDown="SearchEnter"/>
+        <Button Grid.Column="2" Command="{Binding PickCommand}" Content="{Binding L.SelectAsset}"/>
+        <ComboBox Grid.Column="3" ItemsSource="{Binding Filters}" SelectedIndex="{Binding Filter,Mode=TwoWay}" AutomationProperties.Name="{Binding L.Category}"/>
+      </Grid>
+      <Border Grid.Row="2" Classes="tableHead">
+        <Grid ColumnDefinitions="*,*,*">
+          <TextBlock Text="{Binding IncomingLabel}" Classes="label"/>
+          <TextBlock Grid.Column="1" HorizontalAlignment="Center" Text="{Binding L.SelectedAsset}" Classes="label"/>
+          <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="{Binding OutgoingLabel}" Classes="label"/>
+        </Grid>
+      </Border>
+      <ScrollViewer Grid.Row="3" IsVisible="{Binding HasAsset}">
+        <Grid MinHeight="415" ClipToBounds="True">
+          <c:GraphLines IsHitTestVisible="False" Ink="{DynamicResource Accent}" Opacity=".65" InCount="{Binding InCount}" OutCount="{Binding OutCount}"/>
+          <Grid ColumnDefinitions="*,0.3*,*,0.3*,*">
+            <Grid Grid.Column="0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding L.NoLinks}" TextAlignment="Center" Classes="muted small wrap center" IsVisible="{Binding !HasIn}"/>
+              <ItemsControl ItemsSource="{Binding Incoming}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ConnectionRow">
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Height="59" Margin="0,4" Padding="9,5"
+                            ToolTip.Tip="{Binding Detail}" Command="{Binding $parent[UserControl].((vm:DependenciesModel)DataContext).FollowCommand}" CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <c:Glyph Kind="{Binding Icon}" Ink="{DynamicResource Accent}"/>
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Classes="ellipsis" Text="{Binding Name}" FontWeight="SemiBold"/>
+                          <TextBlock Classes="small muted ellipsis" Text="{Binding Description}"/>
+                        </StackPanel>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+            <Border Grid.Column="2" VerticalAlignment="Center" Padding="10,16" CornerRadius="5" Background="{DynamicResource Selected}"
+                    BorderBrush="{DynamicResource Accent}" BorderThickness="1" ToolTip.Tip="{Binding Key}">
+              <StackPanel Spacing="7">
+                <c:Glyph Width="28" Height="28" Kind="{Binding Icon}" Ink="{DynamicResource Accent}"/>
+                <TextBlock Text="{Binding Name}" Classes="wrap" FontSize="14" FontWeight="SemiBold" TextAlignment="Center" MaxLines="3" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Category}" Classes="dim small ellipsis" TextAlignment="Center"/>
+              </StackPanel>
+            </Border>
+            <Grid Grid.Column="4" VerticalAlignment="Center">
+              <TextBlock Text="{Binding L.NoLinks}" TextAlignment="Center" Classes="muted small wrap center" IsVisible="{Binding !HasOut}"/>
+              <ItemsControl ItemsSource="{Binding Outgoing}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ConnectionRow">
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Height="59" Margin="0,4" Padding="9,5"
+                            ToolTip.Tip="{Binding Detail}" Command="{Binding $parent[UserControl].((vm:DependenciesModel)DataContext).FollowCommand}" CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <c:Glyph Kind="{Binding Icon}" Ink="{DynamicResource Accent}"/>
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                          <TextBlock Classes="ellipsis" Text="{Binding Name}" FontWeight="SemiBold"/>
+                          <TextBlock Classes="small muted ellipsis" Text="{Binding Description}"/>
+                        </StackPanel>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+          </Grid>
+        </Grid>
+      </ScrollViewer>
+      <TextBlock Grid.Row="3" IsVisible="{Binding !HasAsset}" Classes="dim center wrap" Text="{Binding L.NoFilesHere}" HorizontalAlignment="Center"/>
+      <ProgressBar Grid.Row="3" IsVisible="{Binding Loading}" IsIndeterminate="{Binding Loading}" Height="2" VerticalAlignment="Top"/>
+      <Grid Grid.Row="4" ColumnDefinitions="*,Auto,*">
+        <StackPanel Grid.Column="0" IsVisible="{Binding PagingIn}" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
+            <Button Classes="icon compact" Command="{Binding PageCommand}" CommandParameter="in-" IsEnabled="{Binding PrevIn}" ToolTip.Tip="{Binding L.Previous}"><c:Glyph Kind="Back"/></Button>
+            <TextBlock Text="{Binding PageIn}" Classes="small dim center"/>
+            <Button Classes="icon compact" Command="{Binding PageCommand}" CommandParameter="in+" IsEnabled="{Binding NextIn}" ToolTip.Tip="{Binding L.Next}"><c:Glyph Kind="Arrow"/></Button>
+          </StackPanel>
+        <Button Grid.Column="1" Classes="plain" Content="{Binding L.OpenInAssets}" Command="{Binding InAssetsCommand}" IsVisible="{Binding IndexedFile}"/>
+        <StackPanel Grid.Column="2" IsVisible="{Binding PagingOut}" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+            <Button Classes="icon compact" Command="{Binding PageCommand}" CommandParameter="out-" IsEnabled="{Binding PrevOut}" ToolTip.Tip="{Binding L.Previous}"><c:Glyph Kind="Back"/></Button>
+            <TextBlock Text="{Binding PageOut}" Classes="small dim center"/>
+            <Button Classes="icon compact" Command="{Binding PageCommand}" CommandParameter="out+" IsEnabled="{Binding NextOut}" ToolTip.Tip="{Binding L.Next}"><c:Glyph Kind="Arrow"/></Button>
+          </StackPanel>
+      </Grid>
+      <TextBlock Grid.Row="5" Classes="muted small wrap" Text="{Binding L.GraphLimits}" LineHeight="18"/>
+    </Grid>
+  </Grid>
+</UserControl>

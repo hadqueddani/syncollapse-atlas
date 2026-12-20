@@ -65,6 +65,7 @@
             <ContextMenu>
               <MenuItem Header="{Binding L.Reveal}" Command="{Binding RevealCommand}"/>
               <MenuItem Header="{Binding L.OpenExternal}" Command="{Binding OpenExternalCommand}"/>
+              <MenuItem Header="{Binding L.OpenGraph}" Command="{Binding GraphCommand}"/>
               <MenuItem Header="{Binding L.Related}" Command="{Binding RelatedCommand}"/>
               <Separator/>
               <MenuItem Header="{Binding L.Relative}" Command="{Binding CopyRelativeCommand}"/>
@@ -93,6 +94,7 @@
             <ContextMenu>
               <MenuItem Header="{Binding L.Reveal}" Command="{Binding RevealCommand}"/>
               <MenuItem Header="{Binding L.OpenExternal}" Command="{Binding OpenExternalCommand}"/>
+              <MenuItem Header="{Binding L.OpenGraph}" Command="{Binding GraphCommand}"/>
               <MenuItem Header="{Binding L.Related}" Command="{Binding RelatedCommand}"/>
               <Separator/>
               <MenuItem Header="{Binding L.Relative}" Command="{Binding CopyRelativeCommand}"/>

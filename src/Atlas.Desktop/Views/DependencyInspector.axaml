@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.DependencyInspector" x:DataType="vm:DependenciesModel">
+
+  <ScrollViewer>
+    <StackPanel Spacing="15" Margin="17,21">
+      <TextBlock Text="{Binding L.SelectedAsset}" Classes="h2"/>
+      <Border Classes="rule"/>
+      <StackPanel IsVisible="{Binding HasAsset}" Spacing="9">
+        <SelectableTextBlock Text="{Binding Key}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        <TextBlock Text="GUID" IsVisible="{Binding HasGuid}" Classes="caption"/>
+        <SelectableTextBlock Text="{Binding Guid}" IsVisible="{Binding HasGuid}" TextWrapping="Wrap" Classes="mono"/>
+        <StackPanel Spacing="7" IsVisible="{Binding HasEditorInfo}">
+          <TextBlock Text="{Binding L.AssetClass}" Classes="label"/>
+          <TextBlock Text="{Binding EditorInfo.Type}" Classes="mono wrap"/>
+          <TextBlock Text="{Binding L.Importer}" Classes="label"/>
+          <TextBlock Text="{Binding EditorInfo.Importer}" Classes="mono wrap"/>
+          <TextBlock Text="{Binding EditorInfo.Detail}" Classes="wrap dim"/>
+        </StackPanel>
+      </StackPanel>
+      <Border Classes="rule"/>
+      <TextBlock Text="{Binding L.Companion}" Classes="h2"/>
+      <TextBlock Text="{Binding SnapshotSummary}" Classes="dim wrap"/>
+      <StackPanel IsVisible="{Binding Imported}" Spacing="10">
+        <TextBlock Text="{Binding SnapshotDate}" Classes="mono"/>
+        <TextBlock Text="{Binding Export.Editor}" Classes="mono"/>
+        <TextBlock Text="{Binding Export.Pipeline}" Classes="small wrap"/>
+        <TextBlock Text="{Binding ImportStatus}" Classes="small dim wrap"/>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding L.FailedAssets}" Classes="label"/>
+          <TextBlock Grid.Column="1" Text="{Binding Export.Failures}" Classes="value"/>
+        </Grid>
+        <SelectableTextBlock IsVisible="{Binding HasDiagnostics}" Text="{Binding DiagnosticList}" Classes="mono" TextWrapping="Wrap"/>
+        <Expander Header="{Binding PackageCount}" HorizontalAlignment="Stretch" Padding="0">
+          <TextBox Text="{Binding PackageList,Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" MaxHeight="240" Classes="mono"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+        </Expander>
+      </StackPanel>
+      <TextBlock Text="{Binding L.SnapshotGuide}" Classes="muted wrap small" LineHeight="19"/>
+      <Button Content="{Binding L.PackageFiles}" Command="{Binding OpenPackageCommand}" HorizontalAlignment="Stretch"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

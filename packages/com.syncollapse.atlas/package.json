@@ -1,0 +1,10 @@
+{
+  "name": "com.syncollapse.atlas",
+  "version": "1.0.0",
+  "displayName": "SYNCOLLAPSE Atlas Companion",
+  "description": "Explicit local asset and dependency export for SYNCOLLAPSE Atlas.",
+  "unity": "2022.3",
+  "author": { "name": "SYNCOLLAPSE" },
+  "license": "LicenseRef-SYNCOLLAPSE",
+  "keywords": ["assets", "dependencies", "editor"]
+}

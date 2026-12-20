@@ -326,6 +326,12 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
         if (await Ui.Confirm(L.OpenExternal, selected.Path + "\n\n" + L.ExternalHint, L.OpenExternal))
             Shell.Native.OpenDocument(active.Root, selected.Path);
     });
+    [RelayCommand] Task GraphAsync() => Safe(async () =>
+    {
+        if (Selected == null) return;
+        Shell.Section<DependenciesModel>().Request(Selected.Path);
+        await Shell.NavigateAsync(Area.Dependencies);
+    });
     [RelayCommand] Task RelatedAsync() => Safe(async () =>
     {
         if (Selected is not { } row || Active == null) return;

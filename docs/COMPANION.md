@@ -1,0 +1,30 @@
+# Optional Unity companion
+
+Atlas scans and reads supported serialized files while Unity is closed. A snapshot adds direct links from the Unity Editor and importer details. This is a one-way, local, manually initiated transfer.
+
+1. Copy **Extras/com.syncollapse.atlas** to a stable, user-owned directory. Keeping the package outside the installation avoids losing the local link on uninstall.
+2. In a trusted project use Unity Package Manager's [Install package from disk](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-local.html) and select that copy of package.json. The package is editor-only. This step changes the project's package configuration in Unity. Atlas never edits it.
+3. After importing finishes, choose **Tools → SYNCOLLAPSE Atlas → Export asset snapshot**. Use Unity's Progress window to cancel. Export reads AssetDatabase, build-scene status, the active render pipeline, package names and versions, asset types and selected importer/prefab properties. It does not open scenes or save assets.
+4. Run a scan in Atlas, open **Dependencies → Import snapshot** and inspect the date. Toggle **Use editor data** for comparison with the offline graph. Re-export after migrating the project, changing Unity versions or editing assets.
+5. For batch validation the editor entry point is **Syncollapse.Atlas.AtlasExport.ExportBatch**. Use only in a separate closed project, with the exact editor version.
+
+## Exchange v1
+
+The editor writes UTF-8 newline-delimited JSON to a unique temporary file and publishes it at **Library/SyncollapseAtlas/export-v1.ndjson** on completion. A canceled export preserves the previous published file. A whole Library rebuild discards the file. The last successful import remains in Atlas's local database. There is no listening port, background service, startup watcher, executable payload, account or access token.
+
+| Record | Required content |
+| --- | --- |
+| header | kind, version 1, absolute root, UTC .NET ticks, editor, pipeline, importing flag, packages and diagnostics arrays |
+| asset | kind, canonical slash-separated path in Assets, 32 hex GUID, type, importer, detail and direct dependency path array in Assets or Packages |
+| complete | kind, count of asset records and failed inspection count |
+
+The desktop reader checks paths, project identity, editor version, GUID syntax, ordering and counts before committing a single SQLite transaction. It rejects links and traversal. Limits include 512 MiB per snapshot, 4,194,304 characters per line, 1.5 million assets and 12 million links. Imported text is data. It cannot dispatch commands. The same user can edit these files, so only import exports from trusted workspaces. These checks do not authenticate the author.
+
+## Interpreting results
+
+- **AssetDatabase** indicates what the editor reported at export time via [GetDependencies with recursive disabled](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/AssetDatabase.GetDependencies.html). Snapshot information can age. The reader lowers certainty for changed sources or targets, conflicting GUIDs, or assets missing from the index.
+- **YAML** is evidence inferred from serialized GUIDs resolved through .meta files. Duplicated owners and unresolved references need manual inspection. A package, native object, ignored directory, binary file, or an interrupted import can explain a gap.
+- Runtime code, Addressables, Resources and custom loading can hide relationships. A missing edge cannot justify deleting an asset. Importer information is a snapshot and individual failures appear in the inspector.
+- Initial path enumeration and individual Unity API calls run on the editor thread. The interactive exporter yields between batches. A single expensive API call can exceed that time slice.
+
+The package declares Unity 2022.3 as a minimum. The actual validation editor was 6000.3.8f1. SYNCOLLAPSE is independent of Unity Technologies.

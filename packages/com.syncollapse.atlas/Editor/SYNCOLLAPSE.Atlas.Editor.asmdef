@@ -1,0 +1,8 @@
+{
+  "name": "SYNCOLLAPSE.Atlas.Editor",
+  "rootNamespace": "Syncollapse.Atlas",
+  "references": [],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true,
+  "allowUnsafeCode": false
+}
