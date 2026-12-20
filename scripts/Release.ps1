@@ -46,9 +46,9 @@ if ($CompanionLab) {
     if (!(Test-Path -LiteralPath (Join-Path $CompanionLab 'Library\SyncollapseAtlas\export-v1.ndjson'))) { throw 'Companion fixture missing.' }
 }
 $previous=@{}
-foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT','ATLAS_OPTIMIZER_COUNT','ATLAS_MEASUREMENTS','ATLAS_MONITOR_REPORT')) {
+foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT','ATLAS_OPTIMIZER_COUNT','ATLAS_MEASUREMENTS','ATLAS_MONITOR_REPORT','ATLAS_NATIVE_CHILD','ATLAS_TEST_CHILD_ROOT')) {
     $previous[$name]=[Environment]::GetEnvironmentVariable($name)
-    [Environment]::SetEnvironmentVariable($name,$null)
+    Set-AtlasProcessVariable $name $null
 }
 Push-Location $source
 try {
@@ -83,7 +83,7 @@ try {
     Write-Host "Checked $($proof.privacy.files) published files and $($proof.privacy.containers) containers for private build paths."
 } finally {
     Pop-Location
-    foreach ($name in $previous.Keys) { [Environment]::SetEnvironmentVariable($name,$previous[$name]) }
+    foreach ($name in $previous.Keys) { Set-AtlasProcessVariable $name $previous[$name] }
 }
 $hashes=@($msi,$portable) | ForEach-Object {
     (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($_)

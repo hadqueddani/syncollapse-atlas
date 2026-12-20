@@ -52,7 +52,7 @@ public sealed class OptimizerMonitorTests(ITestOutputHelper output)
         },MediaJson.Pretty);
         output.WriteLine(report);
         var path=Environment.GetEnvironmentVariable("ATLAS_MONITOR_REPORT");
-        if(!string.IsNullOrEmpty(path))
+        if(!string.IsNullOrWhiteSpace(path))
         {
             var parent=SafeFileSystem.Root(Path.GetDirectoryName(path)!);
             using var stream=new FileStream(SafeFileSystem.Child(parent,Path.GetFileName(path)),FileMode.CreateNew);

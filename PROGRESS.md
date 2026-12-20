@@ -50,3 +50,7 @@
 - Hardened replacement and recovery with original and sidecar checks, identity-bound staging, recovery file hash and read guards. The 22-test targeted run passed including a same-length backup mutation during publication. Canceled exports left unrelated files untouched. Journals are separately recoverable and future schemas are left intact.
 - A first large media retry required better failure information. Added per-file diagnostics and TRX retention. Two 1,500-file runs and a 3,000-file run subsequently passed, including output verification, independent hashes and both reports. The original error could not be identified from the first log. Reused one SQLite connection per batch with separate commits. Measured CPU and NVENC independently.
 - Separate full regressions passed for a 120,048-file native window, a 240,005-file hierarchy and a 2,053-file restore. Original 1.0 evidence stays separate. The new release gate refuses skipped tests when given the complete integration fixtures.
+
+### Packaging preflight
+
+The first clean build passed 133 of 134 tests. All six media jobs in the failed test succeeded, then its optional benchmark writer attempted to use an empty output path. On this runtime PowerShell bound `$null` to the empty string when calling `SetEnvironmentVariable`. Release now actually removes absent variables, restores previous values and isolates child-test controls. The media test harness treats empty overrides as unset. Five targeted checks with empty variables passed.

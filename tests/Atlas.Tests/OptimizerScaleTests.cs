@@ -107,7 +107,7 @@ public sealed class OptimizerScaleTests(ITestOutputHelper output)
             },MediaJson.Pretty);
             output.WriteLine(report);
             var measurement=Environment.GetEnvironmentVariable("ATLAS_MEASUREMENTS");
-            if(measurement!=null)
+            if(!string.IsNullOrWhiteSpace(measurement))
             {
                 var folder=SafeFileSystem.Root(Path.GetDirectoryName(measurement)!);
                 using var writer=new FileStream(SafeFileSystem.Child(folder,Path.GetFileName(measurement)),FileMode.CreateNew);

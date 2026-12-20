@@ -23,5 +23,5 @@ try {
     Write-Output $report
 } finally {
     Pop-Location
-    foreach ($name in $names) {[Environment]::SetEnvironmentVariable($name,$previous[$name])}
+    foreach ($name in $names) {Set-AtlasProcessVariable $name $previous[$name]}
 }
