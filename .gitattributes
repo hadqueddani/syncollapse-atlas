@@ -5,3 +5,7 @@
 *.png binary
 *.ico binary
 *.wav binary
+licenses/** -text
+*.unity text eol=lf
+*.mat text eol=lf
+*.prefab text eol=lf

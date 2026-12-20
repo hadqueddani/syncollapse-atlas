@@ -15,6 +15,7 @@
       </StackPanel>
       <TextBlock Text="{Binding L.Disclaimer}" Classes="small dim wrap" LineHeight="20"/>
       <Border Classes="rule"/>
+      <Button Content="{Binding L.Documentation}" Command="{Binding Shell.DocumentationCommand}"/>
       <TextBlock Classes="h2" Text="{Binding L.Keyboard}"/>
       <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="13">
         <TextBlock Classes="label" Text="{Binding L.Commands}"/><TextBlock Grid.Column="1" Text="Ctrl+K" Classes="mono"/>

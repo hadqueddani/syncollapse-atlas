@@ -11,6 +11,7 @@ namespace Syncollapse.Validation
         public static void Run()
         {
             CreateHarbor.Create();
+            RefineHarbor.Apply();
             const string scene = "Assets/Harbor/Scenes/Signal Harbor.unity";
             var deps = AssetDatabase.GetDependencies(scene,true);
             if (Array.IndexOf(deps,"Assets/Harbor/Audio/Signal pair.wav") < 0 ||

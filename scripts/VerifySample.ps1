@@ -9,8 +9,9 @@ Copy-Item -LiteralPath (Join-Path $root 'samples\Signal Harbor') -Destination $l
 New-Item -ItemType Directory -Path "$lab\Assets\Editor" | Out-Null
 Set-Content -LiteralPath "$lab\.atlas-sample-validation" -Value 'Local validation'
 Copy-Item -LiteralPath (Join-Path $root 'tools\UnityLab\VerifySample.cs') -Destination "$lab\Assets\Editor"
+$method='Syncollapse.Validation.VerifySample.Run'
 if(Test-Path -LiteralPath "$lab\Temp\UnityLockfile"){throw 'Workspace is open'}
-unity run $lab --editor-version 6000.3.8f1 --non-interactive --no-accelerator --log-file $log --no-tail --format json -- -executeMethod Syncollapse.Validation.VerifySample.Run
+unity run $lab --editor-version 6000.3.8f1 --non-interactive --no-accelerator --log-file $log --no-tail --format json -- -executeMethod $method
 $exit=$LASTEXITCODE
 Select-String -Path $log -Pattern 'error CS|error [A-Z]{2,5}[0-9]+|error while resolving|Exception:|\[Atlas\]|Aborting batchmode|Compilation failed|Failed to resolve' | Select-Object -Last 20 | ForEach-Object {$_.Line}
 if($exit -ne 0 -or -not (Select-String -Path $log -Pattern 'Sample verified without companion' -Quiet)){throw "Unity sample validation failed, exit $exit"}

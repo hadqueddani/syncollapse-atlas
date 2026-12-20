@@ -23,3 +23,7 @@ Use explicit session trust, structured arguments, no shell, literal pathspecs, a
 ## 2026-12-20 · Backup storage
 
 Choose one immutable local pack per snapshot and a complete manifest with direct references to unmodified byte ranges. This avoids creating a separate filesystem object per tiny asset. Each full pack stands alone. Incremental validation rereads inherited bytes. New files and restored directories are staged and published under a previously vacant name. [Backups](BACKUPS.md) documents integrity, interrupted recovery, storage tradeoffs and platform limits.
+
+## 2026-12-20 · Distribution
+
+A Windows per-user MSI uses the [Windows Installer installation context](https://learn.microsoft.com/en-us/windows/win32/msi/installation-context), built-in Windows actions and embedded MSZIP media. There are no downloaded setup engines, online installers or custom executable actions. Use a separate self-contained ZIP with a portable.flag file for removable use. Public distribution still requires publisher review and signing. The Windows backend uses [explicit text shaping](https://docs.avaloniaui.net/docs/avalonia12-breaking-changes) and a native install launch gate, since headless tests alone cannot establish backend readiness.

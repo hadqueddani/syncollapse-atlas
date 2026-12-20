@@ -186,6 +186,6 @@
     <Style Selector="ListBox.table ListBoxItem">
       <Setter Property="CornerRadius" Value="0"/><Setter Property="Padding" Value="12,0"/><Setter Property="MinHeight" Value="35"/>
     </Style>
-    <Style Selector="ProgressBar"><Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="Background" Value="{DynamicResource Line}"/></Style>
+    <Style Selector="ProgressBar"><Setter Property="MinWidth" Value="0"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="Background" Value="{DynamicResource Line}"/></Style>
   </Application.Styles>
 </Application>

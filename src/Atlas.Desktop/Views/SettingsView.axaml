@@ -57,7 +57,10 @@
         <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Limit, Mode=TwoWay}" Minimum="1" Maximum="1048576" Increment="1" FormatString="0"/>
       </Grid>
       <Border Classes="rule"/>
-      <TextBlock Classes="h2" Text="{Binding L.LocalData}"/>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="h2" Text="{Binding L.LocalData}"/>
+        <Button Grid.Column="1" Classes="plain" Command="{Binding Shell.DocumentationCommand}" Content="{Binding L.Documentation}"/>
+      </Grid>
       <TextBlock Text="{Binding L.LocalInfo}" Classes="wrap dim" LineHeight="21"/>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
         <SelectableTextBlock Text="{Binding Shell.DataPath}" TextWrapping="Wrap" Classes="mono" VerticalAlignment="Center"/>

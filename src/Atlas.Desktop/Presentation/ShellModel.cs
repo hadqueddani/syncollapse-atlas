@@ -296,6 +296,8 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         if (!Busy)
         {
             list.Add(new(L.AddProject + "    Ctrl+O", AddProjectAsync));
+            list.Add(new(L.UseDemo, OpenDemoAsync));
+            list.Add(new(L.Documentation, DocumentationAsync));
             list.Add(new(L.Discover, DiscoverAsync));
             list.Add(new(L.Refresh + "    F5", RefreshAsync));
             if (Active != null)

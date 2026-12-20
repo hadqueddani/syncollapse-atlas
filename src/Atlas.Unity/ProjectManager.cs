@@ -65,14 +65,31 @@ public sealed class ProjectManager(IProjectCatalog catalog, ProjectProbe probe, 
         return pending;
     }
 
-    public async Task<Project> DuplicateAsync(Project source, string parent, string name, CancellationToken ct,
+    public Task<Project> DuplicateAsync(Project source, string parent, string name, CancellationToken ct,
         IProgress<WorkProgress>? progress = null)
     {
         ct.ThrowIfCancellationRequested();
-        var root = RequireClosed(source);
+        return CopyProjectAsync(RequireClosed(source),parent,name,ct,progress);
+    }
+
+    public Task<Project> CopySampleAsync(string parent,string name,CancellationToken ct,IProgress<WorkProgress>? progress=null)
+    {
+        ct.ThrowIfCancellationRequested();
+        var installation=SafeFileSystem.Root(AppContext.BaseDirectory);
+        var root=SafeFileSystem.Root(SafeFileSystem.Child(installation,"Extras/Signal Harbor"));
+        if (!probe.Inspect(root).Complete) throw new InvalidDataException("The installed sample is incomplete.");
+        if (SafeFileSystem.EditorActive(root)) throw new IOException("Close the sample project first.");
+        SafeFileSystem.Separate(installation,SafeFileSystem.NewDirectory(parent,name));
+        return CopyProjectAsync(root,parent,name,ct,progress);
+    }
+
+    async Task<Project> CopyProjectAsync(string root,string parent,string name,CancellationToken ct,IProgress<WorkProgress>? progress)
+    {
         var target = SafeFileSystem.NewDirectory(parent, name);
         SafeFileSystem.Separate(root, target);
         SafeFileSystem.Separate(state.Home, target);
+        foreach (var item in catalog.Projects().Concat(catalog.Projects(archived:true)))
+            SafeFileSystem.Separate(item.Root,target);
         var staging = SafeFileSystem.NewDirectory(parent, $".atlas-copy-{Guid.NewGuid():N}.partial");
         Directory.CreateDirectory(staging);
         long bytes = 0, files = 0;

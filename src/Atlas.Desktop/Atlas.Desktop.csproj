@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <Description>Local Unity project management, analysis and recovery</Description>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>Brand/Atlas.ico</ApplicationIcon>
     <AssemblyName>Atlas.Desktop</AssemblyName>
@@ -18,16 +20,27 @@
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Win32" />
     <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Avalonia.HarfBuzz" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
   <ItemGroup><PackageReference Include="Avalonia.BuildServices" PrivateAssets="all" ExcludeAssets="all" /></ItemGroup>
-  <ItemGroup><AvaloniaResource Include="Brand/Atlas.ico" /></ItemGroup>
+  <ItemGroup><AvaloniaResource Include="Brand/Atlas.ico" /><AvaloniaResource Include="Brand/Harbor.png" /></ItemGroup>
   <ItemGroup>
     <Content Include="../../packages/com.syncollapse.atlas/**/*" Link="Extras/com.syncollapse.atlas/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../samples/Signal Harbor/**/*" Link="Extras/Signal Harbor/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../docs/*.md" Link="Documentation/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../licenses/*" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="SkipDebugSymbolsInRelease" AfterTargets="ComputeFilesToPublish" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
 </Project>
 
 

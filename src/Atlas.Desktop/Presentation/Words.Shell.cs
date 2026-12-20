@@ -116,5 +116,10 @@ public sealed partial class Words
     public string Converter => T("FFmpeg executable (optional)", "Ejecutable FFmpeg (opcional)");
     public string ConverterHint => T("Select a trusted local FFmpeg executable in Settings to export audio and video copies.", "Selecciona en Ajustes una instalación local de FFmpeg de confianza para exportar copias de audio y video.");
     public string ExportCopy => T("Export optimized copy", "Exportar copia optimizada");
-    public string UseDemo => T("Open demo copy", "Abrir copia de ejemplo");
+    public string UseDemo => T("Create demo copy", "Crear copia de ejemplo");
+    public string DemoHint => T("Explore an original lighthouse scene, follow prefab links and find a pair of duplicate textures. Choose a folder for a separate editable copy.",
+        "Explora la escena de un faro, sigue las referencias del prefab y detecta dos texturas idénticas. Elige una carpeta para crear una copia editable independiente.");
+    public string DemoName => T("Atlas will create a new folder and scan the copy. Unity can stay closed.",
+        "Atlas creará una carpeta nueva y analizará la copia. Unity puede permanecer cerrado.");
+    public string CopyAndScan => T("Copy and scan","Copiar y analizar");
 }

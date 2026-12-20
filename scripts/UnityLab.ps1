@@ -10,7 +10,7 @@ Set-Content -LiteralPath "$lab\ProjectSettings\ProjectVersion.txt" -Value "m_Edi
 Set-Content -LiteralPath "$lab\.atlas-lab" -Value 'Private validation workspace'
 Copy-Item -LiteralPath (Join-Path $root 'packages\com.syncollapse.atlas') -Destination "$lab\Packages" -Recurse
 Copy-Item -LiteralPath (Join-Path $root 'tools\UnityLab\HarborBeacon.cs') -Destination "$lab\Assets\Harbor\Scripts"
-Copy-Item -LiteralPath (Join-Path $root 'tools\UnityLab\CreateHarbor.cs'),(Join-Path $root 'tools\UnityLab\RunValidation.cs') -Destination "$lab\Assets\Editor"
+Copy-Item -LiteralPath (Join-Path $root 'tools\UnityLab\CreateHarbor.cs'),(Join-Path $root 'tools\UnityLab\RunValidation.cs'),(Join-Path $root 'tools\UnityLab\RefineHarbor.cs') -Destination "$lab\Assets\Editor"
 $running = unity editors running --format json | ConvertFrom-Json
 if(($running.data.instances.projectPath -contains $lab) -or (Test-Path -LiteralPath "$lab\Temp\UnityLockfile")){throw 'This workspace is open'}
 $check = unity command console status --project-path $lab --format json --timeout 3 | ConvertFrom-Json

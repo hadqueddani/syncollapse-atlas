@@ -23,6 +23,16 @@
           </Button>
         </StackPanel>
         <Border Classes="rule" Margin="0,20,0,0"/>
+        <Grid ColumnDefinitions="190,*" ColumnSpacing="19">
+          <Border CornerRadius="4" ClipToBounds="True" Height="129" VerticalAlignment="Top">
+            <Image Source="avares://Atlas.Desktop/Brand/Harbor.png" Stretch="UniformToFill" AutomationProperties.Name="Signal Harbor"/>
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="9" VerticalAlignment="Center">
+            <TextBlock Text="Signal Harbor" Classes="h2"/>
+            <TextBlock Text="{Binding L.DemoHint}" Classes="dim wrap" LineHeight="20"/>
+            <Button Command="{Binding Shell.OpenDemoCommand}" IsEnabled="{Binding Shell.Idle}" Content="{Binding L.UseDemo}"/>
+          </StackPanel>
+        </Grid>
         <TextBlock Text="{Binding L.EmptyNote}" Classes="small muted wrap"/>
       </StackPanel>
       <StackPanel Spacing="22" IsVisible="{Binding Shell.HasProject}">
@@ -46,6 +56,55 @@
           <Button Classes="primary" IsEnabled="{Binding Shell.CanWork}" Command="{Binding Shell.ScanCommand}" Content="{Binding Shell.ScanLabel}"/>
           <Button Command="{Binding Shell.BrowseFilesCommand}" Content="{Binding L.BrowseFiles}"/>
           <Button Command="{Binding Shell.StorageCommand}" Content="{Binding L.ViewStorage}" IsVisible="{Binding Shell.Indexed}"/>
+        </StackPanel>
+        <StackPanel Spacing="10" IsVisible="{Binding HasAssets}">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding LargestLabel}" Classes="h2"/>
+            <TextBlock Grid.Column="1" Text="{Binding ShareLabel}" Classes="muted small center"/>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Largest}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ChartRow">
+                <Button Classes="row" HorizontalContentAlignment="Stretch" Padding="6,8" CommandParameter="{Binding}"
+                        Command="{Binding $parent[UserControl].((vm:OverviewModel)DataContext).OpenFileCommand}" ToolTip.Tip="{Binding Detail}">
+                  <Grid ColumnDefinitions="*,98,128,54" ColumnSpacing="15" Classes="assetBar">
+                    <TextBlock Classes="ellipsis center" Text="{Binding Title}"/>
+                    <TextBlock Grid.Column="1" Classes="mono value center" Text="{Binding Size}"/>
+                    <ProgressBar Grid.Column="2" MinWidth="0" Width="128" Minimum="0" Maximum="100" Height="4" Value="{Binding Percent}" CornerRadius="1" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Classes="small value center dim" Text="{Binding Share}"/>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel Spacing="2">
+          <Border Classes="rule"/>
+          <Button Classes="row" Command="{Binding GeneratedCommand}" HorizontalContentAlignment="Stretch" IsVisible="{Binding Shell.Indexed}">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+              <c:Glyph Kind="Storage" Ink="{DynamicResource Muted}"/>
+              <TextBlock Grid.Column="1" Classes="center" Text="{Binding L.CacheSize}"/>
+              <TextBlock Grid.Column="2" Classes="dim center" Text="{Binding Cache}"/>
+              <c:Glyph Grid.Column="3" Kind="Arrow" Ink="{DynamicResource Muted}"/>
+            </Grid>
+          </Button>
+          <Button Classes="row" Command="{Binding CheckCommand}" HorizontalContentAlignment="Stretch">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+              <c:Glyph Kind="Diagnostics" Ink="{DynamicResource Muted}"/>
+              <TextBlock Grid.Column="1" Classes="center" Text="{Binding LastCheckLabel}"/>
+              <TextBlock Grid.Column="2" Classes="dim center" Text="{Binding LastCheck}"/>
+              <c:Glyph Grid.Column="3" Kind="Arrow" Ink="{DynamicResource Muted}"/>
+            </Grid>
+          </Button>
+          <Button Classes="row" Command="{Binding BackupsCommand}" HorizontalContentAlignment="Stretch">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+              <c:Glyph Kind="Backups" Ink="{DynamicResource Muted}"/>
+              <TextBlock Grid.Column="1" Classes="center ellipsis" Text="{Binding BackupLabel}"/>
+              <TextBlock Grid.Column="2" Classes="dim center" Text="{Binding LastBackup}"/>
+              <c:Glyph Grid.Column="3" Kind="Arrow" Ink="{DynamicResource Muted}"/>
+            </Grid>
+          </Button>
+          <Border Classes="rule"/>
         </StackPanel>
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Text="{Binding L.RecentlyOpened}" Classes="h2"/>
