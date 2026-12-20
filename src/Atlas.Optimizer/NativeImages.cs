@@ -127,8 +127,9 @@ public static class NativeImages
             data.NotifyPixelsChanged();
         }
         ct.ThrowIfCancellationRequested();
-        using var map=data.PeekPixels();
-        using var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None,65536,FileOptions.SequentialScan);
+        var tags=ImageTags.Read(path,recipe,ct);
+        using var map=tags.HasColor?new SKPixmap(data.Info.WithColorSpace(null),data.GetPixels(),data.RowBytes):data.PeekPixels();
+        using var output=new FileStream(temp,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None,65536,FileOptions.SequentialScan);
         bool ok=recipe.Format switch
         {
             "png"=>map.Encode(output,new SKPngEncoderOptions(SKPngEncoderFilterFlags.AllFilters,recipe.Compression)),
@@ -138,6 +139,7 @@ public static class NativeImages
             _=>false
         };
         if(!ok)throw new MediaException("encode");
+        tags.Restore(output,recipe.Format,w,h,!recipe.FlattenAlpha && data.AlphaType!=SKAlphaType.Opaque,ct);
         output.Flush(true);
         ct.ThrowIfCancellationRequested();
     }

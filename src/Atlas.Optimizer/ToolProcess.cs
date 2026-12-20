@@ -49,7 +49,20 @@ public sealed class ToolProcess
 {
     readonly ConcurrentDictionary<int,Process> children = new();
     public int Active => children.Count;
-    internal IEnumerable<Process> Children => children.Values;
+    long completedTicks;
+    internal (long Cpu,long Memory,int[] Ids) Usage()
+    {
+        lock(children)
+        {
+            long cpu=completedTicks,memory=0;
+            foreach(var p in children.Values)
+            {
+                try {p.Refresh();cpu+=p.TotalProcessorTime.Ticks;memory+=p.WorkingSet64;}
+                catch(Exception ex) when(ex is InvalidOperationException or System.ComponentModel.Win32Exception){ }
+            }
+            return (cpu,memory,children.Keys.ToArray());
+        }
+    }
 
     public async Task<ToolResponse> RunAsync(string executable, IEnumerable<string> args, CancellationToken ct,
         TimeSpan? timeout = null, Action<string>? progress = null,
@@ -108,7 +121,12 @@ public sealed class ToolProcess
         {
             Kill();
             if(!p.HasExited) await p.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
-            children.TryRemove(id,out _);
+            lock(children)
+            {
+                try{completedTicks+=p.TotalProcessorTime.Ticks;}
+                catch(Exception ex) when(ex is InvalidOperationException or System.ComponentModel.Win32Exception){ }
+                children.TryRemove(id,out _);
+            }
         }
     }
 

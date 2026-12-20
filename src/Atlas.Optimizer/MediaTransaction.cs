@@ -1,0 +1,236 @@
+using System.Diagnostics;
+using Atlas.Core;
+using Atlas.Infrastructure;
+
+namespace Atlas.Optimizer;
+
+/// <summary>Write and decode a uniquely named staging file, then publish it in the same directory.</summary>
+public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPlanner planner,MediaEncoder encoder)
+{
+    internal FileStream Lease()
+    {
+        try
+        {
+            return new(SafeFileSystem.Child(state.Home,"optimizer.lock"),FileMode.OpenOrCreate,
+                FileAccess.ReadWrite,FileShare.None);
+        }
+        catch(IOException ex){throw new MediaException("in-use",inner:ex);}
+    }
+
+    static async Task Recheck(MediaJob job,CancellationToken ct)
+    {
+        var source=job.Source;
+        var path=SafeFileSystem.ExistingFile(source.Path);
+        var info=new FileInfo(path);
+        if(info.Length!=source.Size || info.LastWriteTimeUtc.Ticks!=source.Modified ||
+            await ProjectPaths.InspectAsync(path,ct)!=source.Unity ||
+            await Streams.HashAsync(path,ct)!=source.Sha256)throw new MediaException("changed");
+    }
+
+    string Staging(MediaJob job)
+    {
+        var dir=SafeFileSystem.Root(job.Destination!);
+        var file=SafeFileSystem.Child(dir,OutputPlanner.PartialName(job.Id,job.Options.Format));
+        if(file!=job.Temp || RelativePath.Comparer.Equals(file,job.Source.Path) ||
+            RelativePath.Comparer.Equals(file,job.Output))throw new MediaException("unsafe");
+        return file;
+    }
+    void Clean(MediaJob job)
+    {
+        try
+        {
+            if(job.Temp!=null && File.Exists(job.Temp))File.Delete(SafeFileSystem.ExistingFile(Staging(job)));
+        }
+        catch(Exception e) when(SafeFileSystem.Recoverable(e) || e is MediaException)
+        { state.Log("media-staging",e); }
+    }
+    async Task<string> Backup(MediaJob job,CancellationToken ct)
+    {
+        string path=planner.BackupPath(job,true);
+        var part=path+".pending";
+        SafeFileSystem.RequireVacant(path);
+        SafeFileSystem.RequireVacant(part);
+        try
+        {
+            var (hash,size)=await Streams.CopyNewAsync(job.Source.Path,part,ct);
+            if(hash!=job.Source.Sha256 || size!=job.Source.Size ||
+                await Streams.HashAsync(SafeFileSystem.ExistingFile(part),ct)!=hash)throw new MediaException("backup");
+            ct.ThrowIfCancellationRequested();
+            File.Move(part,path,false);
+            return path;
+        }
+        finally { CleanBackupPart(job); }
+    }
+    void CleanBackupPart(MediaJob job)
+    {
+        try
+        {
+            string part=planner.BackupPath(job)+".pending";
+            if(File.Exists(part))File.Delete(SafeFileSystem.ExistingFile(part));
+        }
+        catch(Exception e) when(SafeFileSystem.Recoverable(e) || e is MediaException)
+        { state.Log("media-partial",e); }
+    }
+
+    internal async Task<MediaJob> ExecuteAsync(MediaJob job,MediaPlan plan,IProgress<MediaEvent>? sink,CancellationToken ct)
+    {
+        var timer=Stopwatch.StartNew();
+        var throttle=new Stopwatch();
+        string? last=null;
+        void Progress(int percent,string stage)
+        {
+            if(last==stage && throttle.ElapsedMilliseconds<150)return;
+            throttle.Restart();
+            last=stage;
+            sink?.Report(new(job.Id,percent,stage));
+        }
+
+        bool ownTemp=false,published=false;
+        var limits=plan.Settings;
+        try
+        {
+            ct.ThrowIfCancellationRequested();
+            if(job.Error!=null)throw new MediaException(job.Error);
+            var input=job.Source;
+            var src=SafeFileSystem.ExistingFile(input.Path);
+            string dest=job.Destination!;
+            string target=job.Output!;
+            ProjectPaths.PermitOutput(src,input.Unity,dest,job.Mode,state);
+            MediaRules.Validate(input,job.Options,job.Mode,plan.Engine,limits);
+            var temp=Staging(job);
+            SafeFileSystem.RequireVacant(temp);
+            planner.RequireSpace(dest,OutputPlanner.Estimate(job),limits);
+            job=job with {Status=MediaStatus.Running,Updated=Units.Now};
+            store.Save(job);
+            sink?.Report(new(job.Id,1,"checking",job));
+            // Deny writers while reading. The handle is closed before the final atomic publication.
+            await using var guard=Streams.Read(src);
+            await Recheck(job,ct);
+            SafeFileSystem.RequireVacant(temp);
+            ownTemp=true;
+            var result=await encoder.ProduceAsync(job,temp,limits,plan.Engine,Progress,ct);
+            ct.ThrowIfCancellationRequested();
+            if(job.Mode==OutputMode.Replace)
+            {
+                Progress(91,"backup");
+                planner.RequireSpace(state.Home,input.Size,limits);
+                var backup=await Backup(job,ct);
+                job=job with {Backup=backup,Updated=Units.Now};
+                store.Save(job);
+            }
+            Progress(95,"publishing");
+            await Recheck(job,ct);
+            planner.RequireSpace(dest,0,limits);
+            if(target!=SafeFileSystem.Child(SafeFileSystem.Root(dest),Path.GetFileName(target)))
+                throw new MediaException("unsafe");
+            if(job.Mode!=OutputMode.Replace)
+            {
+                SafeFileSystem.RequireVacant(target);
+                SafeFileSystem.RequireVacant(target+".meta");
+            }
+            else if(target!=src || job.Backup==null)throw new MediaException("backup");
+            var staging=SafeFileSystem.ExistingFile(Staging(job));
+            await using(var staged=new FileStream(staging,FileMode.Open,FileAccess.ReadWrite,FileShare.None))
+            {
+                staged.Flush(true);
+                if(staged.Length!=result.Bytes || Convert.ToHexStringLower(
+                    await System.Security.Cryptography.SHA256.HashDataAsync(staged,ct))!=result.Sha256)
+                    throw new MediaException("verify");
+            }
+            result=result with {Path=target,Backup=job.Backup};
+            job=job with {Status=MediaStatus.Publishing,Result=result,Updated=Units.Now};
+            store.Save(job);
+            ProjectPaths.PermitOutput(src,input.Unity,dest,job.Mode,state);
+            if(await ProjectPaths.InspectAsync(src,ct)!=input.Unity)throw new MediaException("changed");
+            ct.ThrowIfCancellationRequested();
+            await guard.DisposeAsync();
+            if(job.Mode==OutputMode.Replace)File.Replace(staging,target,null);
+            else File.Move(staging,target,false);
+            published=true;
+            if(await Streams.HashAsync(SafeFileSystem.ExistingFile(target),CancellationToken.None)!=result.Sha256)
+                throw new MediaException("verify");
+            job=job with {Status=MediaStatus.Complete,Result=result with {ElapsedMs=timer.ElapsedMilliseconds},Temp=null};
+        }
+        catch(Exception ex) when(ex is not OutOfMemoryException)
+        {
+            var code=MediaException.Reason(ex);
+            if(ex is not OperationCanceledException)state.Log("media-"+code,ex);
+            job=job with {Status=published ? MediaStatus.Interrupted :
+                ex is OperationCanceledException ? MediaStatus.Cancelled : MediaStatus.Failed,
+                Error=code, Detail=(ex as MediaException)?.Detail,Result=published?job.Result:null};
+        }
+        finally { if(ownTemp && !published)Clean(job); }
+        job=job with {Elapsed=timer.ElapsedMilliseconds,Updated=Units.Now};
+        store.Save(job);
+        sink?.Report(new(job.Id,100,"done",job));
+        return job;
+    }
+
+    /// <summary>Recover the journal without ever resuming a replacement or opening a project for writing.</summary>
+    public async Task<int> RecoverAsync(CancellationToken ct)
+    {
+        using var lease=Lease();
+        int recovered=0;
+        foreach(var job in store.Unfinished())
+        {
+            ct.ThrowIfCancellationRequested();
+            string? backup=null;
+            bool matches=false;
+            try
+            {
+                if(job.Mode==OutputMode.Replace)
+                {
+                    var expected=planner.BackupPath(job);
+                    if(File.Exists(expected) &&
+                        await Streams.HashAsync(SafeFileSystem.ExistingFile(expected),ct)==job.Source.Sha256)
+                        backup=expected;
+                    CleanBackupPart(job);
+                }
+                if(job.Status==MediaStatus.Publishing && job.Result is { } staged && staged.Path==job.Output &&
+                    !File.Exists(job.Temp) && File.Exists(job.Output))
+                {
+                    matches=await Streams.HashAsync(SafeFileSystem.ExistingFile(staged.Path),ct)==staged.Sha256;
+                }
+            }
+            catch(Exception ex) when(SafeFileSystem.Recoverable(ex) || ex is MediaException)
+            { state.Log("media-rescue",ex); }
+            Clean(job);
+            store.Save(job with {Status=MediaStatus.Interrupted,Updated=Units.Now,Backup=backup,
+                Error=matches?"published-check":"interrupted",Result=matches?job.Result:null});
+            recovered++;
+        }
+        return recovered;
+    }
+
+    public async Task<string> RecoverCopyAsync(string jobId,string destination,CancellationToken ct)
+    {
+        var job=store.Get(jobId)??throw new MediaException("missing");
+        if(job.Backup==null || job.Mode!=OutputMode.Replace || job.Backup!=planner.BackupPath(job))
+            throw new MediaException("backup");
+        var backup=SafeFileSystem.ExistingFile(job.Backup);
+        var root=SafeFileSystem.Root(destination);
+        ProjectPaths.PermitOutput(job.Source.Path,job.Source.Unity,root,OutputMode.External,state);
+        var target=OutputPlanner.FreeName(root,Path.GetFileNameWithoutExtension(job.Source.Path),
+            Path.GetExtension(job.Source.Path)[1..]);
+        var partial=SafeFileSystem.Child(root,OutputPlanner.PartialName(Guid.NewGuid().ToString("N"),job.Options.Format));
+        SafeFileSystem.RequireVacant(partial);
+        planner.RequireSpace(root,job.Source.Size,store.Settings());
+        try
+        {
+            var (hash,size)=await Streams.CopyNewAsync(backup,partial,ct);
+            if(hash!=job.Source.Sha256 || size!=job.Source.Size ||
+                await Streams.HashAsync(SafeFileSystem.ExistingFile(partial),ct)!=hash)
+                throw new MediaException("backup");
+            ct.ThrowIfCancellationRequested();
+            SafeFileSystem.Root(root);
+            SafeFileSystem.RequireVacant(target+".meta");
+            File.Move(partial,target,false);
+            return target;
+        }
+        finally
+        {
+            if(File.Exists(partial))File.Delete(SafeFileSystem.ExistingFile(partial));
+        }
+    }
+}
+

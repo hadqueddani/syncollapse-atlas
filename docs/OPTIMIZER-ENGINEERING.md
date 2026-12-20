@@ -16,3 +16,12 @@ The SHA-256 Git checkout of Atlas started at 7bdacd1. Locked restore, the nine-p
 
 Built the offline FFmpeg 8.1.4 pair with the file and pipe protocols, shared LGPL libraries and a restricted set of input demuxers. The eight initial tests passed against this build. They covered 8 image formats, 7 audio formats and 5 containers using 7 CPU video codecs, plus available NVENC hardware and an alpha-channel round trip. The initial ADTS fixture exposed a duration estimate of 1.29 s for 1.97 s of decoded AAC. The probe now measures the decoded timeline for raw AAC. AVIF exports with unapproved transparency loss, ambiguous layers, HDR and unverified high precision conversions are refused.
 
+
+## 20 December · Safety and observability
+
+The queue preflights each destination and reserves estimated space per volume. A single-use plan binds paths, hashes, settings and the batch identifier. A per-profile file lease serializes writers. New files use no-overwrite moves. Replacements require a separate consent token, a matching type, a verified copy under OptimizerRecovery and a stable source/sidecar, then use File.Replace. Recovery records interruptions without replaying writes. Recovered originals go into a separate destination and never overwrite another file. Pending jobs stay in SQLite when the batch stops.
+
+CSV and JSON export per-file outcomes and signed payload differences. Only verified completions count toward totals. CSV protects text cells against formula interpretation. JSON presets reject unrecognized properties. The monitor accounts for completed child process CPU ticks and uses Windows PDH for the busiest measured GPU engine for Atlas process IDs. Missing counters return null.
+
+Same-format PNG, JPEG and WebP encodes can retain ancillary tags and color information with an 8 MiB metadata cap. Recompression tests check metadata retention/removal and PNG color chunks. Tests covered late collisions, a locked file, changed sidecars, a constrained free-space provider, a restart before and after publication, and termination of an active AV1 process.
+
