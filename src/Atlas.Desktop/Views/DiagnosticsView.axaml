@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.DiagnosticsView" x:DataType="vm:DiagnosticsModel">
+
+  <Grid>
+    <Panel IsVisible="{Binding !Shell.Indexed}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
+    <Grid Margin="22,21,22,10" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="15" IsVisible="{Binding Shell.Indexed}">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="9">
+        <TextBlock Text="{Binding L.Diagnostics}" Classes="title"/>
+        <Button Grid.Column="1" Classes="plain" Command="{Binding Shell.ScanCommand}" IsEnabled="{Binding Shell.Idle}" Content="{Binding L.Rescan}"/>
+        <Button Grid.Column="2" Classes="primary" Command="{Binding CheckCommand}" Content="{Binding RunLabel}" IsVisible="{Binding !Recovery}" IsEnabled="{Binding Shell.Idle}"/>
+      </Grid>
+      <WrapPanel Grid.Row="1" Orientation="Horizontal" IsEnabled="{Binding Shell.Idle}">
+        <Button Classes="plain" Classes.active="{Binding Problems}" Command="{Binding ChangeTabCommand}" CommandParameter="0" Content="{Binding L.Checks}"/>
+        <Button Classes="plain" Classes.active="{Binding Optimize}" Command="{Binding ChangeTabCommand}" CommandParameter="1" Content="{Binding L.Optimize}"/>
+        <Button Classes="plain" Classes.active="{Binding Duplicates}" Command="{Binding ChangeTabCommand}" CommandParameter="2" Content="{Binding L.Duplicates}"/>
+        <Button Classes="plain" Classes.active="{Binding Recovery}" Command="{Binding ChangeTabCommand}" CommandParameter="3" Content="{Binding L.Recovery}"/>
+      </WrapPanel>
+      <Border Grid.Row="2" Classes="rule"/>
+      <Grid Grid.Row="3" IsVisible="{Binding !Recovery}" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+        <TextBlock Text="{Binding Hint}" Classes="dim wrap" LineHeight="20"/>
+        <Grid Grid.Row="1" ColumnDefinitions="*,150" ColumnSpacing="8">
+          <TextBox PlaceholderText="{Binding L.FindFile}" Text="{Binding Search,Mode=TwoWay}"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding Levels}" SelectedIndex="{Binding Level,Mode=TwoWay}" AutomationProperties.Name="{Binding L.SeverityLabel}"/>
+        </Grid>
+        <Border Grid.Row="2" Classes="tableHead" Margin="0,0,0,-12">
+          <Grid ColumnDefinitions="132,*,100" ColumnSpacing="8">
+            <TextBlock Classes="label" Text="{Binding L.SeverityLabel}"/>
+            <TextBlock Grid.Column="1" Classes="label" Text="{Binding L.Finding}"/>
+            <TextBlock Grid.Column="2" Classes="label" Text="{Binding L.Size}" HorizontalAlignment="Right"/>
+          </Grid>
+        </Border>
+        <ListBox Classes="table" Grid.Row="3" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected,Mode=TwoWay}"
+                 KeyDown="FindingKey" DoubleTapped="ShowFile" AutomationProperties.Name="{Binding L.Finding}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:FindingRow">
+              <Grid ColumnDefinitions="132,*,100" ColumnSpacing="8" Height="57" ToolTip.Tip="{Binding Data.Path}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Glyph Kind="{Binding Icon}" Ink="{DynamicResource Accent}"/>
+                  <TextBlock Classes="small center" Text="{Binding Level}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Guide.Title}" FontWeight="SemiBold" Classes="ellipsis"/>
+                  <TextBlock Text="{Binding Data.Path}" Classes="muted small ellipsis"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Classes="mono value" Text="{Binding Size}"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="3" Spacing="15" IsVisible="{Binding !HasCheck}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="390">
+          <c:Glyph Kind="Diagnostics" Width="39" Height="39" Ink="{DynamicResource Accent}"/>
+          <TextBlock Text="{Binding L.DetailsHint}" Classes="muted wrap" TextAlignment="Center" LineHeight="21"/>
+          <Button Content="{Binding RunLabel}" Command="{Binding CheckCommand}" IsEnabled="{Binding Shell.Idle}" HorizontalAlignment="Center"/>
+        </StackPanel>
+        <TextBlock Grid.Row="3" IsVisible="{Binding NoData}" Text="{Binding L.NoFindings}" Classes="muted wrap" Margin="0,40" HorizontalAlignment="Center"/>
+        <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="9">
+          <TextBlock Classes="mono muted center" Text="{Binding Pager}"/>
+          <TextBlock Grid.Column="1" Classes="small muted center ellipsis" Text="{Binding Checked}" ToolTip.Tip="{Binding L.LastCheck}"/>
+          <Button Grid.Column="2" Classes="compact" Command="{Binding PreviousCommand}" Content="{Binding L.Previous}" IsEnabled="{Binding HasPrevious}"/>
+          <Button Grid.Column="3" Classes="compact" Command="{Binding NextCommand}" Content="{Binding L.Next}" IsEnabled="{Binding HasNext}"/>
+        </Grid>
+      </Grid>
+      <Grid Grid.Row="3" IsVisible="{Binding Recovery}" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="15">
+        <TextBlock Text="{Binding L.BatchHint}" Classes="dim wrap" LineHeight="21"/>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="9" IsEnabled="{Binding Shell.Idle}">
+          <ComboBox ItemsSource="{Binding Folders}" SelectedItem="{Binding Folder,Mode=TwoWay}" AutomationProperties.Name="{Binding L.Folder}"/>
+          <Button Grid.Column="1" Classes="primary" Content="{Binding L.Review}" Command="{Binding ReviewCommand}"/>
+        </Grid>
+        <TextBlock Grid.Row="2" Classes="h2" Text="{Binding L.RecoveryHistory}" Margin="0,16,0,0"/>
+        <ListBox Grid.Row="3" Classes="table" ItemsSource="{Binding Batches}" SelectedItem="{Binding Batch,Mode=TwoWay}" AutomationProperties.Name="{Binding L.RecoveryHistory}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:JournalRow">
+              <Grid ColumnDefinitions="*,135,100" ColumnSpacing="10" Height="58">
+                <StackPanel Spacing="3" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" Classes="ellipsis"/>
+                  <TextBlock Text="{Binding When}" Classes="small muted"/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding State}" Classes="small center"/>
+                <TextBlock Grid.Column="2" Text="{Binding Size}" Classes="mono value"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Grid.Row="3" HorizontalAlignment="Center" Text="{Binding L.NoBatches}" IsVisible="{Binding NoBatches}" Classes="muted wrap" Margin="0,40"/>
+        <StackPanel Grid.Row="4" IsEnabled="{Binding Shell.Idle}" IsVisible="{Binding HasBatch}" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+          <Button Classes="primary" Command="{Binding RestoreCommand}" Content="{Binding L.Restore}"/>
+          <Button Command="{Binding PurgeCommand}" Content="{Binding L.Purge}"/>
+        </StackPanel>
+      </Grid>
+      <ProgressBar Grid.Row="2" IsIndeterminate="{Binding Loading}" IsVisible="{Binding Loading}" Height="2"/>
+    </Grid>
+  </Grid>
+</UserControl>

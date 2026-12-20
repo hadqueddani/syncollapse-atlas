@@ -120,6 +120,8 @@ public sealed class IndexSession : IDisposable
         try
         {
             Prepare("DELETE FROM files WHERE project=$p AND path NOT IN (SELECT path FROM seen)").ExecuteNonQuery();
+            Prepare("DELETE FROM findings WHERE project=$p").ExecuteNonQuery();
+            Prepare("DELETE FROM checks WHERE project=$p").ExecuteNonQuery();
             var errors = (long)Prepare("""
                 SELECT (SELECT COUNT(*) FROM issues WHERE project=$p) +
                 (SELECT COUNT(*) FROM files WHERE project=$p AND issue IS NOT NULL AND issue NOT IN ('binary','unsupported'))

@@ -8,7 +8,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Atlas.Desktop;
 
-public sealed partial class AssetsModel(ShellModel shell, PreviewService preview, AudioPreview audio)
+public sealed partial class AssetsModel(ShellModel shell, PreviewService preview, AudioPreview audio, MediaExporter exporter)
     : SectionModel(shell), ISearchProvider, IDisposable
 {
     const int DirectoryPage = 180;
@@ -54,6 +54,7 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
     [ObservableProperty] private bool previewLoading;
     [ObservableProperty] private bool viewMeta;
     [ObservableProperty] private string? previewIssue;
+    public bool CanExport => Selected != null && MediaExporter.Target(Selected.Entry) != null;
     public bool HasSelection => Selected != null;
     public bool HasImage => Image != null;
     public bool HasGuid => !string.IsNullOrEmpty(Guid);
@@ -298,7 +299,7 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
 
     void NotifyPreview()
     {
-        foreach (string key in new[] { nameof(HasSelection), nameof(HasImage), nameof(HasGuid), nameof(HasText), nameof(HasMeta),
+        foreach (string key in new[] { nameof(HasSelection), nameof(CanExport), nameof(HasImage), nameof(HasGuid), nameof(HasText), nameof(HasMeta),
             nameof(HasFormat), nameof(HasPreviewIssue), nameof(EmptyPreview), nameof(PlayLabel) }) OnPropertyChanged(key);
     }
 
@@ -332,6 +333,26 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
         var root = Path.GetFileNameWithoutExtension(path);
         var query = new FileQuery(row.Folder, false, root, Limit: 250);
         await Shell.GoFilesAsync(query, path);
+    });
+    [RelayCommand] Task ExportAsync() => Run(L.ExportCopy, async ct =>
+    {
+        if (Active is not { } project || Selected is not { } selected) return;
+        var format = MediaExporter.Target(selected.Entry);
+        if (format == null) return;
+        string tool = Shell.Options.ConverterExecutable;
+        if (format != "png" && string.IsNullOrWhiteSpace(tool))
+        {
+            Shell.Notify(L.ConverterHint, true);
+            await Shell.NavigateAsync(Area.Settings);
+            return;
+        }
+        var parent = await Ui.Folder(L.ExportCopy);
+        if (parent == null) return;
+        var detail = format switch { "png" => "PNG · 1024 px max", "ogg" => "Ogg Vorbis · Q5", _ => "WebM · VP9 / Opus · 720p max" };
+        if (!await Ui.Confirm(L.ExportCopy, $"{selected.Path}\n{parent}\n{detail}\n\n{L.NoOverwrite}" +
+                (format == "png" ? "" : "\n\n" + tool), L.ExportCopy)) return;
+        var path = await exporter.ExportAsync(project,selected.Entry,parent,tool,ct);
+        Shell.Notify(path);
     });
     [RelayCommand] Task PlayAsync() => Safe(async () =>
     {

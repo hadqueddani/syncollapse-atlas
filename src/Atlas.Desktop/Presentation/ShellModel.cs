@@ -114,11 +114,16 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
             area.ToString(), titles[(int)area] + "    Ctrl+" + ((int)area + 1))).ToList();
     }
 
-    public async Task InitializeAsync()
+    Task? initialization;
+    public Task InitializeAsync() => initialization ??= InitializeOnceAsync();
+
+    async Task InitializeOnceAsync()
     {
         await TryAsync(async () =>
         {
             int pending = await Task.Run(Manager.RecoverRenames);
+            int interrupted = await Task.Run(Db.RecoverInterrupted);
+            if (interrupted > 0) Notify(L.T("An interrupted operation was recorded. Check Backups and Recovery.", "Se registró una operación interrumpida. Revisa Respaldos y Recuperación."), true);
             if (pending > 0) Notify(L.T("A folder rename needs review in local data.", "Hay un cambio de nombre pendiente en los datos locales."));
             LoadCatalog(active?.Id);
             await Page.EnterAsync();

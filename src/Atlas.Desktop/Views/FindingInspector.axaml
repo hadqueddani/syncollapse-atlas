@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.FindingInspector" x:DataType="vm:DiagnosticsModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="17,21" Spacing="16">
+      <TextBlock Classes="h2" Text="{Binding L.Inspector}"/>
+      <Border Classes="rule"/>
+      <StackPanel IsVisible="{Binding !Recovery}" Spacing="15">
+        <TextBlock IsVisible="{Binding !HasSelection}" Text="{Binding L.ChooseFinding}" Classes="muted wrap" LineHeight="21"/>
+        <StackPanel IsVisible="{Binding HasSelection}" Spacing="15">
+          <TextBlock Text="{Binding Selected.Guide.Title}" FontSize="16" FontWeight="SemiBold" Classes="wrap"/>
+          <SelectableTextBlock Text="{Binding Selected.Data.Path}" TextWrapping="Wrap" Classes="mono" Foreground="{DynamicResource Secondary}"/>
+          <SelectableTextBlock IsVisible="{Binding Selected.HasDetail}" Text="{Binding Selected.Detail}" TextWrapping="Wrap" Classes="mono" Foreground="{DynamicResource Accent}"/>
+          <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Text="{Binding L.SeverityLabel}" Classes="label"/><TextBlock Grid.Column="1" Text="{Binding Selected.Level}" Classes="value"/>
+            <TextBlock Grid.Row="1" Text="{Binding L.Evidence}" Classes="label"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Selected.Certainty}" Classes="value"/>
+            <TextBlock Grid.Row="2" Text="{Binding L.Potential}" Classes="label"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Selected.Potential}" Classes="value"/>
+          </Grid>
+          <Border Classes="rule"/>
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding L.Cause}" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding Selected.Guide.Cause}" Classes="wrap dim" LineHeight="20"/>
+          </StackPanel>
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding L.Impact}" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding Selected.Guide.Impact}" Classes="wrap dim" LineHeight="20"/>
+          </StackPanel>
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding L.Fix}" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding Selected.Guide.Fix}" Classes="wrap dim" LineHeight="20"/>
+          </StackPanel>
+          <Button IsVisible="{Binding Selected.CanShow}" HorizontalAlignment="Stretch" Command="{Binding ShowCommand}" Content="{Binding Selected.ShowLabel}"/>
+        </StackPanel>
+        <Border Classes="rule"/>
+        <TextBlock Text="{Binding L.DetailsHint}" Classes="muted small wrap" LineHeight="19"/>
+      </StackPanel>
+      <StackPanel IsVisible="{Binding Recovery}" Spacing="16">
+        <TextBlock Text="{Binding L.RecoveryHint}" Classes="dim wrap" LineHeight="21"/>
+        <SelectableTextBlock Text="{Binding Batch.Data.Location}" TextWrapping="Wrap" Classes="mono" Foreground="{DynamicResource Muted}"/>
+        <TextBlock Text="{Binding L.ReviewWarning}" Classes="muted small wrap" LineHeight="20"/>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

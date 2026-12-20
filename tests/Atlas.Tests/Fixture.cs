@@ -37,7 +37,15 @@ public sealed class Fixture : IDisposable
     {
         if (!RelativePath.Under(Home, container) || !Guid.TryParseExact(Path.GetFileName(Home), "N", out _))
             throw new InvalidOperationException();
-        if (Directory.Exists(Home)) Directory.Delete(Home, true);
+        for (var attempt = 0; Directory.Exists(Home); attempt++)
+        {
+            try { Directory.Delete(Home, true); break; }
+            catch (IOException ex) when (OperatingSystem.IsWindows() && (ex.HResult & 0xffff) is 32 or 33 && attempt < 6)
+            {
+                // Windows virus scanning and final handle closure can outlive a just-disposed SQLite connection.
+                Thread.Sleep(25 << attempt);
+            }
+        }
     }
 }
 

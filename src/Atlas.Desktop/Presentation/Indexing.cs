@@ -12,8 +12,9 @@ public sealed partial class App
 {
     static partial void ConfigureServices(IServiceCollection services)
     {
+        services.AddSingleton<DiagnosticService>().AddSingleton<RecoveryService>();
         services.AddSingleton<SerializationReader>().AddSingleton<Scanner>()
-            .AddSingleton<PreviewService>().AddSingleton<AudioPreview>();
+            .AddSingleton<PreviewService>().AddSingleton<MediaExporter>().AddSingleton<AudioPreview>();
     }
 }
 
@@ -28,8 +29,9 @@ public sealed partial class ShellModel
     partial void RegisterSections(IServiceProvider services)
     {
         scanner = services.GetRequiredService<Scanner>();
+        Add(new DiagnosticsModel(this, services.GetRequiredService<DiagnosticService>(), services.GetRequiredService<RecoveryService>()));
         Add(new StorageModel(this));
-        Add(new AssetsModel(this, services.GetRequiredService<PreviewService>(), services.GetRequiredService<AudioPreview>()));
+        Add(new AssetsModel(this, services.GetRequiredService<PreviewService>(), services.GetRequiredService<AudioPreview>(), services.GetRequiredService<MediaExporter>()));
     }
 
     [RelayCommand] public Task ScanAsync() => ScanProjectAsync(false);
@@ -43,6 +45,12 @@ public sealed partial class ShellModel
         Notify($"{L.ScanDone}   ·   {result.Count:N0} {L.Files}   ·   {Units.Size(result.Bytes)}" +
             (result.Issues > 0 ? $"   ·   {L.Skipped}  {result.Issues:N0}" : ""));
     });
+
+    internal async Task RefreshAfterWriteAsync(Project project, CancellationToken ct)
+    {
+        await scanner.ScanAsync(project, ct, Progress());
+        await SelectAsync(project.Id);
+    }
 
     public Task GoFilesAsync(FileQuery query, string? select = null)
     {

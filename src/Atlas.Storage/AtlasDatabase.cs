@@ -20,8 +20,8 @@ public sealed partial class AtlasDatabase : ISettings, IProjectCatalog
         using var db = Open();
         using var version = db.Command("PRAGMA user_version");
         long current = (long)version.ExecuteScalar()!;
-        if (current > 1) throw new InvalidDataException("This database requires a newer version of Atlas.");
-        if (current == 0)
+        if (current > 2) throw new InvalidDataException("This database requires a newer version of Atlas.");
+        if (current < 2)
         {
             db.Execute("PRAGMA journal_mode=WAL");
             using var tx = db.BeginTransaction();
@@ -106,7 +106,15 @@ public sealed partial class AtlasDatabase : ISettings, IProjectCatalog
            key TEXT PRIMARY KEY, project INTEGER NOT NULL, utc INTEGER, type TEXT NOT NULL, location TEXT NOT NULL,
            status TEXT NOT NULL, bytes INTEGER, count INTEGER, detail TEXT);
         CREATE INDEX IF NOT EXISTS ix_operations_project ON operations(project,utc DESC);
-        PRAGMA user_version=1;
+        CREATE TABLE IF NOT EXISTS findings(
+           project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, topic TEXT NOT NULL, code TEXT NOT NULL,
+           path TEXT NOT NULL, severity INTEGER NOT NULL, confidence INTEGER NOT NULL, detail TEXT NOT NULL,
+           bytes INTEGER NOT NULL, recoverable INTEGER NOT NULL);
+        CREATE INDEX IF NOT EXISTS ix_recommendations ON findings(project,topic,severity DESC,bytes DESC);
+        CREATE TABLE IF NOT EXISTS checks(
+           project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, topic TEXT NOT NULL, utc INTEGER NOT NULL,
+           scanned INTEGER NOT NULL, PRIMARY KEY(project,topic)) WITHOUT ROWID;
+        PRAGMA user_version=2;
         """;
 }
 
