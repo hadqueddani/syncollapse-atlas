@@ -106,6 +106,7 @@ public sealed partial class Words
         "encode" => T("Encoding failed. Check stream compatibility and available space.","Error al codificar. Comprueba la compatibilidad y el espacio libre."),
         "preview" => T("Preview unavailable for this file or device.","Vista previa no disponible para este archivo o dispositivo."),
         "empty" => T("No data was written.","No se escribieron datos."),
+        "schema" => T("This optimizer journal needs a newer Atlas release. Other workspaces remain available.","El registro del optimizador requiere una versión más reciente de Atlas. Los demás módulos siguen disponibles."),
         "bad-data" => T("Invalid document. Check the file and schema.","Documento inválido. Verifica el archivo y su versión."),
         "empty-queue" => T("No pending files in this selection.","No hay pendientes en esta selección."),
         _=>T("Operation failed. See the local log.","Operación fallida. Consulta el registro local.")+" · "+code

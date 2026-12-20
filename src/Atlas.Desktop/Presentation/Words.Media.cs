@@ -83,6 +83,7 @@ public sealed partial class Words
     public string MediaApply => T("Apply to checked","Aplicar a marcados");
     public string MediaApplyAll => T("Apply to visible type","Aplicar al tipo visible");
     public string MediaApplyHint => T("Changes affect the current file. Use the buttons below to apply this recipe to other pending files of the same type.","Los cambios afectan al archivo actual. Usa los botones para aplicarlos a otros pendientes del mismo tipo.");
+    public string MediaKind => T("Media type","Tipo de archivo");
     public string MediaFormat => T("Output format","Formato de salida");
     public string MediaQuality => T("Quality","Calidad");
     public string MediaCompression => T("Compression level","Nivel de compresión");

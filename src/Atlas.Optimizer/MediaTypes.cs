@@ -68,7 +68,7 @@ public sealed record MediaInfo(Family Family, string Format, string Codec, int W
     int Depth = 0, string? AudioCodec = null, string? Pixels = null, bool Alpha = false,
     string? ColorSpace = null, bool Profile = false, bool Hdr = false, int Frames = 0,
     int AudioTracks = 0, int OtherTracks = 0, bool Rotated = false, string? ChannelLayout = null,
-    bool Metadata = false, int VisualTracks = 0)
+    bool Metadata = false, int VisualTracks = 0, GifTiming? Timeline = null)
 {
     [JsonIgnore] public long PixelsCount => (long)Width * Height;
     [JsonIgnore] public string Geometry => Width > 0 ? $"{Width} × {Height}" : "";
@@ -146,7 +146,7 @@ public sealed record SoundAnalysis(double Seconds, double SilentSeconds, double 
     double PeakDb, double LeadingSeconds, double TrailingSeconds);
 public sealed record MediaResult(string Path, long Bytes, string Sha256, MediaInfo Info, long ElapsedMs, string Encoder,
     string? Backup = null, bool Fallback = false, double? Psnr = null, bool IdenticalPixels = false,
-    SoundAnalysis? Audio = null, string? Metric = null, string? Engine = null);
+    SoundAnalysis? Audio = null, string? Metric = null, string? Engine = null, string? PcmSha256 = null);
 
 public sealed record MediaJob(string Id, MediaInput Source, Recipe Options, string Preset, long Created,
     int Priority = 0, MediaStatus Status = MediaStatus.Ready, MediaResult? Result = null,

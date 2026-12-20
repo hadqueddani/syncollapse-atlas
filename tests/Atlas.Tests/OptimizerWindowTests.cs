@@ -55,6 +55,14 @@ public sealed partial class OptimizerWindowTests
             await Settle(media);
             Assert.NotNull(media.BeforeImage);
             WindowTests.Capture(window,"media-queue");
+            await shell.NavigateAsync(Area.Optimizer);
+            shell.SearchText="Marker";
+            await shell.SearchAsync();
+            Assert.Equal(Area.Queue,media.Area);
+            Assert.Equal("Marker.png",Assert.Single(media.Rows).Name);
+            shell.SearchText="";
+            await shell.SearchAsync();
+            Assert.Equal(4,media.Rows.Count);
             ComboBox Box(string name)=>window.GetVisualDescendants().OfType<ComboBox>().Single(c=>c.Name==name);
             Assert.Equal(0,Box("ExtensionBox").SelectedIndex);
             Assert.True(Box("PresetBox").SelectedIndex>=0);
@@ -90,6 +98,11 @@ public sealed partial class OptimizerWindowTests
             media.CloseComparison();
             await shell.NavigateAsync(Area.History);
             Assert.Equal(4,media.Rows.Count);
+            await Settle(media);
+            media.Selected=media.Rows.Single(x=>x.Name=="Marker.png");
+            Assert.False(media.HasFinished);
+            Assert.True(media.ShowParameters);
+            Assert.Contains("Q 82",media.RecordedRecipe);
             await Settle(media);
             WindowTests.Capture(window,"media-history");
             await media.ReportCommand.ExecuteAsync("json");

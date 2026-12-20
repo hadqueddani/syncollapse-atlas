@@ -59,7 +59,11 @@
           <Border Classes="rule"/>
         </StackPanel>
         <Button IsVisible="{Binding CanRecover}" Content="{Binding L.MediaRestore}" ToolTip.Tip="{Binding RecoveryPath}" Command="{Binding RecoverCommand}" IsEnabled="{Binding Shell.Idle}" HorizontalAlignment="Stretch"/>
-        <TextBlock Text="{Binding L.MediaWarnings}" Classes="caption" IsVisible="{Binding HasWarnings}"/>
+        <StackPanel IsVisible="{Binding ShowParameters}" Spacing="6">
+          <TextBlock Text="{Binding L.MediaParameters}" Classes="caption"/>
+          <SelectableTextBlock Text="{Binding RecordedRecipe}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Secondary}"/>
+        </StackPanel>
+        <TextBlock Text="{Binding WarningLabel}" Classes="caption" IsVisible="{Binding HasWarnings}"/>
         <TextBlock Text="{Binding Warnings}" Classes="small wrap" LineHeight="18" IsVisible="{Binding HasWarnings}"/>
         <TextBlock Text="{Binding L.MediaInsights}" Classes="caption" IsVisible="{Binding HasRecommendation}"/>
         <TextBlock Text="{Binding Recommendation}" Classes="small wrap dim" LineHeight="18" IsVisible="{Binding HasRecommendation}"/>

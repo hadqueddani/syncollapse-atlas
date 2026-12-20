@@ -98,6 +98,8 @@ public sealed class OptimizerCodecTests(ITestOutputHelper log)
                 Assert.Equal(2,output.Info.Channels);
                 Assert.Equal(ext=="opus"?48000:44100,output.Info.SampleRate);
                 Assert.NotNull(output.Audio);
+                if(ext is "wav" or "flac")Assert.Equal(64,output.PcmSha256?.Length);
+                else Assert.Null(output.PcmSha256);
                 Assert.InRange(output.Audio.TrailingSeconds,.55,.85);
                 Assert.InRange(output.Audio.PeakDb,-30,-12);
             }
@@ -105,8 +107,55 @@ public sealed class OptimizerCodecTests(ITestOutputHelper log)
         }
         var normalized=await Encode(lab,input,caps,new(Family.Audio,"wav",Channels:ChannelMode.Mono,SampleRate:32000,Normalize:true));
         Assert.Equal(1,normalized.Info.Channels);
+        Assert.Null(normalized.PcmSha256);
         Assert.Equal(32000,normalized.Info.SampleRate);
         Assert.True(errors.Count==0,string.Join('\n',errors));
+    }
+
+    [Fact]
+    public async Task LosslessAudioVerifiesSamplesAcrossBitDepths()
+    {
+        using var lab=new MediaLab();
+        var caps=await Discover(lab);
+        foreach(var codec in new[]{"pcm_s16le","pcm_s24le","pcm_s32le","pcm_f32le","pcm_f64le"})
+        {
+            string input=Path.Combine(lab.Fixture.Project,codec+".wav");
+            await lab.Generate(input,"-f","lavfi","-i","sine=duration=0.54:sample_rate=48000","-c:a",codec);
+            var wav=await Encode(lab,input,caps,new(Family.Audio,"wav"));
+            Assert.Equal(codec,wav.Info.Codec);
+            Assert.Equal(64,wav.PcmSha256?.Length);
+            if(codec is "pcm_s16le" or "pcm_s24le")
+            {
+                var flac=await Encode(lab,input,caps,new(Family.Audio,"flac"));
+                Assert.Equal(wav.PcmSha256,flac.PcmSha256);
+                var restored=await Encode(lab,flac.Path,caps,new(Family.Audio,"wav"));
+                Assert.Equal(flac.PcmSha256,restored.PcmSha256);
+                Assert.Equal(codec,restored.Info.Codec);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task AnimatedGifConservesFramesAndTimingAndCannotBeFlattenedSilently()
+    {
+        using var lab=new MediaLab();
+        var caps=await Discover(lab);
+        string input=Path.Combine(lab.Fixture.Project,"Animado.gif");
+        await lab.Generate(input,"-f","lavfi","-i","testsrc2=size=160x80:rate=10:duration=1.2","-loop","3","-final_delay","38");
+        var src=Assert.Single((await lab.Catalog.AnalyzeAsync([input],caps,settings,Ct)).Files);
+        Assert.Equal(12,src.Info.Frames);
+        Assert.Equal("animated",Assert.Throws<MediaException>(()=>MediaRules.Validate(src,new(Family.Image,"png"),
+            OutputMode.External,caps,settings)).Code);
+        var gif=await Encode(lab,input,caps,new(Family.Image,"gif",MaxEdge:128));
+        Assert.Equal(src.Info.Frames,gif.Info.Frames);
+        Assert.Equal(src.Info.Duration,gif.Info.Duration,2);
+        Assert.Equal(128,gif.Info.Width);
+        Assert.Equal(3,gif.Info.Timeline!.Loops);
+        Assert.Equal(38,gif.Info.Timeline.LastDelay);
+        Assert.Equal(src.Info.Timeline,gif.Info.Timeline);
+        var transparent=Assert.Single((await lab.Catalog.AnalyzeAsync([lab.Png()],caps,settings,Ct)).Files);
+        Assert.Equal("alpha",Assert.Throws<MediaException>(()=>MediaRules.Validate(transparent,new(Family.Image,"gif"),
+            OutputMode.External,caps,settings)).Code);
     }
 
     internal static async Task<string> Movie(MediaLab lab)

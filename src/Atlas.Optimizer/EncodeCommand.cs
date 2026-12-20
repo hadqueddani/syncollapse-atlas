@@ -36,8 +36,10 @@ public static class EncodeCommand
             if(m.Frames<=1)a.AddRange(["-frames:v","1"]);
             if(r.Format=="gif")
             {
-                filters.Add("split[p][q];[p]palettegen=reserve_transparent=1[palette];[q][palette]paletteuse=alpha_threshold=128");
-                a.AddRange(["-loop","0"]);
+                if(r.FlattenAlpha)filters.Add("format=rgb24");
+                filters.Add("split[p][q];[p]palettegen=reserve_transparent=1:stats_mode=single[palette];[q][palette]paletteuse=new=1:alpha_threshold=128");
+                a.AddRange(["-loop",N(m.Timeline?.Loops??-1)]);
+                if(m.Timeline is { } t)a.AddRange(["-fps_mode","passthrough","-final_delay",N(t.LastDelay)]);
             }
             if(filters.Count!=0)a.AddRange(["-vf",string.Join(",",filters)]);
             bool alpha=m.Alpha&&!r.FlattenAlpha;

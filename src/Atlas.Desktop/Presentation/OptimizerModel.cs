@@ -26,7 +26,7 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable
     public OptimizerModel(ShellModel shell,MediaWorkspace workspace):base(shell)
     {
         work=workspace;
-        Limits=work.Store.Settings((int)Shell.Options.LargeFileMiB);
+        Limits=new MediaSettings(FileLimitMiB:(int)Shell.Options.LargeFileMiB).Validated();
         Editor=new(this,Atlas.Optimizer.Presets.BuiltIn[0].Options);
     }
 
@@ -55,7 +55,7 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable
     public bool ShowFile=>HasSelection && !Comparing;
     public bool CanStart=>Working && VisiblePending>0;
     public bool CanRemove=>Working && HasSelection && Selected!.Pending;
-    public bool HasFinished=>session.Any(r=>!r.Pending && !r.InProgress);
+    public bool HasFinished=>Working && session.Any(r=>!r.Pending && !r.InProgress);
     public bool ShowEngine=>Home || Listing && !HasSelection;
     public bool ProfileOnly=>!Profiles;
     public bool RemovablePreset=>Profiles && Profile is { BuiltIn:false };
@@ -156,7 +156,7 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable
             nameof(HasSelection),nameof(CanRetry),nameof(CanRemove),nameof(CanRecover),nameof(IsAvailable),nameof(ShowFile),
             nameof(ShowEngine),nameof(ShowEdit),nameof(RemovablePreset),nameof(Details),nameof(Recommendation),
             nameof(Warnings),nameof(CanPlayback),nameof(HasTimeline),nameof(IsSound),nameof(CanStopFile),
-            nameof(HasWarnings),nameof(HasRecommendation),nameof(CanSplit),nameof(CompareLabel),nameof(OutputDetails),nameof(QualityText),nameof(PriorityLabel),nameof(RecipeText),nameof(RecoveryPath)})
+            nameof(HasWarnings),nameof(HasRecommendation),nameof(CanSplit),nameof(CompareLabel),nameof(ShowParameters),nameof(RecordedRecipe),nameof(WarningLabel),nameof(OutputDetails),nameof(QualityText),nameof(PriorityLabel),nameof(RecipeText),nameof(RecoveryPath)})
             OnPropertyChanged(name);
     }
 
@@ -259,6 +259,7 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable
     public void CheckChanged()
     {
         if(bulk)return;
+        if(Filter==6){ FilterRows();return; }
         CountSelection();
         foreach(var key in new[]{nameof(Marked),nameof(HasChecked),nameof(VisiblePending),nameof(CanStart),
             nameof(AllChecked),nameof(MarkLabel),nameof(StartLabel),nameof(Tally)})OnPropertyChanged(key);
@@ -284,10 +285,18 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable
         var duplicates=MediaCatalog.Duplicates(session.Select(r=>r.Source));
         foreach(var row in session)row.Copies=duplicates.GetValueOrDefault(row.Source.Sha256,1);
     }
+    public bool HasJournalNotice=>work.Store.PreservedAt!=null || work.Store.InvalidRecords;
+    public string JournalNotice=>work.Store.PreservedAt!=null ?
+        L.T("The optimizer journal was damaged. Atlas started a new one. The original files are in ",
+            "El registro del optimizador estaba dañado. Atlas inició uno nuevo y conservó los archivos en ")+work.Store.PreservedAt :
+        work.Store.InvalidRecords?L.T("Some invalid optimizer records were skipped. Inspect local data before retrying.",
+            "Algunos registros no eran válidos y se omitieron. Revisa los datos locales antes de reintentar."):"";
     public async Task RestartAsync()
     {
+        Limits=await Task.Run(()=>work.Store.Settings((int)Shell.Options.LargeFileMiB));
         int count=await Task.Run(()=>work.Transaction.RecoverAsync(CancellationToken.None));
-        if(count>0)Shell.Notify(L.T("Interrupted conversions need review in AssetOptimizer history.",
+        if(HasJournalNotice)Shell.Notify(JournalNotice,true);
+        else if(count>0)Shell.Notify(L.T("Interrupted conversions need review in AssetOptimizer history.",
             "Revisa las conversiones interrumpidas en el historial de AssetOptimizer."),true);
     }
     async Task DiscoverAsync(CancellationToken ct)

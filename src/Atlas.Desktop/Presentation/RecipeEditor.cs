@@ -150,8 +150,12 @@ public sealed class RecipeEditor(OptimizerModel owner,Recipe recipe):ObservableO
         };
         return r.Format.ToUpperInvariant()+ (r.Family switch
         {
-            Family.Image=>(r.Format=="png"?$"  ·  zlib {r.Compression}":r.Lossless?"  ·  1:1":$"  ·  Q {r.Quality}")+edge,
-            Family.Audio=>(r.Format is "flac" or "wav"?"":$"  ·  {r.AudioKbps} kb/s")+
+            Family.Image=>(r.Format switch
+            {
+                "png"=>$"  ·  zlib {r.Compression}", "tiff"=>"  ·  Deflate", "tga"=>"  ·  RLE",
+                "webp" when r.Lossless=>"  ·  1:1", "webp" or "jpg" or "avif"=>$"  ·  Q {r.Quality}", _=>""
+            })+edge,
+            Family.Audio=>(r.Format switch { "flac"=>$"  ·  C {r.Compression}", "wav"=>"",_=>$"  ·  {r.AudioKbps} kb/s" })+
                 (r.SampleRate>0?$"  ·  {r.SampleRate} Hz":"")+(r.Channels==ChannelMode.Original?"":"  ·  "+r.Channels),
             _=>"  ·  "+r.Codec+size+edge+(r.Fps>0?$"  ·  {r.Fps} fps":"")
         });

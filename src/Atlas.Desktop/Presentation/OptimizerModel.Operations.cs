@@ -20,7 +20,7 @@ public sealed partial class OptimizerModel
             OnPropertyChanged(nameof(IsExternal));
             OnPropertyChanged(nameof(IsReplace));
             OnPropertyChanged(nameof(Warnings));
-        OnPropertyChanged(nameof(HasWarnings));
+            OnPropertyChanged(nameof(HasWarnings));
         }
     }
     public bool IsExternal=>Limits.Mode==OutputMode.External;
@@ -57,11 +57,44 @@ public sealed partial class OptimizerModel
         $"{result.ElapsedMs:N0} ms  ·  {DeltaText(Selected.Job.Delta!.Value)}",result.Path,"SHA-256  "+result.Sha256});
     public string QualityText=>Selected?.Job.Result is not { } result?"":string.Join("\n",new[]{
         result.Metric,
+        result.PcmSha256!=null?L.T("Every decoded sample matches","Todas las muestras decodificadas coinciden"):null,
         result.IdenticalPixels?L.T("Compared pixels match","Píxeles comparados idénticos"):
             result.Psnr.HasValue?$"PSNR  {result.Psnr:N2} dB":null,
         result.Audio!=null?SoundText(result.Audio):null
     }.Where(s=>s!=null));
     public string RecipeText=>RecipeEditor.Describe(Editor.Value);
+    public bool ShowParameters=>HasSelection && Selected is {Pending:false,InProgress:false};
+    public string WarningLabel=>CanEdit?L.MediaWarnings:L.T("Conversion notes","Notas de conversión");
+    public string RecordedRecipe=>!ShowParameters?"":DetailsFor(Selected!.Job);
+    string DetailsFor(MediaJob job)
+    {
+        var r=job.Options;
+        var lines=new List<string>{L.Date(job.Updated)+"  ·  "+Modes[(int)job.Mode],job.Preset,RecipeEditor.Describe(r)};
+        if(r.Family==Family.Video)
+        {
+            string speed=r.Speed switch { Speed.Fast=>L.T("Fast","Rápida"), Speed.Slow=>L.T("Slow","Lenta"),
+                _=>L.T("Balanced","Equilibrada") };
+            lines.Add((r.Device switch { DeviceChoice.Hardware=>"GPU",DeviceChoice.Cpu=>"CPU",_=>"Auto" })+"  ·  "+speed);
+            if(job.Source.Info.AudioTracks>0)
+            {
+                string f=MediaRules.AudioFormat(r);
+                lines.Add(f switch
+                {
+                    "remove"=>L.T("No audio","Sin audio"),"copy"=>L.T("Copied audio track","Pista de audio copiada"),
+                    _=>$"{f.ToUpperInvariant()}  ·  {r.AudioKbps} kb/s  ·  {MediaRules.Rate(job.Source.Info,r)} Hz  ·  "+
+                        (r.Channels==ChannelMode.Original?L.MediaDefault:r.Channels.ToString())
+                });
+            }
+        }
+        if(r.Family==Family.Image && job.Source.Info.Profile)
+            lines.Add(r.KeepProfile?L.MediaColor:L.T("Convert color to sRGB","Convertir a sRGB"));
+        if(r.Family!=Family.Audio && job.Source.Info.Alpha)
+            lines.Add(r.FlattenAlpha?L.MediaAlpha:L.T("Preserve alpha","Conservar alfa"));
+        if(r.Normalize)lines.Add(L.MediaNormalize);
+        if(r.DropExtras)lines.Add(L.MediaDropExtras);
+        lines.Add(r.Strip?L.MediaStrip:L.T("Keep supported tags","Conservar etiquetas compatibles"));
+        return string.Join("\n",lines);
+    }
     public string RecoveryPath=>Selected?.Job.Backup??"";
     public bool HasRecommendation=>Recommendation.Length>0;
     public bool HasWarnings=>Warnings.Length>0;
@@ -181,6 +214,9 @@ public sealed partial class OptimizerModel
         }
         var jobs=added.Select(r=>r.Job).Concat(modified.Select(p=>p.Job)).ToArray();
         await Task.Run(()=>work.Store.SaveJobs(jobs),ct);
+        bulk=true;
+        foreach(var row in session)row.Marked=false;
+        bulk=false;
         session.AddRange(added);
         foreach(var pair in modified)pair.Row.Update(pair.Job);
         ProblemCount=result.ProblemCount;

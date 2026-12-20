@@ -18,6 +18,7 @@ public static class LocalInput
             _=>throw new MediaException("format")
         };
         List<string> args=["-protocol_whitelist","file","-f",demuxer];
+        if(demuxer=="gif")args.AddRange(["-min_delay","0","-ignore_loop","1"]);
         if(demuxer=="image2")args.AddRange(["-pattern_type","none"]);
         if(demuxer=="mov")args.AddRange(["-enable_drefs","0","-use_absolute_path","0"]);
         if(webmAlpha) args.AddRange(["-c:v","libvpx-vp9"]);
@@ -117,7 +118,8 @@ public sealed class MediaProbe(ToolProcess tools)
         if(depth==0 && family!=Family.Audio)
             depth=pix.Contains("16") || pix.Contains("48") || pix.Contains("64")?16:
                 pix.Contains("p10")?10:pix.Contains("p12")?12:8;
-        int frames=(int)Number(primary,"nb_frames");
+        var timeline=ext=="gif"?GifTiming.Read(path,ct):null;
+        int frames=timeline?.Frames??(int)Number(primary,"nb_frames");
         if(ext is "gif" or "apng" && frames==0)frames=2;
         if(ext=="avif" && video.Length>1)alpha=true;
         if(family==Family.Image && frames<1)frames=1;
@@ -129,7 +131,7 @@ public sealed class MediaProbe(ToolProcess tools)
         if(bitrate<=0 && seconds>0)bitrate=(long)(new FileInfo(path).Length*8d/seconds);
         return new(family,ext,codec,w,h,seconds,fps,bitrate,(int)Number(audio,"sample_rate"),(int)Number(audio,"channels"),
             depth,Text(audio,"codec_name"),pix,alpha,color,profile,hdr,frames,sound.Length,list.Length-sound.Length-video.Length,
-            rotated,layout,VisualTracks:video.Length);
+            rotated,layout,VisualTracks:video.Length,Timeline:timeline);
     }
 
     static bool Attached(JsonElement item) => item.TryGetProperty("disposition",out var d) && Number(d,"attached_pic")==1;

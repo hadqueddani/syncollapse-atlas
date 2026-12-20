@@ -29,7 +29,7 @@ public sealed class MediaEncoder(ToolProcess tools,MediaProbe probe,MediaViews v
         double? psnr=null;
         bool same=false;
         SoundAnalysis? sound=null;
-        string? metric=null;
+        string? metric=null,pcm=null;
         var engine=caps.Version;
         var native=MediaRules.Native(source,settingsForFile);
         if(native)
@@ -97,14 +97,26 @@ public sealed class MediaEncoder(ToolProcess tools,MediaProbe probe,MediaViews v
         }
         else
         {
-            await DecodeAsync(staged,output,caps,settings.Threads,ct);
+            // Lossless PCM transfers are verified by decoding and comparing every sample, independently of container tags.
+            if(info.Family==Family.Audio && settingsForFile.Format is "wav" or "flac" &&
+                !settingsForFile.Normalize && settingsForFile.Channels==ChannelMode.Original &&
+                info.SampleRate==output.SampleRate && (info.Codec is "alac" or "flac" ||
+                info.Codec.StartsWith("pcm_",StringComparison.Ordinal)))
+            {
+                var format=info.Codec.StartsWith("pcm_f",StringComparison.Ordinal)?"pcm_f64le":"pcm_s32le";
+                pcm=await PcmDigestAsync(source.Path,info,format,caps,ct);
+                if(pcm!=await PcmDigestAsync(staged,output,format,caps,ct))throw new MediaException("lossless");
+                metric="PCM · "+format+" · SHA-256";
+            }
+            else await DecodeAsync(staged,output,caps,settings.Threads,ct);
             if(info.Family!=Family.Audio)
             {
                 try
                 {
                     double position=info.Family==Family.Video ? Math.Max(0,Math.Min(info.Duration,output.Duration)*.5) : 0;
-                    var before=await views.FrameAsync(source.Path,info,caps,position,512,ct);
-                    var after=await views.FrameAsync(staged,output,caps,position,512,ct);
+                    var edge=Math.Min(512,Math.Max(output.Width,output.Height));
+                    var before=await views.FrameAsync(source.Path,info,caps,position,edge,ct);
+                    var after=await views.FrameAsync(staged,output,caps,position,edge,ct);
                     if(before.Width==after.Width && before.Height==after.Height)
                     {
                         (psnr,same)=NativeImages.Compare(before.Bgra,after.Bgra,ct);
@@ -120,7 +132,22 @@ public sealed class MediaEncoder(ToolProcess tools,MediaProbe probe,MediaViews v
             sound=(await views.WaveAsync(staged,output,caps,ct)).Statistics;
         string hash=await Streams.HashAsync(staged,ct);
         return new(temp,guard.Length,hash,output,watch.ElapsedMilliseconds,encoder,Fallback:fallback,
-            Psnr:psnr,IdenticalPixels:same,Audio:sound,Metric:metric,Engine:engine);
+            Psnr:psnr,IdenticalPixels:same,Audio:sound,Metric:metric,Engine:engine,PcmSha256:pcm);
+    }
+
+    internal async Task<string> PcmDigestAsync(string path,MediaInfo audio,string codec,Capabilities caps,CancellationToken ct)
+    {
+        var result=await tools.RunAsync(caps.RequireTool(),
+            ["-v","error","-nostdin","-xerror","-max_alloc","536870912","-threads","1","-filter_threads","1",
+                ..LocalInput.Read(path,audio),"-map","0:a:0","-threads","1","-c:a",codec,
+                "-f","hash","-hash","sha256","pipe:1"],ct,maximum:256);
+        result.Require("verify");
+        var value=result.Text.Trim();
+        if(!value.StartsWith("SHA256=",StringComparison.OrdinalIgnoreCase) || value.Length!=71 ||
+            !value[7..].All(char.IsAsciiHexDigit) || value[7..].Equals(
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData([])),StringComparison.OrdinalIgnoreCase))
+            throw new MediaException("verify");
+        return value[7..].ToLowerInvariant();
     }
 
     public async Task DecodeAsync(string staged,MediaInfo media,Capabilities caps,int threads,CancellationToken ct)
@@ -154,7 +181,9 @@ public sealed class MediaEncoder(ToolProcess tools,MediaProbe probe,MediaViews v
             if(source.Alpha && !options.FlattenAlpha && !output.Alpha)throw new MediaException("alpha");
             if(source.Profile && options.KeepProfile && !output.Profile)throw new MediaException("profile");
             if(source.Family==Family.Video && output.Codec!=Formats.VideoId(options.Codec))throw new MediaException("mismatch");
-            if(source.Family==Family.Image && source.Frames>1 && output.Frames!=source.Frames)throw new MediaException("animated");
+            if(source.Family==Family.Image && source.Frames>1 && (output.Frames!=source.Frames ||
+                source.Timeline!=output.Timeline))throw new MediaException("animated");
+            if(source.Depth>8 && output.Depth<source.Depth)throw new MediaException("precision");
             if(source.Family==Family.Video && options.Fps>0 && Math.Abs(output.Fps-(double)options.Fps)>.1)
                 throw new MediaException("fps");
         }
@@ -165,6 +194,15 @@ public sealed class MediaEncoder(ToolProcess tools,MediaProbe probe,MediaViews v
         else if(source.AudioTracks>0 && (output.AudioTracks!=1 || output.Channels!=(options.Channels switch
             {ChannelMode.Stereo=>2,ChannelMode.Mono=>1,_=>source.Channels}) || output.SampleRate!=MediaRules.Rate(source,options)))
             throw new MediaException("channels");
+        if(output.AudioTracks>0)
+        {
+            var expected=MediaRules.AudioFormat(options) switch
+            {
+                "copy"=>source.AudioCodec, "wav"=>EncodeCommand.AudioEncoder(source,"wav"), "ogg"=>"vorbis",
+                "m4a"=>"aac", var name=>name
+            };
+            if(output.AudioCodec!=expected)throw new MediaException("mismatch");
+        }
         if(source.Duration>0)
         {
             double tolerance=source.Family==Family.Video ? Math.Max(.15,2/Math.Max(1,output.Fps)) :

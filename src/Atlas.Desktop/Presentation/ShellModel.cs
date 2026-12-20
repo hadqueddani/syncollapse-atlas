@@ -367,7 +367,17 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
     [RelayCommand] public Task SearchAsync() => RunAsync(L.Search, async ct =>
     {
-        if(Page==Media){Media.Find(SearchText,true);return;}
+        if(Page==Media)
+        {
+            string term=SearchText.Trim();
+            if(Media.Home && term.Length>0)
+            {
+                await NavigateAsync(Area.Queue);
+                SearchText=term;
+            }
+            Media.Find(term,true);
+            return;
+        }
         string text = SearchText.Trim();
         if (text.Length == 0) return;
         var projects = await Task.Run(() => Db.Projects(text),ct);

@@ -20,7 +20,8 @@ public static class MediaRules
         if(m.Family==Family.Image && media.Texture!=TextureUse.Color)yield return Alert.Special;
         if(m.Hdr)yield return Alert.Hdr;
         if(media.Unity.Root!=null && mode!=OutputMode.Replace)yield return Alert.References;
-        if(m.Alpha && (options.FlattenAlpha||!CarriesAlpha(options)))yield return Alert.Alpha;
+        if(m.Alpha && (options.FlattenAlpha||!CarriesAlpha(options) || options.Format=="gif" && m.Format!="gif"))
+            yield return Alert.Alpha;
         if(m.Profile && (!options.KeepProfile||!Native(media,options)))yield return Alert.Profile;
         if(m.Metadata || options.Strip)yield return Alert.Metadata;
         if(m.Rotated)yield return Alert.Orientation;
@@ -73,7 +74,10 @@ public static class MediaRules
         }
         if(m.Hdr || m.Family==Family.Image && m.Depth>8 || m.Family==Family.Video && m.Depth>8 && recipe.Codec!="FFV1")
             throw new MediaException("precision");
-        if(m.Alpha && !recipe.FlattenAlpha && !CarriesAlpha(recipe))throw new MediaException("alpha");
+        if(m.Alpha && !recipe.FlattenAlpha && (!CarriesAlpha(recipe) || recipe.Format=="gif" && m.Format!="gif"))
+            throw new MediaException("alpha");
+        if(m.Depth>8 && m.Alpha && m.Family==Family.Video)throw new MediaException("precision");
+        if(m.Frames>1 && m.Format=="gif" && m.Timeline==null)throw new MediaException("animated");
         if(m.Profile && recipe.KeepProfile && !Native(source,recipe)) throw new MediaException("profile");
         if(m.Family==Family.Image)
         {

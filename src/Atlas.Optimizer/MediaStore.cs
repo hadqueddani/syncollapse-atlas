@@ -9,12 +9,49 @@ public sealed class MediaStore
 {
     readonly string connection;
     readonly object gate=new();
+    readonly LocalState state;
+    volatile bool initialized;
+    volatile bool invalid;
+    public bool InvalidRecords=>invalid;
     public string Path { get; }
+    public string? PreservedAt {get;private set;}
+    static readonly string[] Suffixes=["-wal","-shm","-journal",""];
     public MediaStore(LocalState state)
     {
-        Path=SafeFileSystem.Child(state.Home,"optimizer.sqlite3");
+        this.state=state;
+        Path=System.IO.Path.Combine(state.Home,"optimizer.sqlite3");
         connection=new SqliteConnectionStringBuilder{DataSource=Path,Pooling=false,DefaultTimeout=8}.ToString();
-        using var db=Open();
+    }
+
+    void PreserveDamagedStore()
+    {
+        // Only move this journal and its companion files. Keep the master catalogue and recovery copies intact.
+        var folder=SafeFileSystem.NewDirectory(state.Home,"OptimizerDamaged-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        var moved=new Stack<(string From,string To)>();
+        try
+        {
+            foreach(string suffix in Suffixes)
+            {
+                var leaf="optimizer.sqlite3"+suffix;
+                string source=SafeFileSystem.Child(state.Home,leaf);
+                if(!File.Exists(source))continue;
+                string target=SafeFileSystem.Child(SafeFileSystem.Root(folder),leaf);
+                File.Move(source,target,false);
+                moved.Push((source,target));
+            }
+            PreservedAt=folder;
+        }
+        catch
+        {
+            foreach(var item in moved)File.Move(item.To,item.From,false);
+            throw;
+        }
+    }
+
+    void Initialize()
+    {
+        using var db=OpenSqlite();
         using var version=Command(db,"PRAGMA user_version");
         long schema=(long)version.ExecuteScalar()!;
         if(schema>2)throw new MediaException("schema");
@@ -49,6 +86,27 @@ public sealed class MediaStore
     }
     SqliteConnection Open()
     {
+        if(!initialized)lock(gate)
+        {
+            if(!initialized)
+            {
+                try {Initialize();}
+                catch(SqliteException e) when(e.SqliteErrorCode is 11 or 26 && File.Exists(Path))
+                {
+                    state.Log("optimizer-corrupt",e);
+                    PreserveDamagedStore();
+                    Initialize();
+                }
+                initialized=true;
+            }
+        }
+        return OpenSqlite();
+    }
+
+    SqliteConnection OpenSqlite()
+    {
+        var home=SafeFileSystem.Root(state.Home);
+        foreach(var suffix in Suffixes)SafeFileSystem.Child(home,"optimizer.sqlite3"+suffix);
         var db=new SqliteConnection(connection);
         try
         {
@@ -121,8 +179,19 @@ public sealed class MediaStore
     {
         using var db=Open();
         using var read=Command(db,"SELECT json FROM preferences WHERE id=1");
-        if(read.ExecuteScalar() is string raw) return MediaJson.Read<MediaSettings>(raw).Validated();
+        if(read.ExecuteScalar() is string raw)
+        {
+            try {return MediaJson.Read<MediaSettings>(raw).Validated();}
+            catch(Exception ex) when(InvalidData(ex)) { }
+        }
         return new MediaSettings(FileLimitMiB:fileLimitMiB).Validated();
+    }
+    bool InvalidData(Exception ex)
+    {
+        if(ex is not (System.Text.Json.JsonException or InvalidDataException or MediaException))return false;
+        if(!invalid)state.Log("optimizer-record",ex);
+        invalid=true;
+        return true;
     }
     public void Save(MediaSettings settings)=>Write("INSERT OR REPLACE INTO preferences VALUES(1,$p0)",MediaJson.Pack(settings.Validated()));
     public void Save(Preset preset)
@@ -138,7 +207,11 @@ public sealed class MediaStore
         using var cmd=Command(db,"SELECT json FROM profiles ORDER BY name");
         using var r=cmd.ExecuteReader();
         var list=new List<Preset>();
-        while(r.Read())list.Add(MediaJson.Read<Preset>(r.GetString(0)).Validate());
+        while(r.Read())
+        {
+            try {list.Add(MediaJson.Read<Preset>(r.IsDBNull(0)?"":r.GetString(0)).Validate());}
+            catch(Exception ex) when(InvalidData(ex)) { }
+        }
         return list;
     }
     void Write(string sql, params object[] args)
@@ -199,10 +272,27 @@ public sealed class MediaStore
     List<MediaJob> Read(string clause, params object[] args)
     {
         using var db=Open();
-        using var cmd=Command(db,"SELECT json FROM jobs "+clause,args);
+        using var cmd=Command(db,"SELECT json,id,state FROM jobs "+clause,args);
         using var r=cmd.ExecuteReader();
         List<MediaJob> list=[];
-        while(r.Read())list.Add(MediaJson.Read<MediaJob>(r.GetString(0)));
+        while(r.Read())
+        {
+            try
+            {
+                var j=MediaJson.Read<MediaJob>(r.GetString(0));
+                if(!Guid.TryParseExact(j.Id,"N",out _) || j.Id!=r.GetString(1) || !Enum.IsDefined(j.Status) ||
+                    (int)j.Status!=r.GetInt32(2) || j.Options==null || j.Source?.Info==null || j.Source.Unity==null ||
+                    string.IsNullOrWhiteSpace(j.Source.Path) || j.Source.Sha256?.Length!=64 ||
+                    string.IsNullOrWhiteSpace(j.Preset) || j.Source.Info.Family!=j.Options.Family ||
+                    j.Source.Info.Format==null || j.Source.Info.Codec==null ||
+                    j.Status==MediaStatus.Complete && (j.Result?.Info==null || j.Result.Sha256?.Length!=64 ||
+                        string.IsNullOrWhiteSpace(j.Result.Path)))
+                    throw new MediaException("bad-data");
+                j.Options.Validate();
+                list.Add(j);
+            }
+            catch(Exception ex) when(InvalidData(ex)) { }
+        }
         return list;
     }
     public MediaStats Statistics()
