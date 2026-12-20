@@ -44,7 +44,7 @@ if ($CompanionLab) {
     if (!(Test-Path -LiteralPath (Join-Path $CompanionLab 'Library\SyncollapseAtlas\export-v1.ndjson'))) { throw 'Companion fixture missing.' }
 }
 $previous=@{}
-foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT')) {
+foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT')) {
     $previous[$name]=[Environment]::GetEnvironmentVariable($name)
     [Environment]::SetEnvironmentVariable($name,$null)
 }

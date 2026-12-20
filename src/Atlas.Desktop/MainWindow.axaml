@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Atlas.Desktop" xmlns:v="using:Atlas.Desktop.Views" xmlns:c="using:Atlas.Desktop.Controls"
         xmlns:core="using:Atlas.Core" x:Class="Atlas.Desktop.MainWindow" x:DataType="vm:ShellModel"
-        Width="1420" Height="900" MinWidth="940" MinHeight="640" Title="SYNCOLLAPSE Atlas"
+        Width="1420" Height="900" MinWidth="810" MinHeight="440" Title="SYNCOLLAPSE Atlas"
         Icon="/Brand/Atlas.ico" WindowStartupLocation="CenterScreen">
   <Grid RowDefinitions="*,28">
     <Grid ColumnDefinitions="Auto,*,Auto,Auto">
@@ -78,8 +78,9 @@
                     AutomationProperties.Name="{Binding L.ToggleInspector}"><c:Glyph Kind="Panel"/></Button>
           </Grid>
         </Border>
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto">
-          <ContentControl Content="{Binding Page}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <Grid Grid.Row="1" x:Name="PageLayout" ColumnDefinitions="*,Auto,310">
+          <ScrollViewer x:Name="PageViewport" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+          <ContentControl x:Name="PageView" Content="{Binding Page}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
             <ContentControl.DataTemplates>
               <DataTemplate DataType="vm:OverviewModel"><v:OverviewView/></DataTemplate>
               <DataTemplate DataType="vm:ProjectsModel"><v:ProjectsView/></DataTemplate>
@@ -92,8 +93,26 @@
               <DataTemplate DataType="vm:SettingsModel"><v:SettingsView/></DataTemplate>
             </ContentControl.DataTemplates>
           </ContentControl>
-          <Border Grid.Column="1" Width="1" Background="{DynamicResource Line}" IsVisible="{Binding ShowInspector}"/>
-          <Border Grid.Column="2" x:Name="DetailsPane" Width="306" Background="{DynamicResource Panel}" IsVisible="{Binding ShowInspector}">
+          </ScrollViewer>
+          <GridSplitter x:Name="InspectorSplitter" Grid.Column="1" Width="7" Margin="-3,0" ZIndex="5"
+                        HorizontalAlignment="Center" VerticalAlignment="Stretch" ResizeDirection="Columns"
+                        ResizeBehavior="PreviousAndNext" KeyboardIncrement="16" ShowsPreview="False" Focusable="True"
+                        ToolTip.Tip="{Binding L.ResizeInspector}" AutomationProperties.Name="{Binding L.ResizeInspector}"
+                        Background="{DynamicResource Line}">
+            <GridSplitter.Template>
+              <ControlTemplate>
+                <Border Background="Transparent">
+                  <Border Width="1" x:Name="Divider" Background="{TemplateBinding Background}"/>
+                </Border>
+              </ControlTemplate>
+            </GridSplitter.Template>
+            <GridSplitter.Styles>
+              <Style Selector="GridSplitter:pointerover /template/ Border#Divider, GridSplitter:focus-visible /template/ Border#Divider">
+                <Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="Width" Value="2"/>
+              </Style>
+            </GridSplitter.Styles>
+          </GridSplitter>
+          <Border Grid.Column="2" x:Name="DetailsPane" ZIndex="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Edge}" IsVisible="{Binding ShowInspector}">
             <ContentControl Content="{Binding Inspector}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
               <ContentControl.DataTemplates>
                 <DataTemplate DataType="vm:ShellModel"><v:ProjectInspector/></DataTemplate>

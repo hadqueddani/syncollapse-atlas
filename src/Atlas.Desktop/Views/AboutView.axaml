@@ -16,7 +16,7 @@
       <TextBlock Text="{Binding L.Disclaimer}" Classes="small dim wrap" LineHeight="20"/>
       <Border Classes="rule"/>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-        <Button Content="{Binding L.Documentation}" Command="{Binding Shell.DocumentationCommand}"/>
+        <Button Content="{Binding L.Documentation}" ToolTip.Tip="F1" Command="{Binding Shell.DocumentationCommand}"/>
         <Button Grid.Column="1" Classes="icon" Command="{Binding Shell.DocumentationFolderCommand}" ToolTip.Tip="{Binding L.OpenFolder}" AutomationProperties.Name="{Binding L.OpenFolder}"><c:Glyph Kind="Folder"/></Button>
       </Grid>
       <TextBlock Classes="h2" Text="{Binding L.Keyboard}"/>

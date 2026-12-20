@@ -74,16 +74,18 @@ public sealed class Interaction : IInteraction
         bool allowEmpty, IReadOnlyList<string>? rows)
     {
         var dialog = Dialog(title, rows == null ? 480 : 690);
+        var budget = Math.Clamp(Owner.ClientSize.Height - 188, 165, 440);
+        var explanationHeight = rows == null ? Math.Min(330,budget) : Math.Min(155,Math.Floor(budget * 0.39));
         var body = new StackPanel { Margin = new Thickness(24), Spacing = 16 };
         body.Children.Add(new TextBlock { Text = title, FontSize = 21, FontWeight = FontWeight.SemiBold });
         body.Children.Add(new ScrollViewer
         {
-            MaxHeight = rows == null ? 330 : 155, Content = new TextBlock { Text = explanation, TextWrapping = TextWrapping.Wrap, LineHeight = 21 }
+            MaxHeight = explanationHeight, Content = new TextBlock { Text = explanation, TextWrapping = TextWrapping.Wrap, LineHeight = 21 }
         });
         if (rows is not null)
             body.Children.Add(new ListBox
             {
-                ItemsSource = rows, MaxHeight = 285, MinHeight = 60, [ScrollViewer.HorizontalScrollBarVisibilityProperty] = ScrollBarVisibility.Auto
+                ItemsSource = rows, MaxHeight = Math.Min(285,budget-explanationHeight), MinHeight = 60, [ScrollViewer.HorizontalScrollBarVisibilityProperty] = ScrollBarVisibility.Auto
             });
         var editor = initial == null ? null : new TextBox { Text = initial, MaxLength = 4096 };
         if (editor != null) body.Children.Add(editor);
@@ -109,7 +111,7 @@ public sealed class Interaction : IInteraction
     {
         var dialog = Dialog(title, 560);
         var search = new TextBox { PlaceholderText = title, Text = initial };
-        var results = new ListBox { Height = 330 };
+        var results = new ListBox { Height = Math.Clamp(Owner.ClientSize.Height - 116,185,330) };
         int[] matches = [];
         void Filter()
         {

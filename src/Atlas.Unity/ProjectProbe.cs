@@ -68,6 +68,19 @@ public sealed partial class ProjectProbe
         return pipeline.Success ? "SRP" : "Unknown";
     }
 
+    static bool SkipDiscovery(string directory)
+    {
+        // Name-only sentinel, never parsed. This also keeps build/test workspaces out of a parent scan.
+        if (File.Exists(Path.Combine(directory, ".atlasignore"))) return true;
+        var name = Path.GetFileName(directory);
+        if (!name.EndsWith(".partial", StringComparison.OrdinalIgnoreCase)) return false;
+        string stem = name[..^8];
+        foreach (string prefix in new[] { ".atlas-copy-", "Atlas-Restore-" })
+            if (stem.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+                Guid.TryParseExact(stem.AsSpan(prefix.Length), "N", out _)) return true;
+        return false;
+    }
+
     public IReadOnlyList<ProjectInfo> Discover(string folder, CancellationToken ct, IProgress<WorkProgress>? progress = null,
         Action<ScanIssue>? skipped = null)
     {
@@ -84,6 +97,7 @@ public sealed partial class ProjectProbe
             try
             {
                 if (current != root) SafeFileSystem.Child(root, Path.GetRelativePath(root, current));
+                if (SkipDiscovery(current)) continue;
                 if (File.Exists(Path.Combine(current, "ProjectSettings", "ProjectVersion.txt")) ||
                     Directory.Exists(Path.Combine(current, "Assets")) &&
                     (Directory.Exists(Path.Combine(current, "ProjectSettings")) || File.Exists(Path.Combine(current, "Packages", "manifest.json"))))
@@ -99,7 +113,7 @@ public sealed partial class ProjectProbe
                         skipped?.Invoke(new(Path.GetRelativePath(root, sub.FullName), "link"));
                         continue;
                     }
-                    if (sub.Name is ".git" or ".vs" or ".idea" or "node_modules") continue;
+                    if (sub.Name.ToLowerInvariant() is ".git" or ".vs" or ".idea" or "node_modules") continue;
                     pending.Push(sub.FullName);
                 }
             }

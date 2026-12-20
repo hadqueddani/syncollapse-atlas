@@ -46,6 +46,35 @@ public sealed class ProjectTests
     }
 
     [Fact]
+    public void DiscoverySkipsOptedOutTreesAndAtlasPartialsButPreservesOrdinaryProjectNames()
+    {
+        using var fx = new Fixture().Unity();
+        var probe = new ProjectProbe();
+        var manager = new ProjectManager(new AtlasDatabase(new LocalState(fx.State)), probe, new(), new(fx.State));
+        string Demo(string name)
+        {
+            var root = Path.Combine(fx.Destination,name);
+            Directory.CreateDirectory(Path.Combine(root,"Assets"));
+            Directory.CreateDirectory(Path.Combine(root,"ProjectSettings"));
+            File.WriteAllText(Path.Combine(root,"ProjectSettings","ProjectVersion.txt"),"m_EditorVersion: 6000.3.8f1");
+            return root;
+        }
+        Demo($".atlas-copy-{Guid.NewGuid():N}.partial");
+        Demo($"Atlas-Restore-{Guid.NewGuid():N}.partial");
+        var ignored = Demo(Path.Combine("Workbench","Project"));
+        File.WriteAllText(Path.Combine(fx.Destination,"Workbench",".atlasignore"),"");
+        var ordinary = Demo("Atlas-Restore-Prototype.partial");
+        var ct = TestContext.Current.CancellationToken;
+        var candidates = probe.Discover(fx.Home,ct);
+        Assert.Equal(2,candidates.Count);
+        Assert.Contains(candidates,c=>c.Root==ordinary);
+        Assert.Contains(candidates,c=>c.Root==fx.Project);
+        Assert.Equal(ignored,manager.Register(ignored).Root);
+        Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory,".atlasignore")));
+        Assert.Empty(probe.Discover(AppContext.BaseDirectory,ct));
+    }
+
+    [Fact]
     public async Task DuplicateAndRenameKeepVersionAndGuid()
     {
         using var fx = new Fixture().Unity();

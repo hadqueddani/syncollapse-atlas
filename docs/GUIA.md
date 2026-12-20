@@ -29,7 +29,7 @@ Conserva la ruta predeterminada del instalador. Para usar otra unidad, elige el 
 
 ## Gestionar proyectos
 
-**Agregar proyecto** registra la raíz que contiene Assets y ProjectSettings. **Buscar proyectos** explora una carpeta y muestra los candidatos para confirmar la importación. Al reconocer un proyecto, deja de buscar bajo su raíz. Registra los proyectos anidados por separado.
+**Agregar proyecto** registra la raíz que contiene Assets y ProjectSettings. **Buscar proyectos** explora una carpeta y muestra los candidatos para confirmar la importación. Al reconocer un proyecto, deja de buscar bajo su raíz. Registra los proyectos anidados por separado. La búsqueda omite las carpetas parciales de copia o restauración de Atlas y los árboles que contienen un archivo marcador `.atlasignore` en su raíz. El contenido del marcador no se interpreta. El registro manual sigue disponible para tus proyectos.
 
 - Selecciona una fila y usa el inspector o el menú contextual para gestionar favoritos y etiquetas separadas por comas. El buscador admite nombres, rutas, etiquetas, versiones y datos del render pipeline. Puedes ordenar por fechas, tamaño, nombre o versión.
 - **Usar este proyecto** activa la selección. **Abrir en Unity** pide confirmación y busca exactamente la versión registrada. En Ajustes puedes indicar la carpeta de editores de Unity. Abrir un proyecto de confianza puede ejecutar scripts y hacer que Unity modifique sus archivos. Atlas nunca actualiza el Editor del proyecto automáticamente.
@@ -133,8 +133,10 @@ Desinstalar la aplicación conserva el catálogo, los proyectos y los respaldos.
 | Ctrl+K | Abrir la paleta de comandos |
 | Ctrl+F | Buscar proyectos y archivos indexados del proyecto activo. Pulsa Enter para consultar |
 | Ctrl+O | Agregar un proyecto |
-| Ctrl+I | Mostrar u ocultar el inspector, también en ventanas estrechas |
+| Ctrl+I | Mostrar u ocultar el inspector. En pantallas pequeñas se superpone a la página. También puedes cerrarlo con Esc cuando no haya operaciones activas. |
+| Flechas izquierda y derecha sobre el divisor | Cambiar el ancho del inspector. También puedes arrastrar el divisor. Atlas conserva el ancho elegido dentro del espacio disponible. |
 | Ctrl+B | Contraer o ampliar la barra lateral |
+| F1 | Abrir la guía local en el idioma actual |
 | F5 | Actualizar el módulo activo. En Recursos o Almacenamiento inicia un análisis |
 | Esc | Cancelar una operación o cerrar un diálogo |
 | Tab, Mayús+Tab, flechas y Enter | Recorrer controles, elegir filas y activar una selección |

@@ -196,7 +196,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     {
         try
         {
-            Options = (Options with { Width = width, Height = height, Maximized = maximized, CompactSidebar = Compact,
+            Options = (Options with { Width = width, Height = height, Maximized = maximized,
                 InspectorWidth = inspector, ActiveProject = Active?.Id ?? 0 }).Validated();
             Db.Save(Options);
         }
@@ -281,7 +281,11 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
     [RelayCommand] void Dismiss() => Notice = "";
     [RelayCommand] void ToggleInspector() => ShowInspector = !ShowInspector;
-    [RelayCommand] void ToggleSidebar() => Compact = !Compact;
+    [RelayCommand] void ToggleSidebar()
+    {
+        Compact = !Compact;
+        Options = Options with { CompactSidebar = Compact };
+    }
     [RelayCommand] public Task RefreshAsync() => TryAsync(Page.RefreshAsync);
     [RelayCommand] public Task ShowProjectsAsync() => TryAsync(() => NavigateAsync(Area.Projects));
     [RelayCommand] public Task ShowSettingsAsync() => TryAsync(() => NavigateAsync(Area.Settings));
@@ -305,7 +309,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         {
             list.Add(new(L.AddProject + "    Ctrl+O", AddProjectAsync));
             list.Add(new(L.UseDemo, OpenDemoAsync));
-            list.Add(new(L.Documentation, DocumentationAsync));
+            list.Add(new(L.Documentation + "    F1", DocumentationAsync));
             list.Add(new(L.Discover, DiscoverAsync));
             list.Add(new(L.Refresh + "    F5", RefreshAsync));
             if (Active != null)

@@ -48,7 +48,7 @@ public sealed partial class WindowTests
         Dispatcher.UIThread.RunJobs();
         using var frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
-        Assert.True(frame.PixelSize.Width >= 900);
+        Assert.True(frame.PixelSize.Width >= 810);
         if (Environment.GetEnvironmentVariable("ATLAS_CAPTURE") is string folder)
         {
             Directory.CreateDirectory(folder);

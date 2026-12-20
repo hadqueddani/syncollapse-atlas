@@ -54,13 +54,23 @@ function Test-AtlasExecutable([string]$Application) {
             $startup=$time.ElapsedMilliseconds
             Start-Sleep -Milliseconds 1700
             $process.Refresh()
+            # Verify actual loaded native dependencies, even when another .NET runtime is installed.
+            $privateLibraries=@('coreclr.dll','hostpolicy.dll','e_sqlite3.dll','libHarfBuzzSharp.dll','libSkiaSharp.dll')
+            $modules=$process.Modules
+            foreach($library in $privateLibraries) {
+                $loaded=@($modules | Where-Object { $_.ModuleName -eq $library })
+                if ($loaded.Count -ne 1 -or $loaded[0].FileName -ne (Join-Path $Application $library)) {
+                    throw "Expected exactly one private copy of $library in the running process."
+                }
+            }
+            $process.Refresh()
             $cpuStart=$process.TotalProcessorTime.TotalMilliseconds
             $now=$time.ElapsedMilliseconds
             Start-Sleep -Milliseconds 2000
             $process.Refresh()
             $observation=[ordered]@{ run=$attempt; windowReadyMs=$startup; workingSet=$process.WorkingSet64;
                 cpuMs=[math]::Round($process.TotalProcessorTime.TotalMilliseconds-$cpuStart,2); idleSampleMs=($time.ElapsedMilliseconds-$now);
-                responding=$process.Responding; title=$process.MainWindowTitle }
+                responding=$process.Responding; title=$process.MainWindowTitle; privateModules=$privateLibraries }
             if (!$process.CloseMainWindow() -or !$process.WaitForExit(12000) -or $process.ExitCode -ne 0) { throw 'Atlas did not exit normally.' }
             $observation
         } finally {

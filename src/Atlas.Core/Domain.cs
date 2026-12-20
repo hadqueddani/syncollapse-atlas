@@ -32,8 +32,8 @@ public sealed record Preferences(string Language = "en", bool Light = false, lon
     public Preferences Validated() => this with
     {
         Language = Language == "es" ? "es" : "en",
-        Width = double.IsFinite(Width) ? Math.Clamp(Width, 940, 8192) : 1420,
-        Height = double.IsFinite(Height) ? Math.Clamp(Height, 640, 4320) : 900,
+        Width = double.IsFinite(Width) ? Math.Clamp(Width, 810, 8192) : 1420,
+        Height = double.IsFinite(Height) ? Math.Clamp(Height, 440, 4320) : 900,
         InspectorWidth = double.IsFinite(InspectorWidth) ? Math.Clamp(InspectorWidth, 255, 560) : 310,
         LargeFileMiB = Math.Clamp(LargeFileMiB, 1, 1_048_576),
         GitLimitMiB = Math.Clamp(GitLimitMiB, 1, 1_048_576)

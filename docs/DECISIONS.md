@@ -46,3 +46,11 @@ Generate offline HTML with PowerShell from the same Markdown that ships. Keep a 
 Reuse the source-tree membership and file metadata check between backup and duplication. Directory timestamps can change as NTFS closes handles. Compare directory names, file names, sizes and UTC timestamps. A stable snapshot still requires other writers to be closed.
 
 For a confirmed pull, request only the selected branch from [origin](https://git-scm.com/docs/git-fetch), check the fetched commit against the remote-tracking ref, re-read the approved local state and integrate that exact commit using [fast-forward and ignored-file protection](https://git-scm.com/docs/git-merge). This client exposes ignored-file protection on merge. A failed integration can still update the remote-tracking ref. Single-file staging refuses directories.
+
+## 2026-12-20 · Discovery, display size and validation
+
+A marker named `.atlasignore` omits a tree from discovery without parsing any instructions from it. Both Atlas source workspaces and deployed copies include this marker. The application never adds it to the user's Unity projects. Exclude only the exact GUID-shaped partial folder names created by this product. Manual registration still validates the selected project.
+
+Treat narrow layouts as transient presentation decisions. Preserve manual sidebar choices and store the requested inspector width independently of the width available on a smaller display. The [Avalonia GridSplitter](https://github.com/AvaloniaUI/Avalonia/blob/544998eebf83ef4682b3201b40118a5554f9a69d/src/Avalonia.Controls/GridSplitter.cs) supports keyboard and mouse operation. Only compact pages with stacked panes get an extra scroll range. Keep dialog choices on screen by bounding the explanation and review list separately.
+
+Use a separate native process for the Win32 test, with its dedicated desktop assigned before COM initialization. [Assigning a desktop after a thread owns a window](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setthreaddesktop) can fail. Measure live message handling and headless layout/dispatcher behavior separately. Load the actual release executable and check native module paths for the installer and portable launch tests.

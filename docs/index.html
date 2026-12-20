@@ -96,7 +96,7 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <li>Close Unity if open. Choose <strong>Backups → Full backup</strong> to a separate local folder. Select the verified row, choose <strong>Restore project</strong>, pick a parent and enter a fresh name. <strong>Register restored project</strong> lets you inspect the copy.</li>
 </ol>
 <h2 id="projects">Projects</h2>
-<p><strong>Add project</strong> registers an existing root. Point to the folder containing Assets and ProjectSettings. <strong>Find projects</strong> searches a selected parent and shows candidates for approval. Discovery stops at a project root. Register a nested project separately if needed. An incomplete project with recognizable markers can still be inspected.</p>
+<p><strong>Add project</strong> registers an existing root. Point to the folder containing Assets and ProjectSettings. <strong>Find projects</strong> searches a selected parent and shows candidates for approval. Discovery stops at a project root. Register a nested project separately if needed. Discovery skips Atlas staging folders for incomplete copies and restores. Place an empty <code>.atlasignore</code> file in a folder to omit that whole subtree from discovery. Atlas never reads commands or patterns from it. You can still add your own projects explicitly. An incomplete project with recognizable markers can still be inspected.</p>
 <p>Use the context menu or inspector to mark a favorite, edit comma-separated tags, copy the path, reveal a folder, rename, duplicate or archive. <strong>Set active project</strong> or a double click selects a project. <strong>Open in Unity</strong> requires confirmation and an installation matching <code>ProjectSettings/ProjectVersion.txt</code>. Atlas never chooses a newer version on your behalf. Unity itself can run scripts and change project files. Only open a trusted project. Recent entries track launches requested through Atlas.</p>
 <ul>
 <li><strong>Rename</strong> changes the folder on disk. Close the editor and other writers. Check external shortcuts and local packages afterwards. Atlas refuses a rename that overlaps another registered project.</li>
@@ -125,6 +125,7 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <li>Choose <strong>Restore</strong> to recover available verified payloads with no replacement of differing files. <strong>Purge copies</strong> requires a separate permanent deletion confirmation. Disk use on the same volume only falls once recovery copies are purged. Check the project and an independent backup first.</li>
 </ul>
 <h2 id="shortcuts-and-preferences">Shortcuts and preferences</h2>
+<p>Drag the divider to resize the inspector. With the divider focused, the left and right arrows resize it in 16-unit steps. Available space limits the width. Atlas remembers the chosen width and the manual sidebar preference across restarts. A narrow window may collapse these panels automatically. On small displays the inspector opens over the workspace. Hide it with Esc or Ctrl+I to reach the controls underneath. If a page is taller than the window, use its outer scrollbar to reach the remaining controls.</p>
 <table>
 <thead>
 <tr>
@@ -156,6 +157,10 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <tr>
 <td>Ctrl+B</td>
 <td>Toggle compact sidebar</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Open the offline manual in the current language</td>
 </tr>
 <tr>
 <td>F5</td>

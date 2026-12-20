@@ -16,11 +16,16 @@ public sealed class LocalState
         SafeFileSystem.Root(Home);
     }
 
-    public static LocalState Default()
+    public static LocalState Default() => ForApplication(AppContext.BaseDirectory,
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+
+    public static LocalState ForApplication(string application, string profile)
     {
-        var home = File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.flag"))
-            ? Path.Combine(AppContext.BaseDirectory, "Data")
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SYNCOLLAPSE", "Atlas");
+        var root = SafeFileSystem.Root(application);
+        var marker = SafeFileSystem.Child(root, "portable.flag");
+        var home = File.Exists(marker)
+            ? SafeFileSystem.Child(root, "Data")
+            : SafeFileSystem.Child(SafeFileSystem.Root(profile), "SYNCOLLAPSE/Atlas");
         return new LocalState(home);
     }
 

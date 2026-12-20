@@ -1,12 +1,48 @@
-param([string]$Label='ShippingCompanion')
+param([string]$Label='ShippingCompanion',[switch]$Linked,[string]$DeployedExtras)
 . "$PSScriptRoot/Environment.ps1"
 if($Label -notmatch '^[A-Za-z0-9_-]+$'){throw 'Use a plain label'}
 $lab = Join-Path $root "artifacts\UnityLab\$Label"
 if(Test-Path -LiteralPath $lab){throw 'Select a fresh validation label'}
 $log=Join-Path $root "artifacts\UnityLab\$Label.log"
 $null = New-Item -ItemType Directory -Force -Path (Split-Path $lab -Parent)
-Copy-Item -LiteralPath (Join-Path $root 'samples\Signal Harbor') -Destination $lab -Recurse
-Copy-Item -LiteralPath (Join-Path $root 'packages\com.syncollapse.atlas') -Destination "$lab\Packages" -Recurse
+function Resolve-AtlasExampleSource([string]$Expected) {
+    $trusted=Join-Path $root $Expected
+    if (!$DeployedExtras) {return $trusted}
+    $candidate=(Resolve-Path -LiteralPath (Join-Path $DeployedExtras (Split-Path $trusted -Leaf))).Path
+    $files=@(Get-ChildItem -LiteralPath $candidate -Force -Recurse)
+    if ((Get-Item -LiteralPath $candidate).Attributes -band [IO.FileAttributes]::ReparsePoint -or
+        ($files | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint })) {throw 'Invalid fixture link.'}
+    $original=@(Get-ChildItem -LiteralPath $trusted -Recurse -File -Force)
+    if (@($files | Where-Object { !$_.PSIsContainer }).Count -ne $original.Count) {throw 'Different fixture layout.'}
+    $encoding=[Text.UTF8Encoding]::new($false,$true)
+    foreach($item in $original) {
+        $target=Join-Path $candidate ([IO.Path]::GetRelativePath($trusted,$item.FullName))
+        if ((Get-FileHash -LiteralPath $target).Hash -eq (Get-FileHash -LiteralPath $item.FullName).Hash) {continue}
+        # Git normalizes text on archive export. Binary resources must be exactly identical.
+        if ($item.Extension -in '.png','.wav' -or
+            [IO.File]::ReadAllText($target,$encoding).Replace([char]13+[string][char]10,[string][char]10) -cne
+            [IO.File]::ReadAllText($item.FullName,$encoding).Replace([char]13+[string][char]10,[string][char]10)) {
+            throw "Different sample or package source $target"
+        }
+    }
+    return $candidate
+}
+$sample=Resolve-AtlasExampleSource 'samples\Signal Harbor'
+$package=Resolve-AtlasExampleSource 'packages\com.syncollapse.atlas'
+$linkedPath=$lab+'.package'
+if ($Linked -and (Test-Path -LiteralPath $linkedPath)){throw 'Choose a new lab package path.'}
+Copy-Item -LiteralPath $sample -Destination $lab -Recurse
+$versionPath=Join-Path $lab 'ProjectSettings\ProjectVersion.txt'
+$originalVersion=([IO.File]::ReadAllText($versionPath)).Trim()
+if ($Linked) {
+    Copy-Item -LiteralPath $package -Destination $linkedPath -Recurse
+    $manifest=Join-Path $lab 'Packages\manifest.json'
+    $description=Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json -AsHashtable
+    $description.dependencies['com.syncollapse.atlas']='file:../../'+(Split-Path $linkedPath -Leaf)
+    $description | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $manifest -Encoding utf8NoBOM
+} else {
+    Copy-Item -LiteralPath $package -Destination "$lab\Packages" -Recurse
+}
 if(Test-Path -LiteralPath "$lab\Temp\UnityLockfile"){throw 'Workspace is open'}
 unity run $lab --editor-version 6000.3.8f1 --non-interactive --no-accelerator --log-file $log --no-tail --format json -- -nographics -executeMethod Syncollapse.Atlas.AtlasExport.ExportBatch
 $exit=$LASTEXITCODE
@@ -21,4 +57,9 @@ if($head.kind -ne 'header' -or $head.version -ne 1 -or $head.editor -ne '6000.3.
 $scene = $rows | Where-Object path -eq 'Assets/Harbor/Scenes/Signal Harbor.unity'
 $prefab = $rows | Where-Object path -eq 'Assets/Harbor/Prefabs/North Light.prefab'
 if(!$scene -or !$prefab -or $scene.dependencies -notcontains $prefab.path -or $prefab.dependencies -notcontains 'Assets/Harbor/Scripts/HarborBeacon.cs'){throw 'Sample links missing'}
-[ordered]@{ editor=$head.editor; pipeline=$head.pipeline; assets=$footer.count; failures=$footer.failed; packages=$head.packages.Count; edges=($rows | Where-Object kind -eq 'asset' | ForEach-Object {$_.dependencies}).Count; scene=$scene.detail; prefab=$prefab.detail } | ConvertTo-Json | Tee-Object -FilePath "$lab.validation.json"
+if ([IO.File]::ReadAllText($versionPath).Trim().Replace([string][char]13,'') -cne $originalVersion.Replace([string][char]13,'')) {throw 'Unity version changed.'}
+if ($Linked) {
+    $resolved=(Get-Content -LiteralPath (Join-Path $lab 'Packages\packages-lock.json') -Raw | ConvertFrom-Json).dependencies.'com.syncollapse.atlas'
+    if ($resolved.source -ne 'local') {throw 'UPM did not resolve the external local package.'}
+}
+[ordered]@{ fromDistribution=[bool]$DeployedExtras; packageMode=$(if($Linked){'local'}else{'embedded'}); editor=$head.editor; pipeline=$head.pipeline; assets=$footer.count; failures=$footer.failed; packages=$head.packages.Count; edges=($rows | Where-Object kind -eq 'asset' | ForEach-Object {$_.dependencies}).Count; scene=$scene.detail; prefab=$prefab.detail } | ConvertTo-Json | Tee-Object -FilePath "$lab.validation.json"

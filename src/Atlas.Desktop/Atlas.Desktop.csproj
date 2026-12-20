@@ -34,6 +34,7 @@
   <ItemGroup>
     <Content Include="../../docs/*.md;../../docs/*.html" Exclude="../../docs/ACCEPTANCE.md;../../docs/DECISIONS.md"
              Link="Documentation/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../.atlasignore" Link=".atlasignore" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../CHANGELOG.md" Link="Documentation/CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../licenses/*" Link="licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

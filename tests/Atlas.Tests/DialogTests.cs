@@ -1,5 +1,6 @@
 using Atlas.Desktop;
 using Atlas.Infrastructure;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -35,6 +36,44 @@ public sealed partial class WindowTests
             frame.Save(Path.Combine(folder,basename+".png"),Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
         return popup;
+    }
+
+    [AvaloniaFact]
+    public async Task SmallDisplayKeepsReviewAndCancellationVisible()
+    {
+        using var f=new Fixture();
+        var ui=new Interaction();
+        using var services=App.BuildServices(new LocalState(f.State),ui);
+        var shell=services.GetRequiredService<ShellModel>();
+        var w=new MainWindow();
+        ui.Owner=w;
+        w.Connect(shell);
+        w.Width=830;
+        w.Height=440;
+        w.Show();
+        try
+        {
+            await shell.InitializeAsync();
+            w.UpdateLayout();
+            var paths=Enumerable.Range(0,2000).Select(i=>$"Library/ShaderCache/Project/{i:0000}/file.bin").ToList();
+            var task=ui.Confirm("Review generated files",string.Join('\n',Enumerable.Repeat("Check each file before continuing.",18)),"Move to recovery",paths);
+            var dialog=Popup(w,"23-compact-review");
+            Assert.True(dialog.Bounds.Height<=w.Bounds.Height);
+            var cancel=dialog.GetVisualDescendants().OfType<Button>().Single(x=>x.IsCancel);
+            var end=cancel.TranslatePoint(new Avalonia.Point(0,cancel.Bounds.Height),dialog)!.Value.Y;
+            Assert.InRange(end,1,dialog.Bounds.Height);
+            Assert.True(cancel.IsFocused);
+            var list=dialog.GetVisualDescendants().OfType<ListBox>().Single();
+            Assert.Equal(paths.Count,list.ItemCount);
+            Assert.True(list.Bounds.Height>=85);
+            TypeKey(dialog,PhysicalKey.Escape);
+            Assert.False(await task);
+        }
+        finally
+        {
+            foreach(var popup in w.OwnedWindows.ToArray()) popup.Close();
+            w.Close();
+        }
     }
 
     [AvaloniaFact]

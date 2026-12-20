@@ -1,0 +1,32 @@
+{
+  "utc": "2026-12-20T08:18:27.7998764Z",
+  "os": "Microsoft Windows NT 10.0.26200.0",
+  "runtime": "10.0.16",
+  "cpuCount": 12,
+  "Width": 1420,
+  "Height": 900,
+  "RenderScaling": 1,
+  "rebuild": {
+    "files": 120048,
+    "reused": 0,
+    "wallMs": 9880.6,
+    "cpuMs": 30468.8,
+    "peakWorkingSet": 230768640,
+    "probes": 209,
+    "timeouts": 0,
+    "p95ResponseMs": 0.33,
+    "maxResponseMs": 6.19
+  },
+  "incremental": {
+    "files": 120048,
+    "reused": 120047,
+    "wallMs": 865.9,
+    "cpuMs": 1421.9,
+    "peakWorkingSet": 235393024,
+    "probes": 19,
+    "timeouts": 0,
+    "p95ResponseMs": 1.57,
+    "maxResponseMs": 1.57
+  },
+  "verified": true
+}

@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using System.ComponentModel;
@@ -9,8 +11,8 @@ namespace Atlas.Desktop;
 public sealed partial class MainWindow : Window
 {
     ShellModel? model;
-    double savedWidth, savedHeight;
-    bool narrow, small, closing;
+    double savedWidth, savedHeight, inspectorWidth;
+    bool narrow, small, closing, arranging, overlay;
     public MainWindow()
     {
         InitializeComponent();
@@ -25,13 +27,22 @@ public sealed partial class MainWindow : Window
         double scale = screen?.Scaling ?? 1;
         double width = work?.Width / scale - 26 ?? shell.Options.Width;
         double height = work?.Height / scale - 55 ?? shell.Options.Height;
-        if (height >= 500) MinHeight = Math.Min(MinHeight, height);
+        if (height >= 405) MinHeight = Math.Min(MinHeight, height);
+        if (width >= 780) MinWidth = Math.Min(MinWidth, width);
         Width = savedWidth = Math.Max(MinWidth, Math.Min(shell.Options.Width, width));
         Height = savedHeight = Math.Max(MinHeight, Math.Min(shell.Options.Height, height));
-        DetailsPane.Width = shell.Options.InspectorWidth;
+        inspectorWidth = shell.Options.InspectorWidth;
+        var track = PageLayout.ColumnDefinitions[2];
+        track.PropertyChanged += (_, change) =>
+        {
+            if (!arranging && change.Property == ColumnDefinition.WidthProperty && track.Width.IsAbsolute && track.Width.Value >= 260)
+                inspectorWidth = track.Width.Value;
+        };
         if (shell.Options.Maximized) WindowState = WindowState.Maximized;
         shell.PropertyChanged += OnModelChanged;
         Rail.Width = shell.Compact ? 64 : 198;
+        SizeInspector(savedWidth);
+        PageLayout.SizeChanged += (_, change) => SizePage(change.NewSize.Height);
         Opened += async (_, _) => await shell.InitializeAsync();
         SizeChanged += (_, e) => Adapt(e.NewSize);
         Closing += OnClosing;
@@ -51,6 +62,11 @@ public sealed partial class MainWindow : Window
                 ModuleList.SetCurrentValue(Avalonia.Controls.Primitives.SelectingItemsControl.SelectedItemProperty, model.Current);
             }, Avalonia.Threading.DispatcherPriority.Loaded);
         }
+        if (args.PropertyName == nameof(ShellModel.Page))
+        {
+            PageViewport.Offset = default;
+            SizePage(PageLayout.Bounds.Height);
+        }
         if (args.PropertyName == nameof(ShellModel.Compact))
         {
             Rail.Width = model.Compact ? 64 : 198;
@@ -58,6 +74,47 @@ public sealed partial class MainWindow : Window
         }
         if (args.PropertyName == nameof(ShellModel.ShowInspector) && model.ShowInspector && Bounds.Width < 1080)
             model.Compact = true;
+        if (args.PropertyName is nameof(ShellModel.Compact) or nameof(ShellModel.ShowInspector))
+            SizeInspector(Bounds.Width);
+    }
+
+    void SizePage(double height)
+    {
+        // Only panes with stacked controls need extra space. Preserve the original viewport
+        // for pages which already scroll, including the virtualized file list.
+        double minimum = model?.Page.Area switch
+        {
+            Area.Backups or Area.VersionControl or Area.Dependencies => 550,
+            Area.Diagnostics => 425,
+            _ => 0
+        };
+        bool limited = height < minimum;
+        PageView.Height = limited ? minimum : double.NaN;
+        PageViewport.VerticalScrollBarVisibility = limited ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+    }
+
+    void SizeInspector(double width)
+    {
+        if (model == null || width <= 0) return;
+        var track = PageLayout.ColumnDefinitions[2];
+        // Preserve the requested width across compact mode, hide/show and smaller displays.
+        double cap = Math.Clamp(width - Rail.Width - 654, 260, 560);
+        arranging = true;
+        try
+        {
+            overlay = width < 940;
+            bool docked = model.ShowInspector && !overlay;
+            Grid.SetColumn(DetailsPane, overlay ? 0 : 2);
+            DetailsPane.HorizontalAlignment = overlay ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+            DetailsPane.BorderThickness = overlay ? new Thickness(1,0,0,0) : default;
+            DetailsPane.Width = overlay ? Math.Clamp(inspectorWidth, 260, Math.Max(260,width-465)) : double.NaN;
+            InspectorSplitter.IsVisible = docked;
+            track.MinWidth = docked ? 260 : 0;
+            track.MaxWidth = cap;
+            track.Width = new GridLength(docked ? Math.Clamp(inspectorWidth, 260, cap) : 0);
+            InspectorSplitter.IsEnabled = cap > 260;
+        }
+        finally { arranging = false; }
     }
 
     void Adapt(Size size)
@@ -74,7 +131,7 @@ public sealed partial class MainWindow : Window
             small = size.Width < 1090;
             model.ShowInspector = !small;
         }
-        DetailsPane.Width = Math.Min(model.Options.InspectorWidth, Math.Max(260, size.Width - Rail.Width - 720));
+        SizeInspector(size.Width);
     }
 
     async void OnClosing(object? sender, WindowClosingEventArgs args)
@@ -96,7 +153,7 @@ public sealed partial class MainWindow : Window
             finally { closing = false; }
             return;
         }
-        model.SaveWindow(savedWidth, savedHeight, WindowState == WindowState.Maximized, model.Options.InspectorWidth);
+        model.SaveWindow(savedWidth, savedHeight, WindowState == WindowState.Maximized, inspectorWidth);
     }
 
     void OnSearch(object? sender, KeyEventArgs e)
@@ -122,6 +179,8 @@ public sealed partial class MainWindow : Window
             else return;
         }
         else if (e.Key == Key.Escape && model.Busy) model.Cancel();
+        else if (e.Key == Key.Escape && overlay && model.ShowInspector) model.ShowInspector = false;
+        else if (e.Key == Key.F1) _ = model.DocumentationAsync();
         else if (e.Key == Key.F5 && !model.Busy) _ = model.RefreshAsync();
         else return;
         e.Handled = true;

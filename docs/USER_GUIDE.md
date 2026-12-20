@@ -12,7 +12,7 @@ Atlas manages local Unity projects. Choose the active project at the top, select
 
 ## Projects
 
-**Add project** registers an existing root. Point to the folder containing Assets and ProjectSettings. **Find projects** searches a selected parent and shows candidates for approval. Discovery stops at a project root. Register a nested project separately if needed. An incomplete project with recognizable markers can still be inspected.
+**Add project** registers an existing root. Point to the folder containing Assets and ProjectSettings. **Find projects** searches a selected parent and shows candidates for approval. Discovery stops at a project root. Register a nested project separately if needed. Discovery skips Atlas staging folders for incomplete copies and restores. Place an empty `.atlasignore` file in a folder to omit that whole subtree from discovery. Atlas never reads commands or patterns from it. You can still add your own projects explicitly. An incomplete project with recognizable markers can still be inspected.
 
 Use the context menu or inspector to mark a favorite, edit comma-separated tags, copy the path, reveal a folder, rename, duplicate or archive. **Set active project** or a double click selects a project. **Open in Unity** requires confirmation and an installation matching `ProjectSettings/ProjectVersion.txt`. Atlas never chooses a newer version on your behalf. Unity itself can run scripts and change project files. Only open a trusted project. Recent entries track launches requested through Atlas.
 
@@ -49,6 +49,8 @@ Rescan after changing files or thresholds. A new scan clears earlier check resul
 
 ## Shortcuts and preferences
 
+Drag the divider to resize the inspector. With the divider focused, the left and right arrows resize it in 16-unit steps. Available space limits the width. Atlas remembers the chosen width and the manual sidebar preference across restarts. A narrow window may collapse these panels automatically. On small displays the inspector opens over the workspace. Hide it with Esc or Ctrl+I to reach the controls underneath. If a page is taller than the window, use its outer scrollbar to reach the remaining controls.
+
 | Key | Action |
 | --- | --- |
 | Ctrl+1 through Ctrl+9 | Overview, Projects, Assets, Storage, Dependencies, Version Control, Backups, Diagnostics, Settings |
@@ -57,6 +59,7 @@ Rescan after changing files or thresholds. A new scan clears earlier check resul
 | Ctrl+O | Register a project |
 | Ctrl+I | Toggle the inspector, including when hidden automatically in a narrow window |
 | Ctrl+B | Toggle compact sidebar |
+| F1 | Open the offline manual in the current language |
 | F5 | Refresh the active view. In Assets or Storage this starts a scan |
 | Esc | Cancel an active job or dismiss a dialog |
 | Tab, Shift+Tab, arrows, Enter | Move through controls, choose a row and activate a selection |

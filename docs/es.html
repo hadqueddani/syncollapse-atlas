@@ -88,7 +88,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 <li>En <strong>Respaldos</strong>, crea una copia completa en una carpeta separada. Prueba <strong>Restaurar proyecto</strong> con otro nombre y comprueba el resultado antes de usar el sistema con un proyecto importante.</li>
 </ol>
 <h2 id="gestionar-proyectos">Gestionar proyectos</h2>
-<p><strong>Agregar proyecto</strong> registra la raíz que contiene Assets y ProjectSettings. <strong>Buscar proyectos</strong> explora una carpeta y muestra los candidatos para confirmar la importación. Al reconocer un proyecto, deja de buscar bajo su raíz. Registra los proyectos anidados por separado.</p>
+<p><strong>Agregar proyecto</strong> registra la raíz que contiene Assets y ProjectSettings. <strong>Buscar proyectos</strong> explora una carpeta y muestra los candidatos para confirmar la importación. Al reconocer un proyecto, deja de buscar bajo su raíz. Registra los proyectos anidados por separado. La búsqueda omite las carpetas parciales de copia o restauración de Atlas y los árboles que contienen un archivo marcador <code>.atlasignore</code> en su raíz. El contenido del marcador no se interpreta. El registro manual sigue disponible para tus proyectos.</p>
 <ul>
 <li>Selecciona una fila y usa el inspector o el menú contextual para gestionar favoritos y etiquetas separadas por comas. El buscador admite nombres, rutas, etiquetas, versiones y datos del render pipeline. Puedes ordenar por fechas, tamaño, nombre o versión.</li>
 <li><strong>Usar este proyecto</strong> activa la selección. <strong>Abrir en Unity</strong> pide confirmación y busca exactamente la versión registrada. En Ajustes puedes indicar la carpeta de editores de Unity. Abrir un proyecto de confianza puede ejecutar scripts y hacer que Unity modifique sus archivos. Atlas nunca actualiza el Editor del proyecto automáticamente.</li>
@@ -218,11 +218,19 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-
 </tr>
 <tr>
 <td>Ctrl+I</td>
-<td>Mostrar u ocultar el inspector, también en ventanas estrechas</td>
+<td>Mostrar u ocultar el inspector. En pantallas pequeñas se superpone a la página. También puedes cerrarlo con Esc cuando no haya operaciones activas.</td>
+</tr>
+<tr>
+<td>Flechas izquierda y derecha sobre el divisor</td>
+<td>Cambiar el ancho del inspector. También puedes arrastrar el divisor. Atlas conserva el ancho elegido dentro del espacio disponible.</td>
 </tr>
 <tr>
 <td>Ctrl+B</td>
 <td>Contraer o ampliar la barra lateral</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Abrir la guía local en el idioma actual</td>
 </tr>
 <tr>
 <td>F5</td>
