@@ -110,6 +110,12 @@ public static class NativeImages
 
     public static void Encode(string path, string temp, Recipe recipe,long limit,CancellationToken ct)
     {
+        using var target=new FileStream(temp,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None,65536,FileOptions.SequentialScan);
+        Encode(path,target,recipe,limit,ct);
+    }
+
+    internal static void Encode(string path,FileStream output,Recipe recipe,long limit,CancellationToken ct)
+    {
         using var raw=Decode(path,limit,ct,recipe.KeepProfile);
         var (w,h)=Fit(raw.Width,raw.Height,recipe.MaxEdge);
         using var resized=w==raw.Width && h==raw.Height ? null:raw.Resize(new SKSizeI(w,h),new SKSamplingOptions(SKFilterMode.Linear))
@@ -129,7 +135,6 @@ public static class NativeImages
         ct.ThrowIfCancellationRequested();
         var tags=ImageTags.Read(path,recipe,ct);
         using var map=tags.HasColor?new SKPixmap(data.Info.WithColorSpace(null),data.GetPixels(),data.RowBytes):data.PeekPixels();
-        using var output=new FileStream(temp,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None,65536,FileOptions.SequentialScan);
         bool ok=recipe.Format switch
         {
             "png"=>map.Encode(output,new SKPngEncoderOptions(SKPngEncoderFilterFlags.AllFilters,recipe.Compression)),

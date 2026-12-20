@@ -95,7 +95,7 @@ public sealed class MediaExchange(LocalState state)
     async Task<string> Publish(string destination,string stem,string extension,Func<Stream,CancellationToken,Task> write,CancellationToken ct)
     {
         var root=SafeFileSystem.Root(destination);
-        if(RelativePath.Under(root,state.Home,true) || RelativePath.Under(root,AppContext.BaseDirectory,true) ||
+        if(ProjectPaths.Reserved(root,state) ||
             ProjectPaths.UnityRoot(root)!=null)throw new MediaException("external");
         var target=OutputPlanner.FreeName(root,stem,extension);
         var part=SafeFileSystem.Child(root,".atlas-report-"+Guid.NewGuid().ToString("N")+".pending");

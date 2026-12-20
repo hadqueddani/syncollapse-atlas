@@ -152,7 +152,7 @@ public sealed record MediaJob(string Id, MediaInput Source, Recipe Options, stri
     int Priority = 0, MediaStatus Status = MediaStatus.Ready, MediaResult? Result = null,
     string? Error = null, string? Detail = null, long Updated = 0, OutputMode Mode = OutputMode.External,
     string? Temp = null, string? Output = null, string? Backup = null, long Elapsed = 0,
-    Alert[]? Warnings = null, string? Batch = null, string? Destination = null)
+    Alert[]? Warnings = null, string? Batch = null, string? Destination = null, string? TempIdentity = null, string? BackupIdentity = null)
 {
     [JsonIgnore] public bool Verified => Status == MediaStatus.Complete && Result != null;
     [JsonIgnore] public long? Delta => Verified ? Source.Size-Result!.Bytes : null;

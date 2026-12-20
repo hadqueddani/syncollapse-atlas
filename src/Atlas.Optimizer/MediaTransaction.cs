@@ -29,7 +29,12 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
 
     string Staging(MediaJob job)
     {
-        var dir=SafeFileSystem.Root(job.Destination!);
+        if(job.Destination==null || job.Output==null || !Enum.IsDefined(job.Mode))throw new MediaException("unsafe");
+        var dir=SafeFileSystem.Root(job.Destination);
+        if(!RelativePath.Comparer.Equals(Path.GetDirectoryName(job.Output),dir) ||
+            (job.Mode==OutputMode.Replace)!=RelativePath.Comparer.Equals(job.Output,job.Source.Path))
+            throw new MediaException("unsafe");
+        ProjectPaths.PermitOutput(job.Source.Path,job.Source.Unity,dir,job.Mode,state);
         var file=SafeFileSystem.Child(dir,OutputPlanner.PartialName(job.Id,job.Options.Format));
         if(file!=job.Temp || RelativePath.Comparer.Equals(file,job.Source.Path) ||
             RelativePath.Comparer.Equals(file,job.Output))throw new MediaException("unsafe");
@@ -39,7 +44,7 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
     {
         try
         {
-            if(job.Temp!=null && File.Exists(job.Temp))File.Delete(SafeFileSystem.ExistingFile(Staging(job)));
+            if(job.Temp!=null && File.Exists(job.Temp))StagingFile.RemoveOwned(Staging(job),job.TempIdentity);
         }
         catch(Exception e) when(SafeFileSystem.Recoverable(e) || e is MediaException)
         { state.Log("media-staging",e); }
@@ -52,9 +57,14 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
         SafeFileSystem.RequireVacant(part);
         try
         {
-            var (hash,size)=await Streams.CopyNewAsync(job.Source.Path,part,ct);
-            if(hash!=job.Source.Sha256 || size!=job.Source.Size ||
-                await Streams.HashAsync(SafeFileSystem.ExistingFile(part),ct)!=hash)throw new MediaException("backup");
+            using(var reserve=new StagingFile(part))
+            {
+                job=job with {BackupIdentity=reserve.Identity};
+                store.Save(job);
+                await reserve.CopyVerifiedAsync(job.Source,ct);
+            }
+            if(await Streams.HashAsync(SafeFileSystem.ExistingFile(part),ct)!=job.Source.Sha256)
+                throw new MediaException("backup");
             ct.ThrowIfCancellationRequested();
             File.Move(part,path,false);
             return path;
@@ -66,7 +76,7 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
         try
         {
             string part=planner.BackupPath(job)+".pending";
-            if(File.Exists(part))File.Delete(SafeFileSystem.ExistingFile(part));
+            StagingFile.RemoveOwned(part,job.BackupIdentity);
         }
         catch(Exception e) when(SafeFileSystem.Recoverable(e) || e is MediaException)
         { state.Log("media-partial",e); }
@@ -107,8 +117,11 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
             await using var guard=Streams.Read(src);
             await Recheck(job,ct);
             SafeFileSystem.RequireVacant(temp);
+            using var reserve=new StagingFile(temp);
             ownTemp=true;
-            var result=await encoder.ProduceAsync(job,temp,limits,plan.Engine,Progress,ct);
+            job=job with {TempIdentity=reserve.Identity};
+            store.Save(job);
+            var result=await encoder.ProduceAsync(job,reserve,limits,plan.Engine,Progress,ct);
             ct.ThrowIfCancellationRequested();
             if(job.Mode==OutputMode.Replace)
             {
@@ -133,7 +146,8 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
             await using(var staged=new FileStream(staging,FileMode.Open,FileAccess.ReadWrite,FileShare.None))
             {
                 staged.Flush(true);
-                if(staged.Length!=result.Bytes || Convert.ToHexStringLower(
+                if(StagingFile.Identify(staged.SafeFileHandle)!=job.TempIdentity ||
+                    staged.Length!=result.Bytes || Convert.ToHexStringLower(
                     await System.Security.Cryptography.SHA256.HashDataAsync(staged,ct))!=result.Sha256)
                     throw new MediaException("verify");
             }
@@ -143,9 +157,20 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
             ProjectPaths.PermitOutput(src,input.Unity,dest,job.Mode,state);
             if(await ProjectPaths.InspectAsync(src,ct)!=input.Unity)throw new MediaException("changed");
             ct.ThrowIfCancellationRequested();
-            await guard.DisposeAsync();
-            if(job.Mode==OutputMode.Replace)File.Replace(staging,target,null);
-            else File.Move(staging,target,false);
+            if(job.Mode==OutputMode.Replace)
+            {
+                // Overlap both read handles. No writer can slip between the final read and ReplaceFile.
+                using var publishing=new FileStream(src,FileMode.Open,FileAccess.Read,FileShare.Read|FileShare.Delete);
+                if(StagingFile.Identify(publishing.SafeFileHandle)!=StagingFile.Identify(guard.SafeFileHandle))
+                    throw new MediaException("changed");
+                await guard.DisposeAsync();
+                File.Replace(staging,target,null);
+            }
+            else
+            {
+                SafeFileSystem.RequireVacant(target+".meta");
+                File.Move(staging,target,false);
+            }
             published=true;
             if(await Streams.HashAsync(SafeFileSystem.ExistingFile(target),CancellationToken.None)!=result.Sha256)
                 throw new MediaException("verify");
@@ -215,11 +240,15 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
         var partial=SafeFileSystem.Child(root,OutputPlanner.PartialName(Guid.NewGuid().ToString("N"),job.Options.Format));
         SafeFileSystem.RequireVacant(partial);
         planner.RequireSpace(root,job.Source.Size,store.Settings());
+        string? key=null;
         try
         {
-            var (hash,size)=await Streams.CopyNewAsync(backup,partial,ct);
-            if(hash!=job.Source.Sha256 || size!=job.Source.Size ||
-                await Streams.HashAsync(SafeFileSystem.ExistingFile(partial),ct)!=hash)
+            using(var writer=new StagingFile(partial))
+            {
+                key=writer.Identity;
+                await writer.CopyVerifiedAsync(job.Source with {Path=backup},ct);
+            }
+            if(await Streams.HashAsync(SafeFileSystem.ExistingFile(partial),ct)!=job.Source.Sha256)
                 throw new MediaException("backup");
             ct.ThrowIfCancellationRequested();
             SafeFileSystem.Root(root);
@@ -229,7 +258,7 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
         }
         finally
         {
-            if(File.Exists(partial))File.Delete(SafeFileSystem.ExistingFile(partial));
+            StagingFile.RemoveOwned(partial,key);
         }
     }
 }

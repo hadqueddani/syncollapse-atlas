@@ -7,11 +7,21 @@ namespace Atlas.Optimizer;
 public static class EncodeCommand
 {
     static string N(int x)=>x.ToString(CultureInfo.InvariantCulture);
+    internal static string[] Reserved(MediaInput source,Recipe r,string codec,StagingFile temp,int threads)
+    {
+        // Only the new, still-open, ID-checked scratch file can receive output from this command.
+        temp.RequireOwned();
+        return Arguments(source,r,codec,temp.Path,threads,"-y");
+    }
+
     public static string[] Create(MediaInput source,Recipe r,string codec,string temp,int threads)
+        => Arguments(source,r,codec,temp,threads,"-n");
+
+    static string[] Arguments(MediaInput source,Recipe r,string codec,string temp,int threads,string policy)
     {
         var m=source.Info;
         string n=N(Math.Clamp(threads,1,8));
-        List<string> a=["-nostdin","-hide_banner","-v","error","-xerror","-n","-max_alloc","536870912",
+        List<string> a=["-nostdin","-hide_banner","-v","error","-xerror",policy,"-max_alloc","536870912",
             "-progress","pipe:1","-nostats","-filter_threads",n,"-filter_complex_threads",n,
             "-threads",n,..LocalInput.Read(source.Path,m)];
         if(r.Strip) a.AddRange(["-map_metadata","-1","-map_chapters","-1"]);

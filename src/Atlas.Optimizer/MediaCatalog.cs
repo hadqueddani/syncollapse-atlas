@@ -38,7 +38,7 @@ public sealed class MediaCatalog(MediaStore store, MediaProbe probe, LocalState 
                 {
                     isFile=File.Exists(target);
                     root=isFile?SafeFileSystem.ExistingFile(target):SafeFileSystem.Root(target);
-                    if(RelativePath.Under(root,state.Home,true) || RelativePath.Under(root,AppContext.BaseDirectory,true))
+                    if(ProjectPaths.Reserved(root,state))
                         throw new MediaException("protected");
                     if(assetsOnly)
                     {
@@ -58,10 +58,10 @@ public sealed class MediaCatalog(MediaStore store, MediaProbe probe, LocalState 
                 bool Skip(string key)
                 {
                     string name=RelativePath.Name(key);
-                    if(name is ".git" or ".svn" or ".hg" or ".vs" or "node_modules" or "Library" or "Temp" or "obj")return true;
+                    if(name.ToLowerInvariant() is ".git" or ".svn" or ".hg" or ".vs" or "node_modules" or "library" or
+                        "temp" or "obj" or "$recycle.bin" or "system volume information")return true;
                     string path=Path.Combine(root,key);
-                    return RelativePath.Comparer.Equals(path.Replace('/',Path.DirectorySeparatorChar),state.Home) ||
-                        RelativePath.Comparer.Equals(path.Replace('/',Path.DirectorySeparatorChar),Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory));
+                    return ProjectPaths.Reserved(path.Replace('/',Path.DirectorySeparatorChar),state);
                 }
                 foreach(var file in SafeFileSystem.Walk(root,ct,x=>Issue(x.Path,x.Code),Skip))
                 {

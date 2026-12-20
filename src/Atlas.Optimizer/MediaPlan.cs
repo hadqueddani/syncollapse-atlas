@@ -101,7 +101,7 @@ public sealed class OutputPlanner(LocalState state, Func<string,long>? freeBytes
             if(next.Status!=MediaStatus.Ready || !Guid.TryParseExact(next.Id,"N",out _) || !ids.Add(next.Id))
                 throw new MediaException("expired");
             var source=next.Source;
-            var job=next with { Mode=mode,Batch=batch,Output=null,Destination=null,Temp=null,Backup=null,
+            var job=next with { Mode=mode,Batch=batch,Output=null,Destination=null,Temp=null,Backup=null,TempIdentity=null,BackupIdentity=null,
                 Error=null,Detail=null,Result=null,Elapsed=0,Warnings=MediaRules.Warnings(source,next.Options,mode).Distinct().ToArray() };
             try
             {

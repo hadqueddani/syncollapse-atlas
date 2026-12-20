@@ -5,6 +5,19 @@ namespace Atlas.Optimizer;
 
 public static class ProjectPaths
 {
+    internal static bool Reserved(string path,LocalState state)
+    {
+        if(RelativePath.Under(path,state.Home,true) || RelativePath.Under(path,AppContext.BaseDirectory,true))
+            return true;
+        if(OperatingSystem.IsWindows())
+        {
+            var system=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            if(system.Length>0 && RelativePath.Under(path,system,true))return true;
+        }
+        return path.Split(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar)
+            .Any(s=>s.ToLowerInvariant() is ".git" or ".svn" or ".hg" or "$recycle.bin" or "system volume information");
+    }
+
     public static string? UnityRoot(string path)
     {
         var folder=Directory.Exists(path) ? path : Path.GetDirectoryName(path);
@@ -51,7 +64,7 @@ public static class ProjectPaths
         var root=UnityRoot(path);
         Location where=root==null?Location.External:Classify(Path.GetRelativePath(root,path));
         var hint=FileHint(path);
-        if(root==null && path.Split(Path.DirectorySeparatorChar).Any(s=>s is ".git" or ".svn" or ".hg"))
+        if(root==null && path.Split(Path.DirectorySeparatorChar).Any(s=>s.ToLowerInvariant() is ".git" or ".svn" or ".hg"))
             where=Location.Generated;
         if(where is not (Location.Assets or Location.Packages))
             return new(root,where,Hint:hint);
@@ -87,7 +100,7 @@ public static class ProjectPaths
     public static void PermitOutput(string source, LocationInfo unity, string destination, OutputMode mode, LocalState state)
     {
         var root=SafeFileSystem.Root(destination);
-        if(RelativePath.Under(root,state.Home,true)||RelativePath.Under(root,AppContext.BaseDirectory,true))
+        if(Reserved(root,state))
             throw new MediaException("unsafe");
         if (mode==OutputMode.External)
         {
@@ -96,7 +109,7 @@ public static class ProjectPaths
             return;
         }
         if(!RelativePath.Comparer.Equals(root,Path.GetDirectoryName(source)) || unity.Protected ||
-            RelativePath.Under(source,state.Home) || RelativePath.Under(source,AppContext.BaseDirectory))
+            Reserved(source,state))
             throw new MediaException("protected");
         if(unity.Root==null)return;
         if(SafeFileSystem.EditorActive(unity.Root))throw new MediaException("editor");

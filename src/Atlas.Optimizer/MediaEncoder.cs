@@ -10,6 +10,15 @@ public sealed class MediaEncoder(ToolProcess tools,MediaProbe probe,MediaViews v
     public async Task<MediaResult> ProduceAsync(MediaJob job,string temp,MediaSettings settings,Capabilities caps,
         Action<int,string> progress,CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
+        using var owned=new StagingFile(temp);
+        return await ProduceAsync(job,owned,settings,caps,progress,ct);
+    }
+
+    internal async Task<MediaResult> ProduceAsync(MediaJob job,StagingFile owned,MediaSettings settings,Capabilities caps,
+        Action<int,string> progress,CancellationToken ct)
+    {
+        var temp=owned.Path;
         var watch=Stopwatch.StartNew();
         var source=job.Source;
         var settingsForFile=job.Options;
@@ -28,7 +37,7 @@ public sealed class MediaEncoder(ToolProcess tools,MediaProbe probe,MediaViews v
             engine="SkiaSharp 3.119.4";
             encoder=settingsForFile.Format;
             progress(15,"encoding");
-            NativeImages.Encode(source.Path,temp,settingsForFile,limit,ct);
+            NativeImages.Encode(source.Path,owned.Writer,settingsForFile,limit,ct);
         }
         else
         {
@@ -43,7 +52,8 @@ public sealed class MediaEncoder(ToolProcess tools,MediaProbe probe,MediaViews v
             async Task Encode(string name)
             {
                 progress(8,"encoding");
-                var args=EncodeCommand.Create(source,settingsForFile,name,temp,settings.Threads);
+                owned.RequireOwned();
+                var args=EncodeCommand.Reserved(source,settingsForFile,name,owned,settings.Threads);
                 var response=await tools.RunAsync(caps.RequireTool(),args,ct,progress:line=>
                 {
                     if(info.Duration>0 && line.StartsWith("out_time_us=",StringComparison.Ordinal) &&
@@ -57,16 +67,20 @@ public sealed class MediaEncoder(ToolProcess tools,MediaProbe probe,MediaViews v
                 e.Code is "encode" or "unsupported" or "unavailable")
             {
                 ct.ThrowIfCancellationRequested();
-                if(File.Exists(temp)) File.Delete(SafeFileSystem.ExistingFile(temp));
+                owned.RequireOwned();
+                owned.Writer.SetLength(0);
                 fallback=true;
                 encoder=cpu;
                 await Encode(cpu);
             }
         }
         ct.ThrowIfCancellationRequested();
+        owned.RequireOwned();
+        owned.Dispose();
         progress(70,"verifying");
         var staged=SafeFileSystem.ExistingFile(temp);
         await using var guard=Streams.Read(staged);
+        if(owned.Identity!=StagingFile.Identify(guard.SafeFileHandle))throw new MediaException("unsafe");
         if(guard.Length==0)throw new MediaException("empty");
         var output=await probe.InspectAsync(staged,caps,ct);
         CheckOutput(info,output,settingsForFile);

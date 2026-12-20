@@ -101,6 +101,42 @@ public sealed class OptimizerQueueTests
     }
 
     [Fact]
+    public async Task RecoveryIgnoresImpostorAtFormerStagingPathAndRepositoryMetadata()
+    {
+        using var lab=new MediaLab();
+        var (planner,tx,queue)=Services(lab);
+        var src=lab.Png("Assets/keep.png");
+        var job=Assert.Single(await Queue(lab,src));
+        var hidden=Directory.CreateDirectory(Path.Combine(lab.Fixture.Destination,".GIT","objects")).FullName;
+        var blocked=planner.Prepare([job],OutputMode.External,new(Destination:hidden),Capabilities.Native(),Ct);
+        Assert.Equal("unsafe",blocked.Jobs.Single().Error);
+        await Assert.ThrowsAsync<MediaException>(()=>new MediaExchange(lab.State).ReportAsync([job],hidden,false,Ct));
+        var first=Review(lab,planner).Jobs.Single();
+        using(var file=new StagingFile(first.Temp!))
+        {
+            first=first with {TempIdentity=file.Identity,Status=MediaStatus.Running};
+            file.Writer.Write("partial"u8);
+        }
+        lab.Db.Save(first);
+        File.Move(first.Temp!,first.Temp+".moved");
+        File.WriteAllText(first.Temp!,"unrelated replacement");
+        Assert.Equal(1,await tx.RecoverAsync(Ct));
+        Assert.Equal("unrelated replacement",File.ReadAllText(first.Temp!));
+        Assert.Equal("partial",File.ReadAllText(first.Temp+".moved"));
+        Assert.Equal(first.Source.Sha256,await Streams.HashAsync(src,Ct));
+        var second=Assert.Single(await Queue(lab,src));
+        var plan=Review(lab,planner);
+        var taken=plan.Jobs.Single().Temp!;
+        var summary=await queue.RunAsync(plan,new Observer(x=>
+        {
+            if(x.Stage=="checking")File.WriteAllText(taken,"created after review");
+        }),Ct);
+        Assert.Equal(1,summary.Failed);
+        Assert.False(lab.Db.Get(second.Id)!.Verified);
+        Assert.Equal("created after review",File.ReadAllText(taken));
+    }
+
+    [Fact]
     public async Task RestartDoesNotRepublishOrReapplyUnfinishedWork()
     {
         using var lab=new MediaLab();
@@ -111,7 +147,11 @@ public sealed class OptimizerQueueTests
         var plan=Review(lab,planner);
         var one=plan.Jobs[0];
         var two=plan.Jobs[1];
-        File.WriteAllText(one.Temp!,"interrupted");
+        using(var reserve=new StagingFile(one.Temp!))
+        {
+            reserve.Writer.Write("interrupted"u8);
+            one=one with {TempIdentity=reserve.Identity};
+        }
         File.WriteAllText(two.Output!,"already published");
         var result=new MediaResult(two.Output!,17,await Streams.HashAsync(two.Output!,Ct),two.Source.Info,31,"test");
         lab.Db.Save(one with {Status=MediaStatus.Running});
