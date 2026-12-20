@@ -1,0 +1,26 @@
+#requires -Version 7.0
+param([Parameter(Mandatory)][string]$Application)
+$ErrorActionPreference='Stop'
+. "$PSScriptRoot\IsolatedProcess.ps1"
+$root=(Resolve-Path -LiteralPath $Application).Path
+$tools=& "$PSScriptRoot\Check-Tools.ps1" -Application $root
+function Invoke-AtlasIsolated([string]$File,[string[]]$Options) {
+    $start=New-AtlasIsolatedProcess (Join-Path $root $File)
+    $start.RedirectStandardOutput=$start.RedirectStandardError=$true
+    foreach ($option in $Options){ $start.ArgumentList.Add($option) }
+    $proc=[Diagnostics.Process]::Start($start)
+    try {
+        $output=$proc.StandardOutput.ReadToEndAsync()
+        $errors=$proc.StandardError.ReadToEndAsync()
+        if (!$proc.WaitForExit(190000)) { $proc.Kill($true); throw "Timeout testing $File." }
+        if ($proc.ExitCode) {throw "Failure $($proc.ExitCode) testing $File $($output.Result) $($errors.Result)"}
+        return $output.Result.Trim()
+    } finally { $proc.Dispose() }
+}
+$protocols=Invoke-AtlasIsolated 'MediaKit\ffmpeg.exe' @('-hide_banner','-protocols')
+if (($protocols -replace '\s+',' ') -cne 'Supported file protocols: Input: file pipe Output: file pipe') {throw "Unexpected protocols. $protocols"}
+$license=Invoke-AtlasIsolated 'MediaKit\ffmpeg.exe' @('-hide_banner','-L')
+if ($license -notmatch 'GNU Lesser General Public') {throw 'Unexpected media engine license.'}
+$proof=Invoke-AtlasIsolated 'Atlas.Desktop.exe' @('--verify-installation') | ConvertFrom-Json
+if (!$proof.ok -or $proof.verified -ne 3 -or !$proof.git -or !$proof.engine -or !$proof.report) {throw 'Incomplete installation test.'}
+return [ordered]@{toolFiles=$tools; protocols=@('file','pipe'); systemPathOnly=$true; selfTest=$proof}

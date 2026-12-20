@@ -14,13 +14,15 @@ public sealed class GitFailure(string reason, int exitCode) : IOException(reason
 
 internal sealed class GitProcess(string root, string executable)
 {
+    internal static string Included => Path.Combine(AppContext.BaseDirectory,"GitKit","bin","git.exe");
+
     public static string Locate(string configured)
     {
         var name = OperatingSystem.IsWindows() ? "git.exe" : "git";
         string[] candidates = !string.IsNullOrWhiteSpace(configured) ? [configured] : OperatingSystem.IsWindows() ?
             [Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Git","cmd",name),
              Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Git","cmd",name),
-             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),"Git","cmd",name)] :
+             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),"Git","cmd",name),Included] :
             ["/usr/bin/git","/usr/local/bin/git","/opt/homebrew/bin/git"];
         foreach (var file in candidates)
         {
@@ -44,6 +46,13 @@ internal sealed class GitProcess(string root, string executable)
         };
         foreach (var key in info.Environment.Keys.Where(x => x.StartsWith("GIT_",StringComparison.OrdinalIgnoreCase)).ToArray())
             info.Environment.Remove(key);
+        if(OperatingSystem.IsWindows() && RelativePath.Comparer.Equals(info.FileName,Included))
+        {
+            var location=Path.GetDirectoryName(info.FileName)!;
+            info.Environment["GIT_EXEC_PATH"]=location;
+            info.Environment["PATH"]=location+Path.PathSeparator+Environment.SystemDirectory+
+                Path.PathSeparator+Path.Combine(Environment.SystemDirectory,"OpenSSH");
+        }
         info.Environment["GIT_TERMINAL_PROMPT"] = "0";
         info.Environment["GCM_INTERACTIVE"] = "Never";
         info.Environment["GIT_OPTIONAL_LOCKS"] = "0";

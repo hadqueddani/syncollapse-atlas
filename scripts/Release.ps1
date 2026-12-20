@@ -38,13 +38,15 @@ $tools=Join-Path $source 'scripts'
 $proof.sourceZipSha256=(Get-FileHash -LiteralPath $sourceZip).Hash
 $props=([xml](Get-Content -LiteralPath (Join-Path $source 'Directory.Build.props') -Raw)).Project.PropertyGroup
 if ($props.Version -ne $release.label -or $props.Product -ne $release.name) {throw 'Source version does not match the release.'}
-if ($FFmpeg) { $FFmpeg=(Resolve-Path -LiteralPath $FFmpeg).Path }
+$proof.tools=& "$tools\Check-Tools.ps1" -Application (Join-Path $source 'vendor')
+if (!$FFmpeg) { $FFmpeg=Join-Path $source 'vendor\MediaKit\ffmpeg.exe' }
+$FFmpeg=(Resolve-Path -LiteralPath $FFmpeg).Path
 if ($CompanionLab) {
     $CompanionLab=(Resolve-Path -LiteralPath $CompanionLab).Path
     if (!(Test-Path -LiteralPath (Join-Path $CompanionLab 'Library\SyncollapseAtlas\export-v1.ndjson'))) { throw 'Companion fixture missing.' }
 }
 $previous=@{}
-foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT')) {
+foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT','ATLAS_OPTIMIZER_COUNT','ATLAS_MEASUREMENTS')) {
     $previous[$name]=[Environment]::GetEnvironmentVariable($name)
     [Environment]::SetEnvironmentVariable($name,$null)
 }
@@ -70,6 +72,7 @@ try {
     $proof.nuget=[ordered]@{sources=$audit.sources; vulnerablePackagesReported=0; includesTransitive=$true}
     Invoke-AtlasDotnet publish src/Atlas.Desktop --no-restore -r win-x64 --self-contained true -c Release -o $publish '-p:DebugSymbols=false' '-p:DebugType=None' -v quiet
     & "$tools\Check-Runtime.ps1" -Publish $publish
+    $proof.standalone=& "$tools\Test-Standalone.ps1" -Application $publish
     $proof.runtimePackages=@(Get-Content -LiteralPath (Join-Path $publish 'licenses\runtime-packages.json') -Raw | ConvertFrom-Json | ForEach-Object { $_.name }).Count
     & "$tools\New-Installer.ps1" -Publish $publish -Output $msi
     & "$tools\New-Portable.ps1" -Publish $publish -Output $portable

@@ -9,6 +9,7 @@ param(
     [switch]$SkipLaunch
 )
 . "$PSScriptRoot/Environment.ps1"
+. "$PSScriptRoot/IsolatedProcess.ps1"
 if ($Label -notmatch '^[a-zA-Z0-9_-]+$') { throw 'Use a plain test name.' }
 if (!$Installer -and !$Portable) { throw 'Select an installer or a portable archive.' }
 if ($DefaultLocation -and (!$Wizard -or !$SkipLaunch -or !$Installer)) { throw 'Use -DefaultLocation with -Wizard -Installer and -SkipLaunch to avoid user data.' }
@@ -41,7 +42,7 @@ function Test-AtlasExecutable([string]$Application) {
     $database=Join-Path $Application 'Data\atlas.sqlite3'
     $measurements = foreach ($attempt in 1..2) {
         $time=[Diagnostics.Stopwatch]::StartNew()
-        $process=Start-Process -FilePath $exe -WorkingDirectory $Application -WindowStyle Hidden -PassThru
+        $process=[Diagnostics.Process]::Start((New-AtlasIsolatedProcess $exe))
         try {
             do {
                 Start-Sleep -Milliseconds 150
@@ -135,7 +136,10 @@ if ($Installer) {
         $link=$shell.CreateShortcut($shortcut)
         if ($link.TargetPath -ne (Join-Path $application 'Atlas.Desktop.exe')) { throw "Unexpected shortcut target $($link.TargetPath)" }
         $report.installer=[ordered]@{defaultLocation=$DefaultLocation.IsPresent; sha256=(Get-FileHash -LiteralPath $msi).Hash; productRegistered=$true; startShortcut=$true; filesVerified=$manifest.Count}
-        if (!$SkipLaunch) { $report.installer.runs=Test-AtlasExecutable $application }
+        if (!$SkipLaunch) {
+            $report.installer.standalone=& "$PSScriptRoot/Test-Standalone.ps1" -Application $application
+            $report.installer.runs=Test-AtlasExecutable $application
+        }
         if (!$DefaultLocation) {
             # Stage one verified application file outside this fresh temporary installation.
             $missing=Join-Path $application 'Documentation\GUIA.md'
@@ -184,7 +188,10 @@ if ($Portable) {
     if ($app.DirectoryName -ne (Join-Path $extracted $release.name) -or @(Get-ChildItem -LiteralPath $extracted -Force).Count -ne 1) { throw 'Unexpected portable root.' }
     Confirm-AtlasFiles $app.DirectoryName -PortableMode
     $report.portable=[ordered]@{sha256=(Get-FileHash -LiteralPath $zip).Hash; filesVerified=$manifest.Count}
-    if (!$SkipLaunch) { $report.portable.runs=Test-AtlasExecutable $app.DirectoryName }
+    if (!$SkipLaunch) {
+        $report.portable.standalone=& "$PSScriptRoot/Test-Standalone.ps1" -Application $app.DirectoryName
+        $report.portable.runs=Test-AtlasExecutable $app.DirectoryName
+    }
 }
 $report.finishedUtc=[DateTime]::UtcNow
 $report | ConvertTo-Json -Depth 6 | Tee-Object -FilePath (Join-Path $lab 'verification.json')

@@ -13,6 +13,7 @@
         <TextBlock Text="SYNCOLLAPSE Atlas" FontSize="18" FontWeight="SemiBold"/>
         <TextBlock Text="{Binding Shell.Version}" Classes="mono muted"/>
       </StackPanel>
+      <TextBlock Text="{Binding L.EngineNotice}" Classes="small dim wrap" LineHeight="20"/>
       <TextBlock Text="{Binding L.Disclaimer}" Classes="small dim wrap" LineHeight="20"/>
       <Border Classes="rule"/>
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
@@ -20,7 +21,7 @@
         <Button Grid.Column="1" Classes="icon" Command="{Binding Shell.DocumentationFolderCommand}" ToolTip.Tip="{Binding L.OpenFolder}" AutomationProperties.Name="{Binding L.OpenFolder}"><c:Glyph Kind="Folder"/></Button>
       </Grid>
       <TextBlock Classes="h2" Text="{Binding L.Keyboard}"/>
-      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="13">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="13">
         <TextBlock Classes="label" Text="{Binding L.Commands}"/><TextBlock Grid.Column="1" Text="Ctrl+K" Classes="mono"/>
         <TextBlock Grid.Row="1" Classes="label" Text="{Binding L.Search}"/><TextBlock Grid.Row="1" Grid.Column="1" Text="Ctrl+F" Classes="mono"/>
         <TextBlock Grid.Row="2" Classes="label" Text="{Binding L.AddProject}"/><TextBlock Grid.Row="2" Grid.Column="1" Text="Ctrl+O" Classes="mono"/>
@@ -29,6 +30,7 @@
         <TextBlock Grid.Row="5" Classes="label" Text="{Binding L.ToggleInspector}"/><TextBlock Grid.Row="5" Grid.Column="1" Text="Ctrl+I" Classes="mono"/>
         <TextBlock Grid.Row="6" Classes="label" Text="{Binding L.ToggleSidebar}"/><TextBlock Grid.Row="6" Grid.Column="1" Text="Ctrl+B" Classes="mono"/>
         <TextBlock Grid.Row="7" Classes="label" Text="{Binding L.Workspace}"/><TextBlock Grid.Row="7" Grid.Column="1" Text="Ctrl+1–9" Classes="mono"/>
+        <TextBlock Grid.Row="8" Classes="label" Text="AssetOptimizer"/><TextBlock Grid.Row="8" Grid.Column="1" Text="Ctrl+Shift+O" Classes="mono"/>
       </Grid>
     </StackPanel>
   </ScrollViewer>

@@ -1,0 +1,23 @@
+--- a/connect.c
++++ b/connect.c
+@@ -1542,7 +1542,19 @@
+ 					     version);
+ 			}
+ 		}
+-		strvec_push(&conn->args, cmd.buf);
++		/* SYNCOLLAPSE Atlas, 2026-12-20. For standard local transports
++		 * use the built-in Git service and pass the path as one argument.
++		 * No external POSIX shell is needed on Windows. */
++		if ((scheme == URL_SCHEME_FILE || scheme == URL_SCHEME_LOCAL) &&
++		    (!strcmp(prog, "git-upload-pack") ||
++		     !strcmp(prog, "git-receive-pack") ||
++		     !strcmp(prog, "git-upload-archive"))) {
++			conn->use_shell = 0;
++			conn->git_cmd = 1;
++			strvec_pushl(&conn->args, prog + 4, path, NULL);
++		} else {
++			strvec_push(&conn->args, cmd.buf);
++		}
+ 
+ 		if (start_command(conn))
+ 			die(_("unable to fork"));

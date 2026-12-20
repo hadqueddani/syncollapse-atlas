@@ -2,7 +2,7 @@ namespace Atlas.Desktop;
 
 public sealed partial class Words
 {
-    public string GitPath => T("Git executable", "Ejecutable de Git");
+    public string GitPath => T("Custom Git path (optional)", "Git personalizado (opcional)");
     public string GitTrust => T("Inspect repository", "Inspeccionar repositorio");
     public string GitTrustHint => T("Git can execute tools from filters, hooks and local configuration. Continue only if you trust this repository and Git installation. Access lasts for this session. Remote actions require a separate confirmation.", "Git puede ejecutar filtros, hooks y herramientas de su configuración. Continúa solo si confías en el repositorio y en la instalación de Git. El acceso dura esta sesión. Cada operación remota requiere confirmación.");
     public string GitHint => T("Inspect the current branch, local changes and history. Atlas requests permission before running Git in this repository.", "Consulta la rama, los cambios locales y el historial. Atlas pide permiso antes de ejecutar Git en este repositorio.");
@@ -29,6 +29,9 @@ public sealed partial class Words
     public string GitModified => T("Modified", "Modificado");
     public string GitDeleted => T("Deleted", "Eliminado");
     public string GitAdded => T("Added", "Agregado");
+    public string GitAuthorName => T("Author name","Nombre del autor");
+    public string GitAuthorEmail => T("Author email","Correo del autor");
+    public string GitIdentityHint => T("Git has no complete identity. The name and email will be recorded in this commit and visible to anyone you share it with. Your Git settings will stay unchanged.", "Faltan datos del autor en Git. El nombre y el correo quedarán en este commit y serán visibles para quienes lo reciban. Tu configuración de Git se mantendrá intacta.");
     public string GitCommit => T("Commit staged", "Crear commit");
     public string GitMessage => T("Commit message", "Mensaje de commit");
     public string GitCommitHint => T("Create a local commit with all the staged changes below. Check that related assets and their metadata are included. Local Git hooks may run.", "Crea un commit local con todos los cambios preparados que figuran abajo. Revisa los recursos y sus metadatos. Se pueden ejecutar hooks locales.");

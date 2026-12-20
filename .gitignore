@@ -19,3 +19,5 @@ TestResults/
 *.snk
 /Distribution/
 
+!vendor/GitKit/bin/
+!vendor/GitKit/bin/*.exe

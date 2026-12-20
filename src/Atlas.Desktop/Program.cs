@@ -9,6 +9,7 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if(args is ["--verify-installation"])return InstallationCheck.RunAsync().GetAwaiter().GetResult();
         LocalState? state = null;
         try
         {

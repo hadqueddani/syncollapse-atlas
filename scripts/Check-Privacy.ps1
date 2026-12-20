@@ -62,5 +62,5 @@ foreach ($file in $inventory) {
     } finally { $stream.Dispose() }
 }
 if ($rejected.Count -gt 0) { throw ('Private build metadata in ' + ($rejected -join ', ')) }
-if ($assemblies -ne 8) {throw 'Review the first-party assembly inventory.'}
+if ($assemblies -ne 9) {throw 'Review the first-party assembly inventory.'}
 [ordered]@{files=$files.Count; containers=$Containers.Count; assemblies=$assemblies; debugReferences=0; privatePathMatches=0}

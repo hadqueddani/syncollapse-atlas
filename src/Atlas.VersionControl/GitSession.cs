@@ -56,6 +56,7 @@ public sealed class GitSession
     }
 
     public static string Locate(string configured) => GitProcess.Locate(configured);
+    public static string Included => GitProcess.Included;
 
     public static async Task<GitSession> ConnectAsync(string project, string repository, string executable, bool trusted, CancellationToken ct)
     {
@@ -187,6 +188,16 @@ public sealed class GitSession
         return response.Exit==0 && response.Text.StartsWith("git-lfs/",StringComparison.OrdinalIgnoreCase);
     }
 
+    async Task<bool> HasSettingAsync(string name,CancellationToken ct)
+    {
+        var data=await cli.ExecuteAsync(["config","--get",name],ct,limit:4096,optional:true).ConfigureAwait(false);
+        return data.Exit==0 && !string.IsNullOrWhiteSpace(data.Text);
+    }
+
+    public async Task<bool> HasIdentityAsync(CancellationToken ct) =>
+        await HasSettingAsync("user.name",ct).ConfigureAwait(false) &&
+        await HasSettingAsync("user.email",ct).ConfigureAwait(false);
+
     void WriteGuard(bool approved)
     {
         if (!approved || !CanWrite) throw new InvalidOperationException("Operation requires explicit approval and a repository at the project root.");
@@ -205,10 +216,16 @@ public sealed class GitSession
         var target = SafeFileSystem.Child(SafeFileSystem.Root(Root),selected.Path);
         // A tracked file may now be a folder. Never turn a single-path approval into a recursive add.
         if (Directory.Exists(target)) throw new InvalidOperationException("Refresh the selected change.");
+        if (File.Exists(target) && await UsesLfsAsync(selected.Path,ct).ConfigureAwait(false) &&
+            (!await HasLfsAsync(ct).ConfigureAwait(false) ||
+             (!await HasSettingAsync("filter.lfs.clean",ct).ConfigureAwait(false) &&
+              !await HasSettingAsync("filter.lfs.process",ct).ConfigureAwait(false))))
+            throw new InvalidOperationException("This path requires Git LFS. Select a full installation with the LFS filter configured.");
         await cli.ExecuteAsync(["add","--",selected.Path],ct).ConfigureAwait(false);
     }
 
-    public async Task CommitAsync(Worktree reviewed,string message,bool approved,CancellationToken ct)
+    public async Task CommitAsync(Worktree reviewed,string message,bool approved,CancellationToken ct,
+        string? authorName=null,string? authorEmail=null)
     {
         WriteGuard(approved);
         if (string.IsNullOrWhiteSpace(message) || message.Length>2000 || message.Contains('\0'))
@@ -219,7 +236,21 @@ public sealed class GitSession
         if (reviewed.Root!=Root || current.Branch!=reviewed.Branch || current.Head!=reviewed.Head ||
             !current.Changes.Where(x => x.Staged).SequenceEqual(reviewed.Changes.Where(x => x.Staged)))
             throw new InvalidOperationException("The branch or staged content changed. Review it again.");
-        await cli.ExecuteAsync(["commit","--no-status","-m",message.Trim()],ct).ConfigureAwait(false);
+        string[] identity=[];
+        if (authorName!=null || authorEmail!=null)
+        {
+            var name=authorName?.Trim()??"";
+            var email=authorEmail?.Trim()??"";
+            if(name.Length is 0 or > 160 || email.Length is 0 or > 254 ||
+                (name+email).Any(ch=>char.IsControl(ch) || ch is '<' or '>') ||
+                email.Any(char.IsWhiteSpace) || email.IndexOf('@')<=0 ||
+                email.Count(ch=>ch=='@')!=1 || email.EndsWith('@'))
+                throw new ArgumentException("Enter a valid Git name and email.");
+            identity=["-c","user.name="+name,"-c","user.email="+email];
+        }
+        else if(!await HasIdentityAsync(ct).ConfigureAwait(false))
+            throw new InvalidOperationException("Enter a valid Git name and email.");
+        await cli.ExecuteAsync([..identity,"commit","--no-status","-m",message.Trim()],ct).ConfigureAwait(false);
     }
 
     public async Task<RemotePlan> PrepareAsync(RemoteCommand action,CancellationToken ct)

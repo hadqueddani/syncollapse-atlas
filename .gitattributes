@@ -10,3 +10,9 @@ licenses/** -text
 *.mat text eol=lf
 *.prefab text eol=lf
 *.sh text eol=lf
+vendor/** binary
+tools/**/*.patch text eol=lf
+tools/**/*.sha256 text eol=lf
+tools/**/*.txt text eol=lf
+licenses/MediaKit/** -diff
+licenses/GitKit/** -diff

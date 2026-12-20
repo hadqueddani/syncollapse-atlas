@@ -107,6 +107,8 @@ public sealed partial class Words
             "Un archivo .git puede apuntar fuera del proyecto. Usa una copia independiente o excluye .git del respaldo.",
         "Origin or the branch changed. Review the operation again." or "The branch or staged content changed. Review it again." =>
             "El repositorio cambió desde la confirmación. Revisa de nuevo la rama, el origen y los cambios preparados.",
+        "Enter a valid Git name and email." => "Escribe un nombre y un correo de Git válidos.",
+        "This path requires Git LFS. Select a full installation with the LFS filter configured." => "Esta ruta requiere Git LFS. Elige en Ajustes una instalación completa con el filtro LFS configurado.",
         "Refresh the selected change." => "Actualiza el cambio seleccionado.",
         "Stage at least one file on a branch and resolve conflicts first." => "Resuelve los conflictos y prepara al menos un archivo en una rama.",
         "The Git index is locked. Finish other operations first." or "The Git index is locked. Check for another Git operation." =>

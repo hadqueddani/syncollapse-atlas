@@ -13,7 +13,7 @@ internal sealed class GitLab : IDisposable
     public string Remote => Path.Combine(Fixture.Home,"Remote Ω.git");
     public string Other => Path.Combine(Fixture.Home,"Second checkout");
     public CancellationToken Token => TestContext.Current.CancellationToken;
-    public string Program { get; } = GitSession.Locate("");
+    public string Program { get; } = GitSession.Locate(OperatingSystem.IsWindows() ? GitSession.Included : "");
 
     public async Task<string> Git(string root, params string[] args)
     {
@@ -65,6 +65,36 @@ internal sealed class GitLab : IDisposable
 
 public sealed class GitTests
 {
+    [Fact]
+    public async Task AuthorIsPerCommitAndLfsCannotBecomeABlob()
+    {
+        using var lab=new GitLab();
+        var repo=await lab.InitAsync();
+        var ct=lab.Token;
+        Assert.True(await repo.HasIdentityAsync(ct));
+        await lab.Git(lab.Root,"config","user.name","");
+        await lab.Git(lab.Root,"config","user.email","");
+        Assert.False(await repo.HasIdentityAsync(ct));
+        lab.Fixture.Put("Assets/Signal.cs","class Signal { }");
+        var change=Assert.Single((await repo.StatusAsync(ct)).Changes);
+        await repo.StageAsync(change,true,ct);
+        var state=await repo.StatusAsync(ct);
+        await Assert.ThrowsAsync<InvalidOperationException>(()=>repo.CommitAsync(state,"No author",true,ct));
+        await Assert.ThrowsAsync<ArgumentException>(()=>repo.CommitAsync(state,"Bad",true,ct,"Trouble\nName","x@localhost"));
+        await repo.CommitAsync(state,"First author",true,ct,"Javi & 水","javi@example.test");
+        Assert.False(await repo.HasIdentityAsync(ct));
+        Assert.Equal("Javi & 水 <javi@example.test>",await lab.Git(lab.Root,"log","-1","--format=%an <%ae>"));
+        lab.Fixture.Put(".gitattributes","*.wav filter=lfs diff=lfs merge=lfs -text\n");
+        lab.Fixture.Put("Assets/pulse.wav","synthetic fixture");
+        await lab.Git(lab.Root,"config","filter.lfs.clean","");
+        await lab.Git(lab.Root,"config","filter.lfs.process","");
+        await lab.Git(lab.Root,"config","filter.lfs.required","false");
+        var path=(await repo.StatusAsync(ct)).Changes.Single(c=>c.Path=="Assets/pulse.wav");
+        var error=await Assert.ThrowsAsync<InvalidOperationException>(()=>repo.StageAsync(path,true,ct));
+        Assert.Contains("Git LFS",error.Message);
+        Assert.Equal(0,(await repo.StatusAsync(ct)).StagedCount);
+    }
+
     [Fact]
     public async Task InspectStageDiffCommitAndRefuseStaleIndex()
     {

@@ -286,9 +286,18 @@ public sealed partial class VersionControlModel(ShellModel shell) : SectionModel
         if (git is not {} session || State is not {} state || !CanCommit) return;
         string msg=Message.Trim();
         if (msg.Length==0) { Shell.Notify(L.GitMessage); return; }
-        if (!await Ui.Confirm(L.GitCommit,L.GitCommitHint+"\n\n"+Name+"   ·   "+msg,L.GitCommit,
+        string? author=null,email=null;
+        if(!await session.HasIdentityAsync(ct))
+        {
+            author=await Ui.Prompt(L.GitAuthorName,L.GitIdentityHint,"",L.Continue);
+            if(author==null)return;
+            email=await Ui.Prompt(L.GitAuthorEmail,L.GitIdentityHint,"",L.Continue);
+            if(email==null)return;
+        }
+        var identity=author==null?"":"\n"+author+" <"+email+">";
+        if (!await Ui.Confirm(L.GitCommit,L.GitCommitHint+"\n\n"+Name+"   ·   "+msg+identity,L.GitCommit,
             state.Changes.Where(x=>x.Staged).Select(x=>x.Index+"    "+x.Path).ToList())) return;
-        await session.CommitAsync(state,msg,true,ct);
+        await session.CommitAsync(state,msg,true,ct,author,email);
         Message="";
         await LoadAsync(ct);
         Shell.Notify(L.GitOperationDone);

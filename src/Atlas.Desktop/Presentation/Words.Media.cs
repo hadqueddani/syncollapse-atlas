@@ -4,6 +4,8 @@ namespace Atlas.Desktop;
 
 public sealed partial class Words
 {
+    public string EngineNotice=>T("Atlas uses FFmpeg libraries (LGPL 2.1 or later) and LAME. Git CLI is distributed separately under GPL v2. Source archives and licenses are included.",
+        "Atlas utiliza bibliotecas FFmpeg (LGPL 2.1 o posterior) y LAME. Git CLI se distribuye por separado bajo GPL v2. Se incluyen los archivos de código fuente y las licencias.");
     public string MediaReset => T("Clear filters","Quitar filtros");
     public string MediaSearch => T("Filter media by name or path","Filtrar por nombre o ruta");
     public string MediaImages => T("Images","Imágenes");
