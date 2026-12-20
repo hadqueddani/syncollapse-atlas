@@ -42,6 +42,11 @@
             <StackPanel Grid.Column="2" Spacing="6"><TextBlock Text="{Binding L.UnityVersion}" Classes="label"/><TextBlock Text="{Binding Shell.VersionLabel}" Classes="metric"/></StackPanel>
           </Grid>
         </Border>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="primary" IsEnabled="{Binding Shell.CanWork}" Command="{Binding Shell.ScanCommand}" Content="{Binding Shell.ScanLabel}"/>
+          <Button Command="{Binding Shell.BrowseFilesCommand}" Content="{Binding L.BrowseFiles}"/>
+          <Button Command="{Binding Shell.StorageCommand}" Content="{Binding L.ViewStorage}" IsVisible="{Binding Shell.Indexed}"/>
+        </StackPanel>
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Text="{Binding L.RecentlyOpened}" Classes="h2"/>
           <Button Grid.Column="1" Classes="link" Command="{Binding Shell.ShowProjectsCommand}" Content="{Binding L.GoProjects}"/>

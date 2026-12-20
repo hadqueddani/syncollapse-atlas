@@ -77,6 +77,8 @@
             <ContentControl.DataTemplates>
               <DataTemplate DataType="vm:OverviewModel"><v:OverviewView/></DataTemplate>
               <DataTemplate DataType="vm:ProjectsModel"><v:ProjectsView/></DataTemplate>
+              <DataTemplate DataType="vm:AssetsModel"><v:AssetsView/></DataTemplate>
+              <DataTemplate DataType="vm:StorageModel"><v:StorageView/></DataTemplate>
               <DataTemplate DataType="vm:SettingsModel"><v:SettingsView/></DataTemplate>
             </ContentControl.DataTemplates>
           </ContentControl>
@@ -86,6 +88,8 @@
               <ContentControl.DataTemplates>
                 <DataTemplate DataType="vm:ShellModel"><v:ProjectInspector/></DataTemplate>
                 <DataTemplate DataType="vm:ProjectsModel"><v:CatalogInspector/></DataTemplate>
+                <DataTemplate DataType="vm:AssetsModel"><v:FileInspector/></DataTemplate>
+                <DataTemplate DataType="vm:StorageModel"><v:StorageInspector/></DataTemplate>
                 <DataTemplate DataType="vm:SettingsModel"><v:AboutView/></DataTemplate>
               </ContentControl.DataTemplates>
             </ContentControl>

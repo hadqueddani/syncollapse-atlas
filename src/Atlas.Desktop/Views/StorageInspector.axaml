@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.StorageInspector" x:DataType="vm:StorageModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="17,21" Spacing="15">
+      <TextBlock Text="{Binding L.ScanDetails}" Classes="h2"/>
+      <Border Classes="rule"/>
+      <TextBlock Classes="wrap muted" IsVisible="{Binding !Shell.Indexed}" Text="{Binding L.Unscanned}"/>
+      <StackPanel Spacing="15" IsVisible="{Binding Shell.Indexed}">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+          <TextBlock Classes="label" Text="{Binding L.Latest}"/><TextBlock Grid.Column="1" Classes="value" Text="{Binding ScanTime}"/>
+          <TextBlock Grid.Row="1" Classes="label" Text="{Binding L.Reused}"/><TextBlock Grid.Column="1" Grid.Row="1" Classes="value mono" Text="{Binding Reuse}"/>
+          <TextBlock Grid.Row="2" Classes="label" Text="{Binding L.Skipped}"/><TextBlock Grid.Column="1" Grid.Row="2" Classes="value mono" Text="{Binding Issues}"/>
+        </Grid>
+        <Border Classes="rule"/>
+        <TextBlock Text="{Binding L.Growth}" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding L.HistoryHint}" IsVisible="{Binding !HasHistory}" Classes="muted wrap small"/>
+        <StackPanel IsVisible="{Binding HasHistory}" Spacing="10">
+          <c:GrowthChart Height="79" Ink="{DynamicResource Accent}" Rule="{DynamicResource Edge}" Items="{Binding Points}" Comparison="{Binding Compare}"
+                         Choose="{Binding ComparePointCommand}" AutomationProperties.Name="{Binding L.Growth}"/>
+          <TextBlock Text="{Binding L.Compare}" Classes="label"/>
+          <ComboBox ItemsSource="{Binding Previous}" SelectedItem="{Binding Compare,Mode=TwoWay}" AutomationProperties.Name="{Binding L.Compare}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:HistoryPoint"><TextBlock Text="{Binding Title}" Classes="small ellipsis" ToolTip.Tip="{Binding Detail}"/></DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="5" RowSpacing="9">
+            <TextBlock Text="{Binding L.TotalSize}" Classes="label"/><TextBlock Grid.Column="1" Classes="value mono accent" Text="{Binding Delta}"/>
+            <TextBlock Grid.Row="1" Text="{Binding L.Files}" Classes="label"/><TextBlock Grid.Row="1" Grid.Column="1" Classes="value mono" Text="{Binding CountDelta}"/>
+            <TextBlock Grid.Row="2" Text="{Binding L.CacheSize}" Classes="label"/><TextBlock Grid.Row="2" Grid.Column="1" Classes="value mono" Text="{Binding GeneratedDelta}"/>
+          </Grid>
+        </StackPanel>
+        <Border Classes="rule"/>
+        <TextBlock Text="{Binding L.Distribution}" FontWeight="SemiBold"/>
+        <ItemsControl ItemsSource="{Binding Categories}">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="vm:ChartRow">
+        <Button Classes="row" Padding="3,6" HorizontalContentAlignment="Stretch" ToolTip.Tip="{Binding Detail}"
+                Command="{Binding $parent[UserControl].((vm:StorageModel)DataContext).DrillCommand}" CommandParameter="{Binding}">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding Title}" Classes="small ellipsis"/>
+              <TextBlock Grid.Column="1" Text="{Binding Size}" Classes="mono"/>
+            </Grid>
+            <ProgressBar Minimum="0" Maximum="100" Height="3" Value="{Binding Percent}" CornerRadius="1"/>
+          </StackPanel>
+        </Button>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

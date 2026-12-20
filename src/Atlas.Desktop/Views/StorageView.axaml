@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.StorageView" x:DataType="vm:StorageModel">
+
+  <Grid>
+    <Panel IsVisible="{Binding !Shell.Indexed}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
+    <ScrollViewer IsVisible="{Binding Shell.Indexed}">
+      <StackPanel Margin="24,21,24,24" Spacing="18">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock Classes="title" Text="{Binding L.Storage}"/>
+          <Button Grid.Column="1" Classes="plain" Command="{Binding Shell.RebuildCommand}" Content="{Binding L.Rebuild}" ToolTip.Tip="{Binding L.RebuildHint}" IsEnabled="{Binding Shell.Idle}"/>
+          <Button Grid.Column="2" Classes="primary" Command="{Binding Shell.ScanCommand}" IsEnabled="{Binding Shell.Idle}">
+            <StackPanel Orientation="Horizontal" Spacing="8"><c:Glyph Kind="Scan"/><TextBlock Text="{Binding L.Rescan}"/></StackPanel>
+          </Button>
+        </Grid>
+        <Border BorderThickness="0,1" BorderBrush="{DynamicResource Line}" Padding="0,13">
+          <Grid ColumnDefinitions="*,*,1.3*">
+            <StackPanel Spacing="6" VerticalAlignment="Center">
+              <TextBlock Text="{Binding L.TotalSize}" Classes="label"/>
+              <TextBlock Text="{Binding TotalSize}" Classes="metric"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Text="{Binding L.ScannedFiles}" Classes="label"/>
+              <TextBlock Text="{Binding FileCount}" Classes="metric"/>
+            </StackPanel>
+            <Button Grid.Column="2" Classes="row" Command="{Binding GeneratedCommand}" ToolTip.Tip="{Binding L.OpenInAssets}" Padding="4,2">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{Binding L.CacheSize}" Classes="label"/>
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="{Binding CacheSize}" Classes="metric" Foreground="{DynamicResource Ink}"/>
+                  <TextBlock Text="{Binding CacheShare}" Classes="accent small center"/>
+                </StackPanel>
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="h2" Text="{Binding L.Treemap}"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding MapTypes}" SelectedIndex="{Binding MapType, Mode=TwoWay}" MinWidth="145" AutomationProperties.Name="{Binding L.Treemap}"/>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Map}" Height="217" IsVisible="{Binding HasMap}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:TreemapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ChartRow">
+              <Button Classes="plain" Margin="1" Padding="0" MinHeight="0" ClipToBounds="True" BorderThickness="0" CornerRadius="2"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                      ToolTip.Tip="{Binding Detail}" AutomationProperties.Name="{Binding Detail}"
+                      Command="{Binding $parent[UserControl].((vm:StorageModel)DataContext).DrillCommand}" CommandParameter="{Binding}">
+                <Grid ClipToBounds="True">
+                  <Border Background="{DynamicResource Accent}" Opacity="{Binding Tone}"/>
+                  <StackPanel Margin="11,8" Spacing="3" ClipToBounds="True">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Classes="ellipsis" Foreground="{DynamicResource Ink}"/>
+                    <TextBlock Text="{Binding Size}" Classes="mono ellipsis" Foreground="{DynamicResource Ink}"/>
+                    <TextBlock Text="{Binding Share}" Classes="small ellipsis" Foreground="{DynamicResource Ink}"/>
+                  </StackPanel>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="muted wrap" IsVisible="{Binding !HasMap}" Text="{Binding L.NoFiles}"/>
+        <Grid ColumnDefinitions="*,1,*" ColumnSpacing="21">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{Binding L.HeavyFolders}" Classes="h2" Height="32"/>
+            <ItemsControl ItemsSource="{Binding Heavy}">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="vm:ChartRow">
+        <Button Classes="row" Padding="3,6" HorizontalContentAlignment="Stretch" ToolTip.Tip="{Binding Detail}"
+                Command="{Binding $parent[UserControl].((vm:StorageModel)DataContext).DrillCommand}" CommandParameter="{Binding}">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding Title}" Classes="small ellipsis"/>
+              <TextBlock Grid.Column="1" Text="{Binding Size}" Classes="mono"/>
+            </Grid>
+            <ProgressBar Minimum="0" Maximum="100" Height="3" Value="{Binding Percent}" CornerRadius="1"/>
+          </StackPanel>
+        </Button>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+          </StackPanel>
+          <Border Grid.Column="1" Background="{DynamicResource Line}"/>
+          <StackPanel Grid.Column="2" Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding L.HeavyFiles}" Classes="h2"/>
+              <Button Grid.Column="1" Classes="link" Command="{Binding AllFilesCommand}" Content="{Binding L.ViewAll}"/>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Largest}">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="vm:ChartRow">
+        <Button Classes="row" Padding="3,6" HorizontalContentAlignment="Stretch" ToolTip.Tip="{Binding Detail}"
+                Command="{Binding $parent[UserControl].((vm:StorageModel)DataContext).DrillCommand}" CommandParameter="{Binding}">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding Title}" Classes="small ellipsis"/>
+              <TextBlock Grid.Column="1" Text="{Binding Size}" Classes="mono"/>
+            </Grid>
+            <ProgressBar Minimum="0" Maximum="100" Height="3" Value="{Binding Percent}" CornerRadius="1"/>
+          </StackPanel>
+        </Button>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+    <ProgressBar IsVisible="{Binding LoadingData}" IsIndeterminate="{Binding LoadingData}" Height="2" VerticalAlignment="Top"/>
+  </Grid>
+</UserControl>

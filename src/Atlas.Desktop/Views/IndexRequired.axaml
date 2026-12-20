@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.IndexRequired" x:DataType="vm:ShellModel">
+
+  <StackPanel Margin="28,56" Spacing="18" MaxWidth="580" HorizontalAlignment="Left" VerticalAlignment="Top">
+    <c:Glyph Kind="Scan" Width="40" Height="40" Ink="{DynamicResource Accent}" HorizontalAlignment="Left"/>
+    <TextBlock Text="{Binding IndexTitle}" Classes="title"/>
+    <TextBlock Text="{Binding IndexHint}" Classes="dim wrap" LineHeight="22" FontSize="14"/>
+    <StackPanel Orientation="Horizontal" Spacing="9" IsEnabled="{Binding Idle}">
+      <Button Classes="primary" Command="{Binding ScanCommand}" Content="{Binding L.Scan}" IsVisible="{Binding HasProject}"/>
+      <Button Classes="primary" Command="{Binding AddProjectCommand}" Content="{Binding L.AddProject}" IsVisible="{Binding NoProject}"/>
+      <Button Command="{Binding ShowProjectsCommand}" Content="{Binding L.GoProjects}"/>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

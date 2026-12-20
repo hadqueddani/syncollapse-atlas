@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.FileInspector" x:DataType="vm:AssetsModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="16,21" Spacing="15">
+      <TextBlock Classes="h2" Text="{Binding L.FileDetails}"/>
+      <Border Classes="rule"/>
+      <TextBlock Classes="muted wrap" Text="{Binding L.FileHint}" IsVisible="{Binding !HasSelection}"/>
+      <StackPanel IsVisible="{Binding HasSelection}" Spacing="13">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+          <c:Glyph Kind="{Binding Selected.Kind}" Ink="{DynamicResource Accent}" Width="20" Height="20"/>
+          <TextBlock Grid.Column="1" Text="{Binding Selected.Name}" FontWeight="SemiBold" FontSize="15" Classes="wrap"/>
+        </Grid>
+        <SelectableTextBlock Text="{Binding Selected.Path}" TextWrapping="Wrap" Classes="mono" Foreground="{DynamicResource Secondary}"/>
+        <Grid ColumnDefinitions="*,1.55*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="9">
+          <TextBlock Text="{Binding L.Category}" Classes="label"/><TextBlock Grid.Column="1" Text="{Binding Selected.Category}" Classes="value"/>
+          <TextBlock Grid.Row="1" Text="{Binding L.Size}" Classes="label"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Selected.Size}" Classes="value"/>
+          <TextBlock Grid.Row="2" Text="{Binding L.Modified}" Classes="label"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Selected.Date}" Classes="value"/>
+          <TextBlock Grid.Row="3" Text="{Binding L.Origin}" Classes="label"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Selected.Origin}" Classes="value"/>
+        </Grid>
+        <StackPanel IsVisible="{Binding HasGuid}" Spacing="4">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="GUID" Classes="caption"/>
+            <Button Grid.Column="1" Classes="icon compact" Command="{Binding CopyGuidCommand}" ToolTip.Tip="GUID" AutomationProperties.Name="GUID">
+              <c:Glyph Kind="Copy" Width="14" Height="14"/>
+            </Button>
+          </Grid>
+          <SelectableTextBlock Text="{Binding Guid}" Classes="mono" TextWrapping="Wrap"/>
+        </StackPanel>
+        <Border Classes="rule"/>
+        <StackPanel Spacing="9">
+          <TextBlock Text="{Binding L.Preview}" FontWeight="SemiBold"/>
+          <ProgressBar IsVisible="{Binding PreviewLoading}" IsIndeterminate="{Binding PreviewLoading}" Height="2"/>
+          <TextBlock Text="{Binding Format}" IsVisible="{Binding HasFormat}" Classes="small muted wrap"/>
+          <TextBlock Text="{Binding L.NoPreview}" IsVisible="{Binding EmptyPreview}" Classes="small muted wrap"/>
+          <TextBlock Text="{Binding PreviewIssue}" Classes="small wrap" IsVisible="{Binding HasPreviewIssue}"/>
+          <Border IsVisible="{Binding HasImage}" Background="{DynamicResource Rail}" CornerRadius="4" Padding="5">
+            <Image Source="{Binding Image}" MaxHeight="210" Stretch="Uniform"/>
+          </Border>
+          <Button Classes="primary" IsVisible="{Binding Playable}" Command="{Binding PlayCommand}" Content="{Binding PlayLabel}" HorizontalAlignment="Stretch"/>
+          <TextBox Classes="mono" IsVisible="{Binding HasText}" Text="{Binding Text,Mode=OneWay}" IsReadOnly="True" TextWrapping="NoWrap"
+                   AcceptsReturn="True" MaxHeight="233" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+          <TextBlock Text="{Binding L.Truncated}" IsVisible="{Binding Truncated}" Classes="small muted wrap"/>
+          <Expander IsVisible="{Binding HasMeta}" Header=".meta" IsExpanded="{Binding ViewMeta,Mode=TwoWay}" HorizontalAlignment="Stretch" Padding="2">
+            <TextBox Classes="mono" Text="{Binding Meta,Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="245" AcceptsReturn="True" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+          </Expander>
+        </StackPanel>
+        <Border Classes="rule"/>
+        <StackPanel Spacing="2">
+          <Button Classes="row" Command="{Binding RevealCommand}" Content="{Binding L.Reveal}"/>
+          <Button Classes="row" Command="{Binding OpenExternalCommand}" Content="{Binding L.OpenExternal}"/>
+          <Button Classes="row" Command="{Binding RelatedCommand}" Content="{Binding L.Related}"/>
+          <Button Classes="row" Command="{Binding CopyRelativeCommand}" Content="{Binding L.Relative}"/>
+          <Button Classes="row" Command="{Binding CopyAbsoluteCommand}" Content="{Binding L.Absolute}"/>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

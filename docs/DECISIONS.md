@@ -7,3 +7,7 @@ A dedicated Git repository at SYNCOLLAPSE Atlas isolates this product from sibli
 ## 2026-12-20 · Data and safety
 
 Use SQLite in WAL mode for atomic snapshots and concurrent read access. Keep the current file inventory and historical summary data. A file must be hashed for a content equality claim. A name match or graph visibility cannot prove that an asset is unused. Prefer reversible catalog archiving and a recoverable file quarantine. Use a versioned file exchange for editor integration with no socket, code execution or background polling. Choose SHA-256 streaming verification and manifests for backups. Test against isolated fixtures.
+
+## 2026-12-20 · Index and previews
+
+Keep Windows' direct Win32 backend and the same SkiaSharp version as Avalonia. NAudio.WinMM 2.4.0 supplies local WaveOut and ACM decoding without a web player. Use a two-decoder semaphore, dimensions and size limits, explicit audio playback and bounded text. SQLite uses prepared commands, a temporary seen-key table, a single writer, a maximum of four parsing workers and a batch of 384. Skip unchanged length and UTC modification pairs. A manual rebuild bypasses the cache. Re-attempt locked sidecars even with unchanged timestamps. Categorize binary or unsupported serialized formats without claiming full reference coverage. Query live rows in pages and retain historical totals.

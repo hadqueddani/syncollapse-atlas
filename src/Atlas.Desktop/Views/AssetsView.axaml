@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.AssetsView" x:DataType="vm:AssetsModel">
+
+  <Grid>
+    <Panel IsVisible="{Binding !Shell.Indexed}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
+    <Grid IsVisible="{Binding Shell.Indexed}" RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="18,19,18,8" RowSpacing="12">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="9">
+        <Button Classes="icon" Command="{Binding ToggleTreeCommand}" ToolTip.Tip="{Binding L.Folders}" AutomationProperties.Name="{Binding L.Folders}"><c:Glyph Kind="Projects"/></Button>
+        <TextBlock Grid.Column="1" Text="{Binding L.Assets}" Classes="title"/>
+        <Button Grid.Column="2" Classes="plain" Command="{Binding ToggleMetaCommand}" Content="{Binding MetaToggle}"/>
+        <Button Grid.Column="3" Classes="icon" Command="{Binding ToggleLayoutCommand}" ToolTip.Tip="{Binding LayoutAction}" AutomationProperties.Name="{Binding LayoutAction}"><c:Glyph Kind="{Binding LayoutIcon}"/></Button>
+        <Button Grid.Column="4" IsEnabled="{Binding Shell.Idle}" Command="{Binding Shell.ScanCommand}" ToolTip.Tip="{Binding L.Rescan}">
+          <StackPanel Orientation="Horizontal" Spacing="7"><c:Glyph Kind="Refresh" Width="15" Height="15"/><TextBlock Text="{Binding L.Rescan}"/></StackPanel>
+        </Button>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="*,1.8*,1.1*,1*,Auto" ColumnSpacing="7">
+        <ComboBox ItemsSource="{Binding Scopes}" SelectedIndex="{Binding Scope,Mode=TwoWay}" AutomationProperties.Name="{Binding L.Folder}"/>
+        <TextBox Grid.Column="1" Text="{Binding Filter,Mode=TwoWay}" PlaceholderText="{Binding L.FindFile}">
+          <TextBox.InnerLeftContent><c:Glyph Kind="Search" Ink="{DynamicResource Muted}" Width="15" Height="15" Margin="8,0,0,0"/></TextBox.InnerLeftContent>
+        </TextBox>
+        <ComboBox Grid.Column="2" ItemsSource="{Binding Kinds}" SelectedIndex="{Binding Kind,Mode=TwoWay}" AutomationProperties.Name="{Binding L.Category}"/>
+        <ComboBox Grid.Column="3" ItemsSource="{Binding Sorts}" SelectedIndex="{Binding Sort,Mode=TwoWay}" AutomationProperties.Name="{Binding L.Order}"/>
+        <Button Grid.Column="4" Classes="icon" Command="{Binding DirectionCommand}" ToolTip.Tip="{Binding L.Direction}" AutomationProperties.Name="{Binding L.Direction}"><c:Glyph Kind="{Binding Arrow}"/></Button>
+      </Grid>
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding FolderLabel}" Classes="mono dim ellipsis center" ToolTip.Tip="{Binding FolderLabel}"/>
+        <Button Grid.Column="1" Classes="compact active" Command="{Binding ClearExtraCommand}" IsVisible="{Binding HasExtraFilter}">
+          <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="{Binding ExtraFilter}"/><c:Glyph Kind="Close" Width="14" Height="14"/></StackPanel>
+        </Button>
+        <CheckBox Grid.Column="2" Content="{Binding L.Subfolders}" IsChecked="{Binding Recurse,Mode=TwoWay}" FontSize="12"/>
+      </Grid>
+      <Grid Grid.Row="3" ColumnDefinitions="Auto,*">
+        <Border x:Name="TreePane" Width="183" IsVisible="{Binding ShowTree}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,1,0" Margin="0,0,10,0">
+          <ListBox Classes="table" ItemsSource="{Binding Folders}" SelectedItem="{Binding SelectedFolder,Mode=TwoWay}"
+                   AutomationProperties.Name="{Binding L.Folders}" KeyDown="FolderKey">
+            <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="Padding" Value="2"/><Setter Property="MinHeight" Value="30"/></Style></ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FolderRow">
+                <Grid ColumnDefinitions="Auto,Auto,*" Margin="{Binding Indent}" ColumnSpacing="5" ToolTip.Tip="{Binding Key}">
+                  <Button Padding="2" MinHeight="23" MinWidth="20" Classes="plain" IsVisible="{Binding IsFolder}"
+                          Command="{Binding $parent[UserControl].((vm:AssetsModel)DataContext).ToggleFolderCommand}" CommandParameter="{Binding}"
+                          AutomationProperties.Name="{Binding Label}"><c:Glyph Kind="{Binding Symbol}" Width="13" Height="13"/></Button>
+                  <c:Glyph Grid.Column="1" Kind="Folder" IsVisible="{Binding IsFolder}" Ink="{DynamicResource Muted}" Width="15" Height="15"/>
+                  <TextBlock Grid.Column="2" Text="{Binding Label}" Classes="center ellipsis small"/>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+        <Grid Grid.Column="1">
+          <Grid IsVisible="{Binding !Grid}" RowDefinitions="Auto,*">
+            <Border Classes="tableHead">
+              <Grid ColumnDefinitions="*,65,91" ColumnSpacing="6">
+                <TextBlock Text="{Binding L.Name}" Classes="label"/>
+                <TextBlock Grid.Column="1" Text="{Binding L.Extension}" Classes="label"/>
+                <TextBlock Grid.Column="2" Text="{Binding L.Size}" Classes="label" HorizontalAlignment="Right"/>
+              </Grid>
+            </Border>
+            <ListBox Grid.Row="1" x:Name="FileList" Classes="table" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected,Mode=TwoWay}"
+                     KeyDown="FileKey" DoubleTapped="OpenFile" AutomationProperties.Name="{Binding L.Files}">
+              <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{Binding L.Reveal}" Command="{Binding RevealCommand}"/>
+              <MenuItem Header="{Binding L.OpenExternal}" Command="{Binding OpenExternalCommand}"/>
+              <MenuItem Header="{Binding L.Related}" Command="{Binding RelatedCommand}"/>
+              <Separator/>
+              <MenuItem Header="{Binding L.Relative}" Command="{Binding CopyRelativeCommand}"/>
+              <MenuItem Header="{Binding L.Absolute}" Command="{Binding CopyAbsoluteCommand}"/>
+              <MenuItem Header="GUID" Command="{Binding CopyGuidCommand}" IsEnabled="{Binding HasGuid}"/>
+            </ContextMenu>
+          </ListBox.ContextMenu>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:FileRow">
+                  <Grid ColumnDefinitions="Auto,*,65,91" ColumnSpacing="6" Height="46" ToolTip.Tip="{Binding Path}">
+                    <c:Glyph Kind="{Binding Kind}" Ink="{DynamicResource Muted}" Margin="0,0,5,0"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                      <TextBlock Text="{Binding Name}" Classes="ellipsis"/>
+                      <TextBlock Text="{Binding Folder}" IsVisible="{Binding HasFolder}" Classes="muted ellipsis" FontSize="11"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding Ext}" Classes="small muted ellipsis center"/>
+                    <TextBlock Grid.Column="3" Text="{Binding Size}" Classes="mono value"/>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+          <ListBox IsVisible="{Binding Grid}" Classes="tiles" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected,Mode=TwoWay}"
+                   KeyDown="FileKey" DoubleTapped="OpenFile" AutomationProperties.Name="{Binding L.GridView}">
+            <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{Binding L.Reveal}" Command="{Binding RevealCommand}"/>
+              <MenuItem Header="{Binding L.OpenExternal}" Command="{Binding OpenExternalCommand}"/>
+              <MenuItem Header="{Binding L.Related}" Command="{Binding RelatedCommand}"/>
+              <Separator/>
+              <MenuItem Header="{Binding L.Relative}" Command="{Binding CopyRelativeCommand}"/>
+              <MenuItem Header="{Binding L.Absolute}" Command="{Binding CopyAbsoluteCommand}"/>
+              <MenuItem Header="GUID" Command="{Binding CopyGuidCommand}" IsEnabled="{Binding HasGuid}"/>
+            </ContextMenu>
+          </ListBox.ContextMenu>
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="Padding" Value="5"/><Setter Property="Margin" Value="1"/></Style></ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FileRow">
+                <StackPanel Width="112" Spacing="4" ToolTip.Tip="{Binding Path}">
+                  <Border Height="81" Background="{DynamicResource Panel}" CornerRadius="3">
+                    <Grid>
+                      <c:Glyph Kind="{Binding Kind}" Width="34" Height="34" IsVisible="{Binding !HasImage}" Ink="{DynamicResource Muted}"/>
+                      <Image Source="{Binding Thumbnail}" Stretch="Uniform" IsVisible="{Binding HasImage}" Margin="4"/>
+                    </Grid>
+                  </Border>
+                  <TextBlock Text="{Binding Name}" Classes="small ellipsis" TextAlignment="Center"/>
+                  <TextBlock Text="{Binding Size}" Classes="mono muted" TextAlignment="Center"/>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="muted wrap" IsVisible="{Binding NoResults}" Text="{Binding L.NoFiles}" Margin="14,60,14,0" HorizontalAlignment="Center"/>
+          <ProgressBar Height="2" VerticalAlignment="Top" IsVisible="{Binding Loading}" IsIndeterminate="{Binding Loading}"/>
+        </Grid>
+      </Grid>
+      <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding PageLabel}" Classes="mono muted center"/>
+        <Button Grid.Column="1" Classes="compact" Content="{Binding L.Previous}" Command="{Binding PreviousCommand}" IsEnabled="{Binding HasPrevious}"/>
+        <Button Grid.Column="2" Classes="compact" Content="{Binding L.Next}" Command="{Binding NextCommand}" IsEnabled="{Binding HasNext}"/>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -295,6 +295,8 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
             list.Add(new(L.Refresh + "    F5", RefreshAsync));
             if (Active != null)
             {
+                list.Add(new(L.Scan, ScanAsync));
+                list.Add(new(L.Rebuild, RebuildAsync));
                 list.Add(new(L.OpenProject, OpenAsync));
                 list.Add(new(L.OpenFolder, ShowFolderAsync));
                 list.Add(new(L.CopyPath, CopyPathAsync));

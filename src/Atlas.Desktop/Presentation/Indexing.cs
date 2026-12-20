@@ -1,0 +1,84 @@
+using Atlas.Analytics;
+using Atlas.Core;
+using Atlas.Infrastructure;
+using Atlas.Unity;
+using Avalonia.Media.Imaging;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Atlas.Desktop;
+
+public sealed partial class App
+{
+    static partial void ConfigureServices(IServiceCollection services)
+    {
+        services.AddSingleton<SerializationReader>().AddSingleton<Scanner>()
+            .AddSingleton<PreviewService>().AddSingleton<AudioPreview>();
+    }
+}
+
+public sealed partial class ShellModel
+{
+    Scanner scanner = null!;
+    public bool Indexed => Active?.ScannedUtc > 0;
+    public string ScanLabel => Indexed ? L.Rescan : L.Scan;
+    public string IndexTitle => HasProject ? L.IndexHeading : L.EmptyTitle;
+    public string IndexHint => HasProject ? L.IndexHint : L.EmptyIntro;
+
+    partial void RegisterSections(IServiceProvider services)
+    {
+        scanner = services.GetRequiredService<Scanner>();
+        Add(new StorageModel(this));
+        Add(new AssetsModel(this, services.GetRequiredService<PreviewService>(), services.GetRequiredService<AudioPreview>()));
+    }
+
+    [RelayCommand] public Task ScanAsync() => ScanProjectAsync(false);
+    [RelayCommand] public Task RebuildAsync() => ScanProjectAsync(true);
+    Task ScanProjectAsync(bool rebuild) => RunAsync(rebuild ? L.Rebuild : L.Scan, async ct =>
+    {
+        var project = Active;
+        if (project == null) return;
+        var result = await scanner.ScanAsync(project, ct, Progress(), rebuild);
+        await SelectAsync(project.Id);
+        Notify($"{L.ScanDone}   ·   {result.Count:N0} {L.Files}   ·   {Units.Size(result.Bytes)}" +
+            (result.Issues > 0 ? $"   ·   {L.Skipped}  {result.Issues:N0}" : ""));
+    });
+
+    public Task GoFilesAsync(FileQuery query, string? select = null)
+    {
+        Section<AssetsModel>().SetQuery(query, select);
+        return NavigateAsync(Area.Assets);
+    }
+
+    public Task GoFileAsync(string key) => GoFilesAsync(new(RelativePath.Parent(key), true, key, HideMetadata: false), key);
+    [RelayCommand] public Task BrowseFilesAsync() => TryAsync(() => NavigateAsync(Area.Assets));
+    [RelayCommand] public Task StorageAsync() => TryAsync(() => NavigateAsync(Area.Storage));
+}
+
+public sealed partial class Words
+{
+    public string CategoryName(AssetKind kind) => kind switch
+    {
+        AssetKind.Texture => T("Textures","Texturas"),
+        AssetKind.Audio => "Audio",
+        AssetKind.Video => "Video",
+        AssetKind.Model => T("3D models","Modelos 3D"),
+        AssetKind.Scene => T("Scenes","Escenas"),
+        AssetKind.Prefab => "Prefabs",
+        AssetKind.Material => T("Materials","Materiales"),
+        AssetKind.Shader => "Shaders",
+        AssetKind.Script => "Scripts",
+        AssetKind.Animation => T("Animations","Animaciones"),
+        AssetKind.Plugin => "Plugins",
+        AssetKind.Metadata => Metadata,
+        _ => T("Other files","Otros archivos")
+    };
+
+    public string OriginName(Origin origin) => origin switch
+    {
+        Core.Origin.Generated => Generated,
+        Core.Origin.Temporary => Temporary,
+        Core.Origin.VersionControl => "Git",
+        _ => Source
+    };
+}
