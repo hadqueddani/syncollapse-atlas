@@ -17,5 +17,5 @@ TestResults/
 *.suo
 *.pfx
 *.snk
-Distribution/
+/Distribution/
 

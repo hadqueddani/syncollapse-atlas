@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Guía de uso · SYNCOLLAPSE Atlas</title>
+<style>
+:root { color-scheme: light dark; --ink:#172132; --soft:#415369; --bg:#fff; --rail:#f4f7fa; --line:#dce3eb; --link:#145fc3; }
+@media (prefers-color-scheme:dark) { :root { --ink:#edf2f7; --soft:#a8b8cb; --bg:#13161a; --rail:#0e1115; --line:#2c3540; --link:#73b5ff; } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 'Segoe UI',system-ui,sans-serif; }
+a { color:var(--link); text-underline-offset:.2em; }
+a:focus-visible { outline:2px solid var(--link); outline-offset:3px }
+.shell { display:grid; min-height:100vh; grid-template-columns:277px 1fr; }
+nav { position:sticky; top:0; height:100vh; padding:28px 18px; overflow:auto; background:var(--rail); border-right:1px solid var(--line); }
+.brand { display:flex; gap:11px; font-size:24px; align-items:center; font-weight:600; margin:0 7px; line-height:1.2 }
+.brand span { color:var(--soft); display:block; font-size:10px; letter-spacing:2px; }
+.brand svg { width:42px; fill:var(--link) }
+.version { color:var(--soft); font:12px/1.4 Consolas,monospace; margin:15px 9px 20px; }
+nav a { display:block; font-size:14px; padding:7px 10px; color:var(--ink); line-height:1.35; text-decoration:none; border-radius:3px; }
+nav a.child { font-size:13px; padding-left:22px; color:var(--soft); }
+nav a:hover, nav a:focus-visible { color:var(--link); background:var(--bg); }
+nav .language { border-top:1px solid var(--line); margin-top:22px; padding-top:16px; color:var(--link) }
+main { min-width:0; width:min(970px,100%); padding:32px clamp(24px,6vw,90px) 100px; margin-inline:auto; overflow-wrap:anywhere; }
+h1,h2,h3 { line-height:1.24; font-weight:600; scroll-margin-top:1em; }
+h1 { margin:2.5em 0 .8em; font-size:2em; letter-spacing:-.025em; }
+h1:first-child { margin-top:.6em }
+h2 { padding-top:1em; border-top:1px solid var(--line); margin-top:2em; font-size:1.4em; }
+h3 { font-size:1.1em }
+:target { color:var(--link) }
+li { margin-block:.5em }
+ol,ul { padding-left:1.45em }
+li::marker { color:var(--link); font-weight:600 }
+strong { font-weight:600 }
+pre { max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto; background:var(--rail); padding:1em; border:1px solid var(--line); border-radius:4px }
+code { font: .91em/1.6 Consolas,monospace; background:var(--rail); padding:.13em .28em; border-radius:3px; }
+table { border-collapse:collapse; width:100%; font-size:.92em; }
+td,th { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:11px 13px; }
+th { background:var(--rail); font-weight:600 }
+td:first-child { width:29%; font-weight:500 }
+footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; padding-top:22px; font-size:14px }
+@media (max-width:820px) { .shell { display:block } nav { position:relative; height:auto; border-bottom:1px solid var(--line); border-right:none; padding-block:18px } nav a { display:inline-block; margin-right:.7em } nav a.child { display:none } nav .language { border:0; margin:0; padding-top:0 } main { padding-top:1em } }
+@media print { :root { --ink:black; --bg:white; --line:#bbb; --rail:white; --link:black; --soft:#333 } .shell { display:block } nav { display:none } main { width:100%; padding:0 } h1 { break-before:page } h1:first-child { break-before:auto } h2,h3 { break-after:avoid } tr,li { break-inside:avoid } pre { white-space:pre-wrap } }
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="Guía de uso">
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M6 51L27 10H37L16 51Z M41 18L58 51H47L36 29Z M22 51L32 32L42 51Z"/></svg><div><span>SYNCOLLAPSE</span>Atlas</div></div>
+<div class="version">Guía de uso · 1.0.0-rc.1</div>
+<a class="chapter" href="#guia-de-syncollapse-atlas">Guía de SYNCOLLAPSE Atlas</a>
+<a class="chapter" href="#instalacion-y-primer-inicio">Instalación y primer inicio</a>
+<a class="chapter" href="#recorrido-con-signal-harbor">Recorrido con Signal Harbor</a>
+<a class="chapter" href="#gestionar-proyectos">Gestionar proyectos</a>
+<a class="chapter" href="#recursos-y-almacenamiento">Recursos y almacenamiento</a>
+<a class="chapter" href="#diagnostico-duplicados-y-recuperacion">Diagnóstico, duplicados y recuperación</a>
+<a class="chapter" href="#dependencias-y-paquete-opcional">Dependencias y paquete opcional</a>
+<a class="chapter" href="#control-de-versiones">Control de versiones</a>
+<a class="chapter" href="#respaldos-y-restauracion">Respaldos y restauración</a>
+<a class="chapter" href="#si-se-interrumpe-una-operacion">Si se interrumpe una operación</a>
+<a class="chapter" href="#privacidad-y-conservacion">Privacidad y conservación</a>
+<a class="chapter" href="#atajos-de-teclado">Atajos de teclado</a>
+<a class="language" href="index.html">Read in English</a>
+</nav>
+<main id="start">
+<h1 id="guia-de-syncollapse-atlas">Guía de SYNCOLLAPSE Atlas</h1>
+<p>Atlas permite gestionar proyectos de Unity desde Windows y funciona sin cuenta. Puedes explorar archivos, ver las dependencias disponibles, detectar problemas y crear o restaurar respaldos con el Editor cerrado. La aplicación es independiente de Unity Technologies.</p>
+<h2 id="instalacion-y-primer-inicio">Instalación y primer inicio</h2>
+<p>Esta versión candidata 1.0.0 RC 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluye el entorno de ejecución de .NET.</p>
+<p><strong>El instalador y el programa carecen de firma de editor en esta versión.</strong> Usa una copia de procedencia conocida. Compara el SHA-256 con una copia de confianza del archivo <code>SHA256SUMS.txt</code>. La coincidencia ayuda a comprobar la integridad, pero por sí sola no identifica al editor. Desde PowerShell en la carpeta de descarga puedes ejecutar</p>
+<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-x64.msi'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-x64-portable.zip'
+</code></pre>
+<ul>
+<li><strong>Instalador</strong>. Cierra Atlas, abre el MSI y elige <strong>Install</strong>. Se instala para tu usuario en <code>%LOCALAPPDATA%\Programs\SYNCOLLAPSE\Atlas</code>. Ábrelo desde Inicio. Puedes reparar la instalación con el mismo MSI o desinstalarla desde Aplicaciones de Windows. El catálogo se guarda por separado.</li>
+<li><strong>Portable</strong>. Extrae todo el ZIP en una carpeta privada con permisos de escritura, fuera de tus proyectos. Ejecuta <code>Atlas.Desktop.exe</code>. Conserva <code>portable.flag</code> y las subcarpetas junto al ejecutable. Los datos se guardan en <code>Data</code>. Haz una copia de esta carpeta con Atlas cerrado antes de trasladarlo.</li>
+<li><strong>Idioma</strong>. La interfaz empieza en inglés. Entra en <strong>Settings → Language → Español → Save</strong>. En Ajustes puedes seleccionar el tema claro, configurar herramientas y definir límites de tamaño para archivos y Git.</li>
+</ul>
+<p>Conserva la ruta predeterminada del instalador. Para usar otra unidad, elige el ZIP portable. En una prueba con otra unidad forzada por línea de comandos, Windows Installer avisó de problemas de permisos en sus archivos de reversión. Deja intactos los permisos de las carpetas del sistema.</p>
+<h2 id="recorrido-con-signal-harbor">Recorrido con Signal Harbor</h2>
+<ol>
+<li>En <strong>Resumen</strong> o <strong>Proyectos</strong>, pulsa <strong>Crear copia de ejemplo</strong>. Elige una carpeta fuera de tus proyectos y un nombre nuevo. Atlas verifica la copia y la analiza sin abrir Unity.</li>
+<li>En <strong>Recursos</strong>, busca <code>Tide.png</code>. Revisa la vista previa, el GUID y el archivo .meta. Abre <code>Signal pair.wav</code> para oír la señal si cuentas con un dispositivo de audio.</li>
+<li>En <strong>Dependencias</strong>, elige <code>Signal Harbor.unity</code>, sigue la conexión a <code>North Light.prefab</code> y filtra por Scripts. Verás <code>HarborBeacon.cs</code> y la relación del prefab con la escena.</li>
+<li>En <strong>Diagnóstico → Duplicados → Buscar duplicados</strong> selecciona el resultado y pulsa <strong>Ver archivos coincidentes</strong>. Las dos imágenes tienen los mismos bytes y GUID distintos. Ambas se incluyen intencionadamente.</li>
+<li>En <strong>Respaldos</strong>, crea una copia completa en una carpeta separada. Prueba <strong>Restaurar proyecto</strong> con otro nombre y comprueba el resultado antes de usar el sistema con un proyecto importante.</li>
+</ol>
+<h2 id="gestionar-proyectos">Gestionar proyectos</h2>
+<p><strong>Agregar proyecto</strong> registra la raíz que contiene Assets y ProjectSettings. <strong>Buscar proyectos</strong> explora una carpeta y muestra los candidatos para confirmar la importación. Al reconocer un proyecto, deja de buscar bajo su raíz. Registra los proyectos anidados por separado.</p>
+<ul>
+<li>Selecciona una fila y usa el inspector o el menú contextual para gestionar favoritos y etiquetas separadas por comas. El buscador admite nombres, rutas, etiquetas, versiones y datos del render pipeline. Puedes ordenar por fechas, tamaño, nombre o versión.</li>
+<li><strong>Usar este proyecto</strong> activa la selección. <strong>Abrir en Unity</strong> pide confirmación y busca exactamente la versión registrada. En Ajustes puedes indicar la carpeta de editores de Unity. Abrir un proyecto de confianza puede ejecutar scripts y hacer que Unity modifique sus archivos. Atlas nunca actualiza el Editor del proyecto automáticamente.</li>
+<li><strong>Renombrar</strong> cambia la carpeta en el disco. Cierra Unity y cualquier otro programa que escriba en el proyecto. Revisa los accesos directos y paquetes locales que apunten a la ruta anterior. Atlas protege las raíces de otros proyectos registrados, incluidos los archivados.</li>
+<li><strong>Duplicar</strong> crea una carpeta nueva y verifica cada archivo. Excluye las carpetas Library, Temp, Logs, obj, .vs, .git y UserSettings de la raíz y el archivo .git que apunta a otro directorio. Usa un respaldo completo si necesitas incluir cachés o el historial.</li>
+<li><strong>Archivar</strong> oculta el proyecto en el catálogo. Los archivos quedan en su lugar. Recupera la entrada en <strong>Archivados → Desarchivar</strong>. La lista de abiertos recientemente registra los inicios de Unity solicitados desde Atlas.</li>
+</ul>
+<h2 id="recursos-y-almacenamiento">Recursos y almacenamiento</h2>
+<p>En <strong>Resumen</strong>, elige <strong>Analizar proyecto</strong>. El tamaño refleja la última lectura del índice. La detección del render pipeline mediante los documentos del proyecto puede ser aproximada. La información de una captura del Editor corresponde al instante de su exportación.</p>
+<p><strong>Reanalizar</strong> vuelve a recorrer el árbol y reutiliza entradas con igual ruta, tamaño y fecha de modificación UTC. Si otra herramienta conservó la fecha y el tamaño al cambiar datos, usa <strong>Almacenamiento → Reconstruir índice</strong>. Si aparecen problemas de lectura, cierra los programas que bloqueen archivos y repite el análisis. Los enlaces simbólicos y puntos de unión se omiten.</p>
+<p>En <strong>Recursos</strong> usa la jerarquía, la búsqueda, los filtros y la ordenación. Cambiar el origen vuelve a buscar desde la raíz. Seleccionar una carpeta acota la consulta. Puedes incluir subcarpetas y mostrar u ocultar .meta. La lista pagina 250 entradas y la cuadrícula 60. Elimina el texto de búsqueda y el filtro de hash o tamaño para ampliar el resultado de un informe.</p>
+<p>El inspector permite copiar rutas y GUID, localizar archivos, ver coincidencias de nombre o consultar el grafo. La apertura externa requiere confirmación. Los ejecutables se gestionan manualmente desde el Explorador.</p>
+<ul>
+<li>Las vistas previas admiten PNG, JPEG, BMP, GIF y WebP compatibles. Se muestra el primer fotograma y se aplican límites de tamaño y memoria. El texto tiene un máximo de 32.768 caracteres y la vista de .meta, 16.384.</li>
+<li>Se puede reproducir audio WAV PCM o flotante y MP3 compatibles de menos de 256 MiB. Usa la barra espaciadora sobre el archivo.</li>
+<li><strong>Exportar copia optimizada</strong> crea un archivo nuevo fuera del proyecto. Ofrece PNG de hasta 1.024 píxeles en el lado mayor. Si indicas un FFmpeg externo de confianza, los formatos admitidos pueden convertirse a Ogg Vorbis o WebM VP9 con audio Opus opcional y hasta 720 píxeles de alto. Algunos contenedores necesitan acceso aleatorio y fallan con la entrada secuencial. Comprueba el tamaño, la calidad, la transparencia y los metadatos antes de importar la copia.</li>
+</ul>
+<p><strong>Almacenamiento</strong> suma las longitudes lógicas, incluidos los archivos .meta, .git y los generados. El espacio físico puede diferir. Haz clic en los bloques del mapa, las barras o los archivos para abrir las rutas correspondientes. El mapa de carpetas muestra hasta 24 entradas principales. Las carpetas grandes pueden contener otras de la misma lista. La distribución por categorías evita ese solapamiento. Tras otro análisis puedes comparar los cambios de tamaño y cantidad de archivos entre los últimos 180 registros. Los puntos históricos guardan resúmenes. La navegación de archivos usa el índice más reciente.</p>
+<h2 id="diagnostico-duplicados-y-recuperacion">Diagnóstico, duplicados y recuperación</h2>
+<p>Ejecuta cada comprobación sobre un índice actualizado. El análisis nuevo descarta los resultados de comprobaciones anteriores. Selecciona un hallazgo para leer su causa, impacto, gravedad, grado de certeza y recomendación.</p>
+<ul>
+<li><strong>Comprobaciones</strong> examina .meta ausentes, GUID repetidos, referencias sin resolver, paquetes, rutas largas, archivos grandes, permisos, proyectos incompletos y posibles problemas de Git. Contrasta los casos dudosos con Unity.</li>
+<li><strong>Optimización</strong> muestra archivos y carpetas que merecen revisión. El posible ahorro es una estimación cuando se puede cuantificar. La suma de grupos superpuestos puede superar el ahorro real.</li>
+<li><strong>Duplicados</strong> compara SHA-256 de archivos fuente no vacíos del mismo tamaño, excluyendo generados y .meta. Comprueba los GUID antes de consolidar recursos desde Unity. Atlas nunca elimina duplicados ni repara las referencias automáticamente.</li>
+<li><strong>Recuperación</strong> permite revisar lotes de hasta 2.000 archivos dentro de Temp, Logs, obj y Library/ShaderCache de la raíz. Cierra Unity, pulsa <strong>Revisar archivos</strong> y lee cada ruta, el total y las consecuencias. Cancela si hay trabajo que debas conservar. La acción <strong>Mover a recuperación</strong> excluye el bloqueo de Unity y los .meta. Verifica todas las copias antes de retirar archivos del proyecto. Se conservan las carpetas. Unity puede tardar más en reconstruir sus cachés. Los registros y los archivos temporales pueden tener valor.</li>
+<li><strong>Restaurar</strong> recupera las copias verificadas y se detiene ante un archivo existente distinto. <strong>Eliminar copias</strong> requiere otra confirmación y es irreversible. Si la recuperación está en el mismo volumen, el espacio seguirá ocupado hasta eliminar sus copias.</li>
+</ul>
+<h2 id="dependencias-y-paquete-opcional">Dependencias y paquete opcional</h2>
+<p>A la izquierda del grafo aparecen los recursos que hacen referencia al seleccionado. A la derecha se muestran sus dependencias directas. Pulsa un nodo para seguirlo y la flecha de regreso para volver. Filtra por tipo y avanza entre páginas si hay más de seis relaciones por lado.</p>
+<p>Las relaciones YAML se infieren de campos GUID de archivos serializados compatibles. Un GUID repetido es ambiguo. Una referencia sin resolver puede pertenecer a un paquete o un recurso ausente del índice. La carga dinámica desde código, Resources, Addressables u otros sistemas puede quedar fuera del grafo. La falta de referencias nunca demuestra que puedas eliminar un archivo.</p>
+<ol>
+<li>Desde <strong>Dependencias → Carpeta del complemento</strong>, copia <code>com.syncollapse.atlas</code> en una ubicación estable fuera de la instalación.</li>
+<li>En un proyecto de confianza, abre Unity Package Manager y usa la opción de instalar desde disco. Elige el <code>package.json</code> de la copia. Unity actualizará la configuración de paquetes del proyecto.</li>
+<li>Una vez finalizada la importación, ejecuta <strong>Tools → SYNCOLLAPSE Atlas → Export asset snapshot</strong>. El complemento lee AssetDatabase y publica datos en <code>Library/SyncollapseAtlas/export-v1.ndjson</code>. Puedes cancelar en la ventana de progreso del Editor.</li>
+<li>Reanaliza en Atlas y pulsa <strong>Dependencias → Importar captura</strong>. Compara las fuentes con <strong>Usar datos del editor</strong>. Repite la exportación tras cambiar los archivos, la ruta o la versión. AssetDatabase confirma lo que observó Unity en aquel momento.</li>
+</ol>
+<p>El complemento es exclusivo del Editor. Declara compatibilidad desde Unity 2022.3 y se probó con 6000.3.8f1. No abre puertos, no modifica escenas ni instala servicios.</p>
+<h2 id="control-de-versiones">Control de versiones</h2>
+<p>Instala Git por separado. En Ajustes puedes indicar un git.exe de confianza. Revisa la raíz y el ejecutable antes de elegir <strong>Inspeccionar repositorio</strong>. Las configuraciones, los filtros y los hooks pueden ejecutar programas. Finaliza la sesión de Git al terminar. La autorización no se guarda para sesiones futuras.</p>
+<p>Selecciona un cambio para ver diferencias de texto y el filtro LFS de la ruta. El primer símbolo indica el índice y el segundo, el directorio de trabajo. El historial ofrece páginas de 100 commits. <strong>Preparar archivo</strong> incluye el contenido actual o la eliminación. Revisa el .meta por separado. <strong>Crear commit</strong> incluye todo lo preparado, también desde otras herramientas. Comprueba la lista. Los repositorios superiores y los árboles vinculados se abren en modo de solo lectura para Git.</p>
+<p>Puedes revisar .gitignore y .gitattributes, copiar la propuesta o crear el archivo faltante después de confirmar. Comprueba Git LFS y el soporte del servidor antes de adoptar las reglas. El aviso de tamaño se aplica a archivos fuente indexados, incluso si Git los ignora o usa LFS.</p>
+<ul>
+<li><strong>Fetch</strong> obtiene información de origin.</li>
+<li><strong>Pull</strong> exige el Editor cerrado, un árbol limpio y avance rápido en la rama del mismo nombre. Los cambios pueden incorporar código ejecutable. Haz un respaldo antes.</li>
+<li><strong>Push</strong> envía la rama actual y su historial a la misma rama de origin. Verifica el destino, los permisos y que todo el historial esté libre de secretos. No hay opción para forzar el envío.</li>
+<li>Configura credenciales y autor fuera de Atlas. Cancelar no revierte una acción ya completada. Si se interrumpe Git, comprueba el repositorio y el remoto antes de reintentar.</li>
+</ul>
+<h2 id="respaldos-y-restauracion">Respaldos y restauración</h2>
+<p>Cierra Unity y pausa otras escrituras. Selecciona una carpeta local privada fuera de los proyectos y con espacio suficiente. Los archivos .atlas carecen de cifrado y pueden incluir código, historial, credenciales que estuvieran en los archivos y otros datos privados.</p>
+<ol>
+<li>Elige <strong>Respaldo completo</strong>. Por defecto se omiten Library, Temp, Logs y obj de la raíz. Puedes incluir las cachés y decidir si conservar .git local. Si .git apunta a otro árbol de trabajo, desactiva esa opción o usa una copia independiente. Atlas no sigue enlaces.</li>
+<li>Revisa origen, destino y exclusiones. Para marcar un respaldo como verificado, Atlas vuelve a leer todos los datos y comprueba SHA-256.</li>
+<li>Crea el <strong>Incremental</strong> en la misma carpeta. Contiene el manifiesto actualizado y los bytes nuevos o modificados. Mantén todos los respaldos requeridos juntos con sus nombres originales. Reúne las dependencias antes de mover las copias. Un respaldo completo es independiente.</li>
+<li>Elige <strong>Verificar</strong> para releer el contenido. En una instalación nueva puedes usar <strong>Abrir respaldo</strong> sin tener el proyecto original. Los hashes prueban integridad, pero no autentican al autor. Restaura solo copias de confianza.</li>
+<li>Elige <strong>Restaurar proyecto</strong> o selecciona una entrada y pulsa <strong>Restaurar archivo</strong>. El destino debe tener un nombre nuevo y quedar fuera de proyectos y datos locales de Atlas. La publicación exige verificar los datos escritos. Al recuperar un recurso individual, recupera también el .meta correspondiente por separado. El proyecto restaurado no se abre automáticamente.</li>
+</ol>
+<p>El formato conserva nombres, directorios vacíos, datos ordinarios y fechas de modificación. No guarda permisos NTFS, flujos alternativos ni asignación dispersa. Un archivo disperso ocupará su longitud lógica en el respaldo.</p>
+<h2 id="si-se-interrumpe-una-operacion">Si se interrumpe una operación</h2>
+<p>Conserva el origen, las copias previas y el directorio de datos de Atlas. Detén otros programas que estén escribiendo. El registro identifica operaciones interrumpidas al reiniciar. Nunca combines carpetas a ciegas ni regeneres .meta para intentar resolver un problema.</p>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>Acción recomendada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Falló un análisis</td>
+<td>Revisa permisos, bloqueos y enlaces. Repite la operación. El índice publicado anteriormente sobrevive a una cancelación.</td>
+</tr>
+<tr>
+<td>Cambió la ruta</td>
+<td>Examina <code>rename-&lt;id&gt;.json</code> en datos locales. El inicio puede reconciliar la ruta registrada si solo existe el destino. Si hay dudas, compara el origen y el destino con un respaldo.</td>
+</tr>
+<tr>
+<td>Duplicado incompleto</td>
+<td>Mantén aparte la carpeta <code>.atlas-copy-….partial</code> y repite con un nombre nuevo. Si ya se publicó la carpeta, verifica su contenido antes de registrarla.</td>
+</tr>
+<tr>
+<td>Se interrumpió la limpieza</td>
+<td>Revisa <strong>Diagnóstico → Recuperación</strong> y conserva la carpeta Recovery completa. Restaura los datos verificados.</td>
+</tr>
+<tr>
+<td>Quedó un .atlas.partial</td>
+<td>Usa <strong>Verificar o recuperar</strong>. Un respaldo sellado puede completarse. Si faltan datos o el manifiesto, conserva el original y crea un respaldo nuevo.</td>
+</tr>
+<tr>
+<td>Falló una restauración</td>
+<td>Conserva aparte <code>Atlas-Restore-….partial</code> y repite hacia otra ruta.</td>
+</tr>
+<tr>
+<td>No abre el catálogo</td>
+<td>Cierra Atlas y preserva la carpeta de datos completa, incluidos los archivos auxiliares de SQLite y Recovery. Prueba una copia portable nueva. Puedes registrar los proyectos y abrir los respaldos de confianza desde disco.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="privacidad-y-conservacion">Privacidad y conservación</h2>
+<p>Atlas no exige cuenta ni envía telemetría, informes de fallos, proyectos, estadísticas o archivos a SYNCOLLAPSE. El catálogo local conserva preferencias, rutas, etiquetas, fechas, tamaños, GUID, hashes, referencias, datos importados del Editor, diagnósticos e historial de operaciones. Los registros de errores guardan hora UTC, operación, tipo de excepción y código numérico. Los archivos de recuperación contienen datos reales del proyecto.</p>
+<p>La edición instalada guarda los datos en <code>%LOCALAPPDATA%\SYNCOLLAPSE\Atlas</code>. La edición portable utiliza <code>Data</code> junto al ejecutable. Accede a ellos en <strong>Ajustes → Datos locales → Ver en el Explorador</strong>. El catálogo y los respaldos no están cifrados por Atlas. Protege estas ubicaciones y evita carpetas sincronizadas si quieres mantener todo en el equipo.</p>
+<p>Los comandos remotos de Git requieren confirmación. Git, sus hooks, el gestor de credenciales, FFmpeg, Unity, los visores externos, Windows y los programas de sincronización operan según su propia configuración. Pueden usar la red. Los datos que copies al portapapeles también pueden quedar en su historial.</p>
+<p>Desinstalar la aplicación conserva el catálogo, los proyectos y los respaldos. Archivar solo oculta una entrada. Si decides eliminar manualmente tus datos locales, restaura primero las copias que necesites, verifica los respaldos, cierra Atlas y conserva una copia privada de toda la carpeta. Los respaldos, las capturas de Unity y las exportaciones permanecen en sus ubicaciones respectivas.</p>
+<h2 id="atajos-de-teclado">Atajos de teclado</h2>
+<table>
+<thead>
+<tr>
+<th>Teclas</th>
+<th>Función</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+1 a Ctrl+9</td>
+<td>Navegar por los módulos en el orden de la barra lateral</td>
+</tr>
+<tr>
+<td>Ctrl+K</td>
+<td>Abrir la paleta de comandos</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Buscar proyectos y archivos indexados del proyecto activo. Pulsa Enter para consultar</td>
+</tr>
+<tr>
+<td>Ctrl+O</td>
+<td>Agregar un proyecto</td>
+</tr>
+<tr>
+<td>Ctrl+I</td>
+<td>Mostrar u ocultar el inspector, también en ventanas estrechas</td>
+</tr>
+<tr>
+<td>Ctrl+B</td>
+<td>Contraer o ampliar la barra lateral</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Actualizar el módulo activo. En Recursos o Almacenamiento inicia un análisis</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Cancelar una operación o cerrar un diálogo</td>
+</tr>
+<tr>
+<td>Tab, Mayús+Tab, flechas y Enter</td>
+<td>Recorrer controles, elegir filas y activar una selección</td>
+</tr>
+</tbody>
+</table>
+<p>La documentación técnica del formato de respaldo, Git, el complemento y las licencias de terceros está disponible en la guía en inglés y en los archivos instalados.</p>
+
+<footer>© 2026 SYNCOLLAPSE · Software independiente para desarrolladores de Unity.</footer>
+</main>
+</div>
+</body>
+</html>

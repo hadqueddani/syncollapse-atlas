@@ -32,6 +32,8 @@ public sealed partial class WindowTests
         try
         {
             await shell.InitializeAsync();
+            Assert.Equal("Documentation/index.html",shell.Guide);
+            Assert.Contains("Work with Atlas",File.ReadAllText(SafeFileSystem.Child(AppContext.BaseDirectory,shell.Guide)));
             await shell.OpenDemoAsync();
             Assert.True(shell.Indexed,shell.Notice);
             Shortcut(PhysicalKey.Digit9);
@@ -42,6 +44,8 @@ public sealed partial class WindowTests
             await settings.SaveCommand.ExecuteAsync(null);
             shell.DismissCommand.Execute(null);
             Assert.True(shell.L.Spanish);
+            Assert.Equal("Documentation/es.html",shell.Guide);
+            Assert.Contains("Recorrido con Signal Harbor",File.ReadAllText(SafeFileSystem.Child(AppContext.BaseDirectory,shell.Guide)));
             Assert.Equal("Listo",shell.Banner);
             Shortcut(PhysicalKey.F);
             Assert.True(w.FindControl<TextBox>("GlobalSearch")!.IsFocused);

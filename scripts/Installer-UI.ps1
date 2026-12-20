@@ -6,7 +6,22 @@ New-AtlasMsiTable ControlEvent 'Dialog_:s72 Control_:s50 Event:s50 Argument:l255
 New-AtlasMsiTable EventMapping 'Dialog_:s72 Control_:s50 Event:s50 Attribute:s50' 'Dialog_,Control_,Event'
 New-AtlasMsiTable ActionText 'Action:s72 Description:L0 Template:L0' Action
 New-AtlasMsiTable Binary 'Name:s72 Data:v0' Name
-Add-AtlasMsiRow Binary @('Brand',(Join-Path $root 'src/Atlas.Desktop/Brand/Atlas.ico'))
+# MSI's Icon control uses the first frame. Isolate the 64 px artwork for this control.
+$icon=[IO.File]::ReadAllBytes((Join-Path $root 'src/Atlas.Desktop/Brand/Atlas.ico'))
+$offset=6
+while ($offset -lt (6+16*[BitConverter]::ToUInt16($icon,4)) -and $icon[$offset] -ne 64){$offset+=16}
+if ($offset -ge (6+16*[BitConverter]::ToUInt16($icon,4))) { throw 'Missing wizard icon.' }
+$count=[BitConverter]::ToInt32($icon,$offset+8)
+$start=[BitConverter]::ToInt32($icon,$offset+12)
+$wizardIcon=Join-Path $work 'Brand.ico'
+$iconWriter=[IO.BinaryWriter]::new([IO.File]::Open($wizardIcon,[IO.FileMode]::CreateNew))
+try {
+    $iconWriter.Write([byte[]]@(0,0,1,0,1,0))
+    $iconWriter.Write($icon,$offset,12)
+    $iconWriter.Write([int]22)
+    $iconWriter.Write($icon,$start,$count)
+} finally { $iconWriter.Dispose() }
+Add-AtlasMsiRow Binary @('Brand',$wizardIcon)
 Add-AtlasMsiRow TextStyle @('AtlasText','Segoe UI',9,3351064,0)
 Add-AtlasMsiRow TextStyle @('AtlasTitle','Segoe UI',15,2102544,1)
 Add-AtlasMsiRow TextStyle @('AtlasBlue','Segoe UI',9,11359259,1)
@@ -36,7 +51,7 @@ Add-AtlasMsiRow Control @('Maintain','Details','Text',20,71,337,73,3,$null,'Repa
 Add-AtlasControlButton Maintain Repair 125 '&Repair' Remove Return
 Add-AtlasControlButton Maintain Remove 204 '&Remove' Cancel Return
 Add-AtlasControlButton Maintain Cancel 283 'Cancel' Repair Exit
-Add-AtlasMsiRow ControlEvent @('Maintain','Repair','ReinstallMode','vomus','1',1)
+Add-AtlasMsiRow ControlEvent @('Maintain','Repair','ReinstallMode','omus','1',1)
 Add-AtlasMsiRow ControlEvent @('Maintain','Repair','Reinstall','ALL','1',2)
 Add-AtlasMsiRow ControlEvent @('Maintain','Remove','Remove','ALL','1',1)
 
@@ -46,7 +61,12 @@ Add-AtlasMsiRow Control @('Progress','ProgressBar','ProgressBar',20,115,335,11,1
 Add-AtlasMsiRow EventMapping @('Progress','ProgressBar','SetProgress','Progress')
 Add-AtlasMsiRow EventMapping @('Progress','Step','ActionText','Text')
 Add-AtlasControlButton Progress Cancel 283 'Cancel' Cancel Exit
-foreach($entry in @{'InstallFiles'='Installing application files';'CreateShortcuts'='Creating the Start shortcut';'RegisterProduct'='Registering Atlas';'RemoveFiles'='Removing application files';'RemoveShortcuts'='Removing the shortcut'}.GetEnumerator()){
+foreach($entry in @{'InstallFiles'='Installing application files';'CreateShortcuts'='Creating the Start shortcut';'RegisterProduct'='Registering Atlas';'RemoveFiles'='Removing application files';'RemoveShortcuts'='Removing the shortcut';
+    'InstallInitialize'='Preparing setup';'InstallFinalize'='Finishing setup';'ProcessComponents'='Updating components';
+    'WriteRegistryValues'='Saving installation details';'RemoveRegistryValues'='Removing installation details';
+    'Rollback'='Undoing installation changes';'RollbackCleanup'='Cleaning up setup files';'GenerateScript'='Preparing changes';
+    'PublishFeatures'='Registering components';'PublishProduct'='Publishing installation details';
+    'UnpublishFeatures'='Unregistering components';'RemoveFolders'='Removing application folders'}.GetEnumerator()){
     Add-AtlasMsiRow ActionText @($entry.Key,$entry.Value,$null)
 }
 

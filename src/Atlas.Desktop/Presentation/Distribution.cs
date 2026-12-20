@@ -23,6 +23,14 @@ public sealed partial class ShellModel
 
     [RelayCommand] public Task DocumentationAsync()=>TryAsync(()=>
     {
+        Native.OpenDocument(AppContext.BaseDirectory,Guide);
+        return Task.CompletedTask;
+    });
+
+    public string Guide => L.Spanish ? "Documentation/es.html" : "Documentation/index.html";
+
+    [RelayCommand] public Task DocumentationFolderAsync()=>TryAsync(()=>
+    {
         Native.ShowFolder(Path.Combine(AppContext.BaseDirectory,"Documentation"));
         return Task.CompletedTask;
     });

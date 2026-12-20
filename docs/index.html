@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>User guide · SYNCOLLAPSE Atlas</title>
+<style>
+:root { color-scheme: light dark; --ink:#172132; --soft:#415369; --bg:#fff; --rail:#f4f7fa; --line:#dce3eb; --link:#145fc3; }
+@media (prefers-color-scheme:dark) { :root { --ink:#edf2f7; --soft:#a8b8cb; --bg:#13161a; --rail:#0e1115; --line:#2c3540; --link:#73b5ff; } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 'Segoe UI',system-ui,sans-serif; }
+a { color:var(--link); text-underline-offset:.2em; }
+a:focus-visible { outline:2px solid var(--link); outline-offset:3px }
+.shell { display:grid; min-height:100vh; grid-template-columns:277px 1fr; }
+nav { position:sticky; top:0; height:100vh; padding:28px 18px; overflow:auto; background:var(--rail); border-right:1px solid var(--line); }
+.brand { display:flex; gap:11px; font-size:24px; align-items:center; font-weight:600; margin:0 7px; line-height:1.2 }
+.brand span { color:var(--soft); display:block; font-size:10px; letter-spacing:2px; }
+.brand svg { width:42px; fill:var(--link) }
+.version { color:var(--soft); font:12px/1.4 Consolas,monospace; margin:15px 9px 20px; }
+nav a { display:block; font-size:14px; padding:7px 10px; color:var(--ink); line-height:1.35; text-decoration:none; border-radius:3px; }
+nav a.child { font-size:13px; padding-left:22px; color:var(--soft); }
+nav a:hover, nav a:focus-visible { color:var(--link); background:var(--bg); }
+nav .language { border-top:1px solid var(--line); margin-top:22px; padding-top:16px; color:var(--link) }
+main { min-width:0; width:min(970px,100%); padding:32px clamp(24px,6vw,90px) 100px; margin-inline:auto; overflow-wrap:anywhere; }
+h1,h2,h3 { line-height:1.24; font-weight:600; scroll-margin-top:1em; }
+h1 { margin:2.5em 0 .8em; font-size:2em; letter-spacing:-.025em; }
+h1:first-child { margin-top:.6em }
+h2 { padding-top:1em; border-top:1px solid var(--line); margin-top:2em; font-size:1.4em; }
+h3 { font-size:1.1em }
+:target { color:var(--link) }
+li { margin-block:.5em }
+ol,ul { padding-left:1.45em }
+li::marker { color:var(--link); font-weight:600 }
+strong { font-weight:600 }
+pre { max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; overflow:auto; background:var(--rail); padding:1em; border:1px solid var(--line); border-radius:4px }
+code { font: .91em/1.6 Consolas,monospace; background:var(--rail); padding:.13em .28em; border-radius:3px; }
+table { border-collapse:collapse; width:100%; font-size:.92em; }
+td,th { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:11px 13px; }
+th { background:var(--rail); font-weight:600 }
+td:first-child { width:29%; font-weight:500 }
+footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; padding-top:22px; font-size:14px }
+@media (max-width:820px) { .shell { display:block } nav { position:relative; height:auto; border-bottom:1px solid var(--line); border-right:none; padding-block:18px } nav a { display:inline-block; margin-right:.7em } nav a.child { display:none } nav .language { border:0; margin:0; padding-top:0 } main { padding-top:1em } }
+@media print { :root { --ink:black; --bg:white; --line:#bbb; --rail:white; --link:black; --soft:#333 } .shell { display:block } nav { display:none } main { width:100%; padding:0 } h1 { break-before:page } h1:first-child { break-before:auto } h2,h3 { break-after:avoid } tr,li { break-inside:avoid } pre { white-space:pre-wrap } }
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="User guide">
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M6 51L27 10H37L16 51Z M41 18L58 51H47L36 29Z M22 51L32 32L42 51Z"/></svg><div><span>SYNCOLLAPSE</span>Atlas</div></div>
+<div class="version">User guide · 1.0.0-rc.1</div>
+<a class="chapter" href="#work-with-atlas">Work with Atlas</a>
+<a class="child" href="#try-the-included-project">Try the included project</a>
+<a class="child" href="#projects">Projects</a>
+<a class="child" href="#assets-and-storage">Assets and storage</a>
+<a class="child" href="#diagnostics-and-optimization">Diagnostics and optimization</a>
+<a class="child" href="#shortcuts-and-preferences">Shortcuts and preferences</a>
+<a class="chapter" href="#install-syncollapse-atlas">Install SYNCOLLAPSE Atlas</a>
+<a class="child" href="#check-your-download">Check your download</a>
+<a class="child" href="#windows-installer">Windows Installer</a>
+<a class="child" href="#portable-zip">Portable ZIP</a>
+<a class="child" href="#optional-tools">Optional tools</a>
+<a class="chapter" href="#optional-unity-companion">Optional Unity companion</a>
+<a class="child" href="#exchange-v1">Exchange v1</a>
+<a class="child" href="#interpreting-results">Interpreting results</a>
+<a class="chapter" href="#git-in-atlas">Git in Atlas</a>
+<a class="child" href="#remote-operations">Remote operations</a>
+<a class="chapter" href="#local-backups-and-recovery">Local backups and recovery</a>
+<a class="child" href="#restore-and-portability">Restore and portability</a>
+<a class="child" href="#interrupted-operations">Interrupted operations</a>
+<a class="child" href="#format-v1-and-limits">Format v1 and limits</a>
+<a class="chapter" href="#troubleshooting-and-recovery">Troubleshooting and recovery</a>
+<a class="child" href="#startup-and-data">Startup and data</a>
+<a class="child" href="#if-an-operation-stops">If an operation stops</a>
+<a class="child" href="#why-a-file-is-missing">Why a file is missing</a>
+<a class="chapter" href="#privacy-and-local-data">Privacy and local data</a>
+<a class="child" href="#what-is-stored">What is stored</a>
+<a class="child" href="#when-data-can-leave-this-computer">When data can leave this computer</a>
+<a class="child" href="#your-controls">Your controls</a>
+<a class="chapter" href="#release-notes">Release notes</a>
+<a class="child" href="#rc-1-20-december-2026">1.0.0 RC 1 · 20 December 2026</a>
+<a class="child" href="#scope-of-this-candidate">Scope of this candidate</a>
+<a class="chapter" href="#syncollapse-atlas-third-party-notices">SYNCOLLAPSE Atlas · Third-party notices</a>
+<a class="language" href="es.html">Leer en español</a>
+</nav>
+<main id="start">
+<h1 id="work-with-atlas">Work with Atlas</h1>
+<p>Atlas manages local Unity projects. Choose the active project at the top, select a workspace on the left and inspect the current selection on the right. The bottom line shows the project path, version and indexed size. During a job, a progress line shows real counts or the current step. You can navigate while a scan runs.</p>
+<h2 id="try-the-included-project">Try the included project</h2>
+<ol>
+<li>Choose <strong>Create demo copy</strong> on Overview or Projects. Select a local parent outside your projects and enter a new folder name. Atlas verifies each copied file, registers the copy and runs a scan. No Unity installation is needed.</li>
+<li>On <strong>Overview</strong> select the largest asset. Open <strong>Assets</strong> and search for <code>Tide.png</code>. Select the image to see its preview and GUID. Expand <strong>.meta</strong>. Try <code>Signal pair.wav</code> on a computer with an audio device.</li>
+<li>On <strong>Dependencies</strong> select <code>Signal Harbor.unity</code> and follow <code>North Light.prefab</code>. Filter the links to <strong>Scripts</strong> to locate <code>HarborBeacon.cs</code>. The opposite column shows who references the current file.</li>
+<li>In <strong>Diagnostics → Duplicates</strong>, run <strong>Find duplicates</strong>. Select the result and choose <strong>Show matching files</strong>. The two PNGs intentionally have identical contents and distinct Unity GUIDs. Leave both intact.</li>
+<li>Close Unity if open. Choose <strong>Backups → Full backup</strong> to a separate local folder. Select the verified row, choose <strong>Restore project</strong>, pick a parent and enter a fresh name. <strong>Register restored project</strong> lets you inspect the copy.</li>
+</ol>
+<h2 id="projects">Projects</h2>
+<p><strong>Add project</strong> registers an existing root. Point to the folder containing Assets and ProjectSettings. <strong>Find projects</strong> searches a selected parent and shows candidates for approval. Discovery stops at a project root. Register a nested project separately if needed. An incomplete project with recognizable markers can still be inspected.</p>
+<p>Use the context menu or inspector to mark a favorite, edit comma-separated tags, copy the path, reveal a folder, rename, duplicate or archive. <strong>Set active project</strong> or a double click selects a project. <strong>Open in Unity</strong> requires confirmation and an installation matching <code>ProjectSettings/ProjectVersion.txt</code>. Atlas never chooses a newer version on your behalf. Unity itself can run scripts and change project files. Only open a trusted project. Recent entries track launches requested through Atlas.</p>
+<ul>
+<li><strong>Rename</strong> changes the folder on disk. Close the editor and other writers. Check external shortcuts and local packages afterwards. Atlas refuses a rename that overlaps another registered project.</li>
+<li><strong>Duplicate</strong> copies to a new sibling staging area, rereads and verifies files and publishes a new folder. It excludes root Library, Temp, Logs, obj, .vs, .git and UserSettings directories and the root .git pointer. Use a full backup if you need history or generated caches.</li>
+<li><strong>Archive</strong> hides the catalog entry. Use <strong>Archived → Unarchive</strong> to bring it back. Project contents stay in place.</li>
+</ul>
+<p>Version, inferred pipeline and Git detection are based on local files. A package does not establish which pipeline each quality level uses. Check the optional editor snapshot for the active pipeline. Run a scan for indexed size and the latest observed source modification. Changes outside Atlas need a refresh.</p>
+<h2 id="assets-and-storage">Assets and storage</h2>
+<p>Select <strong>Scan project</strong> or <strong>Rescan</strong>. Scans enumerate file metadata, reuse unchanged records by canonical relative path, length and UTC modification time and only parse changed supported content. A tool that changes bytes while preserving both size and time can require <strong>Storage → Rebuild index</strong>. Scanning live projects can encounter locks or concurrent edits. Check read issues and repeat after closing Unity.</p>
+<p><strong>Assets</strong> combines the folder tree with scope, name or path, category, ordering and a subfolder toggle. Choosing a scope searches from the project root. Selecting a folder narrows the view to its branch. The first toolbar button hides the tree. The list pages 250 files and the grid pages 60 thumbnails. Clear the search box and any size or hash filter badge to widen a report drill-down.</p>
+<ul>
+<li>Select a file to preview its content and inspect metadata. The inspector can copy the GUID and paths. <strong>Related files</strong> shows same-folder name matches. Use Dependencies for reference evidence.</li>
+<li>Images include PNG, JPEG, BMP, GIF and WebP where the decoder supports them. The inspector bounds the preview to 640 pixels, uses the first frame and skips inputs over 96 MiB or an excessive decoded size. Thumbnails have stricter limits. Text displays up to 32,768 characters. Sidecar previews show up to 16,384 characters.</li>
+<li>Play supported PCM or float WAV and MP3 files under 256 MiB using Windows audio. Press <strong>Space</strong> to play or stop a selected supported clip. External opening requires confirmation. Use Explorer for executables.</li>
+<li><strong>Export optimized copy</strong> writes a new file outside the project. PNG output has a 1,024 pixel maximum edge. With a separately configured FFmpeg installation, supported streamable audio becomes Ogg Vorbis and video becomes VP9 WebM with optional Opus audio and at most 720 pixels in height. Some containers require seeking and cannot be read over the restricted pipes. Review quality, transparency, size, orientation and metadata before importing a copy. A conversion can increase size.</li>
+</ul>
+<p><strong>Storage</strong> uses logical file lengths, including source, generated data, .git and metadata. This differs from physical allocation on compressed, sparse or hard-linked storage. Click directory or category blocks, bars and file rows to browse the indexed files. The directory map shows the 24 largest root entries when necessary. The heavy-folder list includes descendants so its bars can overlap in coverage. Switch to categories for a disjoint breakdown.</p>
+<p>Run a second scan to compare project size, file count and generated data. The history plot and comparison selector display up to 180 recent scans. Historical points are summaries. File navigation uses the latest published index.</p>
+<h2 id="diagnostics-and-optimization">Diagnostics and optimization</h2>
+<p>Rescan after changing files or thresholds. A new scan clears earlier check results. Run each tab to populate its results. Select an item to see the cause, impact, confidence, recommended action and a potential saving when measurable.</p>
+<ul>
+<li><strong>Project checks</strong> looks for missing sidecars, duplicate GUIDs, unresolved GUID references, invalid package data, size limits, paths, incomplete projects, access issues and suspect Git rules. Missing package cache data or an unresolved GUID can have a legitimate explanation. Confirm in Unity.</li>
+<li><strong>Optimization</strong> identifies large source files, large media, temporary-looking files and potential cache savings. Estimates are upper bounds. Do not add overlapping groups.</li>
+<li><strong>Duplicates</strong> reads same-length nonempty source files, excluding .meta and generated paths, and groups SHA-256 matches. Distinct GUIDs can make identical bytes necessary. Atlas never removes duplicate sources or rewrites metadata.</li>
+<li><strong>Recovery</strong> supports explicit review of up to 2,000 indexed files at a time from root Temp, Logs, obj or Library/ShaderCache. It excludes .meta and Unity's lock. Close Unity, inspect every listed path and review the total and consequences. Cancel if any generated folder contains work you need. After confirmation Atlas verifies all recovery copies before it removes any reviewed source path. It leaves directories in place. Rebuilding caches can slow down a subsequent editor launch.</li>
+<li>Choose <strong>Restore</strong> to recover available verified payloads with no replacement of differing files. <strong>Purge copies</strong> requires a separate permanent deletion confirmation. Disk use on the same volume only falls once recovery copies are purged. Check the project and an independent backup first.</li>
+</ul>
+<h2 id="shortcuts-and-preferences">Shortcuts and preferences</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+1 through Ctrl+9</td>
+<td>Overview, Projects, Assets, Storage, Dependencies, Version Control, Backups, Diagnostics, Settings</td>
+</tr>
+<tr>
+<td>Ctrl+K</td>
+<td>Search commands, then use arrows and Enter</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Focus global search. Enter searches projects and indexed files of the active project</td>
+</tr>
+<tr>
+<td>Ctrl+O</td>
+<td>Register a project</td>
+</tr>
+<tr>
+<td>Ctrl+I</td>
+<td>Toggle the inspector, including when hidden automatically in a narrow window</td>
+</tr>
+<tr>
+<td>Ctrl+B</td>
+<td>Toggle compact sidebar</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Refresh the active view. In Assets or Storage this starts a scan</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Cancel an active job or dismiss a dialog</td>
+</tr>
+<tr>
+<td>Tab, Shift+Tab, arrows, Enter</td>
+<td>Move through controls, choose a row and activate a selection</td>
+</tr>
+</tbody>
+</table>
+<p>Set language, light or dark theme, trusted executable paths, backup directory and thresholds in <strong>Settings</strong> and choose <strong>Save</strong>. The default thresholds are 50 MiB for a large file and 100 MiB for a Git size warning. Match the latter to your repository rules. Size warnings apply even when a file may be ignored or handled by LFS.</p>
+
+<h1 id="install-syncollapse-atlas">Install SYNCOLLAPSE Atlas</h1>
+<p>This guide covers <strong>1.0.0 RC 1 for Windows x64</strong>. The release targets Windows 11 and Windows 10 22H2. The operating system used for package validation was Windows 11 Pro build 26200. Windows 10 and other Windows configurations still need independent validation.</p>
+<p>The application includes the .NET runtime. Local project browsing, analysis, backups and recovery work without installing an editor, SDK, command-line tools or an account. Allow room for the application, a growing index and any copies or backups you plan to make. Use local, writable storage.</p>
+<h2 id="check-your-download">Check your download</h2>
+<p>This release candidate is <strong>unsigned</strong>. Windows may show an unknown publisher. Use only a copy obtained from a trusted source. If you cannot establish its origin, stop. Compare the SHA-256 digest with a trusted copy of <code>SHA256SUMS.txt</code>. In PowerShell, inside the download directory, run</p>
+<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-x64.msi'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.0.0-rc.1-win-x64-portable.zip'
+</code></pre>
+<p>A matching digest detects changed bytes. It cannot authenticate the publisher on its own.</p>
+<h2 id="windows-installer">Windows Installer</h2>
+<ol>
+<li>Close running copies of Atlas. If you previously installed a different build of this same RC, preserve local data and uninstall the older test build first.</li>
+<li>Open the <strong>.msi</strong> and choose <strong>Install</strong>. The installer creates a per-user installation at <code>%LOCALAPPDATA%\Programs\SYNCOLLAPSE\Atlas</code>. It adds a Start menu shortcut. It does not modify Unity Hub or project folders.</li>
+<li>Open <strong>SYNCOLLAPSE Atlas</strong> from Start. Choose <strong>Create demo copy</strong> to explore the included project in a separate directory. For Spanish, select <strong>Settings → Language → Español → Save</strong>.</li>
+<li>Open <strong>Settings → Local data</strong> to find the catalog. The default is <code>%LOCALAPPDATA%\SYNCOLLAPSE\Atlas</code>. Only one instance uses each catalog at a time.</li>
+</ol>
+<p>To repair, run the same MSI and select <strong>Repair</strong>. To remove Atlas, close it and use Windows <strong>Installed apps</strong> or <strong>Apps &amp; features</strong>. Keep a private copy of your data first. The installer leaves your project folders, catalog, recovery payloads and backups alone. Removable local packages used by Unity should live outside the program directory.</p>
+<p>Keep the default Windows Installer location. For a different drive, use the portable ZIP. In a test with a command-line override to a second drive, Windows Installer reported permission errors on its rollback files. Do not change system folder permissions to work around that issue.</p>
+<h2 id="portable-zip">Portable ZIP</h2>
+<ol>
+<li>Extract the entire ZIP to a private writable folder outside all Unity projects. Keep all libraries, the <code>Extras</code> and <code>Documentation</code> folders, the licenses and <code>portable.flag</code> together.</li>
+<li>Run <strong>Atlas.Desktop.exe</strong> from the extracted directory. The catalog goes into <strong>Data</strong> beside the executable. The MSI and portable editions have separate catalogs.</li>
+<li>Before moving a portable installation, close Atlas. Preserve the complete Data directory if you want the catalog and recovery payloads. Absolute project, backup and tool paths may need updating on a different machine. Do not send a used portable folder to someone else.</li>
+</ol>
+<h2 id="optional-tools">Optional tools</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Used for</th>
+<th>Setup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matching Unity Editor</td>
+<td>Opening a trusted project</td>
+<td>Atlas checks the version recorded in ProjectSettings. Select the parent of version directories or a single installation folder in Settings.</td>
+</tr>
+<tr>
+<td>Unity companion</td>
+<td>Editor observations and direct dependencies</td>
+<td>Copy Extras/com.syncollapse.atlas outside Atlas and install that copy from disk in Unity Package Manager.</td>
+</tr>
+<tr>
+<td>Git for Windows</td>
+<td>Version Control</td>
+<td>Configure a trusted git.exe in Settings if automatic detection fails. Install Git LFS separately if needed.</td>
+</tr>
+<tr>
+<td>FFmpeg</td>
+<td>Ogg Vorbis and WebM export</td>
+<td>Select a trusted ffmpeg.exe in Settings. It must provide the chosen decoders and libvorbis or libvpx-vp9 and libopus.</td>
+</tr>
+</tbody>
+</table>
+<p>Use the application menu <strong>Settings → Documentation</strong> for the complete offline guide. No setup step changes the Unity version in a project.</p>
+
+<h1 id="optional-unity-companion">Optional Unity companion</h1>
+<p>Atlas scans and reads supported serialized files while Unity is closed. A snapshot adds direct links from the Unity Editor and importer details. This is a one-way, local, manually initiated transfer.</p>
+<ol>
+<li>Copy <strong>Extras/com.syncollapse.atlas</strong> to a stable, user-owned directory. Keeping the package outside the installation avoids losing the local link on uninstall.</li>
+<li>In a trusted project use Unity Package Manager's <a href="https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-local.html">Install package from disk</a> and select that copy of package.json. The package is editor-only. This step changes the project's package configuration in Unity. Atlas never edits it.</li>
+<li>After importing finishes, choose <strong>Tools → SYNCOLLAPSE Atlas → Export asset snapshot</strong>. Use Unity's Progress window to cancel. Export reads AssetDatabase, build-scene status, the active render pipeline, package names and versions, asset types and selected importer/prefab properties. It does not open scenes or save assets.</li>
+<li>Run a scan in Atlas, open <strong>Dependencies → Import snapshot</strong> and inspect the date. Toggle <strong>Use editor data</strong> for comparison with the offline graph. Re-export after migrating the project, changing Unity versions or editing assets.</li>
+<li>For batch validation the editor entry point is <strong>Syncollapse.Atlas.AtlasExport.ExportBatch</strong>. Use only in a separate closed project, with the exact editor version.</li>
+</ol>
+<h2 id="exchange-v1">Exchange v1</h2>
+<p>The editor writes UTF-8 newline-delimited JSON to a unique temporary file and publishes it at <strong>Library/SyncollapseAtlas/export-v1.ndjson</strong> on completion. A canceled export preserves the previous published file. A whole Library rebuild discards the file. The last successful import remains in Atlas's local database. There is no listening port, background service, startup watcher, executable payload, account or access token.</p>
+<table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Required content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>header</td>
+<td>kind, version 1, absolute root, UTC .NET ticks, editor, pipeline, importing flag, packages and diagnostics arrays</td>
+</tr>
+<tr>
+<td>asset</td>
+<td>kind, canonical slash-separated path in Assets, 32 hex GUID, type, importer, detail and direct dependency path array in Assets or Packages</td>
+</tr>
+<tr>
+<td>complete</td>
+<td>kind, count of asset records and failed inspection count</td>
+</tr>
+</tbody>
+</table>
+<p>The desktop reader checks paths, project identity, editor version, GUID syntax, ordering and counts before committing a single SQLite transaction. It rejects links and traversal. Limits include 512 MiB per snapshot, 4,194,304 characters per line, 1.5 million assets and 12 million links. Imported text is data. It cannot dispatch commands. The same user can edit these files, so only import exports from trusted workspaces. These checks do not authenticate the author.</p>
+<h2 id="interpreting-results">Interpreting results</h2>
+<ul>
+<li><strong>AssetDatabase</strong> indicates what the editor reported at export time via <a href="https://docs.unity3d.com/6000.3/Documentation/ScriptReference/AssetDatabase.GetDependencies.html">GetDependencies with recursive disabled</a>. Snapshot information can age. The reader lowers certainty for changed sources or targets, conflicting GUIDs, or assets missing from the index.</li>
+<li><strong>YAML</strong> is evidence inferred from serialized GUIDs resolved through .meta files. Duplicated owners and unresolved references need manual inspection. A package, native object, ignored directory, binary file, or an interrupted import can explain a gap.</li>
+<li>Runtime code, Addressables, Resources and custom loading can hide relationships. A missing edge cannot justify deleting an asset. Importer information is a snapshot and individual failures appear in the inspector.</li>
+<li>Initial path enumeration and individual Unity API calls run on the editor thread. The interactive exporter yields between batches. A single expensive API call can exceed that time slice.</li>
+</ul>
+<p>The package declares Unity 2022.3 as a minimum. The actual validation editor was 6000.3.8f1. SYNCOLLAPSE is independent of Unity Technologies.</p>
+
+<h1 id="git-in-atlas">Git in Atlas</h1>
+<p>Git is an optional external dependency. Install a supported Git client from <a href="https://gitforwindows.org/">Git for Windows</a> and keep it updated. The client validated here was Git 2.46.2.windows.1. Atlas looks for Git in standard Windows program directories. Use <strong>Settings → Git executable</strong> for a different trusted installation. The desktop package includes neither Git nor Git LFS.</p>
+<ol>
+<li>Open <strong>Version Control</strong> and inspect the repository root and exact Git executable. Trust only repositories you have reviewed. Git configuration, helpers, filters and hooks can run other software with your permissions. Atlas keeps this decision in memory. Choose <strong>End repository session</strong> to revoke it.</li>
+<li>Select a change. The two-character code shows the <a href="https://git-scm.com/docs/git-status">index and worktree status</a> in that order. A dot is unchanged. A means added, M modified, D deleted and ?? untracked. Renames are displayed as deletion and addition. Diff switches between staged and unstaged changes. Untracked files show a bounded preview. Binary and large changes can have a summary or truncated output.</li>
+<li><strong>Stage file</strong> explicitly adds the current file or deletion. Handle the matching .meta individually. <strong>Commit staged</strong> lists every staged path in the repository, including paths staged by another tool. The branch, HEAD and staged entries are checked again before <a href="https://git-scm.com/docs/git-commit">commit</a>. Close other Git clients during writes. Initial commits are supported. An external Git client is required to unstage, resolve conflicts, switch branches or configure the author.</li>
+<li>The history view reads local commits affecting this project, in pages of 100. Select a commit for its changed-file statistics. Existing .gitignore and .gitattributes files can be read and proposals copied. Atlas can create missing files after review. Attributes can select LFS filters. Verify LFS installation and hosting support first. The size-limit view lists indexed sources independently of tracking and LFS coverage.</li>
+<li>For a repository rooted above the project, paths and history are scoped to the project and Git writes are disabled. Linked worktrees are also read-only. Atlas supports one origin endpoint per operation, over HTTPS, SSH or a local absolute directory. Use your external credential manager. No password fields or remote URLs are stored by Atlas.</li>
+</ol>
+<h2 id="remote-operations">Remote operations</h2>
+<ul>
+<li><strong><a href="https://git-scm.com/docs/git-fetch">Fetch</a></strong> requests origin branches without pruning, recursive submodule updates or automatic tags.</li>
+<li><strong><a href="https://git-scm.com/docs/git-pull">Pull</a></strong> requests the same named branch from origin. It requires a clean worktree, a closed editor and fast-forward only. Downloaded files may contain executable code. Back up your project first.</li>
+<li><strong><a href="https://git-scm.com/docs/git-push">Push</a></strong> sends the current branch and history to its same named branch on origin using a non-forced refspec. Verify the destination, previous commits, secrets and permission to publish before confirming.</li>
+</ul>
+<p>Remote actions require a confirmation showing the endpoint and branch. They are never run by scanning, startup or refresh. Git routines disable terminal prompting and suppress unfiltered stderr in Atlas. A Git client, its credentials, configured filters, signing tools, remote services and hooks operate under their own policies. They can have external side effects. Cancellation cannot reverse a completed change or retract an already transmitted push. If interrupted, refresh and inspect both the local state and remote before retrying. Resolve lock files or conflicts in a trusted Git client. Atlas does not delete locks, force push, reset, rebase, amend or delete branches.</p>
+
+<h1 id="local-backups-and-recovery">Local backups and recovery</h1>
+<p>Close Unity and pause file writers. A live filesystem can change between reads. Atlas checks each source file's size and UTC modification time and compares the final tree to the original enumeration. It cannot freeze other applications. Take a second independent full copy before risky work.</p>
+<ol>
+<li>Open <strong>Backups → Project history</strong>. Choose a folder outside all projects and Atlas's local state. A private folder on another local disk is recommended. Packs are unencrypted and can include private code, credentials stored in project files and local Git configuration.</li>
+<li>Choose what to include. By default Atlas omits the root Library, Temp, Logs and obj directories. Folders with those names under Assets are included. Turn on <strong>Include generated caches</strong> for a complete copy including those directories. Leave <strong>Include local .git</strong> checked to copy ordinary local Git history. Uncheck it when the project has a root .git pointer into another worktree. Atlas refuses to follow links, junctions or linked Git control files. A submodule containing a .git pointer requires a standalone checkout.</li>
+<li>Choose <strong>Full backup</strong> and review the source, destination and exclusions. This produces a self-contained GUID-named <strong>.atlas</strong> file. Its logical size is the sum of file lengths. Pack size includes the index. The application reopens and verifies every payload before marking it verified. A locked or unreadable source fails the backup.</li>
+<li>Choose <strong>Incremental</strong> in the same folder to write only changed or new file contents. The latest verified pack for this project and folder is the basis. Each same-size candidate is hashed again. A new manifest describes all current files and empty directories. A deleted file is absent from the new restore and preserved in the older snapshot.</li>
+<li>Select a row to browse or filter its files and check the manifest and file hashes. <strong>Required packs</strong> lists other .atlas files that contain referenced payloads. Keep them together with their original names. Moving a group is supported through <strong>Open backup</strong>. Do not discard older packs unless a new full backup has been verified independently.</li>
+</ol>
+<h2 id="restore-and-portability">Restore and portability</h2>
+<p>Use <strong>Open backup</strong> on a fresh Atlas installation, even without a project catalog or the original disk. Only open packs from a trusted source. Atlas checks structure, paths, counts and SHA-256 hashes. These are integrity checks. They cannot establish who produced an archive. Imported backups appear under <strong>Opened from disk</strong>. External backup files are never executed.</p>
+<ul>
+<li><strong>Restore project</strong> asks for a parent and a new directory name outside known projects and Atlas data. A new sibling beside a pack is allowed. Restore and verification happen in a temporary sibling. The name is published only after all file bytes have been read back successfully. Choose <strong>Register restored project</strong> to add it to the catalog. It is not launched automatically.</li>
+<li><strong>Restore file</strong> uses the same safeguards for one selected file. It does not silently replace the original or restore the sidecar. Restore both the asset and the matching .meta separately if needed. Use Unity's asset workflow to reconcile them.</li>
+<li>If you suspect corruption, choose <strong>Verify</strong> before restoration. Atlas checks the manifest against the stored local receipt and rereads all referenced payloads. Missing or damaged data causes a failure. Reunite the original packs or switch to an earlier verified copy.</li>
+</ul>
+<h2 id="interrupted-operations">Interrupted operations</h2>
+<p>The SQLite operation log is stored before copying. If a process exits unexpectedly, in-progress rows become interrupted at the next startup. Atlas never reports these as successful.</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete .atlas.partial with a sealed manifest</td>
+<td>Select the interrupted row and use <strong>Verify or recover</strong>. After all checks pass, the file can be published without overwriting an existing pack.</td>
+</tr>
+<tr>
+<td>Incomplete data without a manifest</td>
+<td>A partial pack is unusable. Preserve the source and earlier snapshots. Correct locks, permissions or disk space, then start a new backup.</td>
+</tr>
+<tr>
+<td>Interrupted restore</td>
+<td>The partial sibling is named <strong>Atlas-Restore-</strong> followed by the operation ID and <strong>.partial</strong>. Keep it separate. Repeat the restore and verify the result before manually discarding any incomplete copy.</td>
+</tr>
+<tr>
+<td>Process stopped after final rename</td>
+<td>Verify the published pack. If a restored directory was already published, inspect it and use a fresh name for any new restore.</td>
+</tr>
+</tbody>
+</table>
+<p>Atlas never automatically removes failed directories or expires old backups. Quarantined cache files are managed separately under Diagnostics. Preserve the local data directory if you need those recovery records.</p>
+<h2 id="format-v1-and-limits">Format v1 and limits</h2>
+<p>Little-endian <strong>SYNATLS1</strong> header plus a 16-byte pack ID, uncompressed file extents, a bounded binary manifest, a 64-bit manifest start, a SHA-256 digest of the manifest, and an <strong>ATLSEND1</strong> trailer. The manifest stores the identity, project folder name, Unity version, UTC time, options, relative paths, types, modification times, owning pack IDs, offsets, lengths and SHA-256 digests. Full packs cannot reference external extents. A referenced file must have a GUID filename in the same local directory. Readers reject traversal, unsupported names, duplicate paths, missing parents, overlaps and out-of-bounds ranges. See <strong>src/Atlas.Backups/ArchiveFormat.cs</strong> in the source distribution.</p>
+<p>Limits are two million directory and file records per snapshot, a 384 MiB manifest, 4,096 referenced packs and six concurrent input handles. The format preserves the ordinary data stream, hierarchy and modification times. NTFS ACLs, alternate streams, hard-link identity, sparse allocation, encrypted storage attributes and filesystem snapshots are outside this format. Sparse files take their logical size when packed. Store packs on a private disk with sufficient space. No cloud replication or automatic retention is included.</p>
+
+<h1 id="troubleshooting-and-recovery">Troubleshooting and recovery</h1>
+<p><strong>Preserve the source first.</strong> Stop other tools writing the project. Do not regenerate sidecars, reset Git, delete partial files or merge directories while investigating. Record which operation was running. A verified, independent full backup provides a useful comparison.</p>
+<h2 id="startup-and-data">Startup and data</h2>
+<ul>
+<li><strong>Already running.</strong> Return to the window using this catalog. The file <code>session.lock</code> is exclusively held while the application is open. Its presence by itself after a restart does not indicate a live instance.</li>
+<li><strong>No window or no catalog.</strong> Check that the folder is writable and that you extracted all files. Locate <code>operations.log</code> in the data folder. In the installed edition that is <code>%LOCALAPPDATA%\SYNCOLLAPSE\Atlas</code>. For portable builds use <code>Data</code> beside the program. Preserve the whole folder with the application closed. SQLite side files may contain committed changes. Never open a newer schema in an older build.</li>
+<li><strong>Damaged catalog.</strong> Keep a private copy of the data folder including Recovery. Start a separate fresh portable copy. Register your project directories again or open a trusted .atlas pack. A new catalog cannot infer the correspondence between arbitrary recovery payloads and old projects. Preserve the original database, batch.json and payloads for recovery.</li>
+</ul>
+<h2 id="if-an-operation-stops">If an operation stops</h2>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scan or diagnostic</td>
+<td>Cancellation discards an unfinished index transaction. Keep the previous complete scan and run it again when locks or permissions are resolved. A completed scan with read issues can exclude paths. Inspect Diagnostics.</td>
+</tr>
+<tr>
+<td>Duplicate or demo</td>
+<td>An incomplete sibling named <code>.atlas-copy-….partial</code> may remain. A fully published copy may exist even if catalog registration stopped. Verify its contents before registering it. If in doubt start again with a fresh name.</td>
+</tr>
+<tr>
+<td>Rename</td>
+<td>The journal is <code>rename-&lt;id&gt;.json</code> in local data. Startup reconciles the catalog when the original path is absent and the new project can be read. Atlas never moves the project during this startup check. If both or neither path exists, compare the folders and a backup before any manual action.</td>
+</tr>
+<tr>
+<td>Cleanup</td>
+<td>Inspect <strong>Diagnostics → Recovery</strong>. The project can contain a mixture of original and already moved files. Keep the complete Recovery folder. Restore available verified copies with the editor closed. Existing differing files stop restoration. Do not purge until you have checked both copies.</td>
+</tr>
+<tr>
+<td>Export</td>
+<td>The original is retained. Check the selected destination, tool path and format. Pipe input requires a streamable file. An interrupted process may leave a hidden-name .pending file. Retry with sufficient disk space.</td>
+</tr>
+<tr>
+<td>Backup</td>
+<td>Check <strong>Backups</strong> for the affected operation and required packs. A sealed pending pack may be verified and published. An incomplete manifest requires a new backup.</td>
+</tr>
+<tr>
+<td>Restore</td>
+<td>Inspect the destination and any <code>Atlas-Restore-….partial</code> sibling. Use a fresh name for the next restore. Only use an independently verified result.</td>
+</tr>
+<tr>
+<td>Git</td>
+<td>Inspect status, history and the remote before retrying. A canceled operation may already have committed work, transferred objects or updated a branch. Atlas does not discard changes, automatically remove locks or undo a remote operation.</td>
+</tr>
+</tbody>
+</table>
+<p>If a project folder moved outside Atlas, add the correct current folder and archive an obsolete listing after checking the new one. Existing backup records remain associated with the earlier catalog entry. A trusted pack can also be opened from disk.</p>
+<h2 id="why-a-file-is-missing">Why a file is missing</h2>
+<p>Local scans reject symbolic links, junctions, unsupported names, network roots and inaccessible paths. Incomplete projects can be inspected when enough markers remain to identify them. An empty inspector may mean the file is binary, too large for preview, changed since indexing or unavailable. <strong>Rebuild index</strong> forces a new read when another tool has preserved both length and modification time. No dependency report can prove that it is safe to delete a source asset.</p>
+
+<h1 id="privacy-and-local-data">Privacy and local data</h1>
+<p><strong>SYNCOLLAPSE Atlas 1.0.0 RC 1 · 20 December 2026</strong></p>
+<p>Atlas works on this computer without an account. SYNCOLLAPSE Atlas has no embedded analytics, advertising SDK, remote activation, update polling or automatic crash upload. Its catalog, scanner, reports, backup engine and optional Unity exporter use local files. There is no listening network service.</p>
+<h2 id="what-is-stored">What is stored</h2>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Installed edition, <code>%LOCALAPPDATA%\SYNCOLLAPSE\Atlas</code></td>
+<td>SQLite catalog, recent projects opened through Atlas, tags, favorites, settings, chosen executable and backup paths, scans, indexed paths, sizes, UTC timestamps, GUIDs, hashes, graph edges, imported editor details, findings and operation history</td>
+</tr>
+<tr>
+<td>Portable edition, <code>Data</code> beside the executable</td>
+<td>The equivalent local catalog, preferences and recovery information. Keep it private.</td>
+</tr>
+<tr>
+<td>Local <code>Recovery</code> folder</td>
+<td>Review manifests and the actual verified copies of generated files moved out of a project. Incomplete operations can leave partial copies.</td>
+</tr>
+<tr>
+<td><code>operations.log</code> and <code>operations.previous.log</code></td>
+<td>Local diagnostic metadata such as UTC time, operation label, exception class and numeric error code. Application logging omits raw exception messages, file contents, command output, remote URLs and passwords.</td>
+</tr>
+<tr>
+<td>Chosen output locations</td>
+<td>Duplicate projects, sample copies, conversions, .atlas archives and restores. A failed operation can leave temporary files or incomplete folders.</td>
+</tr>
+<tr>
+<td>Unity project, <code>Library/SyncollapseAtlas</code></td>
+<td>A manually generated export with local root, editor information, packages, import details and dependencies. Importing it persists a copy of the records in the Atlas catalog.</td>
+</tr>
+</tbody>
+</table>
+<p>Asset previews, text differences and command results are shown in memory. Files may be read to compute hashes, parse metadata, preview media or verify backups. Backups include actual file contents and can contain secrets, scripts, Git history, local configuration and credentials already present in those files. The catalog, exports, backups and recovery data are <strong>not encrypted by Atlas</strong>. Protect their locations with operating system permissions and appropriate storage protection. A display, clipboard history or screenshot can expose the same data to other people or applications.</p>
+<h2 id="when-data-can-leave-this-computer">When data can leave this computer</h2>
+<ul>
+<li>Git inspection requires trust in a local repository. An explicit fetch, pull or push uses the configured Git installation and origin. Push can transfer source, history and LFS objects. Your credentials are handled outside Atlas. Atlas provides no password store.</li>
+<li>Git hooks, filters, credential managers, Unity Editor, Package Manager, FFmpeg, associated document viewers, browsers, Windows and any sync software you use have their own behavior. Even local Git commands can invoke configured helpers. Only use trusted projects and tools. Avoid cloud-synchronized paths if you want strictly local storage.</li>
+<li>Choosing a link to vendor documentation or a source repository can contact that site through your browser. The offline manual loads without third-party scripts, external media or a remote font.</li>
+</ul>
+<h2 id="your-controls">Your controls</h2>
+<p>Open <strong>Settings → Local data → Show in Explorer</strong> to locate the active catalog. Archive hides a project while retaining its record and scan data. Rescanning refreshes the latest index and clears old check results. Summary history and operation records persist locally. Atlas has no automatic retention or cloud recovery service.</p>
+<p>Before retiring a workspace, restore any needed recovery files, verify backups independently, close the application and keep a private copy of the entire data directory. Removing that directory manually resets the catalog and preferences and permanently discards any remaining recovery copies there. Backups, exported media, editor snapshots, restored files, demo projects and other copies are separate. Manage those where you stored them. Windows Installer maintains its own registration and shortcut for the installed edition.</p>
+
+<h1 id="release-notes">Release notes</h1>
+<h2 id="rc-1-20-december-2026">1.0.0 RC 1 · 20 December 2026</h2>
+<p>First Windows x64 release candidate of SYNCOLLAPSE Atlas. Includes a self-contained per-user MSI, a portable ZIP, local manuals, the Signal Harbor sample and optional editor companion 1.0.0.</p>
+<ul>
+<li>Added a searchable Unity catalog, exact editor selection, protected copies and renames, tags, favorites and reversible archiving.</li>
+<li>Added incremental storage indexing, virtualized file browsing, bounded media and text previews, GUID inspection, size maps, category breakdowns and history comparisons.</li>
+<li>Added evidence-based diagnostics, SHA-256 duplicate detection, generated-file review and recovery. Optional conversion writes a new copy.</li>
+<li>Added a navigable dependency graph with offline and editor evidence and an editor-only, one-way local snapshot exporter.</li>
+<li>Added Git CLI inspection, review of staged changes, explicit local commits, controlled remote operations and Unity configuration proposals.</li>
+<li>Added verified full and incremental backups, an independent backup reader, isolated file and project restoration and interruption handling.</li>
+<li>Added English and Spanish interfaces, light and dark themes, keyboard navigation, the command palette and persistent preferences.</li>
+</ul>
+<h2 id="scope-of-this-candidate">Scope of this candidate</h2>
+<p>This build is unsigned. Testing used Windows 11 x64 and Unity 6000.3.8f1. Further platform coverage includes Windows 10, other editor versions, physical audio output and additional display hardware. Remote Git tests used a disposable local origin. Production Git servers and credentials depend on their own configurations.</p>
+<p>The index is a point-in-time observation. Rebuild after size-preserving edits with unchanged timestamps. Dynamic loads may have no discoverable edge. Backups are unencrypted and incremental packs need the packs they reference. Media support is bounded. Some stream inputs require a different external converter. Read the guide before performing any operation that changes files.</p>
+
+<h1 id="syncollapse-atlas-third-party-notices">SYNCOLLAPSE Atlas · Third-party notices</h1>
+<p>Distribution reviewed for the self-contained Windows x64 build of 1.0.0 RC 1. Atlas ships unmodified open-source libraries. Each component remains subject to its own terms. Keep this file, the <strong>licenses</strong> directory and the dependency inventory with all copies. No endorsement or affiliation is implied.</p>
+<table>
+<thead>
+<tr>
+<th>Included component</th>
+<th>Version</th>
+<th>License and accompanying material</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microsoft.NETCore.App.Runtime.win-x64, app host and standard libraries</td>
+<td>10.0.16</td>
+<td><a href="../licenses/Dotnet-MIT.txt">MIT</a>, <a href="../licenses/Dotnet-NOTICES.txt">runtime notices</a>, <a href="https://github.com/dotnet/runtime">source</a></td>
+</tr>
+<tr>
+<td>Microsoft.Extensions.DependencyInjection and Abstractions</td>
+<td>10.0.16</td>
+<td><a href="../licenses/Dotnet-MIT.txt">MIT</a>, <a href="../licenses/Microsoft.Extensions-NOTICES.txt">notices</a></td>
+</tr>
+<tr>
+<td>Microsoft.Data.Sqlite and Core</td>
+<td>10.0.16</td>
+<td><a href="../licenses/Dotnet-MIT.txt">MIT</a>, <a href="https://github.com/dotnet/efcore">source</a></td>
+</tr>
+<tr>
+<td>Avalonia, Avalonia.Win32, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Themes.Fluent and Avalonia.Remote.Protocol</td>
+<td>12.2.2</td>
+<td><a href="../licenses/Avalonia-MIT.txt">MIT</a>, <a href="../licenses/Avalonia-NOTICE.md">notices</a>, <a href="https://github.com/AvaloniaUI/Avalonia/tree/544998eebf83ef4682b3201b40118a5554f9a69d">source</a></td>
+</tr>
+<tr>
+<td>Avalonia.Angle.Windows.Natives</td>
+<td>2.1.27548.20260419</td>
+<td><a href="../licenses/ANGLE-LICENSE.txt">ANGLE BSD-style license</a>, <a href="https://github.com/AvaloniaUI/angle/tree/1c89805903c1482166356d3b950d474973180e61">source</a></td>
+</tr>
+<tr>
+<td>CommunityToolkit.Mvvm</td>
+<td>8.4.2</td>
+<td><a href="../licenses/CommunityToolkit-MIT.md">MIT</a>, <a href="../licenses/CommunityToolkit-NOTICES.txt">notices</a>, <a href="https://github.com/CommunityToolkit/dotnet">source</a></td>
+</tr>
+<tr>
+<td>MicroCom.Runtime</td>
+<td>0.11.7</td>
+<td><a href="../licenses/MicroCom-MIT.txt">MIT</a>, <a href="https://github.com/kekekeks/MicroCom/tree/cd2fa3c89525fbe7b46bd13f9ec8c77bd829e815">source</a></td>
+</tr>
+<tr>
+<td>NAudio.Core and NAudio.WinMM</td>
+<td>2.4.0</td>
+<td><a href="../licenses/NAudio-MIT.txt">MIT</a>, <a href="https://github.com/naudio/NAudio/tree/7c855e6737435f781dcbac782930a0de7a13cb2b">source</a></td>
+</tr>
+<tr>
+<td>HarfBuzzSharp and HarfBuzzSharp.NativeAssets.Win32</td>
+<td>8.3.1.3</td>
+<td><a href="../licenses/HarfBuzzSharp-MIT.txt">MIT</a>, <a href="../licenses/HarfBuzzSharp-NOTICES.txt">native notices</a>, <a href="https://github.com/dotnet/SkiaSharp/tree/2888c737ad016d584c74525e2d35db5097ea8576">source</a></td>
+</tr>
+<tr>
+<td>SkiaSharp and SkiaSharp.NativeAssets.Win32</td>
+<td>3.119.4</td>
+<td><a href="../licenses/SkiaSharp-MIT.txt">MIT</a>, <a href="../licenses/SkiaSharp-NOTICES.txt">native notices</a>, <a href="https://github.com/dotnet/SkiaSharp/tree/f568ac94dd768ef9a2f593537cfde2dd0d348ef5">binding source</a>, <a href="https://github.com/mono/skia/tree/7dbfc07dd33181f84e0958afb7ee805c6c769f0b">Skia source</a></td>
+</tr>
+<tr>
+<td>Wuffs in the upstream Skia source configuration</td>
+<td>e3f919c</td>
+<td><a href="../licenses/Wuffs-LICENSE.txt">Apache 2.0</a>, <a href="https://github.com/google/wuffs-mirror-release-c/tree/e3f919ccfe3ef542cfc983a82146070258fb57f8">source</a></td>
+</tr>
+<tr>
+<td>SQLitePCLRaw.core, bundle_e_sqlite3, lib.e_sqlite3 and provider.e_sqlite3</td>
+<td>2.1.14</td>
+<td>Copyright 2014–2024 SourceGear, LLC. <a href="../licenses/Apache-2.0.txt">Apache 2.0</a>, <a href="https://www.nuget.org/packages/SQLitePCLRaw.lib.e_sqlite3/2.1.14">package</a></td>
+</tr>
+<tr>
+<td>SQLite database engine</td>
+<td>embedded via e_sqlite3</td>
+<td><a href="https://www.sqlite.org/copyright.html">SQLite public-domain dedication</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dependency inventory.</strong> The published build also contains <strong>licenses/runtime-packages.json</strong> generated from the resolved Windows publish graph. The supplied native notices are retained intact. Some upstream notices cover optional tools or codecs outside this particular configuration. Refer to the <a href="https://github.com/mono/skia/blob/7dbfc07dd33181f84e0958afb7ee805c6c769f0b/BUILD.gn">Skia build rules</a> and <a href="https://github.com/dotnet/SkiaSharp/blob/f568ac94dd768ef9a2f593537cfde2dd0d348ef5/native/windows/build.cake">Windows build recipe</a> when reviewing an updated version.</p>
+<p><strong>Separately installed tools.</strong> Unity Editor, Unity Hub, Git, Git LFS, FFmpeg, the .NET SDK, Windows SDK, OS fonts, xUnit and test infrastructure are not included in the Windows application. Their own licenses and applicable codec or platform terms govern separate use. No third-party music, font files or stock artwork are bundled. Signal Harbor uses original scripts, audio, materials, texture and Unity-authored scene data. Its package manifest references built-in Unity modules resolved by a separately installed editor. Atlas is independent software by SYNCOLLAPSE.</p>
+
+<footer>© 2026 SYNCOLLAPSE · Independent software for Unity developers.</footer>
+</main>
+</div>
+</body>
+</html>

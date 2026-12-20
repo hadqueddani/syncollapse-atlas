@@ -24,6 +24,8 @@ A matching digest detects changed bytes. It cannot authenticate the publisher on
 
 To repair, run the same MSI and select **Repair**. To remove Atlas, close it and use Windows **Installed apps** or **Apps & features**. Keep a private copy of your data first. The installer leaves your project folders, catalog, recovery payloads and backups alone. Removable local packages used by Unity should live outside the program directory.
 
+Keep the default Windows Installer location. For a different drive, use the portable ZIP. In a test with a command-line override to a second drive, Windows Installer reported permission errors on its rollback files. Do not change system folder permissions to work around that issue.
+
 ## Portable ZIP
 
 1. Extract the entire ZIP to a private writable folder outside all Unity projects. Keep all libraries, the `Extras` and `Documentation` folders, the licenses and `portable.flag` together.

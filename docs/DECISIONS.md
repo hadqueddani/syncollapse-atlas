@@ -32,3 +32,12 @@ A Windows per-user MSI uses the [Windows Installer installation context](https:/
 ## 2026-12-20 · Quality gates
 
 Defer preference writes while a single long operation owns SQLite. Read-only queries can keep using their prior WAL snapshot. Cap pending serialized input at 12 MiB per scan batch, with a larger individual file streamed alone. Only the largest 24 roots are drawn in the folder map and the heading reports truncation. File and category totals use the complete latest index. Do not infer physical disk space from sparse lengths or the responsiveness of native Windows rendering from headless dispatcher intervals. Measure those behaviors separately.
+
+## 2026-12-20 · Installer verification and offline help
+
+Use a small English Windows Installer wizard with no external executable custom actions. Its repair uses the [standard omus mode](https://learn.microsoft.com/en-us/windows/win32/msi/reinstallmode). Recaching the active installer caused an avoidable deferred restart in a lab test. The release check treats [restart-required responses](https://learn.microsoft.com/en-us/windows/win32/msi/error-codes) as release blockers. Use the default per-user profile drive. For alternate volumes the portable edition avoids Windows Installer rollback files.
+
+The development-only integration test gives its own msiexec client a dedicated [Windows desktop](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-createdesktopw) via [STARTUPINFO](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/ns-processthreadsapi-startupinfow). Only expected controls of this process receive [button clicks](https://learn.microsoft.com/en-us/windows/win32/controls/bm-click). The test never switches input desktops. It refuses existing related installations and shortcuts. Require complete deployed hashes, the actual shortcut target and final absence of registered binaries. Log cleanup code 2911 separately only when the message names the system rollback directory and that directory no longer exists. The test never changes Windows Installer permissions or cleans its internal folders.
+
+Generate offline HTML with PowerShell from the same Markdown that ships. Keep a local-only style sheet, no scripts or remote embeds, stable section links, an English and Spanish language switch and separate full license texts.
+
