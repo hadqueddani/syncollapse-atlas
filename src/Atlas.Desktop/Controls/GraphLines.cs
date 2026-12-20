@@ -6,13 +6,15 @@ namespace Atlas.Desktop.Controls;
 
 public sealed class GraphLines : Control
 {
+    public static readonly StyledProperty<int> PitchProperty = AvaloniaProperty.Register<GraphLines,int>(nameof(Pitch),67);
+    public int Pitch { get => GetValue(PitchProperty); set => SetValue(PitchProperty,value); }
     public static readonly StyledProperty<int> InCountProperty = AvaloniaProperty.Register<GraphLines,int>(nameof(InCount));
     public static readonly StyledProperty<int> OutCountProperty = AvaloniaProperty.Register<GraphLines,int>(nameof(OutCount));
     public static readonly StyledProperty<IBrush?> InkProperty = AvaloniaProperty.Register<GraphLines,IBrush?>(nameof(Ink));
     public int InCount { get => GetValue(InCountProperty); set => SetValue(InCountProperty,value); }
     public int OutCount { get => GetValue(OutCountProperty); set => SetValue(OutCountProperty,value); }
     public IBrush? Ink { get => GetValue(InkProperty); set => SetValue(InkProperty,value); }
-    static GraphLines() => AffectsRender<GraphLines>(InCountProperty,OutCountProperty,InkProperty);
+    static GraphLines() => AffectsRender<GraphLines>(InCountProperty,OutCountProperty,InkProperty,PitchProperty);
     public override void Render(DrawingContext context)
     {
         double unit = Bounds.Width / 3.6, center = Bounds.Height / 2;
@@ -24,7 +26,7 @@ public sealed class GraphLines : Control
             int count = side == 0 ? InCount : OutCount;
             for(int i=0; i<count; i++)
             {
-                double y = center + (i-(count-1)*.5)*67;
+                double y = center + (i-(count-1)*.5)*Pitch;
                 var a = side == 0 ? new Point(unit - 1,y) : new Point(2.3*unit-1,center);
                 var b = side == 0 ? new Point(1.3*unit+1,center) : new Point(2.6*unit+1,y);
                 var curve = new StreamGeometry();

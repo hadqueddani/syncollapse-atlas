@@ -5,7 +5,16 @@ namespace Atlas.Desktop.Views;
 
 public sealed partial class DependenciesView : UserControl
 {
-    public DependenciesView() => InitializeComponent();
+    public DependenciesView()
+    {
+        InitializeComponent();
+        Viewport.SizeChanged += (_, e) =>
+        {
+            var dense = e.NewSize.Height < 405;
+            Network.Classes.Set("dense",dense);
+            Connectors.Pitch = dense ? 47 : 67;
+        };
+    }
 
     void SearchEnter(object? sender, KeyEventArgs e)
     {

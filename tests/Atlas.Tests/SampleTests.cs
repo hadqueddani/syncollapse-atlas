@@ -17,6 +17,8 @@ public sealed class SampleTests
         }
     }
 
+    internal static string CompanionLab => Path.Combine(Root, "artifacts","UnityLab",Environment.GetEnvironmentVariable("ATLAS_COMPANION_LAB") ?? "ShippingCompanion");
+
     public static string Sample => Path.Combine(Root, "samples","Signal Harbor");
 
     [Fact]
@@ -42,8 +44,8 @@ public sealed class SampleTests
     [Fact]
     public async Task ReadUnityGeneratedExportWhenLabIsPresent()
     {
-        var lab = Path.Combine(Root,"artifacts","UnityLab","SignalHarbor");
-        if (!File.Exists(Path.Combine(lab,CompanionReader.Location))) return;
+        var lab = CompanionLab;
+        Assert.SkipUnless(File.Exists(Path.Combine(lab,CompanionReader.Location)), "Run VerifyCompanion.ps1 to exercise Unity integration.");
         using var f = new Fixture();
         var ct = TestContext.Current.CancellationToken;
         var db = new AtlasDatabase(new LocalState(f.State));
@@ -52,8 +54,8 @@ public sealed class SampleTests
         await scanner.ScanAsync(project,ct);
         var reader = new CompanionReader();
         var summary = db.ImportSnapshot(project.Id,reader.Read(project,ct),ct);
-        Assert.True(summary.Assets >= 16);
-        Assert.True(summary.Edges >= 14);
+        Assert.Equal(16,summary.Assets);
+        Assert.Equal(21,summary.Edges);
         Assert.Equal(0,summary.Failures);
         Assert.Contains("com.syncollapse.atlas@1.0.0",summary.Packages);
         var graph = db.Graph(project.Id,"Assets/Harbor/Scenes/Signal Harbor.unity",ct);

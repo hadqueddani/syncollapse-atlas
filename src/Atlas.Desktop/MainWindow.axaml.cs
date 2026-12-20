@@ -20,8 +20,14 @@ public sealed partial class MainWindow : Window
     public void Connect(ShellModel shell)
     {
         DataContext = model = shell;
-        Width = savedWidth = shell.Options.Width;
-        Height = savedHeight = shell.Options.Height;
+        var screen = Screens.Primary;
+        var work = screen?.WorkingArea;
+        double scale = screen?.Scaling ?? 1;
+        double width = work?.Width / scale - 26 ?? shell.Options.Width;
+        double height = work?.Height / scale - 55 ?? shell.Options.Height;
+        if (height >= 500) MinHeight = Math.Min(MinHeight, height);
+        Width = savedWidth = Math.Max(MinWidth, Math.Min(shell.Options.Width, width));
+        Height = savedHeight = Math.Max(MinHeight, Math.Min(shell.Options.Height, height));
         DetailsPane.Width = shell.Options.InspectorWidth;
         if (shell.Options.Maximized) WindowState = WindowState.Maximized;
         shell.PropertyChanged += OnModelChanged;
@@ -46,7 +52,12 @@ public sealed partial class MainWindow : Window
             }, Avalonia.Threading.DispatcherPriority.Loaded);
         }
         if (args.PropertyName == nameof(ShellModel.Compact))
+        {
             Rail.Width = model.Compact ? 64 : 198;
+            if (!model.Compact && Bounds.Width < 1080) model.ShowInspector = false;
+        }
+        if (args.PropertyName == nameof(ShellModel.ShowInspector) && model.ShowInspector && Bounds.Width < 1080)
+            model.Compact = true;
     }
 
     void Adapt(Size size)

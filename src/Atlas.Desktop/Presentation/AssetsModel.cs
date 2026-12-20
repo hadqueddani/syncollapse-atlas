@@ -108,7 +108,7 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
             {
                 kinds = [L.AllKinds, .. Enum.GetValues<AssetKind>().Select(L.CategoryName)];
                 sorts = [L.Name, L.Size, L.Extension, L.Modified];
-                scopes = [L.Everything, L.Assets, L.Generated, L.Source, "Git", L.Temporary];
+                scopes = [L.T("All origins", "Cualquier origen"), "Assets", L.T("Generated", "Generados"), L.Source, "Git", L.Temporary];
             }
             Changed();
             if (project.Id != projectId || project.ScannedUtc != scanned || Folders.Count == 0)
@@ -119,6 +119,19 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
                 var root = new FolderRow("", L.Everything, 0, project.FileCount);
                 Folders.Add(root);
                 await ExpandAsync(root);
+            }
+            // Reveal the branch on a deep link without expanding a project's entire directory tree.
+            if (incoming != null && Folder.Length > 0)
+            {
+                string branch = "";
+                foreach (var segment in Folder.Split('/').Take(24))
+                {
+                    if (Active?.Id != project.Id || Shell.Page != this) return;
+                    var node = Folders.FirstOrDefault(x => x.Key == branch && x.IsFolder);
+                    if (node == null) break;
+                    if (!node.Expanded) await ExpandAsync(node);
+                    branch = branch.Length == 0 ? segment : branch + "/" + segment;
+                }
             }
             SelectedFolder = Folders.FirstOrDefault(x => x.Key == Folder && x.IsFolder);
         }
@@ -382,12 +395,12 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
         OnPropertyChanged(nameof(PlayLabel));
     }
 
-    public async Task SearchAsync(List<ActionItem> actions, string text)
+    public async Task SearchAsync(List<ActionItem> actions, string text, CancellationToken ct)
     {
         if (!Shell.Indexed || Active == null) return;
         var query = new FileQuery(Search:text, HideMetadata:false, Limit:100);
         long id = Active.Id;
-        var matches = await Task.Run(() => Shell.Db.Files(id, query, CancellationToken.None));
+        var matches = await Task.Run(() => Shell.Db.Files(id, query, ct), ct);
         if (matches.Total > 0)
         {
             actions.Add(new(L.Assets + $"    {matches.Total:N0}    ·    " + text, () => Shell.GoFilesAsync(query)));

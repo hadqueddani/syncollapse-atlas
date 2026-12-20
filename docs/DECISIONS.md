@@ -27,3 +27,8 @@ Choose one immutable local pack per snapshot and a complete manifest with direct
 ## 2026-12-20 · Distribution
 
 A Windows per-user MSI uses the [Windows Installer installation context](https://learn.microsoft.com/en-us/windows/win32/msi/installation-context), built-in Windows actions and embedded MSZIP media. There are no downloaded setup engines, online installers or custom executable actions. Use a separate self-contained ZIP with a portable.flag file for removable use. Public distribution still requires publisher review and signing. The Windows backend uses [explicit text shaping](https://docs.avaloniaui.net/docs/avalonia12-breaking-changes) and a native install launch gate, since headless tests alone cannot establish backend readiness.
+
+
+## 2026-12-20 · Quality gates
+
+Defer preference writes while a single long operation owns SQLite. Read-only queries can keep using their prior WAL snapshot. Cap pending serialized input at 12 MiB per scan batch, with a larger individual file streamed alone. Only the largest 24 roots are drawn in the folder map and the heading reports truncation. File and category totals use the complete latest index. Do not infer physical disk space from sparse lengths or the responsiveness of native Windows rendering from headless dispatcher intervals. Measure those behaviors separately.

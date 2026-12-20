@@ -1,0 +1,47 @@
+{
+  "utc": "2026-12-20T07:32:44.9684747Z",
+  "os": "Microsoft Windows NT 10.0.26200.0",
+  "cpuCount": 12,
+  "runtime": "10.0.16",
+  "blocksOfOneMiB": 1024,
+  "filesOf16KiB": 2048,
+  "compared": 2053,
+  "results": [
+    {
+      "phase": "full",
+      "logicalBytes": 1107296470,
+      "packBytes": 1107508141,
+      "count": 2053,
+      "elapsedMs": 8920.1,
+      "cpuMs": 2843.8,
+      "peakProcessWorkingSet": 65302528
+    },
+    {
+      "phase": "incremental",
+      "logicalBytes": 1107296470,
+      "packBytes": 228055,
+      "count": 2053,
+      "elapsedMs": 2260.3,
+      "cpuMs": 2359.4,
+      "peakProcessWorkingSet": 67629056
+    },
+    {
+      "phase": "verify",
+      "logicalBytes": 1107296470,
+      "packBytes": 228055,
+      "count": 2053,
+      "elapsedMs": 789.8,
+      "cpuMs": 796.9,
+      "peakProcessWorkingSet": 67629056
+    },
+    {
+      "phase": "restore",
+      "logicalBytes": 1107296470,
+      "packBytes": null,
+      "count": 2053,
+      "elapsedMs": 11407.4,
+      "cpuMs": 4234.4,
+      "peakProcessWorkingSet": 76656640
+    }
+  ]
+}

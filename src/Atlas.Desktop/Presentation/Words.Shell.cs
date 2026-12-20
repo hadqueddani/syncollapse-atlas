@@ -13,6 +13,7 @@ public sealed partial class Words
     public string Settings => T("Settings", "Ajustes");
     public string Workspace => T("WORKSPACE", "ESPACIO DE TRABAJO");
     public string Project => T("Project", "Proyecto");
+    public string ActivateProject => T("Set active project", "Usar este proyecto");
     public string ChooseProject => T("Select a project", "Selecciona un proyecto");
     public string Search => T("Search projects and assets", "Buscar proyectos y recursos");
     public string SearchProjects => T("Find by name, version or tag", "Buscar por nombre, versión o etiqueta");

@@ -16,9 +16,9 @@
           <StackPanel Orientation="Horizontal" Spacing="7"><c:Glyph Kind="Refresh" Width="15" Height="15"/><TextBlock Text="{Binding L.Rescan}"/></StackPanel>
         </Button>
       </Grid>
-      <Grid Grid.Row="1" ColumnDefinitions="*,1.8*,1.1*,1*,Auto" ColumnSpacing="7">
+      <Grid Grid.Row="1" ColumnDefinitions="153,*,147,125,Auto" ColumnSpacing="7">
         <ComboBox ItemsSource="{Binding Scopes}" SelectedIndex="{Binding Scope,Mode=TwoWay}" AutomationProperties.Name="{Binding L.Folder}"/>
-        <TextBox Grid.Column="1" Text="{Binding Filter,Mode=TwoWay}" PlaceholderText="{Binding L.FindFile}">
+        <TextBox Grid.Column="1" Text="{Binding Filter,Mode=TwoWay}" PlaceholderText="{Binding L.FindFile}" ToolTip.Tip="{Binding Filter}" AutomationProperties.Name="{Binding L.FindFile}">
           <TextBox.InnerLeftContent><c:Glyph Kind="Search" Ink="{DynamicResource Muted}" Width="15" Height="15" Margin="8,0,0,0"/></TextBox.InnerLeftContent>
         </TextBox>
         <ComboBox Grid.Column="2" ItemsSource="{Binding Kinds}" SelectedIndex="{Binding Kind,Mode=TwoWay}" AutomationProperties.Name="{Binding L.Category}"/>

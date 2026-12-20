@@ -37,7 +37,7 @@
           </Grid>
         </Border>
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Classes="h2" Text="{Binding L.Treemap}"/>
+          <TextBlock Classes="h2" Text="{Binding MapHeading}"/>
           <ComboBox Grid.Column="1" ItemsSource="{Binding MapTypes}" SelectedIndex="{Binding MapType, Mode=TwoWay}" MinWidth="145" AutomationProperties.Name="{Binding L.Treemap}"/>
         </Grid>
         <ItemsControl ItemsSource="{Binding Map}" Height="217" IsVisible="{Binding HasMap}">

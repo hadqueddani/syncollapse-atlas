@@ -74,7 +74,7 @@ public sealed partial class BackupsModel(ShellModel shell,BackupService service)
     public string Created=>L.Date(Info?.Utc??0);
     public string Referenced=>Info==null ? "" : string.Join('\n',Info.RequiredPacks);
     public string FileRange=>total==0 ? L.NoMatch : $"{offset+1:N0}–{offset+Files.Count:N0} / {total:N0}";
-    public string Summary=>Info==null ? "" : $"{Info.ProjectName}   ·   {Info.Files:N0} {L.Files}   ·   {Units.Size(Info.Bytes)}";
+    public string Summary=>Info==null ? "" : $"{Info.ProjectName}   ·   {L.FileQuantity(Info.Files)}   ·   {Units.Size(Info.Bytes)}";
     public IReadOnlyList<BackupRow> Records {get;private set;}=[];
     public IReadOnlyList<BackupFileRow> Files {get;private set;}=[];
     [ObservableProperty] private BackupRow? selected;
@@ -226,7 +226,7 @@ public sealed partial class BackupsModel(ShellModel shell,BackupService service)
         {
             var result=await service.CreateAsync(p,folder,options,ct,Shell.Progress());
             select=result.Key;
-            Shell.Notify($"{L.BackupDone}   ·   {result.Count:N0} {L.Files}   ·   {Units.Size(result.Bytes)}");
+            Shell.Notify($"{L.BackupDone}   ·   {L.FileQuantity(result.Count)}   ·   {Units.Size(result.Bytes)}");
         }
         finally { await ReloadAsync(select); }
     });

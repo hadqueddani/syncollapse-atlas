@@ -17,8 +17,8 @@ public sealed partial class BackupService
         string final=SafeFileSystem.NewDirectory(directory,name);
         string id=Key();
         string temporary=SafeFileSystem.NewDirectory(directory,"Atlas-Restore-"+id+Partial);
-        var source=SafeFileSystem.Root(Path.GetDirectoryName(backup.Location)!);
-        SafeFileSystem.Separate(source,final);
+        // A new sibling beside a pack is safe. Prohibit overlap with catalogued projects and local state.
+        _=SafeFileSystem.ExistingFile(backup.Location);
         OutsideProjects(final);
         OutsideProjects(temporary);
         var record=new OperationRecord(id,backup.Project,Units.Now,item==null?"restore":"restore-file",final,"restoring",Detail:key);

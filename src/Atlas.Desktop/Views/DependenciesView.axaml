@@ -4,6 +4,18 @@
              xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
              x:Class="Atlas.Desktop.Views.DependenciesView" x:DataType="vm:DependenciesModel">
 
+  <UserControl.Styles>
+    <Style Selector="Button.graphNode">
+      <Setter Property="Height" Value="59"/>
+      <Setter Property="Margin" Value="0,4"/>
+      <Setter Property="Padding" Value="9,5"/>
+    </Style>
+    <Style Selector="Grid.dense Button.graphNode">
+      <Setter Property="Height" Value="43"/>
+      <Setter Property="Margin" Value="0,2"/>
+      <Setter Property="Padding" Value="7,1"/>
+    </Style>
+  </UserControl.Styles>
   <Grid>
     <Panel IsVisible="{Binding !Shell.Indexed}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
     <Grid Margin="22,21,22,15" IsVisible="{Binding Shell.Indexed}" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="14">
@@ -25,16 +37,16 @@
           <TextBlock Grid.Column="2" HorizontalAlignment="Right" Text="{Binding OutgoingLabel}" Classes="label"/>
         </Grid>
       </Border>
-      <ScrollViewer Grid.Row="3" IsVisible="{Binding HasAsset}">
-        <Grid MinHeight="415" ClipToBounds="True">
-          <c:GraphLines IsHitTestVisible="False" Ink="{DynamicResource Accent}" Opacity=".65" InCount="{Binding InCount}" OutCount="{Binding OutCount}"/>
+      <ScrollViewer Grid.Row="3" x:Name="Viewport" IsVisible="{Binding HasAsset}">
+        <Grid x:Name="Network" ClipToBounds="True">
+          <c:GraphLines x:Name="Connectors" IsHitTestVisible="False" Ink="{DynamicResource Accent}" Opacity=".65" InCount="{Binding InCount}" OutCount="{Binding OutCount}"/>
           <Grid ColumnDefinitions="*,0.3*,*,0.3*,*">
             <Grid Grid.Column="0" VerticalAlignment="Center">
               <TextBlock Text="{Binding L.NoLinks}" TextAlignment="Center" Classes="muted small wrap center" IsVisible="{Binding !HasIn}"/>
               <ItemsControl ItemsSource="{Binding Incoming}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ConnectionRow">
-                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Height="59" Margin="0,4" Padding="9,5"
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Classes="graphNode"
                             ToolTip.Tip="{Binding Detail}" Command="{Binding $parent[UserControl].((vm:DependenciesModel)DataContext).FollowCommand}" CommandParameter="{Binding}">
                       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                         <c:Glyph Kind="{Binding Icon}" Ink="{DynamicResource Accent}"/>
@@ -61,7 +73,7 @@
               <ItemsControl ItemsSource="{Binding Outgoing}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ConnectionRow">
-                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Height="59" Margin="0,4" Padding="9,5"
+                    <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Classes="graphNode"
                             ToolTip.Tip="{Binding Detail}" Command="{Binding $parent[UserControl].((vm:DependenciesModel)DataContext).FollowCommand}" CommandParameter="{Binding}">
                       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                         <c:Glyph Kind="{Binding Icon}" Ink="{DynamicResource Accent}"/>

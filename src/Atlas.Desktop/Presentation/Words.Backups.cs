@@ -36,7 +36,7 @@ public sealed partial class Words
     public string RestoreFile => T("Restore file", "Restaurar archivo");
     public string RestoreDone => T("Restoration verified", "Restauración verificada");
     public string RestoreNew => T("Select a parent folder for a new copy. No existing files will be replaced.", "Elige una carpeta para la nueva copia. Se conservarán todos los archivos existentes.");
-    public string RestoreName => T("Name the new folder or file. Choose a location outside your projects and backups.", "Asigna un nombre a la carpeta o archivo nuevo. Elige una ubicación fuera de tus proyectos y respaldos.");
+    public string RestoreName => T("Name the new folder or file. Choose a location outside your projects and Atlas data.", "Asigna un nombre a la carpeta o archivo nuevo. Elige una ubicación fuera de tus proyectos y de los datos de Atlas.");
     public string RestoreSafety => T("Restore only from a trusted source. Executable files and Git hooks may be included. Atlas will not open the restored project automatically.", "Restaura solo desde un origen de confianza. Puede incluir ejecutables o hooks de Git. Atlas no abrirá el proyecto automáticamente.");
     public string ExternalSafety => T("Open only a trusted Atlas backup. Hash verification detects damaged data and does not authenticate the author. Keep all related .atlas files together.", "Abre solo respaldos de confianza. La verificación de hashes detecta daños, pero no autentica al autor. Conserva juntos los archivos .atlas relacionados.");
     public string Verify => T("Verify", "Verificar");

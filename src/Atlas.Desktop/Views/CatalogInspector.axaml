@@ -17,7 +17,7 @@
           <TextBlock Text="{Binding L.Modified}" Classes="label"/><TextBlock Grid.Column="1" Text="{Binding Selected.Modified}" Classes="value"/>
           <TextBlock Grid.Row="1" Text="{Binding L.LastOpened}" Classes="label"/><TextBlock Grid.Column="1" Grid.Row="1" Text="{Binding Selected.LastOpen}" Classes="value"/>
         </Grid>
-        <Button HorizontalAlignment="Stretch" Command="{Binding ActivateCommand}" Content="{Binding L.ChooseProject}" IsVisible="{Binding Selected.Available}" Classes="primary"/>
+        <Button HorizontalAlignment="Stretch" Command="{Binding ActivateCommand}" Content="{Binding L.ActivateProject}" IsVisible="{Binding Selected.Available}" Classes="primary"/>
         <Button HorizontalAlignment="Stretch" Command="{Binding LaunchSelectedCommand}" Content="{Binding L.OpenProject}" IsVisible="{Binding Selected.Available}"/>
         <Border Classes="rule"/>
         <StackPanel Spacing="1">

@@ -33,6 +33,7 @@ public sealed partial class BackupService(IOperations operations,IProjectCatalog
     void OutsideProjects(string target)
     {
         SafeFileSystem.Separate(local.Home,target);
+        SafeFileSystem.Separate(AppContext.BaseDirectory,target);
         foreach(var project in catalog.Projects().Concat(catalog.Projects(archived:true)))
             SafeFileSystem.Separate(project.Root,target);
     }

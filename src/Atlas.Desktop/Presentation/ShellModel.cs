@@ -41,7 +41,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     public SectionModel Page { get; private set; } = null!;
     CancellationTokenSource? operation;
     CancellationTokenSource? notification;
-    bool synchronizing, disposed;
+    bool synchronizing, disposed, deferredPreferences;
     long generation;
     [ObservableProperty] private string operationText = "";
     [ObservableProperty] private string operationItem = "";
@@ -171,7 +171,9 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     public void SaveOptions(Preferences value)
     {
         Options = value.Validated();
-        Db.Save(Options);
+        // The index writer may hold its transaction for minutes. Never queue a UI write behind it.
+        if (Busy) deferredPreferences = true;
+        else Db.Save(Options);
         Ui.ApplyTheme(Options.Light);
         if (L.Spanish != (Options.Language == "es"))
         {
@@ -183,7 +185,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
                 current = Navigation.Single(item => item.Area == Page.Area);
                 OnPropertyChanged(nameof(Navigation));
                 OnPropertyChanged(nameof(Current));
-                OnPropertyChanged(nameof(L));
+                OnPropertyChanged(string.Empty);
                 foreach (var section in sections.Values) section.Changed();
             }
             finally { synchronizing = false; }
@@ -245,6 +247,12 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         {
             operation = null;
             generation++;
+            while (deferredPreferences)
+            {
+                deferredPreferences = false;
+                var pending = Options;
+                await TryAsync(() => Task.Run(() => Db.Save(pending)));
+            }
             Busy = false;
             OperationText = "";
             OperationItem = "";
@@ -317,20 +325,21 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         if (chosen is int index) await list[index].Execute();
     });
 
-    [RelayCommand] public Task SearchAsync() => TryAsync(async () =>
+    [RelayCommand] public Task SearchAsync() => RunAsync(L.Search, async ct =>
     {
         string text = SearchText.Trim();
-        if (Busy || text.Length == 0) return;
-        var projects = Db.Projects(text);
+        if (text.Length == 0) return;
+        var projects = await Task.Run(() => Db.Projects(text),ct);
         var matches = projects.Select(p => new ActionItem(L.Project + "    " + p.Name, () => SelectAsync(p.Id, Area.Overview))).ToList();
-        await AddSearchResults(matches, text);
+        await AddSearchResults(matches, text, ct);
+        ct.ThrowIfCancellationRequested();
         if (matches.Count == 0) { Notify(L.NoMatch); return; }
         int? chosen = await Ui.Choose(L.Search, matches.Select(x => x.Title).ToList());
         if (chosen is int index) { SearchText = ""; await matches[index].Execute(); }
     });
 
-    Task AddSearchResults(List<ActionItem> list, string text) =>
-        sections.Values.OfType<ISearchProvider>().SingleOrDefault()?.SearchAsync(list, text) ?? Task.CompletedTask;
+    Task AddSearchResults(List<ActionItem> list, string text, CancellationToken ct) =>
+        sections.Values.OfType<ISearchProvider>().SingleOrDefault()?.SearchAsync(list, text, ct) ?? Task.CompletedTask;
 
     public void Dispose()
     {
@@ -345,5 +354,5 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
 public interface ISearchProvider
 {
-    Task SearchAsync(List<ActionItem> actions, string text);
+    Task SearchAsync(List<ActionItem> actions, string text, CancellationToken ct);
 }

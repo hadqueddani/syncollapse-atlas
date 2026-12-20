@@ -21,6 +21,20 @@ public sealed class BackupTests
     }
 
     [Fact]
+    public async Task RestoreBesidePackIsIsolatedAndCannotReplacePack()
+    {
+        using var f=new Fixture().Unity();
+        var ct=TestContext.Current.CancellationToken;
+        var (_,p,service)=Setup(f);
+        var full=await service.CreateAsync(p,f.Destination,new(),ct);
+        string digest=await Streams.HashAsync(full.Location,ct);
+        var sibling=await service.RestoreAsync(full.Key,f.Destination,"Fresh copy",null,true,ct);
+        Assert.True(File.Exists(Path.Combine(sibling.Location,"Assets","Wave.cs.meta")));
+        await Assert.ThrowsAsync<IOException>(()=>service.RestoreAsync(full.Key,f.Destination,Path.GetFileName(full.Location),"Assets/Wave.cs",true,ct));
+        Assert.Equal(digest,await Streams.HashAsync(full.Location,ct));
+    }
+
+    [Fact]
     public async Task FullIncrementalTracksChangesByContentAndRestoresByteForByte()
     {
         using var f=new Fixture().Unity();

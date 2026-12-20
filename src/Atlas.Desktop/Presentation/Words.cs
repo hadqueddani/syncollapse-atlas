@@ -17,9 +17,9 @@ public sealed partial class Words(bool spanish)
         OperationCanceledException => Cancelled,
         UnauthorizedAccessException => T("Access denied. Check folder permissions.", "Acceso denegado. Revisa los permisos de la carpeta."),
         DirectoryNotFoundException => T("The folder is missing or unavailable.", "No se encuentra la carpeta o no está disponible."),
+        FileNotFoundException when error.Message is "Git is unavailable. Select the Git executable in Settings." or "Choose a trusted FFmpeg executable in Settings." or "Matching Unity Editor not found." => Reason(error.Message),
         FileNotFoundException => T("File or executable unavailable. Check the path in Settings.", "Archivo o ejecutable no disponible. Revisa la ruta en Ajustes."),
-        InvalidDataException or InvalidOperationException or IOException or ArgumentException => error.Message.Length > 400
-            ? error.Message[..400] : error.Message,
+        InvalidDataException or InvalidOperationException or IOException or ArgumentException => Reason(error.Message),
         _ => T("Operation failed. See the local log in Settings.", "La operación falló. Consulta el registro local en Ajustes.") + "  " + error.GetType().Name
     };
 }

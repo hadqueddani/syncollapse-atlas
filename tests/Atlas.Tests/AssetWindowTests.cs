@@ -1,6 +1,7 @@
 using Atlas.Desktop;
 using Atlas.Infrastructure;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,49 @@ public sealed partial class WindowTests
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(15));
         while (!condition()) await Task.Delay(20, timeout.Token);
+    }
+
+    [AvaloniaFact]
+    public async Task ChangeLayoutAndReadDuringIndexWriteThenCancelFromKeyboard()
+    {
+        using var fx = new Fixture().Unity();
+        var ui = new TestInteraction { FolderResult = fx.Project };
+        using var services = App.BuildServices(new LocalState(fx.State), ui);
+        var shell = services.GetRequiredService<ShellModel>();
+        var window = new MainWindow();
+        window.Connect(shell);
+        window.Show();
+        try
+        {
+            await shell.InitializeAsync();
+            await shell.AddProjectAsync();
+            await shell.ScanAsync();
+            await shell.NavigateAsync(Area.Assets);
+            var a = shell.Section<AssetsModel>();
+            bool reached=false;
+            await shell.RunAsync("Index",async token =>
+            {
+                using var held=shell.Db.BeginIndex(shell.Active!.Id);
+                var timer=System.Diagnostics.Stopwatch.StartNew();
+                a.Grid=true;
+                a.HideMeta=false;
+                Assert.True(timer.Elapsed < TimeSpan.FromSeconds(2), "Preference write blocked behind the index transaction.");
+                await Until(()=>!a.Loading);
+                Assert.Equal(2, a.Rows.Count);
+                Assert.True(shell.Options.Grid);
+                Assert.False(shell.Db.Load().Grid);
+                window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None);
+                window.KeyReleaseQwerty(Avalonia.Input.PhysicalKey.Escape, Avalonia.Input.RawInputModifiers.None);
+                reached=token.IsCancellationRequested;
+                token.ThrowIfCancellationRequested();
+            });
+            Assert.True(reached,shell.Notice);
+            Assert.False(shell.Busy);
+            Assert.True(shell.Db.Load().Grid);
+            Assert.False(shell.Db.Load().HideMetadata);
+            Assert.Single(shell.Db.History(shell.Active!.Id));
+        }
+        finally {window.Close();}
     }
 
     [AvaloniaFact]
@@ -78,6 +122,7 @@ public sealed partial class WindowTests
             ui.Result = 1;
             await shell.SearchAsync();
             Assert.Equal("Assets/Materials/Ocean.mat", page.Selected?.Path);
+            Assert.Equal("Assets/Materials", page.SelectedFolder?.Key);
             Assert.Contains(window.GetVisualDescendants().OfType<ListBox>(), b => b.IsVisible);
         }
         finally { window.Close(); }

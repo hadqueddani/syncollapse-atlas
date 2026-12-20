@@ -10,6 +10,8 @@ namespace Atlas.Analytics;
 public sealed class Scanner(AtlasDatabase db, SerializationReader serialized, ProjectProbe probe)
 {
     const int BatchSize = 384;
+    // Bound retained GUID sets by source length as well as file count. Oversized files stream alone.
+    const long SerializedBudget = 12 * Units.MiB;
     sealed class Counter
     {
         public long Bytes, Count;
@@ -34,6 +36,7 @@ public sealed class Scanner(AtlasDatabase db, SerializationReader serialized, Pr
         var categories = Enum.GetValues<AssetKind>().ToDictionary(k => k, _ => new Counter());
         using var writer = db.BeginIndex(project.Id);
         var pending = new List<Entry>(BatchSize);
+        long serializedBytes = 0;
         var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 3, 1, 4), CancellationToken = ct };
         var readings = new AssetEvidence?[BatchSize];
         void Flush()
@@ -54,6 +57,7 @@ public sealed class Scanner(AtlasDatabase db, SerializationReader serialized, Pr
                 readings[i] = null;
             }
             pending.Clear();
+            serializedBytes = 0;
         }
 
         foreach (var entry in SafeFileSystem.Walk(root, ct, issue =>
@@ -77,8 +81,11 @@ public sealed class Scanner(AtlasDatabase db, SerializationReader serialized, Pr
             if (writer.Visit(key, entry.Bytes, entry.Utc, rebuild || previous.ScannedUtc == 0)) reused++;
             else
             {
+                var weight = AssetRules.OriginOf(key) == Origin.Source && AssetRules.CanSerialize(key) ? entry.Bytes : 0;
+                if (weight > SerializedBudget - serializedBytes) Flush();
                 pending.Add(entry);
-                if (pending.Count == BatchSize) Flush();
+                serializedBytes += weight;
+                if (pending.Count == BatchSize || serializedBytes >= SerializedBudget) Flush();
             }
             gate.Report("scan", count, item: key, bytes: bytes);
         }

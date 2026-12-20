@@ -24,7 +24,7 @@ public sealed record JournalRow(OperationRecord Data, Words L)
     public string When => L.Date(Data.Utc);
     public string Size => Units.Size(Data.Bytes);
     public string Count => Data.Count.ToString("N0");
-    public string Summary => $"{Data.Detail}    ·    {Count} {L.Files}";
+    public string Summary => $"{Data.Detail}    ·    {L.FileQuantity(Data.Count)}";
     public string State => Data.Status switch
     {
         "quarantined" => L.T("In recovery","En recuperación"),
@@ -184,7 +184,7 @@ public sealed partial class DiagnosticsModel(ShellModel shell, DiagnosticService
         if (Active is not { } project) return;
         var plan = await recovery.PrepareAsync(project, Folder, ct, Shell.Progress());
         if (plan.Files.Length == 0) { Shell.Notify(L.NoEligible); return; }
-        string message = $"{project.Name}   ·   {plan.Files.Length:N0} {L.Files}   ·   {Units.Size(plan.Bytes)}\n\n{L.ReviewWarning}";
+        string message = $"{project.Name}   ·   {L.FileQuantity(plan.Files.Length)}   ·   {Units.Size(plan.Bytes)}\n\n{L.ReviewWarning}";
         if (!await Ui.Confirm(L.Review,message,L.Move,plan.Files.Select(f => f.Display).ToList()))
         { Shell.Notify(L.ReviewCancelled); return; }
         try
@@ -204,7 +204,7 @@ public sealed partial class DiagnosticsModel(ShellModel shell, DiagnosticService
         var review = await Task.Run(() => recovery.Review(project.Id, batch.Key),ct);
         if (review.Payloads.Length == 0) { Shell.Notify(L.NoEligible); return; }
         var rows = review.Payloads.Select(i => review.Plan.Files[i].Display).ToList();
-        var explanation = $"{project.Root}\n{rows.Count:N0} {L.Files}   ·   {Units.Size(review.Bytes)}\n\n" +
+        var explanation = $"{project.Root}\n{L.FileQuantity(rows.Count)}   ·   {Units.Size(review.Bytes)}\n\n" +
             (purge ? L.PurgeWarning : L.NoOverwrite);
         if (!await Ui.Confirm(purge ? L.Purge : L.Restore, explanation, purge ? L.PurgeConfirm : L.Restore, rows)) return;
         try

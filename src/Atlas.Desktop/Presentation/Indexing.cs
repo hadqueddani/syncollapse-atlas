@@ -46,7 +46,7 @@ public sealed partial class ShellModel
         if (project == null) return;
         var result = await scanner.ScanAsync(project, ct, Progress(), rebuild);
         await SelectAsync(project.Id);
-        Notify($"{L.ScanDone}   ·   {result.Count:N0} {L.Files}   ·   {Units.Size(result.Bytes)}" +
+        Notify($"{L.ScanDone}   ·   {L.FileQuantity(result.Count)}   ·   {Units.Size(result.Bytes)}" +
             (result.Issues > 0 ? $"   ·   {L.Skipped}  {result.Issues:N0}" : ""));
     });
 

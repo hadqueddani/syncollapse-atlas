@@ -9,11 +9,19 @@ namespace Atlas.Tests;
 public sealed partial class WindowTests
 {
     [AvaloniaFact]
-    public async Task TraverseGraphAndCompareUnityEvidence()
+    public Task TraverseOfflineGraph() => TraverseGraph(false);
+
+    [AvaloniaFact]
+    public Task TraverseGraphAndCompareUnityEvidence()
+    {
+        Assert.SkipUnless(File.Exists(Path.Combine(SampleTests.CompanionLab, CompanionReader.Location)), "Run VerifyCompanion.ps1 first.");
+        return TraverseGraph(true);
+    }
+
+    async Task TraverseGraph(bool exported)
     {
         using var fx = new Fixture();
-        var lab = Path.Combine(SampleTests.Root,"artifacts","UnityLab","SignalHarbor");
-        var exported = File.Exists(Path.Combine(lab, CompanionReader.Location));
+        var lab = SampleTests.CompanionLab;
         var ui = new TestInteraction { FolderResult = exported ? lab : SampleTests.Sample };
         using var services = App.BuildServices(new LocalState(fx.State),ui);
         var shell = services.GetRequiredService<ShellModel>();
@@ -28,6 +36,8 @@ public sealed partial class WindowTests
             await shell.NavigateAsync(Area.Dependencies);
             var page = shell.Section<DependenciesModel>();
             Assert.Equal("Signal Harbor.unity",page.Name);
+            while (!page.Outgoing.Any(r => r.Name=="North Light.prefab") && page.NextOut)
+                await page.PageCommand.ExecuteAsync("out+");
             var light = page.Outgoing.Single(r=>r.Name=="North Light.prefab");
             Assert.Equal(Confidence.Inferred,light.Edge.Confidence);
             await page.FollowAsync(light);
@@ -47,7 +57,7 @@ public sealed partial class WindowTests
                 Assert.True(page.HasEditorInfo);
             }
             shell.DismissCommand.Execute(null);
-            Capture(window,"12-graph");
+            Capture(window,exported ? "12-graph" : "12-offline");
             page.Filter = (int)AssetKind.Script + 1;
             await Until(() => !page.Loading);
             Assert.Equal("HarborBeacon.cs",Assert.Single(page.Outgoing).Name);

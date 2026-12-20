@@ -7,6 +7,25 @@ namespace Atlas.Tests;
 public sealed class ProjectTests
 {
     [Fact]
+    public void RenamingNeitherMovesNorOverlapsOtherRegisteredProjects()
+    {
+        using var f = new Fixture().Unity();
+        var state = new LocalState(f.State);
+        var db = new AtlasDatabase(state);
+        var manager = new ProjectManager(db, new(), new(), state);
+        var root = manager.Register(f.Project);
+        f.Put("Nested/ProjectSettings/ProjectVersion.txt", "m_EditorVersion: 6000.3.8f1");
+        f.Put("Nested/Assets/Scene.unity", "%YAML 1.1");
+        f.Put("Nested/Packages/manifest.json", "{}");
+        var nested = manager.Register(Path.Combine(f.Project,"Nested"));
+        db.Organize(nested.Id, false, "", true);
+        Assert.Throws<InvalidDataException>(()=>manager.Rename(root, "another"));
+        Assert.Throws<InvalidDataException>(()=>manager.Rename(nested, "inside"));
+        Assert.True(Directory.Exists(nested.Root));
+        Assert.Throws<InvalidDataException>(()=>manager.Register(Path.Combine(AppContext.BaseDirectory,"Extras","Signal Harbor")));
+    }
+
+    [Fact]
     public void DiscoveryAndDetection()
     {
         using var fx = new Fixture().Unity();
@@ -35,8 +54,10 @@ public sealed class ProjectTests
         var manager = new ProjectManager(db, new(), new(), state);
         var first = manager.Register(fx.Project);
         fx.Put("Library/cache", "Generated");
+        fx.Put("obj", "regular root file");
         var copy = await manager.DuplicateAsync(first, fx.Destination, "Copy", TestContext.Current.CancellationToken);
         Assert.NotEqual(copy.Id, first.Id);
+        Assert.Equal("regular root file", File.ReadAllText(Path.Combine(copy.Root,"obj")));
         Assert.False(Directory.Exists(Path.Combine(copy.Root, "Library")));
         var renamed = manager.Rename(copy, "另一个");
         Assert.False(Directory.Exists(copy.Root));

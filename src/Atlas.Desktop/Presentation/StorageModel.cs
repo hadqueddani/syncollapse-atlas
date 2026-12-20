@@ -37,6 +37,8 @@ public sealed partial class StorageModel(ShellModel shell) : SectionModel(shell)
     [ObservableProperty] private int mapType;
     public IReadOnlyList<ChartRow> Map => MapType == 1 ? Categories : Directories;
     public bool HasMap => Map.Count > 0;
+    public string MapHeading => MapType != 1 && Latest != null && Directories.Sum(d=>d.Bytes) < Latest.Bytes
+        ? L.T("Treemap · 24 largest roots", "Mapa de bloques · 24 mayores") : L.Treemap;
     public bool HasHistory => Points.Count > 1;
     public string[] MapTypes { get; private set; } = [];
     public string TotalSize => Units.Size(Latest?.Bytes ?? 0);
@@ -55,6 +57,7 @@ public sealed partial class StorageModel(ShellModel shell) : SectionModel(shell)
     {
         OnPropertyChanged(nameof(Map));
         OnPropertyChanged(nameof(HasMap));
+        OnPropertyChanged(nameof(MapHeading));
     }
     partial void OnCompareChanged(HistoryPoint? value)
     {

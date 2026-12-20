@@ -12,7 +12,7 @@ Close Unity and pause file writers. A live filesystem can change between reads. 
 
 Use **Open backup** on a fresh Atlas installation, even without a project catalog or the original disk. Only open packs from a trusted source. Atlas checks structure, paths, counts and SHA-256 hashes. These are integrity checks. They cannot establish who produced an archive. Imported backups appear under **Opened from disk**. External backup files are never executed.
 
-- **Restore project** asks for a parent and a new directory name outside known projects and the backup folder. Restore and verification happen in a temporary sibling. The name is published only after all file bytes have been read back successfully. Choose **Register restored project** to add it to the catalog. It is not launched automatically.
+- **Restore project** asks for a parent and a new directory name outside known projects and Atlas data. A new sibling beside a pack is allowed. Restore and verification happen in a temporary sibling. The name is published only after all file bytes have been read back successfully. Choose **Register restored project** to add it to the catalog. It is not launched automatically.
 - **Restore file** uses the same safeguards for one selected file. It does not silently replace the original or restore the sidecar. Restore both the asset and the matching .meta separately if needed. Use Unity's asset workflow to reconcile them.
 - If you suspect corruption, choose **Verify** before restoration. Atlas checks the manifest against the stored local receipt and rereads all referenced payloads. Missing or damaged data causes a failure. Reunite the original packs or switch to an earlier verified copy.
 

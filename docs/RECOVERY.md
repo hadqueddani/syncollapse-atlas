@@ -1,0 +1,28 @@
+# Troubleshooting and recovery
+
+**Preserve the source first.** Stop other tools writing the project. Do not regenerate sidecars, reset Git, delete partial files or merge directories while investigating. Record which operation was running. A verified, independent full backup provides a useful comparison.
+
+## Startup and data
+
+- **Already running.** Return to the window using this catalog. The file `session.lock` is exclusively held while the application is open. Its presence by itself after a restart does not indicate a live instance.
+- **No window or no catalog.** Check that the folder is writable and that you extracted all files. Locate `operations.log` in the data folder. In the installed edition that is `%LOCALAPPDATA%\SYNCOLLAPSE\Atlas`. For portable builds use `Data` beside the program. Preserve the whole folder with the application closed. SQLite side files may contain committed changes. Never open a newer schema in an older build.
+- **Damaged catalog.** Keep a private copy of the data folder including Recovery. Start a separate fresh portable copy. Register your project directories again or open a trusted .atlas pack. A new catalog cannot infer the correspondence between arbitrary recovery payloads and old projects. Preserve the original database, batch.json and payloads for recovery.
+
+## If an operation stops
+
+| Operation | What to do |
+| --- | --- |
+| Scan or diagnostic | Cancellation discards an unfinished index transaction. Keep the previous complete scan and run it again when locks or permissions are resolved. A completed scan with read issues can exclude paths. Inspect Diagnostics. |
+| Duplicate or demo | An incomplete sibling named `.atlas-copy-….partial` may remain. A fully published copy may exist even if catalog registration stopped. Verify its contents before registering it. If in doubt start again with a fresh name. |
+| Rename | The journal is `rename-<id>.json` in local data. Startup reconciles the catalog when the original path is absent and the new project can be read. Atlas never moves the project during this startup check. If both or neither path exists, compare the folders and a backup before any manual action. |
+| Cleanup | Inspect **Diagnostics → Recovery**. The project can contain a mixture of original and already moved files. Keep the complete Recovery folder. Restore available verified copies with the editor closed. Existing differing files stop restoration. Do not purge until you have checked both copies. |
+| Export | The original is retained. Check the selected destination, tool path and format. Pipe input requires a streamable file. An interrupted process may leave a hidden-name .pending file. Retry with sufficient disk space. |
+| Backup | Check **Backups** for the affected operation and required packs. A sealed pending pack may be verified and published. An incomplete manifest requires a new backup. |
+| Restore | Inspect the destination and any `Atlas-Restore-….partial` sibling. Use a fresh name for the next restore. Only use an independently verified result. |
+| Git | Inspect status, history and the remote before retrying. A canceled operation may already have committed work, transferred objects or updated a branch. Atlas does not discard changes, automatically remove locks or undo a remote operation. |
+
+If a project folder moved outside Atlas, add the correct current folder and archive an obsolete listing after checking the new one. Existing backup records remain associated with the earlier catalog entry. A trusted pack can also be opened from disk.
+
+## Why a file is missing
+
+Local scans reject symbolic links, junctions, unsupported names, network roots and inaccessible paths. Incomplete projects can be inspected when enough markers remain to identify them. An empty inspector may mean the file is binary, too large for preview, changed since indexing or unavailable. **Rebuild index** forces a new read when another tool has preserved both length and modification time. No dependency report can prove that it is safe to delete a source asset.

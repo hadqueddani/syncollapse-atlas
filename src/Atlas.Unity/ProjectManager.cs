@@ -10,6 +10,8 @@ public sealed class ProjectManager(IProjectCatalog catalog, ProjectProbe probe, 
     {
         var info = probe.Inspect(root);
         SafeFileSystem.Separate(state.Home, info.Root);
+        // The installed sample and package are inputs for copying, never editable projects.
+        SafeFileSystem.Separate(AppContext.BaseDirectory, info.Root);
         return catalog.Register(info);
     }
 
@@ -28,7 +30,14 @@ public sealed class ProjectManager(IProjectCatalog catalog, ProjectProbe probe, 
         var root = RequireClosed(project);
         var parent = Path.GetDirectoryName(root) ?? throw new InvalidDataException("A volume cannot be renamed.");
         var target = SafeFileSystem.NewDirectory(parent, name);
+        foreach (var other in catalog.Projects().Concat(catalog.Projects(archived:true)))
+        {
+            if (other.Id == project.Id) continue;
+            SafeFileSystem.Separate(other.Root,root);
+            SafeFileSystem.Separate(other.Root,target);
+        }
         var journal = SafeFileSystem.Child(state.Home, $"rename-{project.Id}.json");
+        SafeFileSystem.RequireVacant(journal);
         Streams.AtomicJson(journal, new RenameRecord(project.Id, root, target));
         try
         {
@@ -88,6 +97,7 @@ public sealed class ProjectManager(IProjectCatalog catalog, ProjectProbe probe, 
         var target = SafeFileSystem.NewDirectory(parent, name);
         SafeFileSystem.Separate(root, target);
         SafeFileSystem.Separate(state.Home, target);
+        SafeFileSystem.Separate(AppContext.BaseDirectory, target);
         foreach (var item in catalog.Projects().Concat(catalog.Projects(archived:true)))
             SafeFileSystem.Separate(item.Root,target);
         var staging = SafeFileSystem.NewDirectory(parent, $".atlas-copy-{Guid.NewGuid():N}.partial");
@@ -96,7 +106,7 @@ public sealed class ProjectManager(IProjectCatalog catalog, ProjectProbe probe, 
         var gate = new ProgressGate(progress);
         try
         {
-            foreach (var item in SafeFileSystem.Walk(root, ct, skip: SkipDuplicate, includeDirectories: true))
+            foreach (var item in SafeFileSystem.Walk(root, ct, skip: key => SkipDuplicate(root,key), includeDirectories: true))
             {
                 var output = SafeFileSystem.Child(staging, item.Relative);
                 if (item.Directory) { Directory.CreateDirectory(output); continue; }
@@ -119,12 +129,19 @@ public sealed class ProjectManager(IProjectCatalog catalog, ProjectProbe probe, 
         catch (Exception ex) { state.Log("duplicate", ex); throw; }
     }
 
-    static bool SkipDuplicate(string path) => path.ToLowerInvariant() is "temp" or "library" or "logs" or "obj" or ".git" or ".vs" or "usersettings";
+    static bool SkipDuplicate(string root, string path)
+    {
+        if (path.Contains('/')) return false;
+        if (path.Equals(".git",StringComparison.OrdinalIgnoreCase)) return true;
+        return (path.ToLowerInvariant() is "temp" or "library" or "logs" or "obj" or ".vs" or "usersettings")
+            && Directory.Exists(SafeFileSystem.Child(root,path));
+    }
 
     string RequireClosed(Project project)
     {
         var root = SafeFileSystem.Root(project.Root);
         SafeFileSystem.Separate(root, state.Home);
+        SafeFileSystem.Separate(root, AppContext.BaseDirectory);
         if (catalog.Get(project.Id)?.Root != root) throw new InvalidOperationException("Refresh the catalog.");
         if (SafeFileSystem.EditorActive(root)) throw new IOException("Close Unity first.");
         _ = probe.Inspect(root);

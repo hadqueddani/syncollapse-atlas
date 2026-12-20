@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Atlas.Desktop;
+using Atlas.Analytics;
 using Atlas.Infrastructure;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -22,7 +23,7 @@ public sealed partial class WindowTests
         using var fx = new Fixture().Unity();
         var token = TestContext.Current.CancellationToken;
         var full = Environment.GetEnvironmentVariable("ATLAS_SCALE") == "full";
-        int units = full ? 40000 : 300;
+        int units = full ? 80000 : 300;
         await Task.Run(() =>
         {
             Parallel.For(0, (units + 99) / 100, new ParallelOptions
@@ -38,7 +39,7 @@ public sealed partial class WindowTests
                 {
                     var id = dir * 100 + i;
                     var path = Path.Combine(assets, $"item-{id:D6}.txt");
-                    File.WriteAllText(path, $"Atlas fixture {id:D6}");
+                    File.WriteAllText(path, $"Atlas fixture {(id == units - 1 ? 0 : id):D6}");
                     File.WriteAllText(path + ".meta", $"fileFormatVersion: 2\nguid: {id + 1:x32}\n");
                     File.WriteAllText(Path.Combine(library, $"{id:D6}.data"), "cache");
                 }
@@ -116,12 +117,47 @@ public sealed partial class WindowTests
                 Descending: true, Limit: 100), token), token);
             query.Stop();
             if (full) Assert.Equal(100, page.Items.Count);
+            async Task<object> MeasureChecks(string topic)
+            {
+                heartbeat.Clear();
+                last=0;
+                var cpu=process.TotalProcessorTime;
+                int found=-1;
+                var diagnostics=new DiagnosticService(db,new());
+                timer.Restart();
+                tick.Start();
+                await shell.RunAsync(topic, async ct =>
+                {
+                    found=await diagnostics.CheckAsync(db.Get(project.Id)!,new(),topic,ct,shell.Progress());
+                });
+                timer.Stop();
+                tick.Stop();
+                process.Refresh();
+                var gaps=heartbeat.Order().ToArray();
+                Assert.True(found>=0,shell.Notice);
+                if(topic==DiagnosticService.Duplicates)
+                {
+                    var pair=Assert.Single(db.Findings(project.Id,topic).Items);
+                    Assert.Equal("duplicate",pair.Code);
+                    Assert.Equal(20,pair.Recoverable);
+                }
+                return new
+                {
+                    topic, found, wallMs=Math.Round(timer.Elapsed.TotalMilliseconds,1),
+                    cpuMs=Math.Round((process.TotalProcessorTime-cpu).TotalMilliseconds,1),
+                    peakProcessWorkingSet=process.PeakWorkingSet64, dispatcherTicks=gaps.Length,
+                    p95GapMs=gaps.Length>0 ? Math.Round(gaps[(int)(gaps.Length*.95)],1) : 0,
+                    longestGapMs=gaps.Length>0 ? Math.Round(gaps[^1],1) : 0
+                };
+            }
+            var checks=await MeasureChecks(DiagnosticService.Problems);
+            var duplicates=await MeasureChecks(DiagnosticService.Duplicates);
             if (full && Environment.GetEnvironmentVariable("ATLAS_REPORT") is string report)
             {
                 var data = new
                 {
                     utc = DateTime.UtcNow, os = Environment.OSVersion.ToString(), cpuCount = Environment.ProcessorCount,
-                    runtime = Environment.Version.ToString(), processWorkingSetBefore = before, initial, incremental,
+                    runtime = Environment.Version.ToString(), processWorkingSetBefore = before, initial, incremental, checks, duplicates,
                     searchMs = Math.Round(query.Elapsed.TotalMilliseconds, 1), searchMatches = page.Total,
                     databaseBytes = new FileInfo(db.FilePath).Length
                 };
