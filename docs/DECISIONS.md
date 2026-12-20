@@ -19,3 +19,7 @@ Prefer an explicit, versioned [local export](COMPANION.md) over an always-open e
 ## 2026-12-20 · Git
 
 Use explicit session trust, structured arguments, no shell, literal pathspecs, a null-terminated status protocol and bounded asynchronous streams. Retain the local client's configured author and authentication. Never persist credentials, raw stderr or the reviewed endpoint. Restrict Git writes to ordinary worktrees rooted at the project. Recheck the index at commit time. One origin, explicit refs and fast-forward pulls keep the effect understandable. Details in [GIT.md](GIT.md).
+
+## 2026-12-20 · Backup storage
+
+Choose one immutable local pack per snapshot and a complete manifest with direct references to unmodified byte ranges. This avoids creating a separate filesystem object per tiny asset. Each full pack stands alone. Incremental validation rereads inherited bytes. New files and restored directories are staged and published under a previously vacant name. [Backups](BACKUPS.md) documents integrity, interrupted recovery, storage tradeoffs and platform limits.

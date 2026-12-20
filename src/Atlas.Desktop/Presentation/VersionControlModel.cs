@@ -150,7 +150,9 @@ public sealed partial class VersionControlModel(ShellModel shell) : SectionModel
         if (git!=session || disposed) return;
         updating=true;
         var previous=Selected?.Path;
+        Selected=null;
         State=state;
+        OnPropertyChanged(nameof(Changes));
         LfsPatterns=lfsPatterns;
         Selected=Changes.FirstOrDefault(x=>x.Path==previous) ?? Changes.FirstOrDefault();
         Staged=Selected is {Work:'.',Staged:true};
@@ -184,7 +186,9 @@ public sealed partial class VersionControlModel(ShellModel shell) : SectionModel
         var rows=await session.HistoryAsync(ct,offset);
         if (disposed || session!=git) return;
         updating=true;
+        Revision=null;
         Revisions=rows.Select(x=>new RevisionRow(x,L)).ToArray();
+        OnPropertyChanged(nameof(Revisions));
         Revision=Revisions.FirstOrDefault();
         Changed();
         updating=false;

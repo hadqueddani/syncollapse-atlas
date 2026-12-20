@@ -82,6 +82,7 @@
               <DataTemplate DataType="vm:DiagnosticsModel"><v:DiagnosticsView/></DataTemplate>
               <DataTemplate DataType="vm:DependenciesModel"><v:DependenciesView/></DataTemplate>
               <DataTemplate DataType="vm:VersionControlModel"><v:VersionControlView/></DataTemplate>
+              <DataTemplate DataType="vm:BackupsModel"><v:BackupsView/></DataTemplate>
               <DataTemplate DataType="vm:SettingsModel"><v:SettingsView/></DataTemplate>
             </ContentControl.DataTemplates>
           </ContentControl>
@@ -96,6 +97,7 @@
                 <DataTemplate DataType="vm:DiagnosticsModel"><v:FindingInspector/></DataTemplate>
                 <DataTemplate DataType="vm:DependenciesModel"><v:DependencyInspector/></DataTemplate>
                 <DataTemplate DataType="vm:VersionControlModel"><v:VersionInspector/></DataTemplate>
+                <DataTemplate DataType="vm:BackupsModel"><v:BackupInspector/></DataTemplate>
                 <DataTemplate DataType="vm:SettingsModel"><v:AboutView/></DataTemplate>
               </ContentControl.DataTemplates>
             </ContentControl>

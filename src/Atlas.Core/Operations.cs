@@ -3,7 +3,7 @@ namespace Atlas.Core;
 public sealed record OperationRecord(string Key, long Project, long Utc, string Type, string Location, string Status,
     long Bytes = 0, long Count = 0, string Detail = "")
 {
-    public bool CanVerify => Type is "full" or "incremental" && Status is "verified" or "damaged" or "interrupted" or "failed";
+    public bool CanVerify => Type is "full" or "incremental" or "external" && Status is "verified" or "damaged" or "interrupted" or "failed" or "cancelled";
 }
 
 public interface IOperations

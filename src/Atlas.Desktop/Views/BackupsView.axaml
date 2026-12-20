@@ -1,0 +1,117 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.BackupsView" x:DataType="vm:BackupsModel">
+
+  <Grid Margin="22,21,22,14" RowDefinitions="Auto,Auto,Auto,*,Auto,1.15*" RowSpacing="12">
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+      <TextBlock Classes="title" Text="{Binding L.Backups}"/>
+      <Button Grid.Column="1" Content="{Binding L.BackupFile}" Command="{Binding OpenBackupCommand}" IsEnabled="{Binding Shell.Idle}" ToolTip.Tip="{Binding L.ExternalSafety}"/>
+      <Button Grid.Column="2" IsEnabled="{Binding Shell.Idle}" Classes="icon" Command="{Binding Shell.RefreshCommand}" ToolTip.Tip="{Binding L.Refresh}" AutomationProperties.Name="{Binding L.Refresh}"><c:Glyph Kind="Refresh"/></Button>
+    </Grid>
+    <StackPanel Grid.Row="1" Spacing="10" IsEnabled="{Binding Shell.Idle}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <WrapPanel>
+          <Button IsVisible="{Binding Shell.HasProject}" Classes="plain" Classes.active="{Binding InProject}" Command="{Binding HistoryCommand}" CommandParameter="project" Content="{Binding L.LocalHistory}"/>
+          <Button Classes="plain" Classes.active="{Binding External}" Command="{Binding HistoryCommand}" CommandParameter="external" Content="{Binding L.ExternalHistory}"/>
+        </WrapPanel>
+        <StackPanel Grid.Column="1" IsVisible="{Binding InProject}" Orientation="Horizontal" Spacing="7">
+          <Button Content="{Binding L.Incremental}" Command="{Binding CreateCommand}" CommandParameter="delta" ToolTip.Tip="{Binding L.DeltaHint}"/>
+          <Button Classes="primary" Content="{Binding L.FullBackup}" Command="{Binding CreateCommand}" CommandParameter="full" ToolTip.Tip="{Binding L.FullHint}"/>
+        </StackPanel>
+      </Grid>
+      <Border Classes="rule"/>
+      <StackPanel Spacing="9" IsVisible="{Binding InProject}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9">
+          <TextBox IsReadOnly="True" Text="{Binding Destination}" PlaceholderText="{Binding L.BackupFolder}" ToolTip.Tip="{Binding L.BackupHint}"/>
+          <Button Grid.Column="1" Command="{Binding ChooseCommand}" Content="{Binding L.Browse}"/>
+        </Grid>
+        <WrapPanel>
+          <CheckBox IsChecked="{Binding Caches,Mode=TwoWay}" Content="{Binding L.IncludeCaches}" ToolTip.Tip="{Binding L.BackupExclusion}" Margin="0,0,21,0"/>
+          <CheckBox IsChecked="{Binding IncludeGit,Mode=TwoWay}" Content="{Binding L.IncludeGit}" ToolTip.Tip="{Binding L.AllGit}"/>
+        </WrapPanel>
+      </StackPanel>
+      <TextBlock IsVisible="{Binding Shell.NoProject}" Text="{Binding L.BackupNoProject}" Classes="dim wrap" LineHeight="20"/>
+    </StackPanel>
+    <Border Grid.Row="2" Classes="tableHead" Margin="0,0,0,-12">
+      <Grid ColumnDefinitions="1.15*,*,1.05*,105" ColumnSpacing="10">
+        <TextBlock Text="{Binding L.BackupDate}" Classes="label"/>
+        <TextBlock Grid.Column="1" Text="{Binding L.BackupMode}" Classes="label"/>
+        <TextBlock Grid.Column="2" Text="{Binding L.OperationStatus}" Classes="label"/>
+        <TextBlock Grid.Column="3" Text="{Binding L.Size}" HorizontalAlignment="Right" Classes="label"/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="3" RowDefinitions="*,Auto">
+      <ListBox Classes="table" ItemsSource="{Binding Records}" SelectedItem="{Binding Selected,Mode=TwoWay}" AutomationProperties.Name="{Binding L.LocalHistory}" IsEnabled="{Binding Shell.Idle}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:BackupRow">
+            <Grid ColumnDefinitions="1.15*,*,1.05*,105" ColumnSpacing="10" Height="41" ToolTip.Tip="{Binding Path}">
+              <TextBlock Text="{Binding When}" Classes="center ellipsis"/>
+              <TextBlock Grid.Column="1" Text="{Binding Kind}" Classes="center ellipsis"/>
+              <Grid Grid.Column="2" ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                <c:Glyph Kind="{Binding Icon}" Ink="{DynamicResource Accent}" Width="16" Height="16"/>
+                <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="center dim ellipsis"/>
+              </Grid>
+              <TextBlock Grid.Column="3" Text="{Binding Size}" Classes="value mono center"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock IsVisible="{Binding !HasLog}" Text="{Binding L.BackupEmpty}" Classes="wrap dim center" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="460" LineHeight="21"/>
+      <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" IsVisible="{Binding Paging}" Spacing="7">
+        <Button Classes="compact" IsEnabled="{Binding Earlier}" Content="{Binding L.BackupNewest}" Command="{Binding MoreHistoryCommand}" CommandParameter="-"/>
+        <Button Classes="compact" IsEnabled="{Binding Later}" Content="{Binding L.BackupOlder}" Command="{Binding MoreHistoryCommand}" CommandParameter="+"/>
+      </StackPanel>
+    </Grid>
+    <Grid Grid.Row="4" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <StackPanel Spacing="4" VerticalAlignment="Center">
+        <TextBlock Classes="h2 ellipsis" Text="{Binding L.BackupContent}" IsVisible="{Binding !IsRestore}"/>
+        <TextBlock Classes="h2 ellipsis" Text="{Binding L.BackupReceipt}" IsVisible="{Binding IsRestore}"/>
+        <TextBlock Classes="small dim ellipsis" Text="{Binding Summary}" IsVisible="{Binding HasManifest}" ToolTip.Tip="{Binding Summary}"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" IsEnabled="{Binding Shell.Idle}">
+        <Button Command="{Binding VerifyCommand}" IsVisible="{Binding CanVerify}" Content="{Binding VerifyText}" ToolTip.Tip="{Binding L.VerifyHint}"/>
+        <Button Command="{Binding RestoreCommand}" CommandParameter="file" IsVisible="{Binding HasManifest}" IsEnabled="{Binding CanRestoreFile}" Content="{Binding L.RestoreFile}"/>
+        <Button Command="{Binding RestoreCommand}" CommandParameter="all" IsVisible="{Binding HasManifest}" Content="{Binding L.RestoreAll}"/>
+        <Button Command="{Binding ShowCommand}" IsVisible="{Binding IsRestore}" IsEnabled="{Binding CanShow}" Content="{Binding L.Reveal}"/>
+        <Button Command="{Binding RegisterCommand}" IsVisible="{Binding CanRegister}" Content="{Binding L.RegisterRestored}"/>
+      </StackPanel>
+    </Grid>
+    <Grid Grid.Row="5">
+      <Grid RowDefinitions="Auto,*,Auto" IsVisible="{Binding HasManifest}" RowSpacing="7">
+        <TextBox Text="{Binding Search,Mode=TwoWay}" PlaceholderText="{Binding L.BackupSearch}"/>
+        <ListBox Grid.Row="1" Classes="table" ItemsSource="{Binding Files}" SelectedItem="{Binding File,Mode=TwoWay}" AutomationProperties.Name="{Binding L.BackupContent}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:BackupFileRow">
+              <Grid Height="34" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" ToolTip.Tip="{Binding Item.Path}">
+                <c:Glyph Kind="{Binding Kind}" Width="16" Height="16"/>
+                <TextBlock Grid.Column="1" Text="{Binding Item.Path}" Classes="ellipsis center"/>
+                <TextBlock Grid.Column="2" Text="{Binding Size}" Classes="center mono value"/>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+          <TextBlock Classes="small muted center" Text="{Binding FileRange}"/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" IsVisible="{Binding FilePaging}">
+            <Button Classes="icon compact" Command="{Binding MoreFilesCommand}" CommandParameter="-" IsEnabled="{Binding CanBack}" ToolTip.Tip="{Binding L.Previous}"><c:Glyph Kind="Back"/></Button>
+            <Button Classes="icon compact" Command="{Binding MoreFilesCommand}" CommandParameter="+" IsEnabled="{Binding CanNext}" ToolTip.Tip="{Binding L.Next}"><c:Glyph Kind="Arrow"/></Button>
+          </StackPanel>
+        </Grid>
+      </Grid>
+      <Border Classes="surface" IsVisible="{Binding !HasManifest}" Padding="18,13">
+        <ScrollViewer>
+          <StackPanel Spacing="10">
+            <TextBlock IsVisible="{Binding !HasSelection}" Classes="wrap dim" Text="{Binding L.BackupSelect}"/>
+            <TextBlock IsVisible="{Binding IsProblem}" Classes="wrap dim" LineHeight="21" Text="{Binding FailureHint}"/>
+            <TextBlock IsVisible="{Binding HasReadError}" Classes="wrap" Text="{Binding ReadError}"/>
+            <SelectableTextBlock IsVisible="{Binding HasSelection}" Text="{Binding Place}" TextWrapping="Wrap"/>
+            <TextBlock Classes="dim wrap small" LineHeight="20" Text="{Binding L.BackupHint}" IsVisible="{Binding !HasSelection}"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+      <ProgressBar IsVisible="{Binding Loading}" Height="2" IsIndeterminate="{Binding Loading}" VerticalAlignment="Top" ToolTip.Tip="{Binding L.BackupRead}"/>
+    </Grid>
+  </Grid>
+</UserControl>

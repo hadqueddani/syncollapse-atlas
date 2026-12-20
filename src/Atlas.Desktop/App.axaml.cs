@@ -19,6 +19,7 @@ public sealed partial class App : Application
             .AddSingleton(ui)
             .AddSingleton<NativeShell>()
             .AddSingleton<AtlasDatabase>()
+            .AddSingleton<Core.IOperations>(s => s.GetRequiredService<AtlasDatabase>())
             .AddSingleton<Core.ISettings>(s => s.GetRequiredService<AtlasDatabase>())
             .AddSingleton<Core.IProjectCatalog>(s => s.GetRequiredService<AtlasDatabase>())
             .AddSingleton<ProjectProbe>()

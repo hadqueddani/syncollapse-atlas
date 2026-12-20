@@ -1,6 +1,8 @@
 using Atlas.Desktop;
 using Atlas.Infrastructure;
 using Avalonia.Headless.XUnit;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Atlas.Tests;
@@ -39,6 +41,7 @@ public sealed partial class WindowTests
             Assert.Contains("tide",page.Text);
             shell.DismissCommand.Execute(null);
             Capture(window,"13-git");
+            Assert.Equal(page.Selected,window.GetVisualDescendants().OfType<ListBox>().Single(l=>l.ItemsSource==page.Changes).SelectedItem);
             await page.StageAsync();
             Assert.True(page.CanCommit,shell.Notice);
             Assert.True(page.Staged);

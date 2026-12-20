@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
+             x:Class="Atlas.Desktop.Views.BackupInspector" x:DataType="vm:BackupsModel">
+
+  <ScrollViewer>
+    <StackPanel Margin="17,21" Spacing="14">
+      <TextBlock Classes="h2" Text="{Binding L.BackupReceipt}"/>
+      <Border Classes="rule"/>
+      <StackPanel Spacing="12" IsVisible="{Binding !HasSelection}">
+        <TextBlock Classes="wrap dim" Text="{Binding L.FullHint}" LineHeight="21"/>
+        <TextBlock Classes="wrap dim" Text="{Binding L.DeltaHint}" LineHeight="21"/>
+        <TextBlock Classes="wrap dim" Text="{Binding L.Unencrypted}" LineHeight="21"/>
+      </StackPanel>
+      <StackPanel Spacing="11" IsVisible="{Binding HasSelection}">
+        <TextBlock Classes="label" Text="{Binding L.Path}"/>
+        <SelectableTextBlock TextWrapping="Wrap" Text="{Binding Place}" FontSize="12"/>
+        <Button IsVisible="{Binding CanShow}" Content="{Binding L.Reveal}" Command="{Binding ShowCommand}"/>
+        <Border Classes="rule"/>
+      </StackPanel>
+      <StackPanel Spacing="11" IsVisible="{Binding HasManifest}">
+        <TextBlock FontWeight="SemiBold" Classes="wrap" Text="{Binding Info.ProjectName}"/>
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="9" ColumnSpacing="9">
+          <TextBlock Classes="small dim" Text="{Binding L.BackupDate}"/>
+          <TextBlock Grid.Column="1" Classes="small value" Text="{Binding Created}"/>
+          <TextBlock Grid.Row="1" Classes="small dim" Text="Unity"/>
+          <TextBlock Grid.Row="1" Grid.Column="1" Classes="small value" Text="{Binding Info.UnityVersion}"/>
+          <TextBlock Grid.Row="2" Classes="small dim ellipsis" Text="{Binding L.BackupType}"/>
+          <TextBlock Grid.Row="2" Grid.Column="1" Classes="small value" Text="{Binding Format}"/>
+          <TextBlock Grid.Row="3" Classes="small dim" Text="{Binding L.BackupFileSize}"/>
+          <TextBlock Grid.Row="3" Grid.Column="1" Classes="small value" Text="{Binding PackSize}"/>
+          <TextBlock Grid.Row="4" Classes="small dim" Text="{Binding L.BackupVolume}"/>
+          <TextBlock Grid.Row="4" Grid.Column="1" Classes="small value" Text="{Binding ManifestSize}"/>
+          <TextBlock Grid.Row="5" Classes="small dim ellipsis" Text="{Binding L.BackupShared}"/>
+          <TextBlock Grid.Row="5" Grid.Column="1" Classes="small value" Text="{Binding Info.Reused}"/>
+        </Grid>
+        <Border Classes="rule"/>
+        <TextBlock Classes="label" Text="{Binding L.BackupHash}"/>
+        <SelectableTextBlock Classes="mono" TextWrapping="Wrap" FontSize="11" Text="{Binding Info.Digest}"/>
+        <Expander IsVisible="{Binding HasPacks}" Header="{Binding L.BackupRequired}" HorizontalAlignment="Stretch">
+          <SelectableTextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding Referenced}" FontSize="11"/>
+        </Expander>
+        <StackPanel IsVisible="{Binding HasFile}" Spacing="10">
+          <Border Classes="rule"/>
+          <TextBlock Classes="label" Text="{Binding L.RestoreEntry}"/>
+          <TextBlock Classes="wrap" Text="{Binding File.Item.Path}"/>
+          <TextBlock Classes="label" Text="SHA-256"/>
+          <SelectableTextBlock Classes="mono" FontSize="11" TextWrapping="Wrap" Text="{Binding File.Item.Hash}"/>
+        </StackPanel>
+      </StackPanel>
+      <TextBlock Classes="dim small wrap" Text="{Binding L.RestoreSafety}" LineHeight="18" IsVisible="{Binding HasSelection}"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
