@@ -9,3 +9,4 @@ licenses/** -text
 *.unity text eol=lf
 *.mat text eol=lf
 *.prefab text eol=lf
+*.sh text eol=lf

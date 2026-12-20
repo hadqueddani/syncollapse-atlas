@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="src/Atlas.Core/Atlas.Core.csproj" />
   <Project Path="src/Atlas.Infrastructure/Atlas.Infrastructure.csproj" />
+  <Project Path="src/Atlas.Optimizer/Atlas.Optimizer.csproj" />
   <Project Path="src/Atlas.Storage/Atlas.Storage.csproj" />
   <Project Path="src/Atlas.Unity/Atlas.Unity.csproj" />
   <Project Path="src/Atlas.Analytics/Atlas.Analytics.csproj" />

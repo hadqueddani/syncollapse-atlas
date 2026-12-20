@@ -13,6 +13,7 @@
     <ProjectReference Include="../../src/Atlas.Analytics/Atlas.Analytics.csproj" />
     <ProjectReference Include="../../src/Atlas.VersionControl/Atlas.VersionControl.csproj" />
     <ProjectReference Include="../../src/Atlas.Backups/Atlas.Backups.csproj" />
+    <ProjectReference Include="..\..\src\Atlas.Optimizer\Atlas.Optimizer.csproj" />
 
   </ItemGroup>
   <ItemGroup>

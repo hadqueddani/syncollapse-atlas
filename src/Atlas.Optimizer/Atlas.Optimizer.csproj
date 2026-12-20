@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Atlas.Core/Atlas.Core.csproj" />
+    <ProjectReference Include="../Atlas.Infrastructure/Atlas.Infrastructure.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="NAudio.WinMM" />
+  </ItemGroup>
+</Project>

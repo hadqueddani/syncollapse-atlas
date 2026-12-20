@@ -6,6 +6,7 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>Brand/Atlas.ico</ApplicationIcon>
     <AssemblyName>Atlas.Desktop</AssemblyName>
+    <AtlasMediaKit Condition="'$(AtlasMediaKit)' == ''">$(MSBuildThisFileDirectory)../../.tools/MediaKit</AtlasMediaKit>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Atlas.Core/Atlas.Core.csproj" />
@@ -15,6 +16,7 @@
     <ProjectReference Include="../Atlas.Analytics/Atlas.Analytics.csproj" />
     <ProjectReference Include="../Atlas.VersionControl/Atlas.VersionControl.csproj" />
     <ProjectReference Include="../Atlas.Backups/Atlas.Backups.csproj" />
+    <ProjectReference Include="..\Atlas.Optimizer\Atlas.Optimizer.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
@@ -32,8 +34,8 @@
     <Content Include="../../samples/Signal Harbor/**/*" Link="Extras/Signal Harbor/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="../../docs/*.md;../../docs/*.html" Exclude="../../docs/ACCEPTANCE.md;../../docs/DECISIONS.md"
-             Link="Documentation/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../docs/*.md;../../docs/*.html" Exclude="../../docs/ACCEPTANCE.md;../../docs/DECISIONS.md" Link="Documentation/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(AtlasMediaKit)/*.exe;$(AtlasMediaKit)/*.dll" Link="MediaKit/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../.atlasignore" Link=".atlasignore" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../CHANGELOG.md" Link="Documentation/CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
