@@ -9,6 +9,9 @@
     <Product>SYNCOLLAPSE Atlas</Product>
     <Copyright>Copyright © 2026 SYNCOLLAPSE</Copyright>
     <Deterministic>true</Deterministic>
+    <!-- Set on the first build of every reference. A later publish can reuse earlier DLLs. -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <NuGetAuditMode>all</NuGetAuditMode>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>

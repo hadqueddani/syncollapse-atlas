@@ -73,6 +73,8 @@ try {
     $proof.runtimePackages=@(Get-Content -LiteralPath (Join-Path $publish 'licenses\runtime-packages.json') -Raw | ConvertFrom-Json | ForEach-Object { $_.name }).Count
     & "$tools\New-Installer.ps1" -Publish $publish -Output $msi
     & "$tools\New-Portable.ps1" -Publish $publish -Output $portable
+    $proof.privacy=& "$tools\Check-Privacy.ps1" -Publish $publish -PrivateRoot @($root,$source) -Containers @($msi,$portable)
+    Write-Host "Checked $($proof.privacy.files) published files and $($proof.privacy.containers) containers for private build paths."
 } finally {
     Pop-Location
     foreach ($name in $previous.Keys) { [Environment]::SetEnvironmentVariable($name,$previous[$name]) }
