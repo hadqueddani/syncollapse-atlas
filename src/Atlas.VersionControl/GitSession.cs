@@ -202,7 +202,9 @@ public sealed class GitSession
         WriteGuard(approved);
         var current = await StatusAsync(ct).ConfigureAwait(false);
         if (!selected.CanStage || !current.Changes.Contains(selected)) throw new InvalidOperationException("Refresh the selected change.");
-        SafeFileSystem.Child(Root,selected.Path);
+        var target = SafeFileSystem.Child(SafeFileSystem.Root(Root),selected.Path);
+        // A tracked file may now be a folder. Never turn a single-path approval into a recursive add.
+        if (Directory.Exists(target)) throw new InvalidOperationException("Refresh the selected change.");
         await cli.ExecuteAsync(["add","--",selected.Path],ct).ConfigureAwait(false);
     }
 
@@ -262,10 +264,25 @@ public sealed class GitSession
         var fresh = await PrepareAsync(reviewed.Command,ct).ConfigureAwait(false);
         if (fresh != reviewed) throw new InvalidOperationException("Origin or the branch changed. Review the operation again.");
         string branch = "refs/heads/"+fresh.Branch;
+        if (fresh.Command == RemoteCommand.Pull)
+        {
+            // git pull does not expose merge's --no-overwrite-ignore on all supported Git versions.
+            // Fetch a single branch, pin the result to an object ID and recheck the approved local state.
+            string tracking = "refs/remotes/origin/" + fresh.Branch;
+            await cli.ExecuteAsync(["fetch","--no-prune","--no-tags","--no-recurse-submodules","--refmap=",
+                "origin",branch+":"+tracking],ct,network:true).ConfigureAwait(false);
+            var fetched = (await cli.ExecuteAsync(["rev-parse","--verify","FETCH_HEAD^{commit}"],ct).ConfigureAwait(false)).Text.Trim();
+            var tracked = (await cli.ExecuteAsync(["rev-parse","--verify",tracking+"^{commit}"],ct).ConfigureAwait(false)).Text.Trim();
+            WriteGuard(approved);
+            if (!ValidHash(fetched) || fetched != tracked || await PrepareAsync(fresh.Command,ct).ConfigureAwait(false) != reviewed)
+                throw new InvalidOperationException("Origin or the branch changed. Review the operation again.");
+            await cli.ExecuteAsync(["merge","--ff-only","--no-overwrite-ignore","--no-squash","--no-autostash",
+                "--no-stat","--no-edit",fetched],ct,network:true).ConfigureAwait(false);
+            return;
+        }
         string[] args = reviewed.Command switch
         {
             RemoteCommand.Fetch => ["fetch","--no-prune","--no-tags","--no-recurse-submodules","--refmap=","origin","refs/heads/*:refs/remotes/origin/*"],
-            RemoteCommand.Pull => ["pull","--ff-only","--no-rebase","--no-autostash","--no-recurse-submodules","--no-prune","--no-tags","--refmap=","origin",branch],
             RemoteCommand.Push => ["push","--no-force","--no-follow-tags","--recurse-submodules=no","origin",branch+":"+branch],
             _ => throw new ArgumentOutOfRangeException(nameof(reviewed))
         };

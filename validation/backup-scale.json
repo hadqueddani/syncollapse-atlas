@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-20T07:32:44.9684747Z",
+  "utc": "2026-12-20T07:58:35.2859277Z",
   "os": "Microsoft Windows NT 10.0.26200.0",
   "cpuCount": 12,
   "runtime": "10.0.16",
@@ -12,36 +12,36 @@
       "logicalBytes": 1107296470,
       "packBytes": 1107508141,
       "count": 2053,
-      "elapsedMs": 8920.1,
-      "cpuMs": 2843.8,
-      "peakProcessWorkingSet": 65302528
+      "elapsedMs": 5118,
+      "cpuMs": 2953.1,
+      "peakProcessWorkingSet": 65052672
     },
     {
       "phase": "incremental",
       "logicalBytes": 1107296470,
       "packBytes": 228055,
       "count": 2053,
-      "elapsedMs": 2260.3,
+      "elapsedMs": 2353.2,
       "cpuMs": 2359.4,
-      "peakProcessWorkingSet": 67629056
+      "peakProcessWorkingSet": 67567616
     },
     {
       "phase": "verify",
       "logicalBytes": 1107296470,
       "packBytes": 228055,
       "count": 2053,
-      "elapsedMs": 789.8,
+      "elapsedMs": 854.9,
       "cpuMs": 796.9,
-      "peakProcessWorkingSet": 67629056
+      "peakProcessWorkingSet": 67588096
     },
     {
       "phase": "restore",
       "logicalBytes": 1107296470,
       "packBytes": null,
       "count": 2053,
-      "elapsedMs": 11407.4,
-      "cpuMs": 4234.4,
-      "peakProcessWorkingSet": 76656640
+      "elapsedMs": 10608,
+      "cpuMs": 4375,
+      "peakProcessWorkingSet": 76840960
     }
   ]
 }

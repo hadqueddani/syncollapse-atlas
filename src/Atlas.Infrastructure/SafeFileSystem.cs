@@ -160,6 +160,32 @@ public static class SafeFileSystem
         if (Stat(root, expected.Relative) != expected) throw new IOException("A file changed. Refresh before continuing.");
     }
 
+    /// <summary>Check that a staged copy still represents the same source tree before publishing.</summary>
+    public static void RequireSameSource(string root, IEnumerable<Entry> initial, Func<string, bool> skip,
+        CancellationToken ct, ProgressGate gate)
+    {
+        var expected = new Dictionary<string, Entry>(RelativePath.Comparer);
+        foreach (var item in initial)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!expected.TryAdd(item.Relative, item))
+                throw new IOException("The source contains ambiguous paths.");
+        }
+        int count = expected.Count;
+        gate.Report("source", 0, count, force: true);
+        foreach (var current in Walk(root, ct, skip: skip, includeDirectories: true))
+        {
+            // NTFS may expose delayed directory timestamps. Check exact directory names and membership,
+            // plus the complete length and timestamp tuple of each file.
+            if (!expected.Remove(current.Relative, out var start) || start.Relative != current.Relative ||
+                start.Directory != current.Directory || (!current.Directory && start != current))
+                throw new IOException("The source tree changed. Close other writers and retry.");
+            gate.Report("source", count - expected.Count, count, current.Relative);
+        }
+        if (expected.Count != 0) throw new IOException("The source tree changed. Close other writers and retry.");
+        ct.ThrowIfCancellationRequested();
+    }
+
     public static bool EditorActive(string root)
     {
         var lockPath = Child(root, "Temp/UnityLockfile");

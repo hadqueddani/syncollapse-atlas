@@ -34,7 +34,7 @@ Conserva la ruta predeterminada del instalador. Para usar otra unidad, elige el 
 - Selecciona una fila y usa el inspector o el menú contextual para gestionar favoritos y etiquetas separadas por comas. El buscador admite nombres, rutas, etiquetas, versiones y datos del render pipeline. Puedes ordenar por fechas, tamaño, nombre o versión.
 - **Usar este proyecto** activa la selección. **Abrir en Unity** pide confirmación y busca exactamente la versión registrada. En Ajustes puedes indicar la carpeta de editores de Unity. Abrir un proyecto de confianza puede ejecutar scripts y hacer que Unity modifique sus archivos. Atlas nunca actualiza el Editor del proyecto automáticamente.
 - **Renombrar** cambia la carpeta en el disco. Cierra Unity y cualquier otro programa que escriba en el proyecto. Revisa los accesos directos y paquetes locales que apunten a la ruta anterior. Atlas protege las raíces de otros proyectos registrados, incluidos los archivados.
-- **Duplicar** crea una carpeta nueva y verifica cada archivo. Excluye las carpetas Library, Temp, Logs, obj, .vs, .git y UserSettings de la raíz y el archivo .git que apunta a otro directorio. Usa un respaldo completo si necesitas incluir cachés o el historial.
+- **Duplicar** verifica cada archivo y comprueba de nuevo el origen antes de publicar la carpeta. Pausa las escrituras. El control final de metadatos puede pasar por alto cambios si se conservan el tamaño y la fecha de modificación. Excluye las carpetas Library, Temp, Logs, obj, .vs, .git y UserSettings de la raíz y el archivo .git que apunta a otro directorio. Usa un respaldo completo si necesitas incluir cachés o el historial.
 - **Archivar** oculta el proyecto en el catálogo. Los archivos quedan en su lugar. Recupera la entrada en **Archivados → Desarchivar**. La lista de abiertos recientemente registra los inicios de Unity solicitados desde Atlas.
 
 ## Recursos y almacenamiento
@@ -45,7 +45,7 @@ En **Resumen**, elige **Analizar proyecto**. El tamaño refleja la última lectu
 
 En **Recursos** usa la jerarquía, la búsqueda, los filtros y la ordenación. Cambiar el origen vuelve a buscar desde la raíz. Seleccionar una carpeta acota la consulta. Puedes incluir subcarpetas y mostrar u ocultar .meta. La lista pagina 250 entradas y la cuadrícula 60. Elimina el texto de búsqueda y el filtro de hash o tamaño para ampliar el resultado de un informe.
 
-El inspector permite copiar rutas y GUID, localizar archivos, ver coincidencias de nombre o consultar el grafo. La apertura externa requiere confirmación. Los ejecutables se gestionan manualmente desde el Explorador.
+El inspector permite copiar rutas y GUID, localizar archivos, ver coincidencias de nombre o consultar el grafo. La apertura externa requiere confirmación. Gestiona los programas, instaladores y scripts ejecutables desde el Explorador. Abre solo documentos de confianza.
 
 - Las vistas previas admiten PNG, JPEG, BMP, GIF y WebP compatibles. Se muestra el primer fotograma y se aplican límites de tamaño y memoria. El texto tiene un máximo de 32.768 caracteres y la vista de .meta, 16.384.
 - Se puede reproducir audio WAV PCM o flotante y MP3 compatibles de menos de 256 MiB. Usa la barra espaciadora sobre el archivo.
@@ -85,7 +85,7 @@ Selecciona un cambio para ver diferencias de texto y el filtro LFS de la ruta. E
 Puedes revisar .gitignore y .gitattributes, copiar la propuesta o crear el archivo faltante después de confirmar. Comprueba Git LFS y el soporte del servidor antes de adoptar las reglas. El aviso de tamaño se aplica a archivos fuente indexados, incluso si Git los ignora o usa LFS.
 
 - **Fetch** obtiene información de origin.
-- **Pull** exige el Editor cerrado, un árbol limpio y avance rápido en la rama del mismo nombre. Los cambios pueden incorporar código ejecutable. Haz un respaldo antes.
+- **Pull** exige el Editor cerrado, un árbol limpio y avance rápido en la rama del mismo nombre. Atlas comprueba otra vez el estado local tras la descarga y protege los archivos ignorados ante colisiones. Si se detiene la integración, los objetos descargados y la referencia de seguimiento remoto pueden permanecer. Los cambios pueden incorporar código ejecutable. Haz un respaldo antes.
 - **Push** envía la rama actual y su historial a la misma rama de origin. Verifica el destino, los permisos y que todo el historial esté libre de secretos. No hay opción para forzar el envío.
 - Configura credenciales y autor fuera de Atlas. Cancelar no revierte una acción ya completada. Si se interrumpe Git, comprueba el repositorio y el remoto antes de reintentar.
 

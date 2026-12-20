@@ -122,7 +122,7 @@ public sealed partial class BackupService(IOperations operations,IProjectCatalog
                     gate.Report("backup",++count,null,entry.Relative,done);
                 }
                 if (count==0) throw new InvalidDataException("Refusing an empty project backup.");
-                VerifySourceTree(root,index,options,ct,gate);
+                SafeFileSystem.RequireSameSource(root,index.Select(x=>x.Item),key=>Exclude(root,key,options),ct,gate);
                 CheckSource(source);
                 ct.ThrowIfCancellationRequested();
                 digest=ArchiveFormat.Finish(output,source,id,record.Utc,options,index,ct);
@@ -144,21 +144,6 @@ public sealed partial class BackupService(IOperations operations,IProjectCatalog
             throw;
         }
     },ct);
-
-    static void VerifySourceTree(string root,List<Payload> index,BackupOptions options,CancellationToken ct,ProgressGate gate)
-    {
-        var expected=index.ToDictionary(x=>x.Item.Relative,x=>x.Item,RelativePath.Comparer);
-        foreach (var current in SafeFileSystem.Walk(root,ct,skip:key=>Exclude(root,key,options),includeDirectories:true))
-        {
-            // NTFS can publish delayed directory timestamps during enumeration. Validate directory membership
-            // and exact names, while requiring the entire file metadata tuple for every actual payload.
-            if (!expected.Remove(current.Relative,out var start) || start.Relative!=current.Relative ||
-                start.Directory!=current.Directory || (!current.Directory && start!=current))
-                throw new IOException("Files changed during the backup. Close other writers and retry.");
-            gate.Report("source",index.Count-expected.Count,index.Count,current.Relative);
-        }
-        if (expected.Count>0) throw new IOException("A source item disappeared during the backup. Retry after edits finish.");
-    }
 
     static void VerifyAll(string path,ArchiveBook archive,ProgressGate gate,CancellationToken ct)
     {

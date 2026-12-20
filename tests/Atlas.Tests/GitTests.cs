@@ -134,6 +134,43 @@ public sealed class GitTests
     }
 
     [Fact]
+    public async Task StageFileNeverStagesAnEntireReplacementDirectory()
+    {
+        using var lab = new GitLab();
+        var repo = await lab.InitAsync();
+        var ct = lab.Token;
+        var path = Path.Combine(lab.Root,"Assets","Wave.cs");
+        File.Move(path,Path.Combine(lab.Fixture.Home,"preserved.cs"));
+        var deletion = Assert.Single((await repo.StatusAsync(ct)).Changes);
+        lab.Fixture.Put("Assets/Wave.cs/something.txt","different scope");
+        await Assert.ThrowsAsync<InvalidOperationException>(()=>repo.StageAsync(deletion,true,ct));
+        Assert.Equal(0,(await repo.StatusAsync(ct)).StagedCount);
+    }
+
+    [Fact]
+    public async Task PullDoesNotReplaceAnIgnoredLocalFile()
+    {
+        using var lab = new GitLab();
+        lab.Fixture.Put(".gitignore","/Assets/LocalOnly.txt\n");
+        var repo = await lab.InitAsync();
+        var ct = lab.Token;
+        await lab.Git(lab.Root,"init","--bare","-b","main",lab.Remote);
+        await lab.Git(lab.Root,"remote","add","origin",lab.Remote);
+        await repo.ExecuteAsync(await repo.PrepareAsync(RemoteCommand.Push,ct),true,ct);
+        await lab.Git(lab.Root,"clone",lab.Remote,lab.Other);
+        string local=lab.Fixture.Put("Assets/LocalOnly.txt","keep local");
+        await File.WriteAllTextAsync(Path.Combine(lab.Other,"Assets","LocalOnly.txt"),"from remote",ct);
+        await lab.Git(lab.Other,"add","--force","--","Assets/LocalOnly.txt");
+        await lab.Git(lab.Other,"commit","-m","Introduce a tracked path");
+        await lab.Git(lab.Other,"push","origin","main");
+        var plan=await repo.PrepareAsync(RemoteCommand.Pull,ct);
+        var failure=await Assert.ThrowsAsync<GitFailure>(()=>repo.ExecuteAsync(plan,true,ct));
+        Assert.Contains("ignored files",failure.Message);
+        Assert.Equal("keep local",File.ReadAllText(local));
+        Assert.Equal(plan.Head,(await repo.StatusAsync(ct)).Head);
+    }
+
+    [Fact]
     public async Task RemoteOperationsStayLocalUseReviewedOriginAndRefuseDivergence()
     {
         using var lab = new GitLab();

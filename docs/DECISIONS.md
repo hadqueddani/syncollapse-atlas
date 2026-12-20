@@ -41,3 +41,8 @@ The development-only integration test gives its own msiexec client a dedicated [
 
 Generate offline HTML with PowerShell from the same Markdown that ships. Keep a local-only style sheet, no scripts or remote embeds, stable section links, an English and Spanish language switch and separate full license texts.
 
+## 2026-12-20 · Protect files during staging and integration
+
+Reuse the source-tree membership and file metadata check between backup and duplication. Directory timestamps can change as NTFS closes handles. Compare directory names, file names, sizes and UTC timestamps. A stable snapshot still requires other writers to be closed.
+
+For a confirmed pull, request only the selected branch from [origin](https://git-scm.com/docs/git-fetch), check the fetched commit against the remote-tracking ref, re-read the approved local state and integrate that exact commit using [fast-forward and ignored-file protection](https://git-scm.com/docs/git-merge). This client exposes ignored-file protection on merge. A failed integration can still update the remote-tracking ref. Single-file staging refuses directories.

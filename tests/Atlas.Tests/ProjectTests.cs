@@ -73,6 +73,45 @@ public sealed class ProjectTests
             manager.DuplicateAsync(first, first.Root, "inside", TestContext.Current.CancellationToken));
     }
 
+    [Theory]
+    [InlineData("edit")]
+    [InlineData("add")]
+    [InlineData("remove")]
+    [InlineData("editor")]
+    [InlineData("cancel")]
+    public async Task DuplicateDoesNotPublishIfSourceChangesOrOperationIsCancelled(string eventName)
+    {
+        using var fx = new Fixture().Unity();
+        var state = new LocalState(fx.State);
+        var db = new AtlasDatabase(state);
+        var manager = new ProjectManager(db, new(), new(), state);
+        var source = manager.Register(fx.Project);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        FileStream? editor = null;
+        var progress = new SyncProgress(p =>
+        {
+            if (p.Stage != "source" || p.Done != 0) return;
+            switch (eventName)
+            {
+                case "edit": fx.Put("Assets/Wave.cs", "class Wave { int staged; }"); break;
+                case "add": fx.Put("Assets/new material.mat", "new"); break;
+                case "remove": File.Move(Path.Combine(fx.Project, "Assets/Wave.cs.meta"), Path.Combine(fx.Home, "saved.meta")); break;
+                case "editor": editor = File.Open(fx.Put("Temp/UnityLockfile", ""), FileMode.Open, FileAccess.ReadWrite, FileShare.None); break;
+                case "cancel": cancellation.Cancel(); break;
+            }
+        });
+        try
+        {
+            Task Attempt() => manager.DuplicateAsync(source, fx.Destination, "Attempt", cancellation.Token, progress);
+            if (eventName == "cancel") await Assert.ThrowsAnyAsync<OperationCanceledException>(Attempt);
+            else await Assert.ThrowsAsync<IOException>(Attempt);
+            Assert.False(Directory.Exists(Path.Combine(fx.Destination, "Attempt")));
+            Assert.Single(Directory.GetDirectories(fx.Destination, ".atlas-copy-*.partial"));
+            Assert.Equal(source.Root, Assert.Single(db.Projects()).Root);
+        }
+        finally { editor?.Dispose(); }
+    }
+
     [Fact]
     public void EditorLockAndVersionMismatchAreRespected()
     {

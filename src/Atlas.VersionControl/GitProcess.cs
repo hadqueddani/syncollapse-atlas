@@ -101,6 +101,7 @@ internal sealed class GitProcess(string root, string executable)
     static string Explain(string error)
     {
         bool Has(string value) => error.Contains(value,StringComparison.OrdinalIgnoreCase);
+        if (Has("would be overwritten")) return "Git found a local file in the way. Protect local and ignored files before pulling.";
         if (Has("non-fast-forward") || Has("rejected") || Has("fast-forward")) return "Git refused the update. Review divergence before retrying.";
         if (Has("authentication") || Has("permission denied") || Has("read Username")) return "Git authentication failed. Check your external credential manager.";
         if (Has("identity unknown") || Has("email address")) return "Set your Git author name and email externally before committing.";

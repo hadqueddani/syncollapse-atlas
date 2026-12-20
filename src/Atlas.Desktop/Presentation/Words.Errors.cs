@@ -15,8 +15,9 @@ public sealed partial class Words
     {
         "A file changed. Refresh before continuing." => "Un archivo cambió. Actualiza antes de continuar.",
         "A newer file occupies the recovery destination. No files were overwritten." => "Hay un archivo distinto en el destino de recuperación. Atlas conservó los archivos existentes.",
-        "A source file changed. Retry after edits finish." or "A source item disappeared during the backup. Retry after edits finish." or
-        "Files changed during the backup. Close other writers and retry." => "El contenido del proyecto cambió durante el respaldo. Pausa las escrituras y vuelve a intentarlo.",
+        "A source file changed. Retry after edits finish." or "The source tree changed. Close other writers and retry." =>
+            "El contenido del proyecto cambió durante la operación. Pausa las escrituras y vuelve a intentarlo.",
+        "The source contains ambiguous paths." => "Hay rutas ambiguas en el proyecto de origen.",
         "A volume cannot be renamed." => "No se puede cambiar el nombre de una unidad.",
         "Absolute file name required." => "Indica la ruta absoluta del archivo.",
         "Audio preview exceeds 256 MiB." => "La vista previa de audio supera los 256 MiB.",
@@ -116,6 +117,7 @@ public sealed partial class Words
         "Use a trusted Git installation outside the repository." => "Selecciona una instalación de Git de confianza fuera del repositorio.",
         "Use an HTTPS, SSH or absolute local origin." or "Use one origin URL." => "Usa un único origen HTTPS, SSH o local con ruta absoluta.",
         "Use an origin without embedded credentials or query parameters." => "Elige un origen sin credenciales incrustadas ni parámetros de consulta.",
+        "Git found a local file in the way. Protect local and ignored files before pulling." => "Hay un archivo local en la ruta de destino. Protege tus archivos locales e ignorados antes de hacer pull.",
         "Git refused the update. Review divergence before retrying." => "Git rechazó la actualización. Revisa la divergencia de las ramas antes de reintentar.",
         "Git authentication failed. Check your external credential manager." => "Falló la autenticación. Revisa tu gestor de credenciales de Git.",
         "Set your Git author name and email externally before committing." => "Configura el nombre y el correo del autor en Git antes del commit.",

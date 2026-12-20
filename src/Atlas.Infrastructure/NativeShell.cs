@@ -36,7 +36,11 @@ public sealed class NativeShell
         string suffix = Path.GetExtension(file).ToLowerInvariant();
         if (suffix is ".exe" or ".com" or ".bat" or ".cmd" or ".lnk" or ".url" or ".pif" or ".scr" or ".msi"
             or ".ps1" or ".hta" or ".vbs" or ".wsf" or ".reg" or ".js" or ".jse" or ".vbe" or ".cpl"
-            or ".application" or ".msc" or ".scf" or ".inf" or ".chm" or ".jar" or ".appref-ms" or ".dll" or ".sh")
+            or ".application" or ".msc" or ".scf" or ".inf" or ".chm" or ".jar" or ".appref-ms" or ".dll" or ".sh"
+            or ".py" or ".pyw" or ".pyc" or ".cmdline" or ".psm1" or ".psd1" or ".ps1xml" or ".vba" or ".ws" or ".wsh"
+            or ".msix" or ".msixbundle" or ".appx" or ".appxbundle" or ".appinstaller" or ".msp" or ".mst" or ".diagcab"
+            or ".gadget" or ".settingcontent-ms" or ".library-ms" or ".search-ms" or ".website" or ".xll" or ".sct"
+            or ".rb" or ".pl" or ".bash" or ".command" or ".desktop" or ".action" or ".scpt" or ".workflow" or ".run")
             throw new InvalidOperationException("Executable files must be opened manually from Explorer.");
         Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, Verb = "open" })?.Dispose();
     }

@@ -104,10 +104,13 @@ public sealed class ProjectManager(IProjectCatalog catalog, ProjectProbe probe, 
         Directory.CreateDirectory(staging);
         long bytes = 0, files = 0;
         var gate = new ProgressGate(progress);
+        var original = new List<Entry>();
+        bool Skip(string key) => SkipDuplicate(root, key);
         try
         {
-            foreach (var item in SafeFileSystem.Walk(root, ct, skip: key => SkipDuplicate(root,key), includeDirectories: true))
+            foreach (var item in SafeFileSystem.Walk(root, ct, skip: Skip, includeDirectories: true))
             {
+                original.Add(item);
                 var output = SafeFileSystem.Child(staging, item.Relative);
                 if (item.Directory) { Directory.CreateDirectory(output); continue; }
                 string input = SafeFileSystem.Child(root, item.Relative);
@@ -121,8 +124,10 @@ public sealed class ProjectManager(IProjectCatalog catalog, ProjectProbe probe, 
                 bytes += copied.Size;
                 gate.Report("duplicate", files, null, item.Relative, bytes);
             }
-            ct.ThrowIfCancellationRequested();
+            SafeFileSystem.RequireSameSource(root, original, Skip, ct, gate);
+            if (SafeFileSystem.EditorActive(root)) throw new IOException("Close Unity first.");
             _ = probe.Inspect(staging);
+            ct.ThrowIfCancellationRequested();
             Directory.Move(staging, target);
             return Register(target);
         }

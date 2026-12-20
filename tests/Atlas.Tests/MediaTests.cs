@@ -51,7 +51,20 @@ public sealed class MediaTests
         var project = new Project(1,new ProjectProbe().Inspect(fx.Project));
         var input = Inspect(fx,"Assets/test.wav");
         await Assert.ThrowsAsync<FileNotFoundException>(() => service.ExportAsync(project,input,fx.Destination,"",ct));
-        if (Environment.GetEnvironmentVariable("ATLAS_TEST_FFMPEG") is not string tool) return;
+    }
+
+    [Fact]
+    public async Task LocalFfmpegConvertsSyntheticAudioAndVideo()
+    {
+        string? tool = Environment.GetEnvironmentVariable("ATLAS_TEST_FFMPEG");
+        Assert.SkipUnless(!string.IsNullOrWhiteSpace(tool), "Set ATLAS_TEST_FFMPEG to a trusted FFmpeg binary.");
+        using var fx = new Fixture().Unity();
+        var ct = TestContext.Current.CancellationToken;
+        using (var writer = new WaveFileWriter(Path.Combine(fx.Project,"Assets/test.wav"),new WaveFormat(44100,16,1)))
+            writer.Write(new byte[88200],0,88200);
+        var service = new MediaExporter(new());
+        var project = new Project(1,new ProjectProbe().Inspect(fx.Project));
+        var input = Inspect(fx,"Assets/test.wav");
         var output = await service.ExportAsync(project,input,fx.Destination,tool,ct);
         Assert.Equal("OggS", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(output),0,4));
         var video = Path.Combine(fx.Project,"Assets/sample.mkv");

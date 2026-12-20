@@ -7,6 +7,19 @@ namespace Atlas.Tests;
 public class PreviewTests
 {
     [Fact]
+    public void ExternalOpenerRefusesProgramsInstallersShortcutsAndScriptAssociations()
+    {
+        using var fx = new Fixture().Unity();
+        var native = new NativeShell();
+        foreach (var suffix in new[] { "EXE", "Ps1", "py", "pyw", "js", "bat", "dll", "lnk", "url", "msix", "appinstaller", "scf" })
+        {
+            string key = "Assets/Test.png." + suffix;
+            fx.Put(key, "");
+            Assert.Throws<InvalidOperationException>(() => native.OpenDocument(fx.Project, key));
+        }
+    }
+
+    [Fact]
     public async Task BoundedImageTextAndWave()
     {
         using var fx = new Fixture().Unity();
