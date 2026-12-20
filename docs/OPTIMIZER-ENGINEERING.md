@@ -25,3 +25,12 @@ CSV and JSON export per-file outcomes and signed payload differences. Only verif
 
 Same-format PNG, JPEG and WebP encodes can retain ancillary tags and color information with an 8 MiB metadata cap. Recompression tests check metadata retention/removal and PNG color chunks. Tests covered late collisions, a locked file, changed sidecars, a constrained free-space provider, a restart before and after publication, and termination of an active AV1 process.
 
+
+## 20 December · Desktop integration
+
+The Atlas rail switches between the original tools and a second nine-section workspace. The same project, themes, shortcuts and operation lifetime are shared. Pending files use a virtualized list. Mixed selections are explicit and only the current filtered scope runs. The editor binds typed fields, with a separate output policy. A/B comparison reads a bounded preview or streams audio and video. The history view is paged in groups of 250. Per-pixel and single-sample PSNR are labeled separately.
+
+Rendered tests found two problems that pure view-model tests missed. Resetting combo box item sources could leave a blank selection. Changing the format could revert the previous value. Bindings now track indices and refresh only affected option lists. Notices have their own row. Closing during a search no longer touches a disposed cancellation source. A 250-image headless UI batch checked virtualization and dispatcher activity. Playback tests decoded both PCM streams to a test sink and presented both video streams.
+
+The initial suite passed 121/121. `validation/optimizer.json` records the 600-file mixed batch, including hardware, test corpus, cold and repeated scans, sampled resources and timings. These are local measurements with synthetic inputs. Audio and video are short and repeated. GPU counters were unavailable during this CPU-only run.
+

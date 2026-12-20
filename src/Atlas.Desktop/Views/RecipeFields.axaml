@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" x:Class="Atlas.Desktop.Views.RecipeFields" x:DataType="vm:RecipeEditor">
+  <StackPanel Spacing="7">
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaFormat}"/>
+      <ComboBox x:Name="FormatBox" ItemsSource="{Binding OutputFormats}" SelectedIndex="{Binding FormatIndex, Mode=TwoWay}" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaFormat}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding Video}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaCodec}"/>
+      <ComboBox x:Name="CodecBox" ItemsSource="{Binding Codecs}" SelectedIndex="{Binding CodecIndex, Mode=TwoWay}" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaCodec}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding HasVideoRate}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaDevice}"/>
+      <ComboBox ItemsSource="{Binding Devices}" SelectedIndex="{Binding Device, Mode=TwoWay}" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaDevice}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <TextBlock Text="{Binding ActualEncoder}" IsVisible="{Binding Video}" Classes="small accent ellipsis" HorizontalAlignment="Right"/>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding HasVideoRate}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaRate}"/>
+      <ComboBox ItemsSource="{Binding Rates}" SelectedIndex="{Binding Rate, Mode=TwoWay}" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaRate}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding ShowQuantizer}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaQuantizer}"/>
+      <NumericUpDown Minimum="0" Maximum="51" Value="{Binding Crf, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaQuantizer}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding ShowKbps}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaBitrate}"/>
+      <NumericUpDown Minimum="32" Maximum="2000000" Value="{Binding VideoKbps, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaBitrate}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding ShowTarget}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaTarget}"/>
+      <NumericUpDown Minimum="1" Maximum="1048576" Value="{Binding TargetMiB, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaTarget}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding HasVideoRate}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaSpeed}"/>
+      <ComboBox ItemsSource="{Binding Speeds}" SelectedIndex="{Binding Speed, Mode=TwoWay}" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaSpeed}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding Video}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaFps}"/>
+      <NumericUpDown Minimum="0" Maximum="240" Value="{Binding Fps, Mode=TwoWay}" Increment="0.5" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaFps}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding Visual}" ToolTip.Tip="{Binding L.MediaDimensionHint}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaDimension}"/>
+      <NumericUpDown Minimum="0" Maximum="32768" Value="{Binding MaxEdge, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaDimension}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <CheckBox HorizontalAlignment="Stretch" MinHeight="28" IsChecked="{Binding Lossless, Mode=TwoWay}" IsVisible="{Binding SupportsLossless}" AutomationProperties.Name="{Binding L.MediaLossless}"><TextBlock Classes="wrap small" Text="{Binding L.MediaLossless}"/></CheckBox>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding ShowQuality}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaQuality}"/>
+      <NumericUpDown Minimum="1" Maximum="100" Value="{Binding Quality, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaQuality}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding ShowCompression}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaCompression}"/>
+      <NumericUpDown Minimum="0" Maximum="9" Value="{Binding Compression, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaCompression}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <CheckBox HorizontalAlignment="Stretch" MinHeight="28" IsChecked="{Binding FlattenAlpha, Mode=TwoWay}" IsVisible="{Binding Visual}" AutomationProperties.Name="{Binding L.MediaAlpha}"><TextBlock Classes="wrap small" Text="{Binding L.MediaAlpha}"/></CheckBox>
+    <CheckBox HorizontalAlignment="Stretch" MinHeight="28" IsChecked="{Binding KeepProfile, Mode=TwoWay}" IsVisible="{Binding Image}" AutomationProperties.Name="{Binding L.MediaColor}"><TextBlock Classes="wrap small" Text="{Binding L.MediaColor}"/></CheckBox>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding Video}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaSound}"/>
+      <ComboBox ItemsSource="{Binding SoundNames}" SelectedIndex="{Binding Sound, Mode=TwoWay}" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaSound}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding HasBitrate}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaKbps}"/>
+      <NumericUpDown Minimum="16" Maximum="512" Value="{Binding AudioKbps, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaKbps}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding HasSound}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaHertz}"/>
+      <ComboBox ItemsSource="{Binding Sampling}" SelectedIndex="{Binding SampleRate, Mode=TwoWay}" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaHertz}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6" IsVisible="{Binding HasSound}">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaChannels}"/>
+      <ComboBox ItemsSource="{Binding ChannelNames}" SelectedIndex="{Binding Channels, Mode=TwoWay}" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaChannels}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <CheckBox HorizontalAlignment="Stretch" MinHeight="28" IsChecked="{Binding Normalize, Mode=TwoWay}" IsVisible="{Binding HasSound}" AutomationProperties.Name="{Binding L.MediaNormalize}"><TextBlock Classes="wrap small" Text="{Binding L.MediaNormalize}"/></CheckBox>
+    <CheckBox HorizontalAlignment="Stretch" MinHeight="28" IsChecked="{Binding DropExtras, Mode=TwoWay}" IsVisible="{Binding CanDropTracks}" AutomationProperties.Name="{Binding L.MediaDropExtras}"><TextBlock Classes="wrap small" Text="{Binding L.MediaDropExtras}"/></CheckBox>
+    <CheckBox HorizontalAlignment="Stretch" MinHeight="28" IsChecked="{Binding Strip, Mode=TwoWay}" AutomationProperties.Name="{Binding L.MediaStrip}"><TextBlock Classes="wrap small" Text="{Binding L.MediaStrip}"/></CheckBox>
+  </StackPanel>
+</UserControl>

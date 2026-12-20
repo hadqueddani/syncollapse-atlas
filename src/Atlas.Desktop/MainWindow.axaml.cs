@@ -86,6 +86,7 @@ public sealed partial class MainWindow : Window
         {
             Area.Backups or Area.VersionControl or Area.Dependencies => 550,
             Area.Diagnostics => 425,
+            >=Area.Optimizer => 460,
             _ => 0
         };
         bool limited = height < minimum;
@@ -168,16 +169,18 @@ public sealed partial class MainWindow : Window
         {
             if (e.Key == Key.K) _ = model.PaletteAsync();
             else if (e.Key == Key.F) { GlobalSearch.Focus(); GlobalSearch.SelectAll(); }
-            else if (e.Key == Key.O && !model.Busy) _ = model.AddProjectAsync();
+            else if (e.Key == Key.O && !model.Busy) _ = model.OptimizerMode?model.Media.ImportFilesAsync():model.AddProjectAsync();
             else if (e.Key == Key.I) model.ToggleInspectorCommand.Execute(null);
             else if (e.Key == Key.B) model.ToggleSidebarCommand.Execute(null);
             else if (e.Key >= Key.D1 && e.Key <= Key.D9)
             {
-                var page = (Area)(e.Key - Key.D1);
+                var page = model.Navigation[e.Key - Key.D1].Area;
                 _ = model.TryAsync(() => model.NavigateAsync(page));
             }
             else return;
         }
+        else if(e.KeyModifiers==(KeyModifiers.Control|KeyModifiers.Shift) && e.Key==Key.O)_=model.SwitchWorkspaceAsync();
+        else if(e.Key==Key.Escape && model.Media.Comparing)model.Media.CloseComparison();
         else if (e.Key == Key.Escape && model.Busy) model.Cancel();
         else if (e.Key == Key.Escape && overlay && model.ShowInspector) model.ShowInspector = false;
         else if (e.Key == Key.F1) _ = model.DocumentationAsync();

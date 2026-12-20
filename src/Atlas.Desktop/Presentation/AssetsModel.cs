@@ -54,6 +54,9 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
     [ObservableProperty] private bool previewLoading;
     [ObservableProperty] private bool viewMeta;
     [ObservableProperty] private string? previewIssue;
+    public bool CanOptimize => Selected!=null && Atlas.Optimizer.Formats.Category(Atlas.Optimizer.Formats.Suffix(Selected.Path))!=null;
+    [RelayCommand] Task OptimizeAsync()=>Safe(()=>Selected==null || Active==null?Task.CompletedTask:
+        Shell.Media.ImportAsync([RelativePath.Resolve(Active.Root,Selected.Path)]));
     public bool CanExport => Selected != null && MediaExporter.Target(Selected.Entry) != null;
     public bool HasSelection => Selected != null;
     public bool HasImage => Image != null;
@@ -312,7 +315,7 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
 
     void NotifyPreview()
     {
-        foreach (string key in new[] { nameof(HasSelection), nameof(CanExport), nameof(HasImage), nameof(HasGuid), nameof(HasText), nameof(HasMeta),
+        foreach (string key in new[] { nameof(HasSelection), nameof(CanOptimize), nameof(CanExport), nameof(HasImage), nameof(HasGuid), nameof(HasText), nameof(HasMeta),
             nameof(HasFormat), nameof(HasPreviewIssue), nameof(EmptyPreview), nameof(PlayLabel) }) OnPropertyChanged(key);
     }
 
@@ -359,6 +362,7 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
         var format = MediaExporter.Target(selected.Entry);
         if (format == null) return;
         string tool = Shell.Options.ConverterExecutable;
+        if(format!="png" && string.IsNullOrWhiteSpace(tool))tool=Atlas.Optimizer.ToolPair.Resolve()?.FFmpeg??"";
         if (format != "png" && string.IsNullOrWhiteSpace(tool))
         {
             Shell.Notify(L.ConverterHint, true);

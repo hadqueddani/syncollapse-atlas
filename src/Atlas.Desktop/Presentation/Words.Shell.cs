@@ -115,8 +115,8 @@ public sealed partial class Words
     public string SelectProjectHint => T("Choose an active project or add a project from disk.", "Selecciona un proyecto activo o agrega uno desde el disco.");
     public string Keyboard => T("Keyboard shortcuts", "Atajos de teclado");
     public string ShowShortcuts => T("Press Ctrl+K to search commands and shortcuts.", "Usa Ctrl+K para buscar comandos y atajos.");
-    public string Converter => T("FFmpeg executable (optional)", "Ejecutable FFmpeg (opcional)");
-    public string ConverterHint => T("Select a trusted local FFmpeg executable in Settings to export audio and video copies.", "Selecciona en Ajustes una instalación local de FFmpeg de confianza para exportar copias de audio y video.");
+    public string Converter => T("Custom FFmpeg path (optional)", "FFmpeg personalizado (opcional)");
+    public string ConverterHint => T("Leave blank to use the included engine. An override requires ffmpeg.exe and ffprobe.exe in one trusted folder.", "Déjalo vacío para usar el motor incluido. Un motor externo requiere ffmpeg.exe y ffprobe.exe en una carpeta de confianza.");
     public string ExportCopy => T("Export optimized copy", "Exportar copia optimizada");
     public string UseDemo => T("Create demo copy", "Crear copia de ejemplo");
     public string DemoHint => T("Explore an original lighthouse scene, follow prefab links and find a pair of duplicate textures. Choose a folder for a separate editable copy.",

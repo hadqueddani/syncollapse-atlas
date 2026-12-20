@@ -17,7 +17,7 @@ public sealed class MediaStore
         using var db=Open();
         using var version=Command(db,"PRAGMA user_version");
         long schema=(long)version.ExecuteScalar()!;
-        if(schema>1)throw new MediaException("schema");
+        if(schema>2)throw new MediaException("schema");
         if(schema==0)
         {
             using var ddl=Command(db,"""
@@ -34,6 +34,17 @@ public sealed class MediaStore
                 COMMIT;
                 """);
             ddl.ExecuteNonQuery();
+        }
+        if(schema<2)
+        {
+            using var migrate=Command(db,"""
+                BEGIN IMMEDIATE;
+                ALTER TABLE jobs ADD COLUMN batch TEXT;
+                CREATE INDEX ix_batch ON jobs(batch);
+                PRAGMA user_version=2;
+                COMMIT;
+                """);
+            migrate.ExecuteNonQuery();
         }
     }
     SqliteConnection Open()
@@ -147,7 +158,7 @@ public sealed class MediaStore
         {
             using var db=Open();
             using var tx=db.BeginTransaction();
-            using var cmd=Command(db,"INSERT OR REPLACE INTO jobs VALUES($p0,$p1,$p2,$p3,$p4,$p5,$p6)","",0,0L,0L,0L,0L,"");
+            using var cmd=Command(db,"INSERT OR REPLACE INTO jobs VALUES($p0,$p1,$p2,$p3,$p4,$p5,$p6,$p7)","",0,0L,0L,0L,0L,"","");
             cmd.Transaction=tx;
             cmd.Prepare();
             foreach(var job in jobs)
@@ -160,6 +171,7 @@ public sealed class MediaStore
                 cmd.Parameters[4].Value=job.Source.Size;
                 cmd.Parameters[5].Value=job.Result?.Bytes??0;
                 cmd.Parameters[6].Value=MediaJson.Pack(job);
+                cmd.Parameters[7].Value=job.Batch??"";
                 cmd.ExecuteNonQuery();
             }
             tx.Commit();
@@ -177,6 +189,7 @@ public sealed class MediaStore
             tx.Commit();
         }
     }
+    public IReadOnlyList<MediaJob> GetBatch(string batch)=>Read("WHERE batch=$p0",batch);
     public MediaJob? Get(string id)=>Read("WHERE id=$p0",id).SingleOrDefault();
     public IReadOnlyList<MediaJob> Pending()=>Read("WHERE state=$p0 ORDER BY created",(int)MediaStatus.Ready);
     public IReadOnlyList<MediaJob> Unfinished()=>Read("WHERE state IN ($p0,$p1)",(int)MediaStatus.Running,(int)MediaStatus.Publishing);

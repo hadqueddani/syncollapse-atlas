@@ -53,6 +53,7 @@
           <Button Classes="row" Command="{Binding GraphCommand}" Content="{Binding L.OpenGraph}"/>
           <Button Classes="row" Command="{Binding RevealCommand}" Content="{Binding L.Reveal}"/>
           <Button Classes="row" Command="{Binding OpenExternalCommand}" Content="{Binding L.OpenExternal}"/>
+          <Button Classes="row" Command="{Binding OptimizeCommand}" Content="{Binding L.MediaEnhance}" IsVisible="{Binding CanOptimize}" IsEnabled="{Binding Shell.Idle}"/>
           <Button Classes="row" Command="{Binding ExportCommand}" Content="{Binding L.ExportCopy}" IsVisible="{Binding CanExport}" IsEnabled="{Binding Shell.Idle}"/>
           <Button Classes="row" Command="{Binding RelatedCommand}" Content="{Binding L.Related}"/>
           <Button Classes="row" Command="{Binding CopyRelativeCommand}" Content="{Binding L.Relative}"/>

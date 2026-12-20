@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" x:Class="Atlas.Desktop.Views.OptimizerView" x:DataType="vm:OptimizerModel">
+  <Panel Background="Transparent">
+    <v:MediaHome IsVisible="{Binding Home}"/>
+    <v:MediaPresets IsVisible="{Binding Profiles}"/>
+    <v:MediaCompare IsVisible="{Binding Comparing}"/>
+    <Grid IsVisible="{Binding FilesPage}" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="20,16,18,14">
+        <TextBlock Text="{Binding Title}" Classes="title ellipsis center"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="compact plain" Content="{Binding IssuesLabel}" Command="{Binding ShowIssuesCommand}" IsVisible="{Binding Issues}"/>
+          <Button Classes="compact" Content="{Binding L.MediaFolder}" Command="{Binding ImportFolderCommand}" IsVisible="{Binding Working}"/>
+          <Button Classes="compact" Content="{Binding L.MediaAnalyze}" IsVisible="{Binding Working}" IsEnabled="{Binding Shell.HasProject}"
+                  ToolTip.Tip="{Binding L.MediaUseProject}" Command="{Binding AnalyzeProjectCommand}"/>
+          <Button Classes="compact" Content="{Binding L.MediaPrevious}" IsVisible="{Binding History}" IsEnabled="{Binding HasPrevious}" Command="{Binding PreviousCommand}"/>
+          <TextBlock Text="{Binding Range}" Classes="mono center" IsVisible="{Binding History}"/>
+          <Button Classes="compact" Content="{Binding L.MediaNext}" IsVisible="{Binding History}" IsEnabled="{Binding HasMore}" Command="{Binding NextCommand}"/>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="1.2*,1.1*,1.5*,1.1*,Auto" ColumnSpacing="7" Margin="20,0,18,14">
+        <ComboBox x:Name="ExtensionBox" ItemsSource="{Binding Extensions}" SelectedIndex="{Binding ExtensionIndex,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MediaAll}" FontSize="12"/>
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Filters}" SelectedIndex="{Binding Filter,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MediaFilter}" FontSize="12"/>
+        <Grid Grid.Column="2" ColumnDefinitions="Auto,*" ColumnSpacing="4">
+          <TextBlock Text="{Binding L.MediaMin}" Classes="center small dim"/>
+          <NumericUpDown Grid.Column="1" Value="{Binding Minimum,Mode=TwoWay}" Minimum="0" Maximum="1048576" FontSize="12" AutomationProperties.Name="{Binding L.MediaMin}"/>
+        </Grid>
+        <ComboBox Grid.Column="3" ItemsSource="{Binding Orders}" SelectedIndex="{Binding Order,Mode=TwoWay}" FontSize="12" AutomationProperties.Name="{Binding L.Name}"/>
+        <Button Grid.Column="4" Classes="icon" Command="{Binding ResetFiltersCommand}" ToolTip.Tip="{Binding L.MediaReset}" AutomationProperties.Name="{Binding L.MediaReset}"><c:Glyph Kind="Close"/></Button>
+      </Grid>
+      <Border Grid.Row="2" Classes="tableHead" Padding="12,6">
+        <Grid ColumnDefinitions="36,*,88,88,78,118" ColumnSpacing="6">
+          <Button Classes="icon" Command="{Binding MarkAllCommand}" ToolTip.Tip="{Binding MarkLabel}" AutomationProperties.Name="{Binding MarkLabel}" IsEnabled="{Binding HasRows}">
+            <Border BorderBrush="{DynamicResource Muted}" BorderThickness="1" Width="16" Height="16" CornerRadius="2"><c:Glyph Kind="Check" Ink="{DynamicResource Accent}" IsVisible="{Binding AllChecked}" Width="13" Height="13"/></Border>
+          </Button>
+          <TextBlock Grid.Column="1" Text="{Binding L.Name}" Classes="caption"/>
+          <TextBlock Grid.Column="2" Text="{Binding L.MediaBefore}" Classes="caption"/>
+          <TextBlock Grid.Column="3" Text="{Binding L.MediaAfter}" Classes="caption"/>
+          <TextBlock Grid.Column="4" Text="{Binding L.MediaChange}" Classes="caption ellipsis" ToolTip.Tip="{Binding L.MediaDifferenceHint}"/>
+          <TextBlock Grid.Column="5" Text="{Binding L.MediaStatus}" Classes="caption"/>
+        </Grid>
+      </Border>
+      <ListBox Grid.Row="3" x:Name="MediaList" Classes="table" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MediaQueue}"
+               DoubleTapped="Inspect" KeyDown="OnKey" IsVisible="{Binding HasRows}">
+        <ListBox.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="{Binding CompareLabel}" Command="{Binding CompareCommand}" IsEnabled="{Binding !Processing}"/>
+            <MenuItem Header="{Binding PriorityLabel}" Command="{Binding PrioritizeCommand}" IsVisible="{Binding CanRemove}"/>
+            <MenuItem Header="{Binding L.MediaRemove}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"/>
+            <MenuItem Header="{Binding L.MediaStop}" Command="{Binding StopFileCommand}" IsVisible="{Binding CanStopFile}"/>
+            <MenuItem Header="{Binding L.MediaRetry}" Command="{Binding RetryCommand}" IsVisible="{Binding CanRetry}"/>
+            <MenuItem Header="{Binding L.MediaContaining}" Command="{Binding RevealCommand}" IsVisible="{Binding IsAvailable}"/>
+            <MenuItem Header="{Binding L.MediaRestore}" Command="{Binding RecoverCommand}" IsVisible="{Binding CanRecover}"/>
+          </ContextMenu>
+        </ListBox.ContextMenu>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:MediaRow">
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6">
+              <Grid ColumnDefinitions="36,*,88,88,78,118" ColumnSpacing="6" MinHeight="39">
+                <CheckBox IsChecked="{Binding Marked,Mode=TwoWay}" AutomationProperties.Name="{Binding Name}" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="0"/>
+                <Grid Grid.Column="1" ColumnDefinitions="20,*" ColumnSpacing="8" ToolTip.Tip="{Binding Path}">
+                  <c:Glyph Kind="{Binding Icon}" Ink="{DynamicResource Muted}" Width="17" Height="17"/>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <TextBlock Text="↑ " IsVisible="{Binding High}" Classes="accent"/>
+                      <TextBlock Text="{Binding Name}" Grid.Column="1" Classes="ellipsis"/>
+                    </Grid>
+                    <TextBlock Text="{Binding Subline}" Classes="small muted ellipsis"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding Size}" Grid.Column="2" Classes="mono dim center ellipsis"/>
+                <TextBlock Text="{Binding After}" Grid.Column="3" Classes="mono center ellipsis"/>
+                <TextBlock Text="{Binding Difference}" Grid.Column="4" Classes="mono accent center ellipsis"/>
+                <StackPanel Grid.Column="5" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="{Binding Hint}">
+                  <TextBlock Text="{Binding State}" Classes="small dim ellipsis"/>
+                  <ProgressBar Width="105" HorizontalAlignment="Left" Height="3" IsVisible="{Binding InProgress}" Value="{Binding Percent}"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <StackPanel Grid.Row="3" Spacing="11" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Empty}" Margin="14">
+        <c:Glyph Kind="Queue" Width="32" Height="32" Ink="{DynamicResource Muted}"/>
+        <TextBlock Text="{Binding EmptyTitle}" Classes="h2" HorizontalAlignment="Center"/>
+        <TextBlock Text="{Binding L.MediaDrop}" Classes="small dim wrap" IsVisible="{Binding Working}"/>
+        <Button Classes="compact" Content="{Binding L.MediaImport}" Command="{Binding ImportFilesCommand}" HorizontalAlignment="Center" IsVisible="{Binding Working}" IsEnabled="{Binding Shell.Idle}"/>
+      </StackPanel>
+      <Border Grid.Row="4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="18,7">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+          <TextBlock Text="{Binding Tally}" Classes="small center dim ellipsis" ToolTip.Tip="{Binding L.MediaChoose}"/>
+          <Button Grid.Column="1" Classes="compact plain" IsVisible="{Binding HasFinished}" Content="{Binding L.MediaClear}" Command="{Binding ClearFinishedCommand}" IsEnabled="{Binding Shell.Idle}"/>
+          <StackPanel Grid.Column="2" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="5" IsEnabled="{Binding Shell.Idle}" ToolTip.Tip="{Binding L.MediaHistoryHint}">
+            <Button Classes="compact" Command="{Binding ReportCommand}" CommandParameter="csv" Content="CSV" IsEnabled="{Binding HasRows}"/>
+            <Button Classes="compact" Command="{Binding ReportCommand}" CommandParameter="json" Content="JSON" IsEnabled="{Binding HasRows}"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Border Grid.Row="5" IsVisible="{Binding Working}" Background="{DynamicResource Panel}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="18,11">
+        <Grid ColumnDefinitions="1.2*,*,Auto" ColumnSpacing="8">
+          <ComboBox ItemsSource="{Binding Modes}" SelectedIndex="{Binding Mode,Mode=TwoWay}" IsEnabled="{Binding Shell.Idle}" AutomationProperties.Name="{Binding L.MediaLocation}"/>
+          <Button Grid.Column="1" Command="{Binding BrowseCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                  IsVisible="{Binding IsExternal}" ToolTip.Tip="{Binding Destination}" IsEnabled="{Binding Shell.Idle}">
+            <TextBlock Text="{Binding Destination}" Classes="center small ellipsis"/>
+          </Button>
+          <Button Grid.Column="2" Command="{Binding StartCommand}" Content="{Binding StartLabel}" Classes="primary" IsEnabled="{Binding CanStart}" IsVisible="{Binding Shell.Idle}"/>
+          <Button Grid.Column="2" Command="{Binding PauseCommand}" Content="{Binding PauseLabel}" IsVisible="{Binding Processing}"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </Panel>
+</UserControl>

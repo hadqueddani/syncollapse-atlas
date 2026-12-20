@@ -16,6 +16,10 @@ public sealed class Glyph : Control
     static Glyph() => AffectsRender<Glyph>(KindProperty, InkProperty, TextElement.ForegroundProperty);
     static readonly Dictionary<string, string> Icons = new()
     {
+        ["Optimizer"]="M2 12H8M5 9L8 12L5 15 M22 12H16M19 9L16 12L19 15 M10 3V21 M14 3V21",
+        ["Queue"]="M2 5H5V8H2Z M2 12H5V15H2Z M9 6.5H22 M9 13.5H22 M9 20H18",
+        ["History"]="M3 10A9 9 0 1 1 5 18 M3 4V10H9 M12 7V12L16 14",
+        ["Presets"]="M3 4H21V19H3Z M9 4V19 M13 9H18 M13 14H16",
         ["Overview"]="M3 3H11V13H3Z M15 3H21V8H15Z M3 17H11V21H3Z M15 12H21V21H15Z",
         ["Projects"]="M2 6V4H9L12 7H22V20H2Z M2 10H22",
         ["Folder"]="M2 6V4H9L12 7H22V20H2Z",

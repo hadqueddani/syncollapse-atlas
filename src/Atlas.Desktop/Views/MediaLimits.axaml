@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" x:Class="Atlas.Desktop.Views.MediaLimits" x:DataType="vm:OptimizerModel">
+  <StackPanel Spacing="8" IsEnabled="{Binding Shell.Idle}">
+    <TextBlock Text="{Binding L.MediaControls}" Classes="h2"/>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaWorkers}"/>
+      <NumericUpDown Minimum="1" Maximum="6" Value="{Binding Workers, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaWorkers}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaThreads}"/>
+      <NumericUpDown Minimum="1" Maximum="8" Value="{Binding Threads, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaThreads}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaReserve}"/>
+      <NumericUpDown Minimum="16" Maximum="32768" Value="{Binding Reserve, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaReserve}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaPixels}"/>
+      <NumericUpDown Minimum="1" Maximum="128" Value="{Binding PixelLimit, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaPixels}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaLimit}"/>
+      <NumericUpDown Minimum="1" Maximum="1048576" Value="{Binding FileLimit, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaLimit}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaEdgeLimit}"/>
+      <NumericUpDown Minimum="64" Maximum="32768" Value="{Binding TextureLimit, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaEdgeLimit}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+    <Grid ColumnDefinitions="*,115" ColumnSpacing="6">
+      <TextBlock Classes="small dim center wrap" Text="{Binding L.MediaRateLimit}"/>
+      <NumericUpDown Minimum="64" Maximum="2000000" Value="{Binding VideoLimit, Mode=TwoWay}" Increment="1" Grid.Column="1" AutomationProperties.Name="{Binding L.MediaRateLimit}" FontSize="12" HorizontalAlignment="Stretch"/>
+    </Grid>
+  </StackPanel>
+</UserControl>

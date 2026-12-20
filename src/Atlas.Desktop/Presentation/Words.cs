@@ -14,6 +14,7 @@ public sealed partial class Words(bool spanish)
         .Replace("(default)", "(predeterminado)").Replace("(inferred)", "(inferido)").Replace("(package)", "(paquete)");
     public string Error(Exception error) => error switch
     {
+        Atlas.Optimizer.MediaException issue => MediaError(issue.Code),
         OperationCanceledException => Cancelled,
         UnauthorizedAccessException => T("Access denied. Check folder permissions.", "Acceso denegado. Revisa los permisos de la carpeta."),
         DirectoryNotFoundException => T("The folder is missing or unavailable.", "No se encuentra la carpeta o no está disponible."),

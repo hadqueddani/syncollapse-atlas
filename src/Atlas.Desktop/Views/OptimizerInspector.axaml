@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" x:Class="Atlas.Desktop.Views.OptimizerInspector" x:DataType="vm:OptimizerModel">
+  <ScrollViewer>
+    <StackPanel Margin="16,18" Spacing="13">
+      <StackPanel IsVisible="{Binding ShowEngine}" Spacing="12">
+        <TextBlock Text="{Binding L.MediaEngine}" Classes="h2"/>
+        <TextBlock Text="{Binding EngineName}" Classes="accent small wrap"/>
+        <TextBlock Text="{Binding EngineIssue}" Classes="small wrap" IsVisible="{Binding !HasEngine}"/>
+        <TextBlock Text="{Binding L.MediaEngineHint}" Classes="small dim wrap"/>
+        <Border Classes="rule"/>
+        <TextBlock Text="CPU" Classes="caption"/>
+        <TextBlock Text="{Binding VideoEncoders}" Classes="mono wrap"/>
+        <TextBlock Text="GPU" Classes="caption"/>
+        <TextBlock Text="{Binding Hardware}" Classes="mono wrap"/>
+        <TextBlock Text="{Binding L.MediaAvailable}" Classes="caption"/>
+        <TextBlock Text="{Binding AvailableText}" Classes="small dim wrap" LineHeight="20"/>
+        <Button Command="{Binding CheckEngineCommand}" Content="{Binding L.MediaCheck}" HorizontalAlignment="Stretch" IsEnabled="{Binding Shell.Idle}"/>
+        <Border Classes="rule"/>
+        <v:MediaOutput/>
+        <Border Classes="rule"/>
+        <v:MediaLimits/>
+      </StackPanel>
+      <StackPanel Spacing="10" IsVisible="{Binding ShowFile}">
+        <TextBlock Text="{Binding Selected.Name}" Classes="h2 ellipsis" ToolTip.Tip="{Binding Selected.Path}"/>
+        <Border Height="148" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+          <Panel>
+            <c:MediaStage Accent="{DynamicResource Accent}" Neutral="{DynamicResource Muted}" AutomationProperties.Name="{Binding L.MediaPreview}"/>
+            <TextBlock Text="{Binding L.MediaLoading}" Classes="muted small center" HorizontalAlignment="Center" IsVisible="{Binding PreviewBusy}"/>
+            <TextBlock Text="{Binding PreviewError}" Classes="small muted wrap center" HorizontalAlignment="Center" Margin="12"/>
+            <TextBlock Text="{Binding Selected.State}" Classes="small dim center" HorizontalAlignment="Center" IsVisible="{Binding Processing}"/>
+          </Panel>
+        </Border>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <Button Content="{Binding CompareLabel}" Command="{Binding CompareCommand}" Classes="compact" HorizontalAlignment="Stretch" IsEnabled="{Binding !Processing}"/>
+          <Button Grid.Column="1" Classes="icon" Command="{Binding RevealCommand}" IsVisible="{Binding IsAvailable}" AutomationProperties.Name="{Binding L.MediaContaining}" ToolTip.Tip="{Binding L.MediaContaining}"><c:Glyph Kind="Folder"/></Button>
+        </Grid>
+      </StackPanel>
+      <StackPanel IsVisible="{Binding ShowEdit}" IsEnabled="{Binding Shell.Idle}" Spacing="10">
+        <TextBlock Text="{Binding L.MediaProfile}" Classes="caption"/>
+        <ComboBox x:Name="PresetBox" IsVisible="{Binding ProfileOnly}" ItemsSource="{Binding ForType}" SelectedIndex="{Binding ProfileIndex,Mode=TwoWay}" PlaceholderText="Custom" AutomationProperties.Name="{Binding L.MediaProfile}"/>
+        <TextBlock IsVisible="{Binding Profiles}" Text="{Binding Profile.Name}" Classes="h2 wrap"/>
+        <TextBlock Text="{Binding RecipeText}" Classes="small accent wrap"/>
+        <v:RecipeFields DataContext="{Binding Editor}"/>
+        <StackPanel Spacing="6" IsVisible="{Binding ProfileOnly}">
+          <TextBlock Text="{Binding L.MediaApplyHint}" Classes="small muted wrap"/>
+          <Button Content="{Binding L.MediaApply}" Command="{Binding ApplyCommand}" HorizontalAlignment="Stretch" IsEnabled="{Binding HasChecked}"/>
+          <Button Content="{Binding L.MediaApplyAll}" Command="{Binding ApplyAllCommand}" HorizontalAlignment="Stretch"/>
+        </StackPanel>
+        <Button Content="{Binding L.MediaSaveProfile}" Command="{Binding SaveProfileCommand}" HorizontalAlignment="Stretch"/>
+        <Border Classes="rule"/>
+        <v:MediaOutput IsVisible="{Binding ProfileOnly}"/>
+      </StackPanel>
+      <StackPanel IsVisible="{Binding HasSelection}" Spacing="10">
+        <StackPanel IsVisible="{Binding IsAvailable}" Spacing="8">
+          <TextBlock Text="{Binding L.MediaMetrics}" Classes="h2"/>
+          <SelectableTextBlock Text="{Binding OutputDetails}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Secondary}"/>
+          <TextBlock Text="{Binding QualityText}" Classes="small wrap accent"/>
+          <Border Classes="rule"/>
+        </StackPanel>
+        <Button IsVisible="{Binding CanRecover}" Content="{Binding L.MediaRestore}" ToolTip.Tip="{Binding RecoveryPath}" Command="{Binding RecoverCommand}" IsEnabled="{Binding Shell.Idle}" HorizontalAlignment="Stretch"/>
+        <TextBlock Text="{Binding L.MediaWarnings}" Classes="caption" IsVisible="{Binding HasWarnings}"/>
+        <TextBlock Text="{Binding Warnings}" Classes="small wrap" LineHeight="18" IsVisible="{Binding HasWarnings}"/>
+        <TextBlock Text="{Binding L.MediaInsights}" Classes="caption" IsVisible="{Binding HasRecommendation}"/>
+        <TextBlock Text="{Binding Recommendation}" Classes="small wrap dim" LineHeight="18" IsVisible="{Binding HasRecommendation}"/>
+        <Border Classes="rule"/>
+        <TextBlock Text="{Binding L.MediaTags}" Classes="h2"/>
+        <SelectableTextBlock Text="{Binding Selected.Path}" TextWrapping="Wrap" FontSize="12"/>
+        <SelectableTextBlock Text="{Binding Details}" TextWrapping="Wrap" Classes="mono" Foreground="{DynamicResource Secondary}"/>
+        <Border Classes="rule"/>
+        <StackPanel IsEnabled="{Binding Shell.Idle}">
+          <Button IsVisible="{Binding CanRetry}" Content="{Binding L.MediaRetry}" Command="{Binding RetryCommand}" Classes="row"/>
+          <Button IsVisible="{Binding CanRemove}" Content="{Binding PriorityLabel}" Command="{Binding PrioritizeCommand}" Classes="row"/>
+          <Button IsVisible="{Binding CanRemove}" Content="{Binding L.MediaRemove}" Command="{Binding RemoveCommand}" Classes="row"/>
+        </StackPanel>
+        <Button IsVisible="{Binding CanStopFile}" Content="{Binding L.MediaStop}" Command="{Binding StopFileCommand}" HorizontalAlignment="Stretch"/>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

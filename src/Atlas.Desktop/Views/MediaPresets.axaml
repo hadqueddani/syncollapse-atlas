@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" x:Class="Atlas.Desktop.Views.MediaPresets" x:DataType="vm:OptimizerModel">
+  <Grid Margin="22,20" RowDefinitions="Auto,*,Auto" RowSpacing="14">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="{Binding L.MediaPresets}" Classes="title"/>
+      <Button Grid.Column="1" Content="{Binding L.MediaLoadProfile}" Command="{Binding ImportProfileCommand}" IsEnabled="{Binding Shell.Idle}"/>
+    </Grid>
+    <ListBox Grid.Row="1" Classes="table" ItemsSource="{Binding LibraryRows}" SelectedItem="{Binding Profile,Mode=TwoWay}" IsEnabled="{Binding Shell.Idle}" AutomationProperties.Name="{Binding L.MediaPresets}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:RecipeItem">
+          <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Line}" Padding="0,10">
+            <Grid ColumnDefinitions="22,*,1.3*" ColumnSpacing="12">
+              <c:Glyph Kind="{Binding Icon}" Ink="{DynamicResource Accent}"/>
+              <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="center ellipsis" ToolTip.Tip="{Binding Name}"/>
+              <TextBlock Grid.Column="2" Text="{Binding Details}" Classes="mono dim center ellipsis" ToolTip.Tip="{Binding Details}"/>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsEnabled="{Binding Shell.Idle}">
+      <Button Classes="plain" Content="{Binding L.MediaDeleteProfile}" IsVisible="{Binding RemovablePreset}" Command="{Binding DeleteProfileCommand}"/>
+      <Button Grid.Column="1" Content="{Binding L.MediaExportProfile}" Command="{Binding ExportProfileCommand}"/>
+      <Button Grid.Column="2" Content="{Binding L.MediaSaveProfile}" Command="{Binding SaveProfileCommand}" Classes="primary"/>
+    </Grid>
+  </Grid>
+</UserControl>

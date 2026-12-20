@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" x:Class="Atlas.Desktop.Views.MediaOutput" x:DataType="vm:OptimizerModel">
+  <StackPanel Spacing="8" IsEnabled="{Binding Shell.Idle}">
+    <TextBlock Text="{Binding L.MediaLocation}" Classes="h2"/>
+    <ComboBox SelectedIndex="{Binding Mode,Mode=TwoWay}" ItemsSource="{Binding Modes}" AutomationProperties.Name="{Binding L.MediaLocation}"/>
+    <Button Command="{Binding BrowseCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" IsVisible="{Binding IsExternal}"
+            AutomationProperties.Name="{Binding L.MediaBrowse}" ToolTip.Tip="{Binding Destination}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+        <c:Glyph Kind="Folder" Width="15" Height="15" Ink="{DynamicResource Accent}"/>
+        <TextBlock Grid.Column="1" Classes="small ellipsis center" Text="{Binding Destination}"/>
+      </Grid>
+    </Button>
+    <TextBlock Text="{Binding L.MediaReplaceHelp}" Classes="small accent wrap" IsVisible="{Binding IsReplace}"/>
+  </StackPanel>
+</UserControl>

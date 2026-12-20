@@ -1,0 +1,98 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" x:Class="Atlas.Desktop.Views.MediaHome" x:DataType="vm:OptimizerModel">
+  <ScrollViewer>
+    <StackPanel Margin="24,21" Spacing="19">
+      <StackPanel Spacing="6">
+        <TextBlock Text="AssetOptimizer" Classes="title"/>
+        <TextBlock Text="{Binding L.MediaWelcome}" Classes="dim wrap"/>
+      </StackPanel>
+      <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="5" Padding="19,20">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="18">
+          <c:Glyph Kind="Optimizer" Ink="{DynamicResource Accent}" Width="40" Height="40" VerticalAlignment="Top"/>
+          <StackPanel Grid.Column="1" Spacing="9">
+            <TextBlock Text="{Binding L.MediaDrop}" FontWeight="SemiBold" Classes="wrap"/>
+            <TextBlock Text="{Binding L.MediaSafety}" Classes="small muted wrap"/>
+            <WrapPanel IsEnabled="{Binding Shell.Idle}" Margin="0,4,0,-6">
+              <Button Content="{Binding L.MediaImport}" Command="{Binding ImportFilesCommand}" Classes="primary" Margin="0,0,7,6"/>
+              <Button Content="{Binding L.MediaFolder}" Command="{Binding ImportFolderCommand}" Margin="0,0,7,6"/>
+              <Button Content="{Binding L.MediaAnalyze}" Command="{Binding AnalyzeProjectCommand}" IsEnabled="{Binding Shell.HasProject}" ToolTip.Tip="{Binding L.MediaUseProject}" Margin="0,0,0,6"/>
+            </WrapPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding L.MediaQueue}" Classes="h2 center"/>
+        <Button Grid.Column="1" Classes="link" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Area.Queue}" Content="{Binding PendingLabel}"/>
+      </Grid>
+      <StackPanel>
+        <Border Classes="tableHead">
+          <Grid ColumnDefinitions="*,105,120,130,20">
+            <TextBlock Text="{Binding L.MediaFormat}" Classes="caption"/>
+            <TextBlock Text="{Binding L.MediaPending}" Classes="caption" Grid.Column="1"/>
+            <TextBlock Text="{Binding L.Size}" Classes="caption" Grid.Column="2"/>
+            <TextBlock Text="{Binding L.MediaInsights}" Classes="caption ellipsis" Grid.Column="3"/>
+          </Grid>
+        </Border>
+        <ItemsControl ItemsSource="{Binding Summary}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:MediaSummary">
+              <Button Command="{Binding $parent[ItemsControl].((vm:OptimizerModel)DataContext).GoCommand}" CommandParameter="{Binding Target}" HorizontalContentAlignment="Stretch" Classes="row" Padding="12,11">
+                <Grid ColumnDefinitions="*,105,120,130,20">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <c:Glyph Kind="{Binding Icon}" Width="17" Height="17" Ink="{DynamicResource Accent}"/>
+                    <TextBlock Text="{Binding Caption}" Classes="center"/>
+                  </StackPanel>
+                  <TextBlock Text="{Binding Count}" Classes="mono center" Grid.Column="1"/>
+                  <TextBlock Text="{Binding Size}" Classes="mono center" Grid.Column="2"/>
+                  <TextBlock Text="{Binding Alerts}" Classes="mono center" Grid.Column="3"/>
+                  <c:Glyph Kind="Arrow" Grid.Column="4" Width="15" Height="15"/>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Border Classes="rule"/>
+      </StackPanel>
+      <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="14" ToolTip.Tip="{Binding L.MediaDifferenceHint}">
+        <StackPanel Spacing="5">
+          <TextBlock Text="{Binding L.MediaCompleted}" Classes="label"/>
+          <TextBlock Text="{Binding Totals.Completed}" Classes="h2"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="5">
+          <TextBlock Text="{Binding L.MediaBefore}" Classes="label"/>
+          <TextBlock Text="{Binding TotalInput}" Classes="h2 ellipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="5">
+          <TextBlock Text="{Binding L.MediaAfter}" Classes="label"/>
+          <TextBlock Text="{Binding TotalOutput}" Classes="h2 ellipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="3" Spacing="5">
+          <TextBlock Text="{Binding L.MediaDifference}" Classes="label"/>
+          <TextBlock Text="{Binding TotalDifference}" Classes="h2 ellipsis accent"/>
+        </StackPanel>
+      </Grid>
+      <Border Classes="rule"/>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding L.MediaActivity}" Classes="h2 center"/>
+        <Button Grid.Column="1" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Area.History}" Content="{Binding L.MediaHistory}" Classes="link"/>
+      </Grid>
+      <TextBlock Text="{Binding L.MediaNoHistory}" Classes="small muted" IsVisible="{Binding !Recent.Count}"/>
+      <ItemsControl ItemsSource="{Binding Recent}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:MediaRow">
+            <Button Classes="row" HorizontalContentAlignment="Stretch" Command="{Binding $parent[ItemsControl].((vm:OptimizerModel)DataContext).RecentCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Path}">
+              <Grid ColumnDefinitions="22,*,140,115,90" ColumnSpacing="8">
+                <c:Glyph Kind="{Binding Icon}" Width="16" Height="16"/>
+                <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="ellipsis center"/>
+                <TextBlock Grid.Column="2" Text="{Binding Format}" Classes="mono muted center"/>
+                <TextBlock Grid.Column="3" Text="{Binding State}" Classes="dim center small"/>
+                <TextBlock Grid.Column="4" Text="{Binding Difference}" Classes="mono center"/>
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

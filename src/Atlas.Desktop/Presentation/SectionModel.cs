@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Atlas.Desktop;
 
-public enum Area { Overview, Projects, Assets, Storage, Dependencies, VersionControl, Backups, Diagnostics, Settings }
+public enum Area { Overview, Projects, Assets, Storage, Dependencies, VersionControl, Backups, Diagnostics, Settings, Optimizer, Images, Audio, Video, Queue, History, Presets }
 public sealed record Navigation(Area Area, string Title, string Icon, string Hint);
 public sealed record ActionItem(string Title, Func<Task> Execute);
 

@@ -14,6 +14,8 @@ public interface IInteraction
 {
     Task<string?> Folder(string title, string? hint = null);
     Task<string?> File(string title, string[] patterns);
+    async Task<string[]> Files(string title,string[] patterns) =>
+        await File(title,patterns) is string path ? [path] : [];
     Task Copy(string value);
     Task<bool> Confirm(string title, string explanation, string action, IReadOnlyList<string>? rows = null);
     Task<string?> Prompt(string title, string explanation, string initial, string action, bool allowEmpty = false);
@@ -41,6 +43,15 @@ public sealed class Interaction : IInteraction
             Title = title, FileTypeFilter = [new FilePickerFileType(title) { Patterns = patterns }]
         });
         return files.FirstOrDefault()?.TryGetLocalPath();
+    }
+
+    public async Task<string[]> Files(string title,string[] patterns)
+    {
+        var files = await Owner.StorageProvider.OpenFilePickerAsync(new()
+        {
+            Title=title, AllowMultiple=true, FileTypeFilter=[new FilePickerFileType(title){Patterns=patterns}]
+        });
+        return files.Select(f=>f.TryGetLocalPath()).OfType<string>().ToArray();
     }
 
     public async Task Copy(string value)

@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls"
+             xmlns:v="using:Atlas.Desktop.Views" x:Class="Atlas.Desktop.Views.MediaCompare" x:DataType="vm:OptimizerModel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" RowSpacing="12" Margin="20,18">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <StackPanel>
+        <TextBlock Text="{Binding Selected.Name}" Classes="h2 ellipsis"/>
+        <TextBlock Text="{Binding Selected.Subline}" Classes="small muted ellipsis"/>
+      </StackPanel>
+      <Button Grid.Column="1" Command="{Binding CloseComparisonCommand}" Content="{Binding L.Close}" ToolTip.Tip="Esc"/>
+    </Grid>
+    <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+      <StackPanel Spacing="3">
+        <TextBlock Text="{Binding L.MediaBefore, StringFormat='A  ·  {0}'}" Classes="dim" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding Selected.Size}" Classes="mono"/>
+        <TextBlock Text="{Binding BeforeSound}" IsVisible="{Binding IsSound}" Classes="small muted wrap"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" IsVisible="{Binding IsAvailable}" Spacing="3">
+        <TextBlock Text="{Binding L.MediaAfter, StringFormat='B  ·  {0}'}" Classes="accent" FontWeight="SemiBold"/>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="{Binding Selected.After}" Classes="mono"/>
+          <TextBlock Text="{Binding Selected.Difference}" Classes="mono accent"/>
+        </StackPanel>
+        <TextBlock Text="{Binding AfterSound}" IsVisible="{Binding IsSound}" Classes="small muted wrap"/>
+      </StackPanel>
+    </Grid>
+    <Border Grid.Row="2" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+      <Panel>
+        <c:MediaStage Accent="{DynamicResource Accent}" Neutral="{DynamicResource Muted}" AutomationProperties.Name="{Binding CompareLabel}"/>
+        <TextBlock Text="{Binding L.MediaLoading}" IsVisible="{Binding PreviewBusy}" Classes="muted center" HorizontalAlignment="Center"/>
+        <TextBlock Text="{Binding PreviewError}" Classes="dim center wrap" HorizontalAlignment="Center" Margin="12"/>
+        <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9" Padding="8,5" IsVisible="{Binding Playing}" Background="{DynamicResource Panel}">
+          <TextBlock Text="{Binding PlayingLabel}" Classes="small accent"/>
+        </Border>
+      </Panel>
+    </Border>
+    <Grid Grid.Row="3" IsVisible="{Binding CanSplit}" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+      <TextBlock Classes="small center" Text="A"/>
+      <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Split,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MediaSplit}"/>
+      <TextBlock Grid.Column="2" Classes="small center accent" Text="B"/>
+    </Grid>
+    <Grid Grid.Row="4" ColumnDefinitions="*,Auto" ColumnSpacing="14" IsVisible="{Binding HasTimeline}">
+      <Slider Minimum="0" Maximum="100" Value="{Binding Position,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MediaPosition}"/>
+      <TextBlock Text="{Binding PositionText}" Classes="mono center" Grid.Column="1"/>
+    </Grid>
+    <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanPlayback}">
+      <Button Command="{Binding PlayOriginalCommand}" IsEnabled="{Binding CanCompare}" Content="{Binding L.MediaBefore, StringFormat='▶  A   {0}'}"/>
+      <Button Command="{Binding PlayOutputCommand}" IsVisible="{Binding IsAvailable}" IsEnabled="{Binding CanCompare}" Content="{Binding L.MediaAfter, StringFormat='▶  B   {0}'}"/>
+      <Button Command="{Binding EndPlaybackCommand}" Content="{Binding L.MediaEnd}" IsEnabled="{Binding Playing}"/>
+    </StackPanel>
+  </Grid>
+</UserControl>

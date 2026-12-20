@@ -37,7 +37,7 @@
       <StackPanel Spacing="8">
         <TextBlock Text="{Binding L.Converter}" ToolTip.Tip="{Binding L.ConverterHint}"/>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <TextBox Text="{Binding Converter,Mode=TwoWay}" ToolTip.Tip="{Binding L.ConverterHint}"/>
+          <TextBox Text="{Binding Converter,Mode=TwoWay}" PlaceholderText="{Binding L.MediaBundled}" ToolTip.Tip="{Binding L.ConverterHint}"/>
           <Button Grid.Column="1" Content="{Binding L.Browse}" Command="{Binding BrowseConverterCommand}"/>
         </Grid>
       </StackPanel>
@@ -66,6 +66,9 @@
         <SelectableTextBlock Text="{Binding Shell.DataPath}" TextWrapping="Wrap" Classes="mono" VerticalAlignment="Center"/>
         <Button Grid.Column="1" Content="{Binding L.OpenFolder}" Command="{Binding OpenDataCommand}"/>
       </Grid>
+      <Border Classes="rule"/>
+      <TextBlock Text="AssetOptimizer" Classes="title"/>
+      <v:MediaLimits DataContext="{Binding Shell.Media}"/>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

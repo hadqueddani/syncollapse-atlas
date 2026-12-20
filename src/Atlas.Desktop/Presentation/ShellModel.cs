@@ -17,7 +17,13 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     public ProjectManager Manager { get; }
     public NativeShell Native { get; }
     public string DataPath => state.Home;
-    public string Version => "1.0.0 RC 1";
+    public string Version => "1.1.0 RC 1";
+    public OptimizerModel Media { get; private set; } = null!;
+    public bool OptimizerMode { get; private set; }
+    public string SwitchLabel => OptimizerMode ? L.T("Atlas workspace","Espacio Atlas") : "AssetOptimizer";
+    public string SwitchIcon => OptimizerMode ? "Assets" : "Optimizer";
+    public string SearchHint => Page==Media ? L.MediaSearch : L.Search;
+    public bool AtlasStatus => !OptimizerMode;
     public Preferences Options { get; private set; }
     public Words L { get; private set; }
     public IReadOnlyList<Navigation> Navigation { get; private set; } = [];
@@ -53,6 +59,10 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Expanded))] private bool compact;
     [ObservableProperty] private bool showInspector = true;
     [ObservableProperty] private string searchText = "";
+    partial void OnSearchTextChanged(string value)
+    {
+        if(Page==Media && Media!=null)Media.Find(value);
+    }
     public string Operation => OperationText;
     partial void OnOperationTextChanged(string value)
     {
@@ -109,9 +119,14 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
     void RebuildNavigation()
     {
-        string[] titles = [L.Overview, L.Projects, L.Assets, L.Storage, L.Dependencies, L.VersionControl, L.Backups, L.Diagnostics, L.Settings];
-        Navigation = sections.Keys.OrderBy(k => k).Select(area => new Navigation(area, titles[(int)area],
-            area.ToString(), titles[(int)area] + "    Ctrl+" + ((int)area + 1))).ToList();
+        Area[] areas=OptimizerMode ?
+            [Area.Optimizer,Area.Projects,Area.Images,Area.Audio,Area.Video,Area.Queue,Area.History,Area.Presets,Area.Settings] :
+            [Area.Overview,Area.Projects,Area.Assets,Area.Storage,Area.Dependencies,Area.VersionControl,Area.Backups,Area.Diagnostics,Area.Settings];
+        string[] titles=OptimizerMode ?
+            [L.Overview,L.Projects,L.MediaImages,"Audio",L.MediaVideo,L.MediaQueue,L.MediaHistory,L.MediaPresets,L.Settings] :
+            [L.Overview,L.Projects,L.Assets,L.Storage,L.Dependencies,L.VersionControl,L.Backups,L.Diagnostics,L.Settings];
+        Navigation=areas.Select((area,i)=>new Navigation(area,titles[i],area switch
+            {Area.Optimizer=>"Overview",Area.Images=>"Texture",_=>area.ToString()},titles[i]+"    Ctrl+"+(i+1))).ToList();
     }
 
     Task? initialization;
@@ -121,6 +136,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     {
         await TryAsync(async () =>
         {
+            await TryAsync(Media.RestartAsync);
             int pending = await Task.Run(Manager.RecoverRenames);
             int interrupted = await Task.Run(Db.RecoverInterrupted);
             if (interrupted > 0) Notify(L.T("An interrupted operation was recorded. Check Backups and Recovery.", "Se registró una operación interrumpida. Revisa Respaldos y Recuperación."), true);
@@ -154,15 +170,32 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
     public async Task NavigateAsync(Area area)
     {
-        if (!sections.TryGetValue(area, out var target)) return;
-        if (Page != target)
+        bool mediaArea=area>=Area.Optimizer && area<=Area.Presets;
+        bool mode=mediaArea || OptimizerMode && area is Area.Projects or Area.Settings;
+        if(!sections.TryGetValue(mediaArea?Area.Optimizer:area,out var target))return;
+        if(Page!=target || Current?.Area!=area)
         {
-            Page.Leave();
-            Page = target;
-            current = Navigation.Single(x => x.Area == area);
-            OnPropertyChanged(nameof(Current));
-            OnPropertyChanged(nameof(Page));
-            OnPropertyChanged(nameof(Inspector));
+            synchronizing=true;
+            try
+            {
+                if(Page!=target)Page.Leave();
+                if(OptimizerMode!=mode)
+                {
+                    OptimizerMode=mode;
+                    RebuildNavigation();
+                    foreach(var key in new[]{nameof(OptimizerMode),nameof(AtlasStatus),nameof(SwitchLabel),nameof(SwitchIcon),nameof(Navigation)})
+                        OnPropertyChanged(key);
+                }
+                if(Page!=target && (target==Media || Page==Media))SearchText="";
+                if(mediaArea)Media.Switch(area);
+                Page=target;
+                current=Navigation.Single(x=>x.Area==area);
+                OnPropertyChanged(nameof(Current));
+                OnPropertyChanged(nameof(Page));
+                OnPropertyChanged(nameof(SearchHint));
+                OnPropertyChanged(nameof(Inspector));
+            }
+            finally{synchronizing=false;}
         }
         await target.EnterAsync();
     }
@@ -287,6 +320,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         Options = Options with { CompactSidebar = Compact };
     }
     [RelayCommand] public Task RefreshAsync() => TryAsync(Page.RefreshAsync);
+    [RelayCommand] public Task SwitchWorkspaceAsync()=>TryAsync(()=>NavigateAsync(OptimizerMode?Area.Overview:Area.Optimizer));
     [RelayCommand] public Task ShowProjectsAsync() => TryAsync(() => NavigateAsync(Area.Projects));
     [RelayCommand] public Task ShowSettingsAsync() => TryAsync(() => NavigateAsync(Area.Settings));
     [RelayCommand] public Task AddProjectAsync() => Section<ProjectsModel>().ImportAsync();
@@ -307,7 +341,9 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         var list = Navigation.Select(n => new ActionItem(n.Hint, () => NavigateAsync(n.Area))).ToList();
         if (!Busy)
         {
-            list.Add(new(L.AddProject + "    Ctrl+O", AddProjectAsync));
+            list.Add(new(SwitchLabel+"    Ctrl+Shift+O",SwitchWorkspaceAsync));
+            if(OptimizerMode)list.Add(new(L.MediaImport+"    Ctrl+O",Media.ImportFilesAsync));
+            list.Add(new(L.AddProject + (OptimizerMode?"":"    Ctrl+O"), AddProjectAsync));
             list.Add(new(L.UseDemo, OpenDemoAsync));
             list.Add(new(L.Documentation + "    F1", DocumentationAsync));
             list.Add(new(L.Discover, DiscoverAsync));
@@ -331,6 +367,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
     [RelayCommand] public Task SearchAsync() => RunAsync(L.Search, async ct =>
     {
+        if(Page==Media){Media.Find(SearchText,true);return;}
         string text = SearchText.Trim();
         if (text.Length == 0) return;
         var projects = await Task.Run(() => Db.Projects(text),ct);

@@ -36,7 +36,7 @@ public sealed class MediaViews(ToolProcess tools)
     {
         const int rate=8000,block=80;
         int blocks=(int)Math.Clamp(Math.Ceiling(info.Duration*100),1,int.MaxValue);
-        var bins=new float[512];
+        var bins=new float[Math.Clamp(blocks,1,512)];
         int count=0,silentStart=-1,gaps=0;
         long samples=0;
         double silent=0,leading=0,trailing=0,peak=0,first=-1;
@@ -76,7 +76,7 @@ public sealed class MediaViews(ToolProcess tools)
                     }
                     else FinishGap(false);
                     samples+=(end-j)/4;
-                    int bin=Math.Min(511,(int)(count*512L/blocks));
+                    int bin=Math.Min(bins.Length-1,(int)(count*(long)bins.Length/blocks));
                     bins[bin]=Math.Max(bins[bin],magnitude);
                     count++;
                 }

@@ -14,7 +14,16 @@
               <TextBlock Text="Atlas" FontSize="21" FontWeight="SemiBold" LineHeight="24"/>
             </StackPanel>
           </StackPanel>
-          <TextBlock Grid.Row="1" Classes="caption" Text="{Binding L.Workspace}" Margin="11,20,0,10" IsVisible="{Binding Expanded}"/>
+          <StackPanel Grid.Row="1" Spacing="17" Margin="0,6,0,8">
+            <Button Command="{Binding SwitchWorkspaceCommand}" HorizontalAlignment="Stretch" Padding="10,6"
+                    ToolTip.Tip="{Binding SwitchLabel, StringFormat='{}{0}   Ctrl+Shift+O'}" AutomationProperties.Name="{Binding SwitchLabel}">
+              <StackPanel Orientation="Horizontal" Spacing="9">
+                <c:Glyph Kind="{Binding SwitchIcon}" Ink="{DynamicResource Accent}" Width="17" Height="17"/>
+                <TextBlock IsVisible="{Binding Expanded}" Text="{Binding SwitchLabel}" FontWeight="SemiBold" Classes="center"/>
+              </StackPanel>
+            </Button>
+            <TextBlock Classes="caption" Text="{Binding L.Workspace}" Margin="11,0,0,0" IsVisible="{Binding Expanded}"/>
+          </StackPanel>
           <ListBox Grid.Row="2" Classes="nav" ItemsSource="{Binding Navigation}" SelectedItem="{Binding Current, Mode=TwoWay}"
                    SelectionMode="AlwaysSelected" x:Name="ModuleList" AutomationProperties.Name="{Binding L.Workspace}">
             <ListBox.ItemTemplate>
@@ -40,9 +49,9 @@
           </StackPanel>
         </Grid>
       </Border>
-      <Grid Grid.Column="1" Grid.ColumnSpan="3" RowDefinitions="58,*,Auto">
+      <Grid Grid.Column="1" Grid.ColumnSpan="3" RowDefinitions="58,Auto,*,Auto">
         <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="18,0,14,0">
-          <Grid ColumnDefinitions="1.1*,1.8*,Auto,Auto,Auto" ColumnSpacing="10" VerticalAlignment="Center">
+          <Grid ColumnDefinitions="1.1*,1.8*,Auto,Auto,Auto,Auto" ColumnSpacing="10" VerticalAlignment="Center">
             <Button IsVisible="{Binding NoProject}" IsEnabled="{Binding Idle}" Command="{Binding AddProjectCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
               <StackPanel Orientation="Horizontal" Spacing="8">
                 <c:Glyph Kind="Projects" Width="16" Height="16" Ink="{DynamicResource Muted}"/>
@@ -61,27 +70,35 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBox x:Name="GlobalSearch" Grid.Column="1" PlaceholderText="{Binding L.Search}" Text="{Binding SearchText,Mode=TwoWay}"
+            <TextBox x:Name="GlobalSearch" Grid.Column="1" PlaceholderText="{Binding SearchHint}" Text="{Binding SearchText,Mode=TwoWay}"
                      KeyDown="OnSearch" AutomationProperties.Name="{Binding L.Search}">
               <TextBox.InnerLeftContent><c:Glyph Kind="Search" Width="16" Height="16" Ink="{DynamicResource Muted}" Margin="9,0,0,0"/></TextBox.InnerLeftContent>
               <TextBox.InnerRightContent><TextBlock Text="Ctrl+F" Classes="muted small center" Margin="0,0,10,0"/></TextBox.InnerRightContent>
             </TextBox>
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="5,0">
+            <Button Grid.Column="2" IsVisible="{Binding OptimizerMode}" IsEnabled="{Binding Idle}" Classes="primary"
+                    Command="{Binding Media.ImportFilesCommand}" ToolTip.Tip="Ctrl+O" AutomationProperties.Name="{Binding L.MediaImport}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <c:Glyph Kind="Plus" Width="15" Height="15"/>
+                <TextBlock Text="{Binding L.MediaImport}" Classes="center" IsVisible="{Binding Expanded}"/>
+              </StackPanel>
+            </Button>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="5,0">
               <Ellipse Width="6" Height="6" Fill="{DynamicResource Accent}"/>
               <TextBlock Text="{Binding Banner}" MaxWidth="132" Classes="dim small ellipsis center"/>
             </StackPanel>
-            <Button Grid.Column="3" Classes="plain" Command="{Binding PaletteCommand}" ToolTip.Tip="{Binding L.Commands}"
+            <Button Grid.Column="4" Classes="plain" Command="{Binding PaletteCommand}" ToolTip.Tip="{Binding L.Commands}"
                     AutomationProperties.Name="{Binding L.Commands}" Padding="8,4">
               <StackPanel Orientation="Horizontal" Spacing="7"><c:Glyph Kind="Command"/><TextBlock Text="Ctrl+K" Classes="small center"/></StackPanel>
             </Button>
-            <Button Grid.Column="4" Classes="icon" Command="{Binding ToggleInspectorCommand}" ToolTip.Tip="{Binding L.ToggleInspector}"
+            <Button Grid.Column="5" Classes="icon" Command="{Binding ToggleInspectorCommand}" ToolTip.Tip="{Binding L.ToggleInspector}"
                     AutomationProperties.Name="{Binding L.ToggleInspector}"><c:Glyph Kind="Panel"/></Button>
           </Grid>
         </Border>
-        <Grid Grid.Row="1" x:Name="PageLayout" ColumnDefinitions="*,Auto,310">
+        <Grid Grid.Row="2" x:Name="PageLayout" ColumnDefinitions="*,Auto,310">
           <ScrollViewer x:Name="PageViewport" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
           <ContentControl x:Name="PageView" Content="{Binding Page}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
             <ContentControl.DataTemplates>
+              <DataTemplate DataType="vm:OptimizerModel"><v:OptimizerView/></DataTemplate>
               <DataTemplate DataType="vm:OverviewModel"><v:OverviewView/></DataTemplate>
               <DataTemplate DataType="vm:ProjectsModel"><v:ProjectsView/></DataTemplate>
               <DataTemplate DataType="vm:AssetsModel"><v:AssetsView/></DataTemplate>
@@ -115,6 +132,7 @@
           <Border Grid.Column="2" x:Name="DetailsPane" ZIndex="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Edge}" IsVisible="{Binding ShowInspector}">
             <ContentControl Content="{Binding Inspector}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
               <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:OptimizerModel"><v:OptimizerInspector/></DataTemplate>
                 <DataTemplate DataType="vm:ShellModel"><v:ProjectInspector/></DataTemplate>
                 <DataTemplate DataType="vm:ProjectsModel"><v:CatalogInspector/></DataTemplate>
                 <DataTemplate DataType="vm:AssetsModel"><v:FileInspector/></DataTemplate>
@@ -128,7 +146,7 @@
             </ContentControl>
           </Border>
         </Grid>
-        <Border Grid.Row="2" IsVisible="{Binding Busy}" BorderBrush="{DynamicResource Line}" Background="{DynamicResource Panel}" BorderThickness="0,1,0,0" Padding="16,9">
+        <Border Grid.Row="3" IsVisible="{Binding Busy}" BorderBrush="{DynamicResource Line}" Background="{DynamicResource Panel}" BorderThickness="0,1,0,0" Padding="16,9">
           <Grid ColumnDefinitions="Auto,*,180,Auto" ColumnSpacing="14">
             <TextBlock Classes="center" Text="{Binding Operation}"/>
             <TextBlock Grid.Column="1" Classes="mono muted center ellipsis" Text="{Binding OperationItem}" ToolTip.Tip="{Binding OperationItem}"/>
@@ -137,17 +155,29 @@
           </Grid>
         </Border>
         <Border IsVisible="{Binding HasNotice}" Grid.Row="1" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Edge}"
-                BorderThickness="1" CornerRadius="5" Margin="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" MaxWidth="465" Padding="13,8">
+                BorderThickness="0,0,0,1" Padding="17,2">
           <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
             <c:Glyph Kind="Info" Ink="{DynamicResource Accent}"/>
-            <TextBlock Grid.Column="1" Text="{Binding Notice}" Classes="center wrap" MaxLines="8"/>
+            <TextBlock Grid.Column="1" Text="{Binding Notice}" ToolTip.Tip="{Binding Notice}" Classes="small center ellipsis"/>
             <Button Grid.Column="2" Classes="icon" ToolTip.Tip="{Binding L.Close}" Command="{Binding DismissCommand}" AutomationProperties.Name="{Binding L.Close}"><c:Glyph Kind="Close"/></Button>
           </Grid>
         </Border>
       </Grid>
     </Grid>
     <Border Grid.Row="1" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="14,0">
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="16">
+      <Panel>
+      <Grid IsVisible="{Binding OptimizerMode}" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="17">
+        <TextBlock Text="AssetOptimizer" Classes="small center accent" FontWeight="SemiBold"/>
+        <Panel Grid.Column="1">
+          <TextBlock IsVisible="{Binding Media.Processing}" Text="{Binding Media.BatchInfo}" Classes="mono center ellipsis"/>
+          <TextBlock IsVisible="{Binding !Media.Processing}" Text="{Binding Media.TotalLabel}" ToolTip.Tip="{Binding L.MediaDifferenceHint}" Classes="small center dim ellipsis"/>
+        </Panel>
+        <Panel Grid.Column="2">
+          <TextBlock Text="{Binding Media.Usage}" Classes="mono center" IsVisible="{Binding Media.Measuring}"/>
+          <TextBlock Text="{Binding Media.PendingLabel}" Classes="small center dim" IsVisible="{Binding !Media.Measuring}"/>
+        </Panel>
+      </Grid>
+      <Grid IsVisible="{Binding AtlasStatus}" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="16">
         <StackPanel Orientation="Horizontal" Spacing="8">
           <c:Glyph Kind="Projects" Width="14" Height="14" Ink="{DynamicResource Muted}"/>
           <TextBlock Text="{Binding DisplayName}" MaxWidth="245" Classes="small dim ellipsis center"/>
@@ -157,6 +187,7 @@
         <TextBlock Grid.Column="3" IsVisible="{Binding HasProject}" Text="{Binding ProjectBytes}" Classes="small dim center"/>
         <TextBlock Grid.Column="4" Text="{Binding L.LocalOnly}" Classes="small muted center"/>
       </Grid>
+      </Panel>
     </Border>
   </Grid>
 </Window>
