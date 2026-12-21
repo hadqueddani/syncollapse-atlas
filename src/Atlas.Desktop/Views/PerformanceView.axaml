@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.PerformanceView" x:DataType="vm:PerformanceModel">
+  <Grid>
+    <Panel IsVisible="{Binding Shell.NoProject}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
+    <Grid Classes="engineeringPage" RowDefinitions="Auto,Auto,Auto,*" IsVisible="{Binding Shell.HasProject}" IsEnabled="{Binding Shell.Idle}">
+      <Grid Classes="engineeringHeading" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <TextBlock Text="{Binding Title}" Classes="title"/>
+        <TextBlock Grid.Column="1" Classes="center muted ellipsis" Text="{Binding BusyText}"/>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+          <Button Classes="icon" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding ExportTitle}" AutomationProperties.Name="{Binding ExportTitle}" IsVisible="{Binding CanReview}" IsEnabled="{Binding CanPick}"><c:Glyph Kind="Export"/></Button>
+          <Button Classes="icon" Command="{Binding FolderCommand}" ToolTip.Tip="{Binding ShowReports}" AutomationProperties.Name="{Binding ShowReports}" ><c:Glyph Kind="Folder"/></Button>
+          <Button Name="ImportFrames" Content="{Binding ImportTitle}" Command="{Binding ImportCommand}" IsVisible="{Binding !Connected}" IsEnabled="{Binding CanPick}"/>
+          <Button Classes="primary" Command="{Binding ConnectCommand}" IsEnabled="{Binding CanPick}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <c:Glyph Kind="Play" IsVisible="{Binding !Connected}"/><c:Glyph Kind="Stop" IsVisible="{Binding Connected}"/>
+              <TextBlock Classes="center" Text="{Binding LiveLabel}"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Row="1" RowDefinitions="Auto,Auto" RowSpacing="7" Margin="0,0,0,8" IsVisible="{Binding CanReview}">
+        <c:ChoiceBox Name="FrameCaptures" ItemsSource="{Binding Captures}" Picked="{Binding Selected,Mode=TwoWay}" IsEnabled="{Binding CanPick}"
+                     AutomationProperties.Name="{Binding Title}"/>
+        <ListBox Name="FrameTabs" Grid.Row="1" Classes="toolTabs" SelectedIndex="{Binding Tab,Mode=TwoWay}" ItemsSource="{Binding Tabs}"
+                 IsEnabled="{Binding CanPick}" AutomationProperties.Name="{Binding Title}">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        </ListBox>
+      </Grid>
+      <Grid Grid.Row="2" IsVisible="{Binding CanReview}">
+        <v:AnalysisStats IsVisible="{Binding !Targets}" Margin="0,0,0,9"/>
+      </Grid>
+      <Grid Grid.Row="3" IsVisible="{Binding Timeline}" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="7">
+        <ItemsControl ItemsSource="{Binding Channels}" IsEnabled="{Binding Shell.Idle}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:TraceChoice">
+              <Button Classes="workTab" Classes.current="{Binding Enabled}" Content="{Binding Title}"
+                      Command="{Binding $parent[UserControl].((vm:PerformanceModel)DataContext).ChannelCommand}" CommandParameter="{Binding Key}"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <c:FrameTimeline Grid.Row="1" Name="FrameView" Plot="{Binding Plot}" Selection="{Binding Range}" At="{Binding SelectedFrame}"
+                         Move="{Binding MoveCommand}" Ink="{DynamicResource Secondary}" Accent="{DynamicResource Accent}" Line="{DynamicResource Line}"
+                         AutomationProperties.Name="{Binding ToolHint}" ToolTip.Tip="{Binding ToolHint}"/>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <StackPanel VerticalAlignment="Center" Spacing="3">
+            <TextBlock Classes="ellipsis mono" Text="{Binding CursorText}" ToolTip.Tip="{Binding CursorText}"/>
+            <TextBlock Classes="small dim ellipsis" Text="{Binding RangeText}" ToolTip.Tip="{Binding RangeText}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" IsEnabled="{Binding CanPick}">
+            <Button Command="{Binding PinCommand}" Content="{Binding PinLabel}"/>
+            <Button Command="{Binding NextPeakCommand}" Content="{Binding PeakLabel}" IsEnabled="{Binding HasPeaks}"/>
+            <Button Classes="icon" Command="{Binding FitCommand}" ToolTip.Tip="{Binding ZoomLabel}" AutomationProperties.Name="{Binding ZoomLabel}" ><c:Glyph Kind="Scan"/></Button>
+            <Button Classes="icon" Command="{Binding FullCommand}" ToolTip.Tip="{Binding ResetLabel}" AutomationProperties.Name="{Binding ResetLabel}" ><c:Glyph Kind="Refresh"/></Button>
+          </StackPanel>
+        </Grid>
+        <TextBlock Grid.Row="3" Text="{Binding Accuracy}" Classes="muted small ellipsis" ToolTip.Tip="{Binding ToolHint}"/>
+      </Grid>
+      <Grid Grid.Row="3" RowDefinitions="Auto,*" IsVisible="{Binding Tabular}">
+        <TextBox Margin="0,0,0,8" IsVisible="{Binding EventTab}" Text="{Binding Find,Mode=TwoWay}"
+                 PlaceholderText="{Binding SearchMarkers}" AutomationProperties.Name="{Binding SearchMarkers}"/>
+        <Button Margin="0,0,0,8" IsVisible="{Binding CompareMode}" Content="{Binding CompareLabel}"
+                Command="{Binding CompareCommand}" IsEnabled="{Binding CanPick}"/>
+        <Panel Grid.Row="1"><v:EvidenceList DataContext="{Binding Table}"/></Panel>
+      </Grid>
+      <Grid Grid.Row="3" IsVisible="{Binding Targets}" RowDefinitions="*,Auto" RowSpacing="7">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="9">
+            <TextBlock Text="{Binding TargetHint}" Classes="dim wrap"/>
+            <ItemsControl ItemsSource="{Binding Rates}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:Int32">
+                <Button Content="{Binding}" CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:PerformanceModel)DataContext).RateCommand}"/>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding BudgetFields}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FormField"><v:SettingField/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding CanPick}">
+          <Button Classes="primary" Command="{Binding ApplyCommand}" Content="{Binding ApplyLabel}"/>
+          <Button Command="{Binding PruneCommand}" Content="{Binding PruneLabel}"/>
+        </StackPanel>
+      </Grid>
+      <StackPanel Grid.Row="3" IsVisible="{Binding Intro}" Spacing="13" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480">
+        <c:Glyph Kind="Performance" Width="29" Height="29" Ink="{DynamicResource Accent}" HorizontalAlignment="Left"/>
+        <TextBlock Text="{Binding IntroTitle}" FontSize="17" FontWeight="SemiBold" Classes="wrap"/>
+        <TextBlock Text="{Binding IntroHelp}" Classes="dim wrap" LineHeight="21"/>
+        <Button Content="{Binding DemoTitle}" IsVisible="{Binding Demo}" Command="{Binding SampleCommand}" IsEnabled="{Binding Shell.Idle}"/>
+      </StackPanel>
+      <Grid Grid.Row="3" IsVisible="{Binding Connected}" RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="15">
+        <TextBlock Text="{Binding LiveState}" Classes="groupName"/>
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding LiveMetrics}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:Metric"><StackPanel Spacing="5">
+            <TextBlock Classes="label" Text="{Binding Title}"/><TextBlock Classes="stat" Text="{Binding Value}"/>
+          </StackPanel></DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <c:EngineeringPlot Grid.Row="2" Items="{Binding LivePlot}" Ink="{DynamicResource Accent}" Rule="{DynamicResource Line}" IsHitTestVisible="False" Focusable="False"/>
+        <TextBlock Grid.Row="3" Text="{Binding LiveEvents}" Classes="dim ellipsis"/>
+        <TextBlock Grid.Row="4" Text="{Binding IntroHelp}" Classes="dim wrap" LineHeight="20"/>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

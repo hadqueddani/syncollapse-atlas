@@ -14,6 +14,7 @@ public sealed partial class App
 {
     static partial void ConfigureServices(IServiceCollection services)
     {
+        services.AddSingleton<PerformanceSessions>();
         services.AddSingleton<EngineeringStore>().AddSingleton<BuildImporter>().AddSingleton<BuildAnalysis>().AddSingleton<UnityRebuild>()
             .AddSingleton<MemoryImporter>().AddSingleton<MemoryAnalysis>().AddSingleton<OptimizationAnalysis>()
             .AddSingleton<OptimizationExecutor>().AddSingleton<EngineeringReports>().AddSingleton<EngineeringWorkspace>();
@@ -45,6 +46,7 @@ public sealed partial class ShellModel
         Add(new BuildModel(this));
         Add(new MemoryModel(this));
         Add(new SmartModel(this));
+        RegisterTools(services);
         Add(new BackupsModel(this,services.GetRequiredService<Atlas.Backups.BackupService>()));
         Add(new VersionControlModel(this));
         Add(new DependenciesModel(this, services.GetRequiredService<CompanionReader>()));

@@ -1,0 +1,127 @@
+using Atlas.Desktop;
+using Atlas.Desktop.Controls;
+using Atlas.Engineering;
+using Atlas.Infrastructure;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Atlas.Tests;
+
+public sealed partial class WindowTests
+{
+    [AvaloniaFact]
+    public async Task PerformanceWindowFollowsRealHarborFramesSelectionsTargetsAndReport()
+    {
+        using var f=new Fixture();
+        var ui=new TestInteraction{FolderResult=f.Destination,Answer="Signal Harbor",Accept=true};
+        using var provider=App.BuildServices(new LocalState(f.State),ui);
+        var shell=provider.GetRequiredService<ShellModel>();
+        var window=new MainWindow();
+        window.Connect(shell);window.Show();
+        try
+        {
+            await shell.InitializeAsync();
+            await shell.OpenDemoAsync();
+            shell.DismissCommand.Execute(null);
+            EngineeringKey(window,PhysicalKey.Digit4);
+            var page=shell.Section<PerformanceModel>();
+            await Until(()=>shell.Page==page && !page.Loading);
+            Assert.True(page.Intro);
+            Assert.True(shell.ToolsMode);
+            EngineeringCapture(window,shell,"Frames-empty",1280,720);
+            ui.FileResult=f.Put("not-frames.json","[{}]");
+            await page.ImportAsync();
+            Assert.True(page.Intro);
+            Assert.True(shell.HasNotice);
+            EngineeringCapture(window,shell,"Frames-error",1280,720);
+            shell.DismissCommand.Execute(null);
+            await page.SampleAsync();
+            Assert.Equal(2,page.Captures.Length);
+            Assert.True(page.Timeline,shell.Notice);
+            shell.DismissCommand.Execute(null);
+            var s=page.Series!;
+            Assert.Equal(1722,s.Count);
+            Assert.Equal(s.Count,page.Summary![FrameMetric.GcAlloc]?.Count);
+            Assert.Equal(s.Count,page.Summary[FrameMetric.DrawCalls]?.Count);
+            Assert.Null(page.Summary[FrameMetric.GpuUs]);
+            Assert.Contains(s.Events,e=>e.Type==PerformanceEventType.Scene && e.Scene=="Tidal Station");
+            await page.MoveAsync(new(FrameGesture.Focus,581));
+            EngineeringCapture(window,shell,"Frames",1440,900);
+            var tabs=Assert.Single(window.GetVisualDescendants().OfType<ListBox>(),x=>x.Name=="FrameTabs");
+            Assert.True(tabs.IsEffectivelyEnabled);
+            Assert.True(window.GetVisualDescendants().OfType<Button>().Single(x=>x.Name=="ImportFrames").IsEffectivelyEnabled);
+            var graph=Assert.Single(window.GetVisualDescendants().OfType<FrameTimeline>());
+            Assert.True(graph.Focus());
+            window.KeyPressQwerty(PhysicalKey.ArrowRight,RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.ArrowRight,RawInputModifiers.None);
+            Assert.Equal(582,page.SelectedFrame);
+            await page.MoveAsync(new(FrameGesture.Zoom,582,.5));
+            Assert.Equal(861,page.Window.Count);
+            await page.MoveAsync(new(FrameGesture.Scroll,0,-9999));
+            Assert.Equal(0,page.Window.Start);
+            await page.MoveAsync(new(FrameGesture.Select,190,430));
+            Assert.Equal(241,page.Summary!.Span.Count);
+            EngineeringCapture(window,shell,"Frames-range",1280,720);
+            await page.PinCommand.ExecuteAsync(null);
+            Assert.True(page.HasPin);
+            await page.MoveAsync(new(FrameGesture.Select,500,740));
+            await page.PinCommand.ExecuteAsync(null);
+            Assert.Single(page.Comparisons);
+            ui.Result=0;
+            await page.CompareCommand.ExecuteAsync(null);
+            Assert.Equal(2,page.Comparisons.Length);
+            Assert.Contains("origin",page.Comparisons[0].Differences);
+            EngineeringCapture(window,shell,"Frames-compare",1366,768);
+            var last=Assert.IsType<ListBoxItem>(tabs.ContainerFromIndex(5));
+            var where=SidebarCenter(last,window);
+            window.MouseMove(where,RawInputModifiers.None);
+            window.MouseDown(where,MouseButton.Left,RawInputModifiers.LeftMouseButton);
+            window.MouseUp(where,MouseButton.Left,RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(page.Targets,$"Target tab hit {window.InputHitTest(where)}; enabled={tabs.IsEffectivelyEnabled}, selected={tabs.SelectedIndex}, mode={page.Tab}, busy={shell.Busy}");
+            page.RateCommand.Execute(240);
+            page.BudgetFields[6].Text="40";
+            page.BudgetFields[8].Text="1";
+            await page.ApplyCommand.ExecuteAsync(null);
+            Assert.Equal(240,page.Budget.Target);
+            Assert.Contains(page.Findings,finding=>finding.Problem==PerformanceProblem.DrawVolume);
+            shell.DismissCommand.Execute(null);
+            EngineeringCapture(window,shell,"Frames-targets");
+            page.Tab=2;
+            await Until(()=>page.Table.Total>0 && !page.Filtering);
+            EngineeringCapture(window,shell,"Frames-signals",1280,720);
+            page.Tab=3;
+            page.Find="Station";
+            await Until(()=>!page.Filtering);
+            EngineeringCapture(window,shell,"Frames-events");
+            page.Tab=1;
+            await Until(()=>!page.Filtering);
+            EngineeringCapture(window,shell,"Frames-counters");
+            ui.FolderResult=Directory.CreateDirectory(Path.Combine(f.Destination,"reports")).FullName;
+            await page.ReportAsync();
+            Assert.Single(Directory.GetFiles(ui.FolderResult,"*.html"));
+            shell.DismissCommand.Execute(null);
+            await shell.NavigateAsync(Area.Overview);
+            Assert.False(shell.ToolsMode);
+            Assert.Null(page.Series);
+            shell.SaveOptions(shell.Options with {Language="es", Light=true});
+            await shell.ToggleToolsAsync();
+            Assert.Equal(240,page.Budget.Target);
+            Assert.Equal(2,page.Captures.Length);
+            EngineeringCapture(window,shell,"Frames-es",1280,720);
+            ui.Accept=false;
+            await page.PruneCommand.ExecuteAsync(null);
+            Assert.Equal(2,page.Captures.Length);
+            ui.Accept=true;
+            await page.PruneCommand.ExecuteAsync(null);
+            Assert.Single(page.Captures);
+            Assert.Equal(s.Capture.Id,page.Series?.Capture.Id);
+        }
+        finally{window.Close();}
+    }
+}

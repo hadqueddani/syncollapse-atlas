@@ -177,6 +177,11 @@
       <Setter Property="Background" Value="{DynamicResource Selected}"/>
       <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
+    <Style Selector="Button.railSwitch">
+      <Setter Property="MinHeight" Value="22"/><Setter Property="MinWidth" Value="43"/><Setter Property="Padding" Value="6,0"/>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+    </Style>
     <Style Selector="ListBox.nav ListBoxItem">
       <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
       <Setter Property="Padding" Value="9,5"/>
@@ -207,6 +212,18 @@
     <Style Selector="CheckBox.pick"><Setter Property="MinWidth" Value="27"/><Setter Property="MinHeight" Value="22"/><Setter Property="Padding" Value="0"/></Style>
     <Style Selector="TextBlock.groupName"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Style>
     <Style Selector="ListBox.evidence ListBoxItem"><Setter Property="Padding" Value="11,1"/></Style>
+    <Style Selector="ListBox.toolTabs">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Padding" Value="0"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+    </Style>
+    <Style Selector="ListBox.toolTabs ListBoxItem">
+      <Setter Property="MinHeight" Value="30"/><Setter Property="Padding" Value="10,4"/>
+      <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+    </Style>
+    <Style Selector="ListBox.toolTabs ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Selected}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+    </Style>
     <Style Selector="Button.workTab">
       <Setter Property="Padding" Value="9,7"/><Setter Property="MinHeight" Value="32"/>
       <Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{DynamicResource Secondary}"/>

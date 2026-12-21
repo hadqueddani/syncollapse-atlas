@@ -14,7 +14,7 @@
               <TextBlock Text="Atlas" FontSize="21" FontWeight="SemiBold" LineHeight="24"/>
             </StackPanel>
           </StackPanel>
-          <StackPanel Grid.Row="1" Spacing="16" Margin="0,4,0,6">
+          <StackPanel Grid.Row="1" Spacing="9" Margin="0,4,0,4">
             <Button Command="{Binding SwitchWorkspaceCommand}" HorizontalAlignment="Stretch" Padding="10,6"
                     ToolTip.Tip="{Binding SwitchLabel, StringFormat='{}{0}   Ctrl+Shift+O'}" AutomationProperties.Name="{Binding SwitchLabel}">
               <StackPanel Orientation="Horizontal" Spacing="9">
@@ -22,7 +22,17 @@
                 <TextBlock IsVisible="{Binding Expanded}" Text="{Binding SwitchLabel}" FontWeight="SemiBold" Classes="center"/>
               </StackPanel>
             </Button>
-            <TextBlock Classes="caption" Text="{Binding L.Workspace}" Margin="11,0,0,0" IsVisible="{Binding Expanded}"/>
+            <Grid ColumnDefinitions="*,Auto" Height="23" IsVisible="{Binding AtlasStatus}">
+              <TextBlock Classes="caption center" Text="{Binding ToolsLabel}" Margin="11,0,0,0" IsVisible="{Binding Expanded}"/>
+              <Button Grid.Column="1" Classes="railSwitch" Command="{Binding ToggleToolsCommand}" ToolTip.Tip="{Binding ToolSwitchHint}"
+                      AutomationProperties.Name="{Binding ToolSwitchHint}" HorizontalContentAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Classes="center small" IsVisible="{Binding Expanded}" Text="{Binding ToolSwitchName}"/>
+                  <c:Glyph Kind="Swap" Width="14" Height="14"/>
+                </StackPanel>
+              </Button>
+            </Grid>
+            <TextBlock Classes="caption" Text="{Binding L.Workspace}" Margin="11,5,0,0" IsVisible="{Binding MediaCaption}"/>
           </StackPanel>
           <ListBox Grid.Row="2" Classes="nav" Classes.compact="{Binding Compact}"
                    ItemsSource="{Binding RailNavigation}" SelectedItem="{Binding Current, Mode=TwoWay}"
@@ -124,6 +134,7 @@
               <DataTemplate DataType="vm:AssetsModel"><v:AssetsView/></DataTemplate>
               <DataTemplate DataType="vm:BuildModel"><v:BuildView/></DataTemplate>
               <DataTemplate DataType="vm:MemoryModel"><v:MemoryView/></DataTemplate>
+              <DataTemplate DataType="vm:PerformanceModel"><v:PerformanceView/></DataTemplate>
               <DataTemplate DataType="vm:SmartModel"><v:SmartView/></DataTemplate>
               <DataTemplate DataType="vm:StorageModel"><v:StorageView/></DataTemplate>
               <DataTemplate DataType="vm:DiagnosticsModel"><v:DiagnosticsView/></DataTemplate>

@@ -37,7 +37,7 @@ public sealed record CaptureChoice(Capture? Value,string Label)
         var h=item.Header;
         string name=string.IsNullOrWhiteSpace(h.Label)?l.E.Source(h.Origin):h.Label;
         string tag=(h.Synthetic?l.T("[Synthetic] ","[Sintético] "):"")+
-            (h.Family==EvidenceKind.Session?l.E.Source(h.Origin)+"  ·  ":"");
+            (h.Family is EvidenceKind.Session or EvidenceKind.Performance?l.E.Source(h.Origin)+"  ·  ":"");
         string data=h.Family==EvidenceKind.Build && h.OutputBytes.HasValue?"  ·  "+l.E.Size(h.OutputBytes):"";
         return new(item,$"#{item.Id}   {tag}{name}  ·  {h.Platform}{data}  ·  {l.Date(h.Utc)}");
     }
@@ -156,7 +156,8 @@ public sealed class EngineeringWorkspace(EngineeringStore store,BuildImporter bu
         if(!IsExample(p) || ProjectId!=p.Id)throw new EngineeringException("projectMismatch");
         var install=SafeFileSystem.Child(AppContext.BaseDirectory,"Extras/Signal Harbor");
         Dictionary<string,Capture> loaded=[];
-        foreach(var name in DemoFiles)
+        string[] frames=["Editor.performance","DevelopmentPlayer.performance"];
+        foreach(var name in DemoFiles.Concat(frames.Where(x=>File.Exists(DemoFile(p.Root,x)))))
         {
             ct.ThrowIfCancellationRequested();
             var copy=DemoFile(p.Root,name);
@@ -164,6 +165,11 @@ public sealed class EngineeringWorkspace(EngineeringStore store,BuildImporter bu
             if(new FileInfo(copy).Length!=new FileInfo(original).Length ||
                 await Streams.HashAsync(copy,ct)!=await Streams.HashAsync(original,ct))throw new EngineeringException("changed");
             // Read only the packaged capture. A writable sample can never redirect import elsewhere.
+            if(name.EndsWith(".performance",StringComparison.Ordinal))
+            {
+                await new PerformanceSessions(Store).ImportAsync(p,original,ct,progress);
+                continue;
+            }
             loaded[name]=name.EndsWith(".inventory") || name.EndsWith(".session")?
                 await captures.ImportAsync(p,original,name.EndsWith(".session")?EvidenceKind.Session:EvidenceKind.Inventory,ct,progress):
                 await builds.ImportAsync(p,original,ct,progress);

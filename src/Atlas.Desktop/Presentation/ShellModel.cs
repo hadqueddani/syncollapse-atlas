@@ -26,7 +26,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     public bool AtlasStatus => !OptimizerMode;
     public Preferences Options { get; private set; }
     public Words L { get; private set; }
-    // The nine numbered shortcuts are stable in both workspaces. Engineering uses Ctrl+Shift+1..3.
+    // The nine numbered shortcuts are stable in both workspaces. Engineering uses Ctrl+Shift+1..8.
     public IReadOnlyList<Navigation> Navigation { get; private set; } = [];
     public IReadOnlyList<Navigation> RailNavigation { get; private set; } = [];
     public EngineeringWorkspace Engineering {get;private set;}=null!;
@@ -59,7 +59,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasNotice))] private string notice = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(Idle)), NotifyPropertyChangedFor(nameof(CanWork)), NotifyPropertyChangedFor(nameof(Banner))]
     private bool busy;
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(Expanded))] private bool compact;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Expanded),nameof(MediaCaption))] private bool compact;
     [ObservableProperty] private bool showInspector = true;
     [ObservableProperty] private string searchText = "";
     partial void OnSearchTextChanged(string value)
@@ -131,7 +131,15 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         Navigation=areas.Select((area,i)=>new Navigation(area,titles[i],area switch
             {Area.Optimizer=>"Overview",Area.Images=>"Texture",_=>area.ToString()},titles[i]+"    Ctrl+"+(i+1))).ToList();
         Navigation Tool(Area area,string title,int n)=>new(area,title,area.ToString(),title+"    Ctrl+Shift+"+n);
-        RailNavigation=OptimizerMode?Navigation:
+        if(OptimizerMode)
+        {
+            var media=Navigation.ToList();
+            if(sections.ContainsKey(Area.Models))media.Insert(5,Tool(Area.Models,L.ModelsTitle,8));
+            RailNavigation=media;
+            return;
+        }
+        if(ToolsMode){RailNavigation=ToolList();return;}
+        RailNavigation=
         [
             Navigation[0],Navigation[1],Navigation[2],
             Navigation[3] with {SectionStart=true},Tool(Area.Builds,L.BuildTool,1),Tool(Area.Memory,L.MemoryTool,2),
@@ -184,7 +192,9 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     public async Task NavigateAsync(Area area)
     {
         bool mediaArea=area>=Area.Optimizer && area<=Area.Presets;
-        bool mode=mediaArea || OptimizerMode && area is Area.Projects or Area.Settings;
+        bool mode=mediaArea || area==Area.Models || OptimizerMode && area is Area.Projects or Area.Settings;
+        bool tools=!mode && (area is Area.Performance or Area.Intelligence or Area.Diff or Area.Automation ||
+            ToolsMode && ToolList().Any(x=>x.Area==area));
         if(!sections.TryGetValue(mediaArea?Area.Optimizer:area,out var target))return;
         if(Page!=target || Current?.Area!=area)
         {
@@ -192,11 +202,12 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
             try
             {
                 if(Page!=target)Page.Leave();
-                if(OptimizerMode!=mode)
+                if(OptimizerMode!=mode || ToolsMode!=tools)
                 {
                     OptimizerMode=mode;
+                    ToolsMode=tools;
                     RebuildNavigation();
-                    foreach(var key in new[]{nameof(OptimizerMode),nameof(AtlasStatus),nameof(SwitchLabel),nameof(SwitchIcon),nameof(Navigation),nameof(RailNavigation)})
+                    foreach(var key in new[]{nameof(OptimizerMode),nameof(MediaCaption),nameof(ToolsMode),nameof(ToolSwitchName),nameof(ToolsLabel),nameof(ToolSwitchHint),nameof(AtlasStatus),nameof(SwitchLabel),nameof(SwitchIcon),nameof(Navigation),nameof(RailNavigation)})
                         OnPropertyChanged(key);
                 }
                 if(Page!=target && (target==Media || Page==Media))SearchText="";
@@ -352,7 +363,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
     [RelayCommand] public Task PaletteAsync() => TryAsync(async () =>
     {
-        var list = RailNavigation.Select(n => new ActionItem(n.Hint, () => NavigateAsync(n.Area))).ToList();
+        var list = QuickRoutes().Select(n => new ActionItem(n.Hint, () => NavigateAsync(n.Area))).ToList();
         if (!Busy)
         {
             list.Add(new(SwitchLabel+"    Ctrl+Shift+O",SwitchWorkspaceAsync));
@@ -396,6 +407,8 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         if (text.Length == 0) return;
         var projects = await Task.Run(() => Db.Projects(text),ct);
         var matches = projects.Select(p => new ActionItem(L.Project + "    " + p.Name, () => SelectAsync(p.Id, Area.Overview))).ToList();
+        matches.AddRange(QuickRoutes().Where(n=>n.Title.Contains(text,StringComparison.OrdinalIgnoreCase) ||
+            n.Area.ToString().Contains(text,StringComparison.OrdinalIgnoreCase)).Select(n=>new ActionItem(n.Hint,()=>NavigateAsync(n.Area))));
         await AddSearchResults(matches, text, ct);
         ct.ThrowIfCancellationRequested();
         if (matches.Count == 0) { Notify(L.NoMatch); return; }

@@ -213,8 +213,8 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
     [RelayCommand] public Task SampleAsync()=>Run(DemoTitle,async ct=>
     {
         if(!Demo || Active is not {} p)return;
-        if(!await Ui.Confirm(DemoTitle,T("Import the documented Windows builds, bundle manifest, inventory and Editor and player sessions from a test copy of Signal Harbor. These are historical captures, not the current state.",
-            "Importa las compilaciones de Windows, el manifiesto de paquetes, el inventario y las sesiones de una copia de prueba de Signal Harbor. Son capturas históricas del ejemplo."),L.Continue))return;
+        if(!await Ui.Confirm(DemoTitle,T("Import the documented Windows builds, bundle manifest, inventory and Editor and player sessions including recorded frames when present from a test copy of Signal Harbor. These are historical captures, not the current state.",
+            "Importa las compilaciones de Windows, el manifiesto de paquetes, el inventario y las sesiones con sus fotogramas disponibles de una copia de prueba de Signal Harbor. Son capturas históricas del ejemplo."),L.Continue))return;
         await Hub.ImportDemoAsync(p,ct,Shell.Progress());
         await Shell.Page.EnterAsync();
         Shell.Notify(T("Loaded the example reports.","Se cargaron los informes del ejemplo."));

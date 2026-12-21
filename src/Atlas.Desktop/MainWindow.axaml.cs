@@ -87,6 +87,7 @@ public sealed partial class MainWindow : Window
             Area.Backups or Area.VersionControl or Area.Dependencies => 550,
             Area.Diagnostics => 425,
             Area.Memory or Area.Smart or Area.Builds=>590,
+            Area.Performance or Area.Intelligence or Area.Diff or Area.Automation or Area.Models=>570,
             >=Area.Optimizer => 460,
             _ => 0
         };
@@ -182,11 +183,12 @@ public sealed partial class MainWindow : Window
             }
             else return;
         }
-        else if(e.KeyModifiers==(KeyModifiers.Control|KeyModifiers.Shift) && e.Key>=Key.D1 && e.Key<=Key.D3)
+        else if(e.KeyModifiers==(KeyModifiers.Control|KeyModifiers.Shift) && e.Key>=Key.D1 && e.Key<=Key.D8)
         {
-            var tool=e.Key switch {Key.D1=>Area.Builds,Key.D2=>Area.Memory,_=>Area.Smart};
+            var tool=ShellModel.ToolShortcut(e.Key-Key.D1);
             _=model.TryAsync(()=>model.NavigateAsync(tool));
         }
+        else if(e.KeyModifiers==(KeyModifiers.Control|KeyModifiers.Shift) && e.Key==Key.T)_=model.ToggleToolsAsync();
         else if(e.KeyModifiers==(KeyModifiers.Control|KeyModifiers.Shift) && e.Key==Key.O)_=model.SwitchWorkspaceAsync();
         else if(e.Key==Key.Escape && model.Media.Comparing)model.Media.CloseComparison();
         else if (e.Key == Key.Escape && model.Busy) model.Cancel();
