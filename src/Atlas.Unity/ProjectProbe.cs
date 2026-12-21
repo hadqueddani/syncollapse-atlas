@@ -23,7 +23,7 @@ public sealed partial class ProjectProbe
         bool hasVersion = File.Exists(versionPath);
         if (!hasVersion && !(assets && (settings || hasManifest)))
             throw new InvalidDataException("No Unity project markers found.");
-        string version = VersionLine().Match(TryText(versionPath, 4096)).Groups[1].Value;
+        string version = EditorVersion(TryText(versionPath, 4096));
         string pipeline = InferPipeline(root, manifest);
         long modified = new[] { root, versionPath, manifest, Path.Combine(root, "Assets"), Path.Combine(root, "ProjectSettings") }
             .Max(p => File.GetLastWriteTimeUtc(p).Ticks);
@@ -47,14 +47,18 @@ public sealed partial class ProjectProbe
         catch (Exception ex) when (SafeFileSystem.Recoverable(ex)) { return ""; }
     }
 
-    static string InferPipeline(string root, string manifest)
+    public static string EditorVersion(string settings)=>VersionLine().Match(settings).Groups[1].Value;
+    public static string PipelineId(string graphics)=>PipelineLine().Match(graphics).Groups[1].Value;
+    static string InferPipeline(string root,string manifest)=>DescribePipeline(
+        PipelineId(TryText(SafeFileSystem.Child(root,"ProjectSettings/GraphicsSettings.asset"),256*1024)),
+        PipelinePackages(TryText(manifest,1024*1024)));
+
+    public static int PipelinePackages(string manifest)
     {
-        string graphics = TryText(SafeFileSystem.Child(root, "ProjectSettings/GraphicsSettings.asset"), 256 * 1024);
-        var pipeline = PipelineLine().Match(graphics);
         bool urp = false, hdrp = false;
         try
         {
-            using var json = JsonDocument.Parse(TryText(manifest, 1024 * 1024));
+            using var json = JsonDocument.Parse(manifest);
             if (json.RootElement.ValueKind == JsonValueKind.Object &&
                 json.RootElement.TryGetProperty("dependencies", out var deps) && deps.ValueKind == JsonValueKind.Object)
             {
@@ -63,9 +67,14 @@ public sealed partial class ProjectProbe
             }
         }
         catch (JsonException) { }
-        if (pipeline.Success && pipeline.Groups[1].Value == "0") return "Built-in (default)";
-        if (urp != hdrp) return (urp ? "URP" : "HDRP") + (pipeline.Success ? " (inferred)" : " (package)");
-        return pipeline.Success ? "SRP" : "Unknown";
+        return (urp?1:0)|(hdrp?2:0);
+    }
+
+    public static string DescribePipeline(string pipelineId,int packages)
+    {
+        if(pipelineId=="0")return "Built-in (default)";
+        if(packages is 1 or 2)return (packages==1?"URP":"HDRP")+(pipelineId!=""?" (inferred)":" (package)");
+        return pipelineId!=""?"SRP":"Unknown";
     }
 
     static bool SkipDiscovery(string directory)

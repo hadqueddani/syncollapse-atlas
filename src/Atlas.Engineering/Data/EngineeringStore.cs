@@ -22,8 +22,8 @@ public sealed partial class EngineeringStore
         }.ToString();
         using var db = Open();
         var version = Convert.ToInt64(db.Query("PRAGMA user_version").ExecuteScalar());
-        if (version > 3) throw new EngineeringException("newerStore");
-        if (version == 3) return;
+        if (version > 4) throw new EngineeringException("newerStore");
+        if (version == 4) return;
         db.Execute("PRAGMA journal_mode=WAL");
         using var tx = db.BeginTransaction();
         if (version < 1)
@@ -45,7 +45,15 @@ public sealed partial class EngineeringStore
             CREATE INDEX IF NOT EXISTS action_time ON actions(project,utc DESC);
             CREATE TABLE IF NOT EXISTS derived(project INTEGER NOT NULL,kind TEXT NOT NULL,path TEXT NOT NULL,
               stamp TEXT NOT NULL,utc INTEGER NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(project,kind,path)) WITHOUT ROWID;
-            PRAGMA user_version=3;
+            CREATE TABLE IF NOT EXISTS inspections(id INTEGER PRIMARY KEY,project INTEGER NOT NULL,utc INTEGER NOT NULL,
+              stamp TEXT NOT NULL,incremental INTEGER NOT NULL);
+            CREATE INDEX IF NOT EXISTS inspection_time ON inspections(project,utc DESC,id DESC);
+            CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY,project INTEGER NOT NULL,path TEXT NOT NULL,
+              hash TEXT NOT NULL,bytes INTEGER NOT NULL,extra TEXT,UNIQUE(project,path,hash));
+            CREATE TABLE IF NOT EXISTS members(snapshot INTEGER NOT NULL REFERENCES inspections(id) ON DELETE CASCADE,
+              version INTEGER NOT NULL REFERENCES versions(id),modified INTEGER NOT NULL,PRIMARY KEY(snapshot,version)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS version_use ON members(version);
+            PRAGMA user_version=4;
             """, tx);
         tx.Commit();
     }
