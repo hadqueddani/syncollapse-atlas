@@ -44,6 +44,7 @@ public sealed partial class ShellModel
         Engineering=services.GetRequiredService<EngineeringWorkspace>();
         Add(new BuildModel(this));
         Add(new MemoryModel(this));
+        Add(new SmartModel(this));
         Add(new BackupsModel(this,services.GetRequiredService<Atlas.Backups.BackupService>()));
         Add(new VersionControlModel(this));
         Add(new DependenciesModel(this, services.GetRequiredService<CompanionReader>()));

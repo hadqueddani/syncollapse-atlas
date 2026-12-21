@@ -235,6 +235,13 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
         await PrepareView(ct);
         Changed();
     }
+    internal async Task ShowComparisonAsync(long earlier)
+    {
+        marked.Clear();
+        compareMode=0;comparisons=[];changeIndex=0;
+        if(baseline!=earlier)await SelectBaseAsync(earlier);
+        await ModeAsync("compare");
+    }
     public Task SelectBaseAsync(long id)=>Run(L.EngBaseline,async ct=>
     {
         if(!Baselines.Any(c=>c.Id==id))return;

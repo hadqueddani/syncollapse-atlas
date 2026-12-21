@@ -121,10 +121,14 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
     protected async Task<Project> RefreshIndex(CancellationToken ct)
     {
         if(!Here || Active is not {} project)throw new EngineeringException("projectMismatch");
-        await Hub.Scanner.ScanAsync(project,ct,Shell.Progress());
+        var cache=Hub.Estimates;
+        var scan=await Hub.Scanner.ScanAsync(project,ct,Shell.Progress());
         await Shell.SelectAsync(project.Id);
         ct.ThrowIfCancellationRequested();
         if(!Here || Active?.Id!=project.Id)throw new EngineeringException("projectMismatch");
+        if(cache!=null && cache.Project==project.Id && cache.Scanned==project.ScannedUtc && scan.Issues==0 &&
+            scan.Count==project.FileCount && scan.Reused==scan.Count && Hub.ProjectId==project.Id)
+            Hub.Estimates=cache with {Scanned=Active.ScannedUtc};
         return Active;
     }
     protected void Schedule(int delay=0)

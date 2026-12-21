@@ -61,7 +61,8 @@ public sealed partial class EvidenceTable : ObservableObject
     public string Third {get; private set;}="";
     public string EmptyLabel {get; private set;}="";
     public int Total {get;private set;}
-    public string Count=>Total>PageSize?$"{start+1:N0}–{start+Rows.Length:N0}  /  {Total:N0}":Total.ToString("N0");
+    int? countOverride;
+    public string Count=>countOverride.HasValue && !Many?countOverride.Value.ToString("N0"):Total>PageSize?$"{start+1:N0}–{start+Rows.Length:N0}  /  {Total:N0}":Total.ToString("N0");
     public bool Empty=>Total==0;
     public bool Many=>Total>PageSize;
     public bool Prev=>start>0;
@@ -82,8 +83,9 @@ public sealed partial class EvidenceTable : ObservableObject
     internal Func<EvidenceRow,Task>? Open {get;set;}
 
     public void Set<T>(Words words,string title,string first,string second,string third,IReadOnlyList<T> data,
-        Func<T,EvidenceRow> display,int initial=0,string? emptyLabel=null)
+        Func<T,EvidenceRow> display,int initial=0,string? emptyLabel=null,int? count=null)
     {
+        countOverride=count;
         L=words;Title=title;First=first;Second=second;Third=third;Total=data.Count;
         EmptyLabel=emptyLabel??words.T("No results for this selection.","No hay resultados para esta selección.");
         Rows=[];
@@ -92,6 +94,7 @@ public sealed partial class EvidenceTable : ObservableObject
     }
     public void Reset()
     {
+        countOverride=null;
         Total=0;factory=null;Rows=[];selection=null;start=0;
         OnPropertyChanged("");
     }

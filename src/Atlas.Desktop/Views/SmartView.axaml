@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+             x:Class="Atlas.Desktop.Views.SmartView" x:DataType="vm:SmartModel">
+  <Grid>
+    <Panel IsVisible="{Binding Shell.NoProject}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" IsVisible="{Binding Shell.HasProject}" Margin="21,17,21,12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,11">
+        <TextBlock Classes="title" Text="{Binding Title}"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="icon" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding ExportTitle}" AutomationProperties.Name="{Binding ExportTitle}" IsVisible="{Binding CanExport}"><c:Glyph Kind="Export"/></Button>
+          <Button Classes="icon" Command="{Binding BackupsCommand}" ToolTip.Tip="{Binding L.Backups}" AutomationProperties.Name="{Binding L.Backups}" ><c:Glyph Kind="Backups"/></Button>
+          <Button Classes="icon" Command="{Binding GitCommand}" ToolTip.Tip="{Binding L.VersionControl}" AutomationProperties.Name="{Binding L.VersionControl}" IsVisible="{Binding Findings}"><c:Glyph Kind="VersionControl"/></Button>
+          <Button Classes="primary" IsVisible="{Binding Findings}" Content="{Binding AnalyzeLabel}" Command="{Binding AnalyzeCommand}"/>
+          <Button Classes="primary" IsVisible="{Binding HasPlan}" Content="{Binding L.SmartApply}" Command="{Binding ExecutePlanCommand}"
+                  IsEnabled="{Binding CanExecute}" ToolTip.Tip="{Binding Message}"/>
+          <Button Classes="primary" IsVisible="{Binding Profiles}" Content="{Binding L.SmartSave}" Command="{Binding SaveProfileCommand}"/>
+          <Button Classes="primary" IsVisible="{Binding Awaiting}" Content="{Binding L.SmartReceipt}" Command="{Binding ReconcileCommand}"/>
+          <Button IsVisible="{Binding Restorable}" Content="{Binding L.SmartRestore}" Command="{Binding RestoreAllCommand}"/>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,10" IsEnabled="{Binding Ready}">
+        <StackPanel Orientation="Horizontal" Spacing="3" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="workTab" Classes.current="{Binding Findings}" Command="{Binding ModeCommand}" CommandParameter="findings" Content="{Binding L.SmartAdvice}"/>
+          <Button Classes="workTab" Classes.current="{Binding Preview}" Command="{Binding ModeCommand}" CommandParameter="plan" Content="{Binding L.SmartPlan}"/>
+          <Button Classes="workTab" Classes.current="{Binding Profiles}" Command="{Binding ModeCommand}" CommandParameter="profiles" Content="{Binding L.SmartProfiles}"/>
+          <Button Classes="workTab" Classes.current="{Binding History}" Command="{Binding ModeCommand}" CommandParameter="history" Content="{Binding L.SmartHistory}"/>
+          <Button Classes="workTab" Classes.current="{Binding Exclusions}" Command="{Binding ModeCommand}" CommandParameter="exclusions" Content="{Binding L.SmartHidden}"/>
+        </StackPanel>
+        <Button Classes="icon" Command="{Binding InputsCommand}" ToolTip.Tip="{Binding L.SmartInputs}" AutomationProperties.Name="{Binding L.SmartInputs}" Grid.Column="1" IsVisible="{Binding Findings}"><c:Glyph Kind="Info"/></Button>
+        <Button Classes="icon" Command="{Binding ShowActionCommand}" ToolTip.Tip="{Binding L.SmartResult}" AutomationProperties.Name="{Binding L.SmartResult}" Grid.Column="1" IsVisible="{Binding HasAction}"><c:Glyph Kind="Info"/></Button>
+      </Grid>
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="9" Margin="0,0,0,11" IsVisible="{Binding ShowProfile}" IsEnabled="{Binding Shell.Idle}">
+        <TextBlock Classes="label" Text="{Binding L.SmartProfile}"/>
+        <c:ChoiceBox Grid.Column="1" ItemsSource="{Binding ProfileOptions}" Picked="{Binding Profile,Mode=TwoWay}"
+            AutomationProperties.Name="{Binding L.SmartProfile}" ToolTip.Tip="{Binding Profile.Label}"/>
+        <TextBlock Grid.Column="2" Classes="small center ellipsis" MaxWidth="118" Text="{Binding DeviceTitle}" ToolTip.Tip="{Binding DeviceTitle}"/>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+          <Button Classes="icon" IsVisible="{Binding Findings}" ToolTip.Tip="{Binding L.SmartEdit}" AutomationProperties.Name="{Binding L.SmartEdit}"
+                  Command="{Binding ModeCommand}" CommandParameter="profiles"><c:Glyph Kind="Settings"/></Button>
+          <Button Classes="icon" Command="{Binding ReadProfileCommand}" ToolTip.Tip="{Binding L.SmartProfileRead}" AutomationProperties.Name="{Binding L.SmartProfileRead}" IsVisible="{Binding Profiles}"><c:Glyph Kind="Import"/></Button>
+          <Button Classes="icon" Command="{Binding WriteProfileCommand}" ToolTip.Tip="{Binding L.SmartProfileWrite}" AutomationProperties.Name="{Binding L.SmartProfileWrite}" IsVisible="{Binding Profiles}"><c:Glyph Kind="Export"/></Button>
+        </StackPanel>
+      </Grid>
+      <StackPanel Grid.Row="3" Margin="2,34,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="15" MaxWidth="555" IsVisible="{Binding Welcome}">
+        <c:Glyph Kind="Smart" Width="34" Height="34" Ink="{DynamicResource Accent}" HorizontalAlignment="Left"/>
+        <TextBlock Text="{Binding L.SmartWelcome}" FontSize="20" FontWeight="SemiBold"/>
+        <TextBlock Classes="wrap dim" Text="{Binding L.SmartIntro}" LineHeight="22" FontSize="14"/>
+        <Border Classes="rule"/>
+        <TextBlock Classes="small" Text="{Binding L.SmartSignals}" FontWeight="SemiBold"/>
+        <TextBlock Classes="wrap dim small" Text="{Binding EvidenceSummary}"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsEnabled="{Binding Shell.Idle}">
+          <Button IsVisible="{Binding Demo}" Content="{Binding DemoTitle}" Command="{Binding SampleCommand}"/>
+          <Button Classes="link" Command="{Binding Shell.DocumentationCommand}" Content="{Binding L.Documentation}"/>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel Grid.Row="3" Margin="2,34,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="13" MaxWidth="542" IsVisible="{Binding EmptyPlan}">
+        <c:Glyph Kind="List" Width="28" Height="28" Ink="{DynamicResource Accent}" HorizontalAlignment="Left"/>
+        <TextBlock Text="{Binding L.SmartEmptyPlan}" FontSize="20" FontWeight="SemiBold"/>
+        <TextBlock Classes="wrap dim" Text="{Binding L.SmartStart}" LineHeight="22" FontSize="14"/>
+        <Button Content="{Binding L.SmartAdvice}" Command="{Binding ModeCommand}" CommandParameter="findings"/>
+      </StackPanel>
+      <StackPanel Grid.Row="3" Margin="2,34,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Spacing="13" MaxWidth="542" IsVisible="{Binding NoAction}">
+        <c:Glyph Kind="History" Width="28" Height="28" Ink="{DynamicResource Accent}" HorizontalAlignment="Left"/>
+        <TextBlock Text="{Binding L.SmartNoHistory}" FontSize="17" FontWeight="SemiBold" Classes="wrap"/>
+        <TextBlock Classes="wrap dim" Text="{Binding L.SmartNew}" LineHeight="22" FontSize="14"/>
+      </StackPanel>
+      <Grid Grid.Row="3" RowDefinitions="Auto,*" IsVisible="{Binding Profiles}">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,9">
+          <StackPanel Orientation="Horizontal" Spacing="3" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="workTab" Classes.current="{Binding Thresholds}" Command="{Binding ProfilePanelCommand}" CommandParameter="thresholds" Content="{Binding L.SmartThresholds}"/>
+          <Button Classes="workTab" Classes.current="{Binding Restrictions}" Command="{Binding ProfilePanelCommand}" CommandParameter="limits" Content="{Binding L.SmartLimits}"/>
+          <Button Classes="workTab" Classes.current="{Binding Weights}" Command="{Binding ProfilePanelCommand}" CommandParameter="weights" Content="{Binding L.SmartWeights}"/>
+          <Button Classes="workTab" Classes.current="{Binding Rules}" Command="{Binding ProfilePanelCommand}" CommandParameter="rules" Content="{Binding L.SmartRules}"/>
+        </StackPanel>
+        </Grid>
+        <ScrollViewer Grid.Row="1">
+          <StackPanel Spacing="10">
+            <TextBlock Classes="note" Text="{Binding L.SmartSaveHint}" IsVisible="{Binding Thresholds}"/>
+            <TextBlock Classes="note" Text="{Binding L.SmartPoints}" IsVisible="{Binding Weights}"/>
+            <Panel IsVisible="{Binding Thresholds}"><ItemsControl ItemsSource="{Binding ThresholdFields}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FormField"><v:SettingField/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></Panel>
+            <Panel IsVisible="{Binding Weights}"><ItemsControl ItemsSource="{Binding WeightFields}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FormField"><v:SettingField/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></Panel>
+            <Panel IsVisible="{Binding Restrictions}"><ItemsControl ItemsSource="{Binding LimitFields}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FormField"><v:SettingField/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></Panel>
+            <Panel IsVisible="{Binding Rules}"><ItemsControl ItemsSource="{Binding RuleFields}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FormField"><v:SettingField/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></Panel>
+            <Border Classes="rule" IsVisible="{Binding Weights}"/>
+            <TextBlock Classes="wrap dim" Text="{Binding L.SmartScoreHint}" IsVisible="{Binding Weights}" LineHeight="21"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+      <Grid Grid.Row="3" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" IsVisible="{Binding DataVisible}">
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8" ColumnSpacing="9" IsVisible="{Binding HasFindings}">
+          <TextBlock Classes="small dim center ellipsis" Text="{Binding EvidenceSummary}" ToolTip.Tip="{Binding EvidenceSummary}"/>
+          <TextBlock Grid.Column="1" Classes="small center" Text="{Binding GitSummary}" IsVisible="{Binding !GitWarning}"/>
+          <Button Grid.Column="1" Classes="link compact" Content="{Binding GitSummary}" Command="{Binding GitCommand}" IsVisible="{Binding GitWarning}"/>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10" ColumnSpacing="8" IsVisible="{Binding HasAction}" IsEnabled="{Binding Shell.Idle}">
+          <c:ChoiceBox ItemsSource="{Binding Journal}" Picked="{Binding CurrentAction,Mode=TwoWay}" AutomationProperties.Name="{Binding L.SmartEventsTitle}" ToolTip.Tip="{Binding CurrentAction.Label}"/>
+          <Button Classes="icon" Command="{Binding OpenRecoveryCommand}" ToolTip.Tip="{Binding L.SmartRestoreView}" AutomationProperties.Name="{Binding L.SmartRestoreView}" Grid.Column="1" IsVisible="{Binding HasRecovery}"><c:Glyph Kind="Folder"/></Button>
+          <Button Grid.Column="2" IsVisible="{Binding Awaiting}" Command="{Binding RequestFileCommand}" Content="{Binding L.SmartPending}"/>
+        </Grid>
+        <v:AnalysisStats Grid.Row="1"/>
+        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" IsVisible="{Binding HasPlan}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Classes="h2 center" Text="{Binding PlanTotals}"/>
+            <TextBlock Classes="small center" Grid.Column="1" Text="{Binding PlanScope}" Foreground="{DynamicResource Accent}"/>
+          </Grid>
+          <Grid Grid.Row="1" ColumnDefinitions="1.2*,*,*,*,*" ColumnSpacing="9">
+            <TextBlock Classes="label" Text="{Binding L.SmartGain}"/>
+            <TextBlock Grid.Column="1" Classes="label" HorizontalAlignment="Right" Text="{Binding L.MemBefore}"/>
+            <TextBlock Grid.Column="2" Classes="label" HorizontalAlignment="Right" Text="{Binding L.MemAfter}"/>
+            <TextBlock Grid.Column="3" Classes="label" HorizontalAlignment="Right" Text="{Binding L.SmartExecutable}"/>
+            <TextBlock Grid.Column="4" Classes="label" HorizontalAlignment="Right" Text="{Binding L.SmartSelected}"/>
+          </Grid>
+          <Border Grid.Row="2" Classes="rule"/>
+          <ItemsControl Grid.Row="3" ItemsSource="{Binding Projection}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PlanValue">
+                <Grid ColumnDefinitions="1.2*,*,*,*,*" ColumnSpacing="9" Margin="0,2,0,4" ToolTip.Tip="{Binding Hint}">
+                  <TextBlock Classes="small ellipsis" Text="{Binding Label}"/>
+                  <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Before}" HorizontalAlignment="Right"/>
+                  <TextBlock Grid.Column="2" Classes="mono" Text="{Binding After}" HorizontalAlignment="Right"/>
+                  <TextBlock Grid.Column="3" Classes="mono" FontWeight="SemiBold" Text="{Binding Saving}" HorizontalAlignment="Right"/>
+                  <TextBlock Grid.Column="4" Classes="mono" Text="{Binding Potential}" HorizontalAlignment="Right"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+        <Grid Grid.Row="2" Margin="0,7,0,0" RowDefinitions="Auto,Auto" RowSpacing="5">
+          <TextBlock Classes="note" Text="{Binding ProjectionHint}" IsVisible="{Binding HasPlan}"/>
+          <TextBlock Grid.Row="1" Classes="note" IsVisible="{Binding HasMessage}" Text="{Binding Message}" MaxLines="3"
+                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Message}"/>
+        </Grid>
+        <Grid Grid.Row="3" ColumnDefinitions="*,*,*,*" ColumnSpacing="8" Margin="0,5,0,0" IsVisible="{Binding HasFindings}">
+          <ComboBox ItemsSource="{Binding Risks}" SelectedIndex="{Binding RiskFilter,Mode=TwoWay}" AutomationProperties.Name="{Binding L.SmartRisk}" ToolTip.Tip="{Binding L.SmartRisk}"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding Gains}" SelectedIndex="{Binding Gain,Mode=TwoWay}" AutomationProperties.Name="{Binding L.SmartGain}" ToolTip.Tip="{Binding L.SmartGain}"/>
+          <ComboBox Grid.Column="2" ItemsSource="{Binding Methods}" SelectedIndex="{Binding Method,Mode=TwoWay}" AutomationProperties.Name="{Binding L.SmartAction}" ToolTip.Tip="{Binding L.SmartAction}"/>
+          <ComboBox Grid.Column="3" ItemsSource="{Binding Orders}" SelectedIndex="{Binding Order,Mode=TwoWay}" AutomationProperties.Name="{Binding L.SmartOrder}" ToolTip.Tip="{Binding L.SmartOrder}"/>
+        </Grid>
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="7" Margin="0,9,0,9">
+          <TextBox Text="{Binding Find,Mode=TwoWay}" PlaceholderText="{Binding L.EngSearch}" AutomationProperties.Name="{Binding L.EngSearch}"><TextBox.InnerLeftContent><c:Glyph Kind="Search" Width="15" Height="15" Margin="8,0,0,0" Ink="{DynamicResource Muted}"/></TextBox.InnerLeftContent></TextBox>
+          <CheckBox Grid.Column="1" Margin="5,0,0,0" IsVisible="{Binding HasFindings}" IsChecked="{Binding Grouped,Mode=TwoWay}"
+                    Content="{Binding L.SmartByType}" VerticalAlignment="Center"/>
+          <Button Classes="icon" Command="{Binding ClearFiltersCommand}" ToolTip.Tip="{Binding L.EngClearFilter}" AutomationProperties.Name="{Binding L.EngClearFilter}" Grid.Column="2"><c:Glyph Kind="Close"/></Button>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasPlan}">
+            <Button Classes="workTab" Classes.current="{Binding Steps}" Command="{Binding ScopeCommand}" CommandParameter="steps" Content="{Binding ReviewTitle}" IsEnabled="{Binding HasSteps}"/>
+            <Button Classes="workTab" Classes.current="{Binding SelectedItems}" Command="{Binding ScopeCommand}" CommandParameter="ideas" Content="{Binding IdeasTitle}"/>
+          </StackPanel>
+          <Panel Grid.Column="3" IsVisible="{Binding HasAction}">
+            <StackPanel Orientation="Horizontal" Spacing="3" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="workTab" Classes.current="{Binding Results}" Command="{Binding JournalModeCommand}" CommandParameter="results" Content="{Binding L.SmartResult}"/>
+          <Button Classes="workTab" Classes.current="{Binding Events}" Command="{Binding JournalModeCommand}" CommandParameter="events" Content="{Binding L.SmartEvents}"/>
+        </StackPanel>
+          </Panel>
+        </Grid>
+        <Grid Grid.Row="5" ColumnDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding HasFindings}" ColumnSpacing="8" Margin="0,0,0,9" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="link compact" Content="{Binding MarkLabel}" IsEnabled="{Binding CanMark}" Command="{Binding MarkAllCommand}"/>
+          <Button Grid.Column="1" Classes="link compact" Content="{Binding L.SmartClear}" Command="{Binding ClearSelectionCommand}" IsVisible="{Binding CanPlan}"/>
+          <Button Grid.Column="3" Classes="compact" Content="{Binding PreviewLabel}" Command="{Binding PreviewCommand}" IsEnabled="{Binding CanPlan}"/>
+        </Grid>
+        <StackPanel Grid.Row="5" Orientation="Horizontal" IsVisible="{Binding EditorResult}" Spacing="8" IsEnabled="{Binding Shell.Idle}" Margin="0,0,0,8">
+          <Button Classes="link compact" Content="{Binding L.SmartRebuild}" Command="{Binding RebuildCommand}"/>
+          <Button Classes="link compact" Content="{Binding L.SmartCompare}" Command="{Binding CompareBuildsCommand}"/>
+          <Button Classes="link compact" Content="{Binding L.BuildTool}" Command="{Binding OpenComparisonCommand}" IsVisible="{Binding Rebuilt}"/>
+        </StackPanel>
+        <Panel Grid.Row="6"><v:EvidenceList DataContext="{Binding Table}"/></Panel>
+      </Grid>
+      <ProgressBar Grid.Row="4" IsIndeterminate="True" IsVisible="{Binding Filtering}" Height="2"/>
+      <ProgressBar Grid.Row="4" IsIndeterminate="True" IsVisible="{Binding Loading}" Height="2"/>
+    </Grid>
+  </Grid>
+</UserControl>

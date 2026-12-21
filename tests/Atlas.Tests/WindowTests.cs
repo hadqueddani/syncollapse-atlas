@@ -25,6 +25,7 @@ public sealed class TestInteraction : IInteraction
     public string? FolderResult { get; set; }
     public string? FileResult { get; set; }
     public bool Accept { get; set; }
+    public Queue<bool> ConfirmationAnswers {get;}=new();
     public string? Answer { get; set; }
     public int? Result { get; set; }
     public string? Clipboard { get; private set; }
@@ -33,7 +34,7 @@ public sealed class TestInteraction : IInteraction
     public Task<string?> File(string title, string[] patterns) => Task.FromResult(FileResult);
     public Task Copy(string value) { Clipboard = value; return Task.CompletedTask; }
     public Task<bool> Confirm(string title, string explanation, string action, IReadOnlyList<string>? rows = null)
-    { LastRows = rows; return Task.FromResult(Accept); }
+    { LastRows = rows; return Task.FromResult(ConfirmationAnswers.TryDequeue(out bool answer)?answer:Accept); }
     public Task<string?> Prompt(string title, string explanation, string initial, string action, bool allowEmpty = false)
         => Task.FromResult(Answer);
     public Task<int?> Choose(string title, IReadOnlyList<string> items, string initial = "") => Task.FromResult(Result);

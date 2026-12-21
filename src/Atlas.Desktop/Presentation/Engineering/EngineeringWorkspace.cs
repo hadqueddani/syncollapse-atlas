@@ -6,6 +6,7 @@ using Atlas.Optimizer;
 
 namespace Atlas.Desktop;
 
+public sealed record IgnoredAdvice(Rule Rule,string Path);
 public sealed record EngineeringPreferences
 {
     public long BuildId {get;init;}
@@ -20,6 +21,7 @@ public sealed record EngineeringPreferences
     public OptimizationProfile[] Strategies {get;init;}=[];
     public string[] Excluded {get;init;}=[];
     public string[] Ignored {get;init;}=[];
+    public Dictionary<string,IgnoredAdvice> IgnoredLabels {get;init;}=[];
 }
 
 public sealed record Choice<T>(T Value,string Label)
