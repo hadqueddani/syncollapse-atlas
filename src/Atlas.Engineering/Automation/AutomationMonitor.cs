@@ -9,6 +9,22 @@ public sealed record AutoTick(Project Project,AutomationSignal[] Signals,string[
 
 public sealed partial class EngineeringStore
 {
+    // Reading imported evidence and polling the UPM folder may finish concurrently.
+    // Recheck and reserve the immutable identity inside one short write transaction.
+    internal bool TryClaimBuild(long project,string key,string identity,CancellationToken ct)
+    {
+        using var db=Open();
+        using var tx=db.BeginTransaction();
+        using var q=db.Query("SELECT value FROM preferences WHERE project=$p AND key=$k",tx,("$p",project),("$k",key));
+        var ids=q.ExecuteScalar() is string json?Exchange.Read<string[]>(json):[];
+        if(ids.Contains(identity))return false;
+        ct.ThrowIfCancellationRequested();
+        db.Execute("INSERT INTO preferences VALUES($p,$k,$v) ON CONFLICT(project,key) DO UPDATE SET value=excluded.value",
+            tx,("$p",project),("$k",key),("$v",Exchange.Pack(ids.TakeLast(255).Append(identity).ToArray())));
+        tx.Commit();
+        return true;
+    }
+
     internal long[] ConfiguredProjects()
     {
         using var db=Open();
@@ -132,8 +148,7 @@ public sealed class AutomationMonitor(EngineeringStore store,AutomationSchedule 
         if(excess.Length>0)Add(BudgetExceeded);
         if(excess.Any(x=>x.Code=="buildGrowth"))Add(Regression);
         ct.ThrowIfCancellationRequested();
-        store.SavePreference(p.Id,key,seen.TakeLast(255).Append(unique).ToArray());
-        return signals.ToArray();
+        return store.TryClaimBuild(p.Id,key,unique,ct)?signals.ToArray():[];
     },ct);
 
     public void Dispose()

@@ -18,7 +18,7 @@ public sealed class AutomationWatch:IDisposable
     readonly List<FileSystemWatcher> sources=[];
     readonly Dictionary<string,long> slots=[];
     readonly AutomationInbox inbox=new();
-    readonly HashSet<string> reports=new(RelativePath.Comparer);
+    readonly Dictionary<string,(long Stamp,bool Readable)> reports=new(RelativePath.Comparer);
     readonly long started;
     readonly ConcurrentDictionary<string,byte> issues=new();
     long inspected;
@@ -130,11 +130,26 @@ public sealed class AutomationWatch:IDisposable
         foreach(var path in Directory.EnumerateFiles(folder,"build-*.json",SearchOption.TopDirectoryOnly))
         {
             ct.ThrowIfCancellationRequested();
-            if(reports.Contains(path) || File.GetLastWriteTimeUtc(path).Ticks<started)continue;
-            if(reports.Count>=8192){issues.TryAdd("eventOverflow",0);break;}
-            reports.Add(path);
-            files.Add(SafeFileSystem.ExistingFile(path));
-            if(files.Count>=8)break;
+            long stamp=File.GetLastWriteTimeUtc(path).Ticks;
+            if(stamp<started)continue;
+            bool known=reports.TryGetValue(path,out var last);
+            if(known && last.Stamp==stamp && last.Readable)continue;
+            if(!known && reports.Count>=8192){issues.TryAdd("eventOverflow",0);break;}
+            try
+            {
+                var full=SafeFileSystem.ExistingFile(path);
+                // Retry a transiently locked report on the next poll. Report the same
+                // failure only once, without blocking other builds in the folder.
+                using var probe=Streams.Read(full);
+                reports[path]=(stamp,true);
+                files.Add(full);
+                if(files.Count>=8)break;
+            }
+            catch(Exception ex) when(SafeFileSystem.Recoverable(ex))
+            {
+                reports[path]=(stamp,false);
+                if(!known || last.Stamp!=stamp)issues.TryAdd(AutomationEngine.Code(ex),0);
+            }
         }
     }
 

@@ -272,10 +272,12 @@ public static partial class AdvancedLab
         PlayerSettings.productName=new DirectoryInfo(Path.GetFullPath(".")).Name;
         PlayerSettings.enableFrameTimingStats=true;
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
-        var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+        var build=new BuildPlayerOptions {
             scenes=route?new[]{RunScene,Primary,Secondary}:new[]{Primary,Secondary}, target=BuildTarget.StandaloneWindows64,
             locationPathName=Path.Combine(folder,"AtlasLab.exe"),
-            options=BuildOptions.DetailedBuildReport | (dev?BuildOptions.Development:BuildOptions.None) });
+            options=BuildOptions.DetailedBuildReport | (dev?BuildOptions.Development:BuildOptions.None) };
+        // Marker Run is also the end-to-end fixture for the desktop's new-build observer.
+        var report=route?AtlasBuilds.Run(build):BuildPipeline.BuildPlayer(build);
         if(report.summary.result!=BuildResult.Succeeded)throw new InvalidOperationException(report.summary.result.ToString());
         Debug.Log("[AtlasLab] "+report.summary.result+" "+report.summary.totalSize);
         EditorApplication.Exit(0);

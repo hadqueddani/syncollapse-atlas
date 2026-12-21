@@ -84,6 +84,39 @@ public sealed class AutomationMonitorTests
     }
 
     [Fact]
+    public async Task ATemporaryLockAndConcurrentReadersDoNotLoseOrDuplicateBuilds()
+    {
+        using var l=new Lab();
+        var p=l.Project;
+        l.Store.Rules(p.Id,true);
+        l.Store.SaveRules(p.Id,[Active(BuildFinished)],true,Ct);
+        using var first=Monitor(l);
+        using var second=Monitor(l);
+        await first.RefreshAsync([p],true,Ct);
+        await second.RefreshAsync([p],true,Ct);
+        var target=new AutomationTarget(p,new());
+        var h=new CaptureHeader("atlas.build",1,"header",Units.Now,"StandaloneWindows64","Unity",p.Info.Version,"Player",
+            "Development","DetailedBuildReport",123,DurationMs:200,Detailed:true,Result:"Succeeded",Project:p.Name,
+            BuildId:Guid.NewGuid().ToString("N"));
+        var file=l.F.Put("Library/SyncollapseAtlas/build-retry.json",Json(h,new BuildPart("file","Player.exe",123)));
+        var other=l.F.Put("Library/SyncollapseAtlas/build-next.json",Json(h with {BuildId=Guid.NewGuid().ToString("N")},
+            new BuildPart("file","Player.exe",123)));
+        using(var handle=File.Open(file,FileMode.Open,FileAccess.ReadWrite,FileShare.None))
+        {
+            var available=Assert.Single(await first.PollAsync(Ct,force:true));
+            Assert.Equal(other,Assert.Single(available.Builds));
+            Assert.NotEmpty(available.Issues);
+            Assert.Empty(await first.PollAsync(Ct,force:true));
+        }
+        Assert.Equal(file,Assert.Single(Assert.Single(await first.PollAsync(Ct,force:true)).Builds));
+        var capture=await l.Import.ImportAsync(p,file,Ct);
+        var all=await Task.WhenAll(Enumerable.Range(0,6).Select(i=>(i%2==0?first:second).BuildAsync(target,null,capture,Ct)));
+        Assert.Single(all.SelectMany(x=>x));
+        Assert.Single(await first.BuildAsync(target,other,null,Ct));
+        Assert.Empty(await first.PollAsync(Ct,force:true));
+    }
+
+    [Fact]
     public async Task ObservedBuildAndBudgetUseProjectBoundEvidenceAndCannotFireTwice()
     {
         using var l=new Lab();
