@@ -1,0 +1,214 @@
+{
+  "checkedTools": 5,
+  "large": true,
+  "Width": 1420,
+  "Height": 900,
+  "RenderScaling": 1,
+  "files": 256002,
+  "frames": 1080000,
+  "assets": 128000,
+  "links": 384000,
+  "realized": 12,
+  "related": 127999,
+  "changes": 320,
+  "triangles": 2097152,
+  "reduced": 1153434,
+  "samples": 9531,
+  "errors": 0,
+  "retained": [],
+  "postGcManaged": 275660752,
+  "endWorkingSet": 1200226304,
+  "ProcessorCount": 12,
+  "operations": [
+    {
+      "Name": "register",
+      "ElapsedMs": 189.1,
+      "ProcessCpuMs": 156.2,
+      "PeakWorkingSet": 261935104,
+      "EndWorkingSet": 260464640,
+      "Samples": 4,
+      "Timeouts": 0,
+      "P50Ms": 0.27,
+      "P95Ms": 9.09,
+      "MaxMs": 9.09,
+      "Win32MaxMs": 34.62,
+      "Io": {
+        "Reads": 37,
+        "Writes": 7,
+        "ReadBytes": 115236,
+        "WrittenBytes": 16464
+      }
+    },
+    {
+      "Name": "index",
+      "ElapsedMs": 24006.2,
+      "ProcessCpuMs": 52296.9,
+      "PeakWorkingSet": 340873216,
+      "EndWorkingSet": 279281664,
+      "Samples": 508,
+      "Timeouts": 0,
+      "P50Ms": 0.07,
+      "P95Ms": 6.71,
+      "MaxMs": 13.07,
+      "Win32MaxMs": 17.54,
+      "Io": {
+        "Reads": 649201,
+        "Writes": 185535,
+        "ReadBytes": 611237970,
+        "WrittenBytes": 402731096
+      }
+    },
+    {
+      "Name": "import-and-timeline",
+      "ElapsedMs": 10006.7,
+      "ProcessCpuMs": 8125,
+      "PeakWorkingSet": 601001984,
+      "EndWorkingSet": 601001984,
+      "Samples": 212,
+      "Timeouts": 0,
+      "P50Ms": 0.06,
+      "P95Ms": 0.17,
+      "MaxMs": 16.2,
+      "Win32MaxMs": 29.17,
+      "Io": {
+        "Reads": 141240,
+        "Writes": 137393,
+        "ReadBytes": 664918130,
+        "WrittenBytes": 283064208
+      }
+    },
+    {
+      "Name": "scrub-zoom-range",
+      "ElapsedMs": 112.5,
+      "ProcessCpuMs": 281.2,
+      "PeakWorkingSet": 615673856,
+      "EndWorkingSet": 615661568,
+      "Samples": 2,
+      "Timeouts": 0,
+      "P50Ms": 0.03,
+      "P95Ms": 33.23,
+      "MaxMs": 33.23,
+      "Win32MaxMs": 41.01,
+      "Io": {
+        "Reads": 0,
+        "Writes": 0,
+        "ReadBytes": 0,
+        "WrittenBytes": 0
+      }
+    },
+    {
+      "Name": "reference-analysis",
+      "ElapsedMs": 36816.9,
+      "ProcessCpuMs": 29984.4,
+      "PeakWorkingSet": 715935744,
+      "EndWorkingSet": 676507648,
+      "Samples": 772,
+      "Timeouts": 0,
+      "P50Ms": 0.06,
+      "P95Ms": 1.31,
+      "MaxMs": 16.52,
+      "Win32MaxMs": 7.71,
+      "Io": {
+        "Reads": 614802,
+        "Writes": 64153,
+        "ReadBytes": 456818844,
+        "WrittenBytes": 175825520
+      }
+    },
+    {
+      "Name": "filter-and-restore",
+      "ElapsedMs": 443.7,
+      "ProcessCpuMs": 125,
+      "PeakWorkingSet": 715935744,
+      "EndWorkingSet": 677408768,
+      "Samples": 9,
+      "Timeouts": 0,
+      "P50Ms": 0.1,
+      "P95Ms": 16.3,
+      "MaxMs": 16.3,
+      "Win32MaxMs": 0.54,
+      "Io": {
+        "Reads": 0,
+        "Writes": 0,
+        "ReadBytes": 0,
+        "WrittenBytes": 0
+      }
+    },
+    {
+      "Name": "transitive-relations",
+      "ElapsedMs": 130.6,
+      "ProcessCpuMs": 140.6,
+      "PeakWorkingSet": 715935744,
+      "EndWorkingSet": 686784512,
+      "Samples": 3,
+      "Timeouts": 0,
+      "P50Ms": 0.1,
+      "P95Ms": 14.71,
+      "MaxMs": 14.71,
+      "Win32MaxMs": 0.33,
+      "Io": {
+        "Reads": 0,
+        "Writes": 0,
+        "ReadBytes": 0,
+        "WrittenBytes": 0
+      }
+    },
+    {
+      "Name": "compare-verified",
+      "ElapsedMs": 373799.7,
+      "ProcessCpuMs": 144546.9,
+      "PeakWorkingSet": 950284288,
+      "EndWorkingSet": 950284288,
+      "Samples": 7897,
+      "Timeouts": 0,
+      "P50Ms": 0.06,
+      "P95Ms": 7.18,
+      "MaxMs": 25.14,
+      "Win32MaxMs": 14.85,
+      "Io": {
+        "Reads": 1118459,
+        "Writes": 178001,
+        "ReadBytes": 483368612,
+        "WrittenBytes": 467983744
+      }
+    },
+    {
+      "Name": "draft-and-simulate",
+      "ElapsedMs": 266.4,
+      "ProcessCpuMs": 234.4,
+      "PeakWorkingSet": 969510912,
+      "EndWorkingSet": 969510912,
+      "Samples": 1,
+      "Timeouts": 0,
+      "P50Ms": 25.24,
+      "P95Ms": 25.24,
+      "MaxMs": 25.24,
+      "Win32MaxMs": 216.85,
+      "Io": {
+        "Reads": 47,
+        "Writes": 0,
+        "ReadBytes": 152552,
+        "WrittenBytes": 0
+      }
+    },
+    {
+      "Name": "inspect-reduce-and-draw",
+      "ElapsedMs": 6402.2,
+      "ProcessCpuMs": 3546.9,
+      "PeakWorkingSet": 1498779648,
+      "EndWorkingSet": 1313333248,
+      "Samples": 123,
+      "Timeouts": 0,
+      "P50Ms": 0.06,
+      "P95Ms": 15.76,
+      "MaxMs": 31.23,
+      "Win32MaxMs": 415.21,
+      "Io": {
+        "Reads": 226,
+        "Writes": 8,
+        "ReadBytes": 126269871,
+        "WrittenBytes": 118679729
+      }
+    }
+  ]
+}

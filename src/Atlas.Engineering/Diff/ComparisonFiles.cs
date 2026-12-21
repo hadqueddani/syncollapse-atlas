@@ -6,7 +6,7 @@ namespace Atlas.Engineering;
 
 /// <summary>Only immutable Git objects and archive entries require scratch copies. Lease files are
 /// private to this operation, located outside the compared folders, with no executable extensions.</summary>
-internal sealed class ComparisonFiles(LocalState state,OutputPlanner output,MediaSettings limits):IDisposable
+internal sealed class ComparisonFiles(LocalState state,OutputPlanner output,MediaSettings limits,AnalysisStorage storage):IDisposable
 {
     readonly List<(string Folder,string Name)> owned=[];
     readonly List<(string Folder,Entry Entry)> originals=[];
@@ -14,6 +14,7 @@ internal sealed class ComparisonFiles(LocalState state,OutputPlanner output,Medi
     FileStream? lease;
     bool disposed;
     int busy;
+    long staged;
     readonly Lock gate=new();
 
     public async Task<string> Open(VersionTree tree,VersionFile file,CancellationToken ct)
@@ -29,7 +30,8 @@ internal sealed class ComparisonFiles(LocalState state,OutputPlanner output,Medi
             return path;
         }
 
-        Guard.Require(file.Bytes<=4096*Units.MiB,"previewLimit");
+        Guard.Require(file.Bytes is >=0 && file.Bytes<=4096*Units.MiB,"previewLimit");
+        Guard.Require(storage.ComparisonMiB>0 && file.Bytes<=storage.ComparisonMiB*Units.MiB-staged,"previewSpace");
         var extension=Path.GetExtension(file.Path).ToLowerInvariant();
         Guard.Require(Formats.Category(Formats.Suffix(file.Path))!=null,"unsupported");
         output.RequireSpace(state.Home,file.Bytes,limits);
@@ -47,6 +49,7 @@ internal sealed class ComparisonFiles(LocalState state,OutputPlanner output,Medi
         await using(var stream=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None,128*1024,FileOptions.SequentialScan))
         {
             owned.Add((directory,name));
+            staged+=file.Bytes;
             await ProjectVersions.ReadContent(tree,file,stream,ct);
         }
         return SafeFileSystem.ExistingFile(temp);
@@ -63,10 +66,12 @@ internal sealed class ComparisonFiles(LocalState state,OutputPlanner output,Medi
             try
             {
                 string folder=SafeFileSystem.Root(path);
+                if(Directory.EnumerateDirectories(folder).Any())continue;
                 string marker=SafeFileSystem.Child(folder,".lease");
-                if(!File.Exists(marker) || File.GetLastWriteTimeUtc(marker)>DateTime.UtcNow.AddHours(-24))continue;
+                if(!File.Exists(marker) || File.GetLastWriteTimeUtc(marker)>DateTime.UtcNow.AddHours(-storage.AbandonedHours))continue;
                 using(var guard=new FileStream(marker,FileMode.Open,FileAccess.ReadWrite,FileShare.None))
                 {
+                    if(guard.Length!=0)continue;
                     var files=Directory.EnumerateFiles(folder).Take(4).Where(p=>p!=marker).ToArray();
                     if(files.Length>2 || files.Any(p=>!Guid.TryParseExact(Path.GetFileNameWithoutExtension(p),"N",out _) ||
                         Formats.Category(Formats.Suffix(p))==null))continue;

@@ -4,13 +4,16 @@
              xmlns:v="using:Atlas.Desktop.Views" xmlns:core="using:Atlas.Core"
              x:Class="Atlas.Desktop.Views.SettingsView" x:DataType="vm:SettingsModel">
 
-  <ScrollViewer>
-    <StackPanel Margin="26,22" Spacing="17" MaxWidth="800" HorizontalAlignment="Stretch">
+  <Grid RowDefinitions="Auto,*">
+    <StackPanel Margin="26,18,26,0" Spacing="14" MaxWidth="800" HorizontalAlignment="Stretch">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Text="{Binding L.Settings}" Classes="title"/>
         <Button Grid.Column="1" Classes="primary" Command="{Binding SaveCommand}" Content="{Binding L.Save}" IsEnabled="{Binding Shell.Idle}" MinWidth="90"/>
       </Grid>
       <Border Classes="rule"/>
+    </StackPanel>
+    <ScrollViewer Grid.Row="1" x:Name="SettingsScroll">
+    <StackPanel Margin="26,17,26,24" Spacing="17" MaxWidth="800" HorizontalAlignment="Stretch">
       <TextBlock Classes="h2" Text="{Binding L.Appearance}"/>
       <Grid ColumnDefinitions="*,225">
         <TextBlock Classes="center" Text="{Binding L.Language}"/>
@@ -57,6 +60,19 @@
         <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Limit, Mode=TwoWay}" Minimum="1" Maximum="1048576" Increment="1" FormatString="0"/>
       </Grid>
       <Border Classes="rule"/>
+      <TextBlock Classes="h2" Text="{Binding AnalysisTitle}"/>
+      <Grid ColumnDefinitions="*,160" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="10">
+        <TextBlock Grid.Row="0" Text="{Binding CacheSizeLabel}" Classes="center wrap"/>
+        <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding CacheSize, Mode=TwoWay}" Minimum="0" Maximum="2048" Increment="1" FormatString="0" AutomationProperties.Name="{Binding CacheSizeLabel}"/>
+        <TextBlock Grid.Row="1" Text="{Binding CacheDaysLabel}" Classes="center wrap"/>
+        <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding CacheDays, Mode=TwoWay}" Minimum="1" Maximum="365" Increment="1" FormatString="0" AutomationProperties.Name="{Binding CacheDaysLabel}"/>
+        <TextBlock Grid.Row="2" Text="{Binding ComparisonSizeLabel}" Classes="center wrap"/>
+        <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding ComparisonSize, Mode=TwoWay}" Minimum="0" Maximum="8192" Increment="1" FormatString="0" AutomationProperties.Name="{Binding ComparisonSizeLabel}"/>
+        <TextBlock Grid.Row="3" Text="{Binding ExpireHoursLabel}" Classes="center wrap"/>
+        <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding ExpireHours, Mode=TwoWay}" Minimum="1" Maximum="168" Increment="1" FormatString="0" AutomationProperties.Name="{Binding ExpireHoursLabel}"/>
+      </Grid>
+      <TextBlock Text="{Binding StorageHelp}" Classes="small muted wrap" LineHeight="18"/>
+      <Border Classes="rule"/>
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Classes="h2" Text="{Binding L.LocalData}"/>
         <Button Grid.Column="1" Classes="plain" Command="{Binding Shell.DocumentationCommand}" Content="{Binding L.Documentation}"/>
@@ -70,5 +86,6 @@
       <TextBlock Text="AssetOptimizer" Classes="title"/>
       <v:MediaLimits DataContext="{Binding Shell.Media}"/>
     </StackPanel>
-  </ScrollViewer>
+    </ScrollViewer>
+  </Grid>
 </UserControl>

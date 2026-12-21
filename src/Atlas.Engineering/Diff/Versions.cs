@@ -88,8 +88,7 @@ public sealed partial class ProjectVersions(EngineeringStore store,BackupService
             folder=SafeFileSystem.Root(source.Kind==VersionOrigin.Project?project.Root:source.Key);
             _=new ProjectProbe().Inspect(folder);
         }
-        using var cache=new DerivedCache(store,project.Id,"revision-v1-"+source.Kind,
-            opts.VerifyAll,96);
+        using var cache=new DerivedCache(store,project.Id,"revision-v1-"+source.Kind,opts.VerifyAll);
         gate.Report("version",0,force:true);
         switch(source.Kind)
         {

@@ -159,6 +159,7 @@ public sealed partial class EngineeringLanguage
         "preflightRule"=>T("Before an approved change use only snapshots, logs or notifications.","Antes de un cambio aprobado usa solo instantáneas, registros o avisos."),
         "preflightFailed"=>T("The required snapshot did not complete. Review automation history before retrying.","La instantánea requerida no se completó. Revisa el historial de automatización antes de reintentar."),
         "coveredInBatch"=>T("Already completed for this operation.","Ya se completó para esta operación."),
+        "previewSpace"=>T("The pair exceeds the temporary copy limit. Adjust the comparison allowance in Settings or use working folders.","El par supera el límite de copias temporales. Ajusta el límite de comparación en Ajustes o usa carpetas de trabajo."),
         ""=>"",
         _=>T("Review the local log for details.","Consulta los detalles en el registro local.")+" ("+code+")"
     };

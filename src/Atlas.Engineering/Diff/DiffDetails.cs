@@ -65,7 +65,7 @@ public sealed class DiffDetails(ProjectVersions versions,MediaViews views,MediaP
         Guard.Require(CanCompareMedia(row),"unsupported");
         if(pair.A.Folder!="")SafeFileSystem.Separate(pair.A.Folder,home.Home);
         if(pair.B.Folder!="")SafeFileSystem.Separate(pair.B.Folder,home.Home);
-        var files=new ComparisonFiles(home,planner,settings.Settings());
+        var files=new ComparisonFiles(home,planner,settings.Settings(),versions.Storage());
         try
         {
             string a=await files.Open(pair.A,row.From!,ct);

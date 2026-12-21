@@ -1,3 +1,4 @@
+using Atlas.Engineering;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -17,7 +18,22 @@ public sealed partial class SettingsModel(ShellModel shell) : SectionModel(shell
     [ObservableProperty] private decimal limit;
     public string[] Languages { get; } = ["English", "Español"];
 
-    public override Task EnterAsync()
+    [ObservableProperty] private decimal cacheSize;
+    [ObservableProperty] private decimal cacheDays;
+    [ObservableProperty] private decimal comparisonSize;
+    [ObservableProperty] private decimal expireHours;
+    AnalysisStorage? policy;
+    public string AnalysisKeys=>L.T("Open a tool","Abrir herramienta");
+    public string AnalysisTitle=>L.T("Analysis storage","Almacenamiento de análisis");
+    public string CacheSizeLabel=>L.T("Cache per project and analysis (MiB)","Caché por proyecto y análisis (MiB)");
+    public string CacheDaysLabel=>L.T("Cache lifetime (days)","Vigencia de la caché (días)");
+    public string ComparisonSizeLabel=>L.T("Temporary media per comparison (MiB)","Archivos temporales por comparación (MiB)");
+    public string ExpireHoursLabel=>L.T("Reclaim interrupted previews after (hours)","Limpiar vistas interrumpidas tras (horas)");
+    public string StorageHelp=>L.T(
+        "A zero limit disables reuse or temporary media extraction from Git and backups. Cache limits apply on the next completed analysis. Atlas closes preview copies on exit and checks for abandoned copies at the next extraction. Sessions and snapshots have separate limits.",
+        "Un límite de cero desactiva la caché o la extracción temporal de medios desde Git y respaldos. Atlas ajusta la caché al completar el siguiente análisis. Las copias se eliminan al cerrar la vista y se revisan las interrumpidas durante la siguiente extracción. Las sesiones e instantáneas tienen límites propios.");
+
+    public override async Task EnterAsync()
     {
         var p = Shell.Options;
         Language = p.Language == "es" ? 1 : 0;
@@ -28,11 +44,23 @@ public sealed partial class SettingsModel(ShellModel shell) : SectionModel(shell
         Destination = p.BackupRoot;
         Large = p.LargeFileMiB;
         Limit = p.GitLimitMiB;
-        return base.EnterAsync();
+        policy??=await Task.Run(Shell.Engineering.Store.LoadStorage);
+        CacheSize=policy.CacheMiB;
+        CacheDays=policy.CacheDays;
+        ComparisonSize=policy.ComparisonMiB;
+        ExpireHours=policy.AbandonedHours;
+        await base.EnterAsync();
     }
 
-    [RelayCommand] Task SaveAsync() => Safe(() =>
+    [RelayCommand] Task SaveAsync() => Safe(async () =>
     {
+        if(policy==null)return;
+        var next=new AnalysisStorage((int)CacheSize,(int)CacheDays,(int)ComparisonSize,(int)ExpireHours).Validated();
+        if(next!=policy)
+        {
+            await Task.Run(()=>Shell.Engineering.Store.SaveStorage(next));
+            policy=next;
+        }
         Shell.SaveOptions(Shell.Options with
         {
             Language = Language == 1 ? "es" : "en", Light = Light, EditorRoot = Editors.Trim(), BackupRoot = Destination.Trim(),
@@ -40,7 +68,7 @@ public sealed partial class SettingsModel(ShellModel shell) : SectionModel(shell
             LargeFileMiB = (int)Large, GitLimitMiB = (int)Limit
         });
         Shell.Notify(L.Saved);
-        return EnterAsync();
+        await EnterAsync();
     });
     [RelayCommand] Task BrowseGitAsync() => Safe(async () =>
         Git = await Ui.File(L.GitPath, ["git.exe"]) ?? Git);
