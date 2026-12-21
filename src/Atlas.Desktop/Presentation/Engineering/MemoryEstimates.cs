@@ -87,7 +87,7 @@ public sealed partial class MemoryModel
         List<string> line=[data.Platform.Unified?e.Message("unified"):L.MemSeparate];
         if(data.Stale>0)line.Add(T("Stale entries","Entradas obsoletas")+"  "+data.Stale);
         if(data.Unavailable>0)line.Add(T("Missing data","Sin datos")+"  "+data.Unavailable);
-        if(data.Inventory?.Header.Synthetic==true)line.Add(e.Message("synthetic"));
+        if(data.Inventory?.Header.Synthetic==true || data.Build?.Header.Synthetic==true)line.Add(e.Message("synthetic"));
         NoticeLine=string.Join("   ·   ",line);
         var column=sort switch{2=>L.MemSourceSize,3=>L.EngPacked,_=>L.MemConfidence};
         Table.Set(L,L.MemObjects,column,"RAM","GPU",rows,m=>

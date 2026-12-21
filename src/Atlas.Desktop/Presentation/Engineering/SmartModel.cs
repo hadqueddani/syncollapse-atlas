@@ -32,7 +32,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
     public string AnalyzeLabel=>batch==null?L.SmartAnalyze:L.SmartRepeat;
     public string DeviceTitle=>Device.Name;
     public string EvidenceSummary=>Strategy.CleanupOnly?L.SmartLocal:
-        string.Join("  ·  ",new[]{Inventory==null?L.MemSource:L.MemInventory+" #"+Inventory.Id,
+        string.Join("  ·  ",new[]{TestInputs?TestLabel:"",Inventory==null?L.MemSource:L.MemInventory+" #"+Inventory.Id,
             Player==null?"":L.BuildTool+" #"+Player.Id,Layout==null?"":"Bundles #"+Layout.Id,
             Recording==null?"":L.MemObserve+" #"+Recording.Id}.Where(x=>x!=""));
     public string GitSummary=>batch==null?"":GitLabel(batch.Git);
@@ -40,13 +40,29 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
     OptimizationProfile Strategy=>Prefs.Strategy;
     PlatformProfile Device=>Prefs.Device.Target==Strategy.Platform?Prefs.Device:
         PlatformProfile.Defaults.Single(d=>d.Target==Strategy.Platform);
-    Capture? Inventory=>Hub.Inventory(Device);
-    Capture? Player=>Hub.CurrentBuild is {} c && EngineeringWorkspace.IsPlayer(c) &&
-        (Device.Matches(c.Header.Platform) || c.Header.Platform=="Unknown")?c:null;
-    Capture? Baseline=>Player!=null && Hub.Baseline is {} earlier && EngineeringWorkspace.IsPlayer(earlier)?earlier:null;
-    Capture? Layout=>Hub.BuildHistory.FirstOrDefault(c=>c.Header.Origin is "Addressables" or "Bundles" &&
-        (Device.Matches(c.Header.Platform) || c.Header.Platform=="Unknown"));
-    Capture? Recording=>Hub.Session is {} c && Device.Matches(c.Header.Platform)?c:null;
+    bool includeTestData;
+    bool Accept(Capture? c)=>c!=null && (includeTestData || !c.Header.Synthetic);
+    bool MatchesPlayer(Capture? c)=>c!=null && EngineeringWorkspace.IsPlayer(c) &&
+        (Device.Matches(c.Header.Platform) || c.Header.Platform=="Unknown");
+    bool MatchesLayout(Capture c)=>c.Header.Origin is "Addressables" or "Bundles" &&
+        (Device.Matches(c.Header.Platform) || c.Header.Platform=="Unknown");
+    Capture? Inventory=>Hub.Inventory(Device) is {} c && Accept(c)?c:null;
+    Capture? Player=>Hub.CurrentBuild is {} c && MatchesPlayer(c) && Accept(c)?c:null;
+    Capture? Baseline=>Player!=null && Hub.Baseline is {} earlier && EngineeringWorkspace.IsPlayer(earlier) && Accept(earlier)?earlier:null;
+    Capture? Layout=>Hub.BuildHistory.FirstOrDefault(c=>MatchesLayout(c) && Accept(c));
+    Capture? Recording=>Hub.Session is {} c && Device.Matches(c.Header.Platform) && Accept(c)?c:null;
+    bool TestInputs=>!Strategy.CleanupOnly && (Hub.Inventory(Device)?.Header.Synthetic==true ||
+        MatchesPlayer(Hub.CurrentBuild) && (Hub.CurrentBuild?.Header.Synthetic==true || Hub.Baseline?.Header.Synthetic==true) ||
+        Hub.BuildHistory.FirstOrDefault(MatchesLayout)?.Header.Synthetic==true ||
+        Hub.Session is {Header.Synthetic:true} s && Device.Matches(s.Header.Platform));
+    string TestLabel=>includeTestData?T("Synthetic · read only","Sintético · solo lectura"):T("Test data excluded","Pruebas excluidas");
+    public Task ToggleTestInputsAsync()
+    {
+        if(!Here || !Findings || Shell.Busy || !TestInputs && !includeTestData)return Task.CompletedTask;
+        includeTestData=!includeTestData;
+        ClearBatch();ClearFiltersCore();
+        return RefreshRows();
+    }
     string GitLabel(GitEvidence git)=>E.GitLabel(git);
     string Context()=>System.Text.Json.JsonSerializer.Serialize(new {Strategy,Device,Prefs.Budget,inv=Inventory?.Id,build=Player?.Id,
         previous=Baseline?.Id,layout=Layout?.Id,session=Recording?.Id,Shell.Options.GitExecutable,Shell.Options.GitLimitMiB,Shell.Options.LargeFileMiB});
@@ -54,7 +70,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
 
     protected override void Reset()
     {
-        tab=0;Message="";Metrics=[];grouped=true;
+        tab=0;Message="";Metrics=[];grouped=true;includeTestData=false;
         ClearBatch();ClearJournal();ClearFiltersCore();
         ProfileOptions=[];RuleFields=[];WeightFields=[];ThresholdFields=[];LimitFields=[];
         profilePanel=0;showSteps=true;
@@ -68,6 +84,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
     protected override async Task LoadAsync(bool switched,CancellationToken ct)
     {
         InitProfiles();InitFilters();
+        if(!TestInputs)includeTestData=false;
         var p=Active!;
         if(batch!=null && (batch.Project!=p.Id || batch.Scanned!=p.ScannedUtc || context!=Context() ||
             batch.Revision!=await Task.Run(()=>Hub.Advice.Revision(p),ct) || batch.Git.State!="none" && (await Trust(p,ct)!=null)!=(batch.Git.State!="untrusted")))

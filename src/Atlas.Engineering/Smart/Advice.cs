@@ -37,7 +37,7 @@ public sealed record Advice(string Id,Rule Rule,string Category,string[] Files,s
 
 public sealed record GitEvidence(string State,int Count=0,string Head="",string Fingerprint="",string[]? Paths=null);
 public sealed record AnalysisBatch(long Project,long Scanned,long Utc,OptimizationProfile Profile,PlatformProfile Device,
-    Advice[] Items,MemoryResult Memory,GitEvidence Git,bool HasBackup,long? BuildId,long? SessionId,string Revision, Savings? Before=null);
+    Advice[] Items,MemoryResult Memory,GitEvidence Git,bool HasBackup,long? BuildId,long? SessionId,string Revision, Savings? Before=null,bool Synthetic=false);
 
 public static class Ranking
 {

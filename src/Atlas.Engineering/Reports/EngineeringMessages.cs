@@ -56,6 +56,8 @@ public sealed partial class EngineeringLanguage
         "durationMismatch" => T("Recording lengths or sample counts differ.", "Difieren la duración o la cantidad de muestras."),
         "missingMetric" => T("One capture lacks this metric. Resource changes cannot be inferred.", "Falta esta métrica en una captura. No se pueden inferir cambios de recursos."),
         "missingGraph" => T("Dependency coverage is incomplete.", "La cobertura de dependencias está incompleta."),
+        "syntheticPlan" => T("Synthetic inputs. Read-only plan. Exclude test data in Analysis inputs and analyze again to apply changes.",
+            "Incluye datos sintéticos. Plan de solo lectura. Excluye los datos de prueba en las fuentes del análisis y vuelve a analizar para aplicar cambios."),
         "synthetic" => T("Synthetic data for testing only.", "Datos sintéticos de prueba."),
         "buildTotal" => T("Build output exceeds the project budget.", "La compilación supera el presupuesto del proyecto."),
         "buildGrowth" => T("Growth exceeds the selected percentage.", "El crecimiento supera el porcentaje indicado."),

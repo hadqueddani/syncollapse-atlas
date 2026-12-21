@@ -94,7 +94,7 @@ public sealed partial class MemoryModel
         },ct);
         ct.ThrowIfCancellationRequested();
         simulated=calc.scenarios;Savings=calc.summary;
-        NoticeLine=L.MemSaving;
+        NoticeLine=(result?.Inventory?.Header.Synthetic==true || result?.Build?.Header.Synthetic==true?E.Message("synthetic")+"  ·  ":"")+L.MemSaving;
         Table.Set(L,L.MemObjects,T("Device","Dispositivo"),"Δ RAM","Δ GPU",calc.visible,s=>
         {
             var r=s.Before.Resource;

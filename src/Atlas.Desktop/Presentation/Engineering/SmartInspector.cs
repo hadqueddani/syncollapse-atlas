@@ -19,8 +19,9 @@ public sealed partial class SmartModel
             if(Baseline!=null)fields.Add(new(L.EngBaseline,Source(Baseline)));
             fields.Add(new("AssetBundles / Addressables",Source(Layout)));
             fields.Add(new(L.MemObserve,Source(Recording)));
-            if(Hub.CurrentBuild!=null && Player==null && EngineeringWorkspace.IsPlayer(Hub.CurrentBuild) ||
-                Hub.Session!=null && Recording==null)notes.Add(E.Message("platformMismatch"));
+            if(Hub.CurrentBuild!=null && !MatchesPlayer(Hub.CurrentBuild) && EngineeringWorkspace.IsPlayer(Hub.CurrentBuild) ||
+                Hub.Session!=null && !Device.Matches(Hub.Session.Header.Platform))notes.Add(E.Message("platformMismatch"));
+            if(TestInputs)notes.Add(includeTestData?E.Message("syntheticPlan"):T("Synthetic inputs are excluded by default.","Se excluyen por defecto las fuentes sintéticas."));
             if(Inventory==null)
                 notes.Add(T("Importer changes require a matching export from Unity → Tools → SYNCOLLAPSE Atlas → Memory → Export imported resources.",
                    "Los cambios de importación requieren un inventario compatible de Unity → Tools → SYNCOLLAPSE Atlas → Memory → Export imported resources."));
@@ -35,8 +36,10 @@ public sealed partial class SmartModel
         notes.Add(L.SmartImmediate);
         if(!Strategy.CleanupOnly)notes.Add(T("Select the active build and session in their analyzers. Compatible bundle metadata uses the latest imported layout.",
             "Selecciona la compilación y la sesión en sus analizadores. Se usa el último informe de paquetes compatible."));
-        Inspect(L.SmartSignals,Active?.Name??"","Smart",Title,fields,notes,
-            [Go(L.BuildTool,Area.Builds),Go(L.MemoryTool,Area.Memory),Go(L.VersionControl,Area.VersionControl),Go(L.Backups,Area.Backups)]);
+        List<PageButton> links=[Go(L.BuildTool,Area.Builds),Go(L.MemoryTool,Area.Memory),Go(L.VersionControl,Area.VersionControl),Go(L.Backups,Area.Backups)];
+        if(Findings && (TestInputs || includeTestData))links.Insert(0,Link(includeTestData?T("Exclude test data","Excluir datos de prueba"):
+            T("Include test data · read only","Incluir pruebas · solo lectura"),"Smart",ToggleTestInputsAsync));
+        Inspect(L.SmartSignals,Active?.Name??"","Smart",Title,fields,notes,links);
     }
     static readonly OrderMetric[] Measures=[OrderMetric.Source,OrderMetric.Local,OrderMetric.Build,OrderMetric.Cpu,OrderMetric.Gpu];
     string BenefitText(Savings data)

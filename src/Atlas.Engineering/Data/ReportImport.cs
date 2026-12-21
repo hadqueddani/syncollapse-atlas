@@ -39,6 +39,9 @@ internal static class ReportImport
                     Guard.Require(header.Family==expected,"schema");
                     continue;
                 }
+                // A record may not silently downgrade the provenance declared by the producer.
+                if (row.TryGetProperty("synthetic",out var synthetic))
+                    Guard.Require(synthetic.ValueKind==JsonValueKind.False || synthetic.ValueKind==JsonValueKind.True && header.Synthetic,"schema");
                 if (kind=="complete")
                 {
                     end=Exchange.Decode<EndRecord>(row);

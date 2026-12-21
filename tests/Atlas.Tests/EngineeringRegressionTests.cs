@@ -14,6 +14,36 @@ public class EngineeringRegressionTests
         "6000.3.8f1","Test","Development","",600,Detailed:true,Result:"Succeeded",Synthetic:true);
 
     [Fact]
+    public async Task TestEvidenceIsIdentifiedInExportsAndBlocksEvenRealLocalSteps()
+    {
+        using var lab=new Lab();
+        var path=lab.F.Put("Logs/issue.txt","kept");
+        var p=await Scan(lab);
+        var file=new BuildPart("file","Test.exe",600);
+        var capture=await lab.Load(Json(Header,file));
+        var current=await lab.Load(Json(Header with {Synthetic=false},file));
+        var input=new AnalysisRequest(OptimizationProfile.Defaults[0],PlatformProfile.Defaults[0],new(),Build:current,Previous:capture);
+        var service=Analysis(lab);
+        var batch=await service.RunAsync(p,new(),input,Ct);
+        Assert.True(batch.Synthetic);
+        var plan=OptimizationPlanner.Make(batch,batch.Items.Where(x=>x.Applicable).Select(x=>x.Id),Ct);
+        Assert.Single(plan.Steps);
+        Assert.Contains("syntheticPlan",plan.Conflicts);
+        Assert.False(plan.Ready);
+        var executor=new OptimizationExecutor(lab.Store,lab.Catalog,lab.Home,service,new(lab.Catalog,new(),new()));
+        await Assert.ThrowsAsync<EngineeringException>(()=>executor.PrepareAsync(p,plan,null,Ct));
+        Assert.Equal("kept",await File.ReadAllTextAsync(path,Ct));
+        var reports=new EngineeringReports(lab.Store,new(lab.Home));
+        var a=await reports.WriteAsync(lab.F.Destination,EngineeringFormat.Html,()=>EngineeringBook.Recommendations(new(),batch),Ct);
+        var b=await reports.WriteAsync(lab.F.Destination,EngineeringFormat.Html,()=>EngineeringBook.Plan(new(true),plan),Ct);
+        Assert.Contains("Synthetic inputs",await File.ReadAllTextAsync(a,Ct));
+        Assert.Contains("solo lectura",await File.ReadAllTextAsync(b,Ct));
+        var local=await service.RunAsync(p,new(),input with {Profile=OptimizationProfile.Defaults[9]},Ct);
+        Assert.False(local.Synthetic);
+        Assert.Null(local.BuildId);
+    }
+
+    [Fact]
     public async Task ScannerReusesFullYamlHashesButNeverAPartialRead()
     {
         using var lab=new Lab();

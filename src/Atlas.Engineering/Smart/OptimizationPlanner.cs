@@ -28,6 +28,7 @@ public static class OptimizationPlanner
         List<PlanStep> steps=[];
         List<Savings> totals=[];
         HashSet<string> conflicts=[];
+        if(source.Synthetic)conflicts.Add("syntheticPlan");
         HashSet<string> countedFiles=new(RelativePath.Comparer);
         foreach (var group in selected.GroupBy(a=>a.OutputPath?"\0"+a.Path:a.Path,RelativePath.Comparer))
         {

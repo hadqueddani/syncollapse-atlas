@@ -109,6 +109,22 @@ public class EngineeringMemoryTests
     }
 
     [Fact]
+    public async Task ARealInventoryCannotSilentlyAcceptASyntheticObject()
+    {
+        using var lab=new Lab();
+        var api=new MemoryImporter(lab.Store);
+        var h=H with {Schema="atlas.inventory",Origin="AssetDatabase",Synthetic=false};
+        var row=new ResourceSpec("resource","Assets/W.png","","1",1000,0,0,Texture:new(256,256,"RGBA32"),Synthetic:true);
+        var file=lab.F.Put("mixed.json",Json(h,row));
+        var issue=await Assert.ThrowsAsync<EngineeringException>(()=>api.ImportAsync(lab.Project,file,EvidenceKind.Inventory,Ct));
+        Assert.Equal("schema",issue.Code);
+        Assert.Empty(lab.Store.History(lab.Project.Id,EvidenceKind.Inventory,5));
+        var mock=await api.ImportAsync(lab.Project,lab.F.Put("marked.json",Json(h with {Synthetic=true},
+            row with {Synthetic=false})),EvidenceKind.Inventory,Ct);
+        Assert.True(Assert.Single(api.Inventory(mock,Ct)).Synthetic);
+    }
+
+    [Fact]
     public async Task EditorSubassetsCanShareOneSourceWithoutDuplicatingItsSize()
     {
         using var lab=new Lab();

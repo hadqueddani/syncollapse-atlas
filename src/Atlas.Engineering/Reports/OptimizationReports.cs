@@ -5,6 +5,7 @@ public sealed partial class EngineeringBook
     public static EngineeringBook Recommendations(ReportOptions options,AnalysisBatch batch)
     {
         var b=new EngineeringBook("Recommendations",options,"Optimization recommendations","Recomendaciones de optimización");
+        if(batch.Synthetic)b.Limits.Add(b.L.Message("syntheticPlan"));
         b.Model(batch.Profile,batch.Device,batch.Git,batch.Scanned);
         b.Detail("Analysis","Análisis",Date(batch.Utc));
         b.Detail("Verified backup in history","Respaldo verificado en el historial",b.L.Yes(batch.HasBackup));

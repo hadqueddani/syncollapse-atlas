@@ -48,6 +48,9 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         var device=request.Device;
         var policy=request.Profile.Validate();
         Guard.Require(device.Target==policy.Platform,"profile");
+        if(policy.CleanupOnly)request=request with {Inventory=null,Build=null,Previous=null,Session=null,Layout=null};
+        bool synthetic=request.Inventory?.Header.Synthetic==true || request.Build?.Header.Synthetic==true ||
+            request.Previous?.Header.Synthetic==true || request.Session?.Header.Synthetic==true || request.Layout?.Header.Synthetic==true;
         var rules=new OptimizationRules(policy,device,request.Excluded,request.Ignored);
         var revision=Revision(project);
         var gate=new ProgressGate(progress);
@@ -155,7 +158,7 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         if(reRank)items=Ranking.Sort(items,OrderMetric.Priority).ToArray();
         var batch=new AnalysisBatch(project.Id,project.ScannedUtc,Units.Now,policy,device,items,analysis,git,backup,
             build?.Capture.Id,request.Session?.Id,revision,
-            new(sourceBytes,project.TotalBytes,build?.Header.OutputBytes,analysis.Totals.Cpu,analysis.Totals.Gpu));
+            new(sourceBytes,project.TotalBytes,build?.Header.OutputBytes,analysis.Totals.Cpu,analysis.Totals.Gpu),synthetic);
         return batch;
     },ct);
 

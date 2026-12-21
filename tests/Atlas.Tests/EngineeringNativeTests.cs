@@ -191,8 +191,11 @@ public sealed partial class NativeWindowTests
             Assert.True(objects>=count/100,$"Measured {objects} estimates.");
             await shell.NavigateAsync(Area.Smart);
             var smart=shell.Section<SmartModel>();
+            Assert.Contains("Test data excluded",smart.EvidenceSummary);
+            await smart.ToggleTestInputsAsync();
             await Watch("recommendations-including-scan-and-diagnostics",smart.AnalyzeAsync);
             Assert.True(smart.HasFindings,shell.Notice);
+            Assert.True(smart.Analysis!.Synthetic);
             var recommendations=smart.Analysis!.Items.Length;
             Assert.True(recommendations>=changes,$"{recommendations} recommendations, {changes} regressions.");
             Assert.True(smart.Table.Many,$"Expected more than one page, received {smart.Table.Total} rows for {recommendations} issues.");

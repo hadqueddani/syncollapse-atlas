@@ -96,6 +96,7 @@ public sealed partial class SmartModel
         Metrics=[new(L.SmartAdvice,data.Items.Length.ToString("N0")),new(L.SmartActionable,results.applicable.ToString("N0")),
             new(E.Name(Execution.Manual),results.manual.ToString("N0")),new(T("High risk","Riesgo alto"),results.high.ToString("N0"))];
         var notes=new List<string>();
+        if(data.Synthetic)notes.Add(E.Message("syntheticPlan"));
         if(data.Git.State is "untrusted" or "conflict")notes.Add(E.Message("gitReview"));
         if(data.Memory.Unavailable+data.Memory.Stale>0)notes.Add(T("Review missing or stale inputs in Memory Analyzer.","Revisa los datos ausentes u obsoletos en Memoria."));
         if(Active?.Info.Complete==false)notes.Add(E.Message("projectMismatch"));
