@@ -3,6 +3,8 @@ param([Parameter(Mandatory)][string]$Publish)
 $allowed = [ordered]@{
   'runtimepack.Microsoft.NETCore.App.Runtime.win-x64/10.0.16' = 'MIT'
   'Microsoft.Data.Sqlite/10.0.16' = 'MIT'
+  'Microsoft.CodeAnalysis.CSharp/5.13.0' = 'MIT'
+  'Microsoft.CodeAnalysis.Common/5.13.0' = 'MIT'
   'Microsoft.Data.Sqlite.Core/10.0.16' = 'MIT'
   'Microsoft.Extensions.DependencyInjection/10.0.16' = 'MIT'
   'Microsoft.Extensions.DependencyInjection.Abstractions/10.0.16' = 'MIT'

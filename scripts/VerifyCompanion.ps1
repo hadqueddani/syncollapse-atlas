@@ -1,4 +1,4 @@
-param([string]$Label='ShippingCompanion',[switch]$Linked,[string]$DeployedExtras)
+param([string]$Label='ShippingCompanion',[switch]$Linked,[string]$DeployedExtras,[string]$Tarball)
 . "$PSScriptRoot/Environment.ps1"
 if($Label -notmatch '^[A-Za-z0-9_-]+$'){throw 'Use a plain label'}
 $lab = Join-Path $root "artifacts\UnityLab\$Label"
@@ -32,13 +32,19 @@ $package=Resolve-AtlasExampleSource 'packages\com.syncollapse.atlas'
 $companionVersion=(Get-Content -LiteralPath (Join-Path $package 'package.json') -Raw | ConvertFrom-Json).version
 $expected=(Get-Content -LiteralPath (Join-Path $root 'packaging/release.json') -Raw | ConvertFrom-Json).label
 if ($companionVersion -ne $expected) {throw 'Companion and application versions differ.'}
-$linkedPath=$lab+'.package'
-if ($Linked -and (Test-Path -LiteralPath $linkedPath)){throw 'Choose a new lab package path.'}
+if ($Linked -and $Tarball) {throw 'Use only one external package source.'}
+$external=$Linked -or [bool]$Tarball
+$mode=if($Tarball){'local-tarball'}elseif($Linked){'local'}else{'embedded'}
+$linkedPath=if ($Tarball){$lab+'.tgz'}else{$lab+'.package'}
+if ($external -and (Test-Path -LiteralPath $linkedPath)){throw 'Choose a new lab package path.'}
 Copy-Item -LiteralPath $sample -Destination $lab -Recurse
 $versionPath=Join-Path $lab 'ProjectSettings\ProjectVersion.txt'
 $originalVersion=([IO.File]::ReadAllText($versionPath)).Trim()
-if ($Linked) {
-    Copy-Item -LiteralPath $package -Destination $linkedPath -Recurse
+if ($external) {
+    if ($Tarball) {
+        [IO.File]::Copy((Resolve-Path -LiteralPath $Tarball).Path,$linkedPath,$false)
+        $tarProof=& "$PSScriptRoot/New-Companion.ps1" -Package $package -Output $linkedPath -VerifyOnly
+    } else {Copy-Item -LiteralPath $package -Destination $linkedPath -Recurse}
     $manifest=Join-Path $lab 'Packages\manifest.json'
     $description=Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json -AsHashtable
     $description.dependencies['com.syncollapse.atlas']='file:../../'+(Split-Path $linkedPath -Leaf)
@@ -79,8 +85,8 @@ $scene = $rows | Where-Object path -eq 'Assets/Harbor/Scenes/Signal Harbor.unity
 $prefab = $rows | Where-Object path -eq 'Assets/Harbor/Prefabs/North Light.prefab'
 if(!$scene -or !$prefab -or $scene.dependencies -notcontains $prefab.path -or $prefab.dependencies -notcontains 'Assets/Harbor/Scripts/HarborBeacon.cs'){throw 'Sample links missing'}
 if ([IO.File]::ReadAllText($versionPath).Trim().Replace([string][char]13,'') -cne $originalVersion.Replace([string][char]13,'')) {throw 'Unity version changed.'}
-if ($Linked) {
+if ($external) {
     $resolved=(Get-Content -LiteralPath (Join-Path $lab 'Packages\packages-lock.json') -Raw | ConvertFrom-Json).dependencies.'com.syncollapse.atlas'
-    if ($resolved.source -ne 'local') {throw 'UPM did not resolve the external local package.'}
+    if ($resolved.source -ne $mode) {throw 'UPM did not resolve the external local package.'}
 }
-[ordered]@{ companion=$companionVersion; fromDistribution=[bool]$DeployedExtras; packageMode=$(if($Linked){'local'}else{'embedded'}); editor=$head.editor; pipeline=$head.pipeline; assets=$footer.count; failures=$footer.failed; packages=$head.packages.Count; edges=($rows | Where-Object kind -eq 'asset' | ForEach-Object {$_.dependencies}).Count; scene=$scene.detail; prefab=$prefab.detail } | ConvertTo-Json | Tee-Object -FilePath "$lab.validation.json"
+[ordered]@{ companion=$companionVersion; fromDistribution=[bool]$DeployedExtras; packageMode=$mode; packageSha256=$tarProof.sha256; editor=$head.editor; pipeline=$head.pipeline; assets=$footer.count; failures=$footer.failed; packages=$head.packages.Count; edges=($rows | Where-Object kind -eq 'asset' | ForEach-Object {$_.dependencies}).Count; scene=$scene.detail; prefab=$prefab.detail } | ConvertTo-Json | Tee-Object -FilePath "$lab.validation.json"

@@ -10,7 +10,7 @@ using System.Text.Json;
 namespace Atlas.Desktop;
 
 /// <summary>Self-contained installation diagnostics. No user workspace, project, network or global configuration.</summary>
-internal static class InstallationCheck
+internal static partial class InstallationCheck
 {
     public static async Task<int> RunAsync()
     {
@@ -114,7 +114,8 @@ internal static class InstallationCheck
         if(plan.Steps.Length!=1 || !plan.Editor)throw new MediaException("plan");
         var file=await hub.Reports.WriteAsync(output,EngineeringFormat.Html,()=>EngineeringBook.Plan(new(),plan),ct);
         if(new FileInfo(file).Length<1)throw new MediaException("report");
-        return new {captures,outputDelta=delta.OutputDelta,samples=session.Samples.Length,objects=audit.Memory.Items.Length,
+        var advanced=await VerifyAdvancedAsync(services,hub,project,output,ct);
+        return new {captures,advanced,outputDelta=delta.OutputDelta,samples=session.Samples.Length,objects=audit.Memory.Items.Length,
             modeledGpuSaving=model.GpuSaving,findings=audit.Items.Length,plannedFiles=plan.Steps.Length,html=true};
     }
 

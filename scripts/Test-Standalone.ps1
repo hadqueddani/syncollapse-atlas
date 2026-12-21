@@ -27,4 +27,11 @@ if (!$proof.ok -or $proof.verified -ne 3 -or !$proof.git -or !$proof.engine -or 
 if ($proof.engineering.captures -ne 9 -or $proof.engineering.outputDelta -ne -10644304 -or
     $proof.engineering.samples -ne 15 -or $proof.engineering.modeledGpuSaving -le 0 -or
     $proof.engineering.plannedFiles -ne 1 -or !$proof.engineering.html) {throw 'Incomplete project analysis verification.'}
+$advanced=$proof.engineering.advanced
+if($advanced.recordings -ne 4 -or $advanced.frames -ne 1725 -or $advanced.p95 -le 0 -or
+    $advanced.links -le 0 -or !$advanced.observed -or $advanced.changes -le 0 -or !$advanced.light -or
+    $advanced.disabledRules -ne 4 -or $advanced.reviewed -ne 1 -or $advanced.triangles -ne 36248 -or
+    $advanced.reimported -le 0 -or $advanced.reimported -ge $advanced.triangles) {
+    throw 'Incomplete advanced workflows in the self-contained installation.'
+}
 return [ordered]@{toolFiles=$tools; nativeImports=$imports; protocols=@('file','pipe'); systemPathOnly=$true; selfTest=$proof}

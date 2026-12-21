@@ -1,0 +1,451 @@
+{
+  "source": "16665db3cebd4299a47b5aba0f8e892b326e9a3bdcadb4b4359943e79ae861a1",
+  "label": "1.2.0-rc.1",
+  "startedUtc": "2026-12-21T08:59:19.8901664Z",
+  "platform": "Microsoft Windows NT 10.0.26200.0",
+  "sourceZipSha256": "0F6000F71B10ED4224AE8D35A9FA7F971A3C3C3E55F0DEC7248787EEA7FEA502",
+  "tools": {
+    "MediaKit": 10,
+    "GitKit": 6
+  },
+  "sdk": "10.0.405",
+  "tests": {
+    "total": 240,
+    "passed": 240,
+    "failed": 0,
+    "skipped": 0,
+    "unity": true,
+    "ffmpeg": true
+  },
+  "nuget": {
+    "sources": [
+      "https://api.nuget.org/v3/index.json"
+    ],
+    "vulnerablePackagesReported": 0,
+    "includesTransitive": true
+  },
+  "standalone": {
+    "toolFiles": {
+      "MediaKit": 10,
+      "GitKit": 6
+    },
+    "nativeImports": {
+      "files": 32,
+      "external": [
+        "advapi32.dll",
+        "api-ms-win-core-synch-l1-2-0.dll",
+        "api-ms-win-core-winrt-l1-1-0.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "bcrypt.dll",
+        "crypt32.dll",
+        "d3d12.dll",
+        "d3dcompiler_47.dll",
+        "dbghelp.dll",
+        "dxgi.dll",
+        "fontsub.dll",
+        "iphlpapi.dll",
+        "kernel32.dll",
+        "msvcrt.dll",
+        "ntdll.dll",
+        "ole32.dll",
+        "oleaut32.dll",
+        "rpcrt4.dll",
+        "secur32.dll",
+        "shell32.dll",
+        "sspicli.dll",
+        "user32.dll",
+        "version.dll",
+        "winmm.dll",
+        "wldap32.dll",
+        "ws2_32.dll"
+      ],
+      "local": [
+        "avcodec-62.dll",
+        "avdevice-62.dll",
+        "avfilter-11.dll",
+        "avformat-62.dll",
+        "avutil-60.dll",
+        "swresample-6.dll",
+        "swscale-9.dll"
+      ]
+    },
+    "protocols": [
+      "file",
+      "pipe"
+    ],
+    "systemPathOnly": true,
+    "selfTest": {
+      "ok": true,
+      "git": "git version 2.56.1.windows.2.atlas.1",
+      "engine": "FFmpeg 8.1.4",
+      "engineering": {
+        "captures": 9,
+        "outputDelta": -10644304,
+        "samples": 15,
+        "objects": 10,
+        "modeledGpuSaving": 10485676,
+        "findings": 11,
+        "plannedFiles": 1,
+        "html": true
+      },
+      "system": "Microsoft Windows NT 10.0.26200.0",
+      "runtime": "10.0.16",
+      "activeHardware": [
+        "h264_nvenc",
+        "hevc_nvenc"
+      ],
+      "encoders": [
+        "webp",
+        "flac",
+        "libopenh264"
+      ],
+      "verified": 3,
+      "report": true
+    }
+  },
+  "runtimePackages": 24,
+  "privacy": {
+    "files": 430,
+    "containers": 2,
+    "assemblies": 10,
+    "debugReferences": 0,
+    "privatePathMatches": 0
+  },
+  "defaultLocation": {
+    "platform": "Microsoft Windows NT 10.0.26200.0",
+    "release": "1.2.0-rc.1",
+    "startedUtc": "2026-12-21T09:01:27.5698751Z",
+    "wizard": {
+      "Cancel": [
+        "Install Atlas",
+        "Setup cancelled"
+      ],
+      "Install": [
+        "Install Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ],
+      "Repair": [
+        "Manage Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ],
+      "Remove": [
+        "Manage Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ]
+    },
+    "installer": {
+      "defaultLocation": true,
+      "sha256": "1FF4A8C112845F45B566F8E06125F4E2F09C5D02C267BD679250B2DDFB821204",
+      "productRegistered": true,
+      "startShortcut": true,
+      "filesVerified": 430,
+      "repair": true,
+      "uninstall": true,
+      "cleanupDiagnostics": 2
+    },
+    "finishedUtc": "2026-12-21T09:01:59.7962265Z"
+  },
+  "isolatedLaunch": {
+    "platform": "Microsoft Windows NT 10.0.26200.0",
+    "release": "1.2.0-rc.1",
+    "startedUtc": "2026-12-21T09:01:59.8169699Z",
+    "wizard": {
+      "Cancel": [
+        "Install Atlas",
+        "Setup cancelled"
+      ],
+      "Install": [
+        "Install Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ],
+      "Repair": [
+        "Manage Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ],
+      "Remove": [
+        "Manage Atlas",
+        "Updating Atlas",
+        "Setup complete"
+      ]
+    },
+    "installer": {
+      "defaultLocation": false,
+      "sha256": "1FF4A8C112845F45B566F8E06125F4E2F09C5D02C267BD679250B2DDFB821204",
+      "productRegistered": true,
+      "startShortcut": true,
+      "filesVerified": 430,
+      "standalone": {
+        "toolFiles": {
+          "MediaKit": 10,
+          "GitKit": 6
+        },
+        "nativeImports": {
+          "files": 32,
+          "external": [
+            "advapi32.dll",
+            "api-ms-win-core-synch-l1-2-0.dll",
+            "api-ms-win-core-winrt-l1-1-0.dll",
+            "api-ms-win-crt-convert-l1-1-0.dll",
+            "api-ms-win-crt-environment-l1-1-0.dll",
+            "api-ms-win-crt-filesystem-l1-1-0.dll",
+            "api-ms-win-crt-heap-l1-1-0.dll",
+            "api-ms-win-crt-locale-l1-1-0.dll",
+            "api-ms-win-crt-math-l1-1-0.dll",
+            "api-ms-win-crt-runtime-l1-1-0.dll",
+            "api-ms-win-crt-stdio-l1-1-0.dll",
+            "api-ms-win-crt-string-l1-1-0.dll",
+            "api-ms-win-crt-time-l1-1-0.dll",
+            "api-ms-win-crt-utility-l1-1-0.dll",
+            "bcrypt.dll",
+            "crypt32.dll",
+            "d3d12.dll",
+            "d3dcompiler_47.dll",
+            "dbghelp.dll",
+            "dxgi.dll",
+            "fontsub.dll",
+            "iphlpapi.dll",
+            "kernel32.dll",
+            "msvcrt.dll",
+            "ntdll.dll",
+            "ole32.dll",
+            "oleaut32.dll",
+            "rpcrt4.dll",
+            "secur32.dll",
+            "shell32.dll",
+            "sspicli.dll",
+            "user32.dll",
+            "version.dll",
+            "winmm.dll",
+            "wldap32.dll",
+            "ws2_32.dll"
+          ],
+          "local": [
+            "avcodec-62.dll",
+            "avdevice-62.dll",
+            "avfilter-11.dll",
+            "avformat-62.dll",
+            "avutil-60.dll",
+            "swresample-6.dll",
+            "swscale-9.dll"
+          ]
+        },
+        "protocols": [
+          "file",
+          "pipe"
+        ],
+        "systemPathOnly": true,
+        "selfTest": {
+          "ok": true,
+          "git": "git version 2.56.1.windows.2.atlas.1",
+          "engine": "FFmpeg 8.1.4",
+          "engineering": {
+            "captures": 9,
+            "outputDelta": -10644304,
+            "samples": 15,
+            "objects": 10,
+            "modeledGpuSaving": 10485676,
+            "findings": 11,
+            "plannedFiles": 1,
+            "html": true
+          },
+          "system": "Microsoft Windows NT 10.0.26200.0",
+          "runtime": "10.0.16",
+          "activeHardware": [
+            "h264_nvenc",
+            "hevc_nvenc"
+          ],
+          "encoders": [
+            "webp",
+            "flac",
+            "libopenh264"
+          ],
+          "verified": 3,
+          "report": true
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "windowReadyMs": 1574,
+          "workingSet": 166445056,
+          "cpuMs": 15.62,
+          "idleSampleMs": 2021,
+          "responding": true,
+          "title": "SYNCOLLAPSE Atlas",
+          "privateModules": [
+            "coreclr.dll",
+            "hostpolicy.dll",
+            "e_sqlite3.dll",
+            "libHarfBuzzSharp.dll",
+            "libSkiaSharp.dll"
+          ]
+        },
+        {
+          "run": 2,
+          "windowReadyMs": 1501,
+          "workingSet": 169140224,
+          "cpuMs": 15.62,
+          "idleSampleMs": 2014,
+          "responding": true,
+          "title": "SYNCOLLAPSE Atlas",
+          "privateModules": [
+            "coreclr.dll",
+            "hostpolicy.dll",
+            "e_sqlite3.dll",
+            "libHarfBuzzSharp.dll",
+            "libSkiaSharp.dll"
+          ]
+        }
+      ],
+      "repair": true,
+      "replacedMissingFile": true,
+      "uninstall": true,
+      "cleanupDiagnostics": 2,
+      "catalogPreserved": true
+    },
+    "portable": {
+      "sha256": "48BFA6165A8B68867531F55B905C0BF6587C9DFDF6E42861FF90950CB5F49F49",
+      "filesVerified": 430,
+      "standalone": {
+        "toolFiles": {
+          "MediaKit": 10,
+          "GitKit": 6
+        },
+        "nativeImports": {
+          "files": 32,
+          "external": [
+            "advapi32.dll",
+            "api-ms-win-core-synch-l1-2-0.dll",
+            "api-ms-win-core-winrt-l1-1-0.dll",
+            "api-ms-win-crt-convert-l1-1-0.dll",
+            "api-ms-win-crt-environment-l1-1-0.dll",
+            "api-ms-win-crt-filesystem-l1-1-0.dll",
+            "api-ms-win-crt-heap-l1-1-0.dll",
+            "api-ms-win-crt-locale-l1-1-0.dll",
+            "api-ms-win-crt-math-l1-1-0.dll",
+            "api-ms-win-crt-runtime-l1-1-0.dll",
+            "api-ms-win-crt-stdio-l1-1-0.dll",
+            "api-ms-win-crt-string-l1-1-0.dll",
+            "api-ms-win-crt-time-l1-1-0.dll",
+            "api-ms-win-crt-utility-l1-1-0.dll",
+            "bcrypt.dll",
+            "crypt32.dll",
+            "d3d12.dll",
+            "d3dcompiler_47.dll",
+            "dbghelp.dll",
+            "dxgi.dll",
+            "fontsub.dll",
+            "iphlpapi.dll",
+            "kernel32.dll",
+            "msvcrt.dll",
+            "ntdll.dll",
+            "ole32.dll",
+            "oleaut32.dll",
+            "rpcrt4.dll",
+            "secur32.dll",
+            "shell32.dll",
+            "sspicli.dll",
+            "user32.dll",
+            "version.dll",
+            "winmm.dll",
+            "wldap32.dll",
+            "ws2_32.dll"
+          ],
+          "local": [
+            "avcodec-62.dll",
+            "avdevice-62.dll",
+            "avfilter-11.dll",
+            "avformat-62.dll",
+            "avutil-60.dll",
+            "swresample-6.dll",
+            "swscale-9.dll"
+          ]
+        },
+        "protocols": [
+          "file",
+          "pipe"
+        ],
+        "systemPathOnly": true,
+        "selfTest": {
+          "ok": true,
+          "git": "git version 2.56.1.windows.2.atlas.1",
+          "engine": "FFmpeg 8.1.4",
+          "engineering": {
+            "captures": 9,
+            "outputDelta": -10644304,
+            "samples": 15,
+            "objects": 10,
+            "modeledGpuSaving": 10485676,
+            "findings": 11,
+            "plannedFiles": 1,
+            "html": true
+          },
+          "system": "Microsoft Windows NT 10.0.26200.0",
+          "runtime": "10.0.16",
+          "activeHardware": [
+            "h264_nvenc",
+            "hevc_nvenc"
+          ],
+          "encoders": [
+            "webp",
+            "flac",
+            "libopenh264"
+          ],
+          "verified": 3,
+          "report": true
+        }
+      },
+      "runs": [
+        {
+          "run": 1,
+          "windowReadyMs": 1969,
+          "workingSet": 164892672,
+          "cpuMs": 15.62,
+          "idleSampleMs": 2014,
+          "responding": true,
+          "title": "SYNCOLLAPSE Atlas",
+          "privateModules": [
+            "coreclr.dll",
+            "hostpolicy.dll",
+            "e_sqlite3.dll",
+            "libHarfBuzzSharp.dll",
+            "libSkiaSharp.dll"
+          ]
+        },
+        {
+          "run": 2,
+          "windowReadyMs": 1432,
+          "workingSet": 168878080,
+          "cpuMs": 0.0,
+          "idleSampleMs": 2018,
+          "responding": true,
+          "title": "SYNCOLLAPSE Atlas",
+          "privateModules": [
+            "coreclr.dll",
+            "hostpolicy.dll",
+            "e_sqlite3.dll",
+            "libHarfBuzzSharp.dll",
+            "libSkiaSharp.dll"
+          ]
+        }
+      ]
+    },
+    "finishedUtc": "2026-12-21T09:03:01.8578858Z"
+  },
+  "finishedUtc": "2026-12-21T09:03:04.1413077Z"
+}

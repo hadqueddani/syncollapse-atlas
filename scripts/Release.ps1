@@ -28,6 +28,7 @@ $null=[IO.Directory]::CreateDirectory($staged)
 $base='SYNCOLLAPSE-Atlas-'+$release.label+'-win-x64'
 $msi=Join-Path $staged ($base+'.msi')
 $portable=Join-Path $staged ($base+'-portable.zip')
+$companion=Join-Path $staged ('SYNCOLLAPSE-Atlas-Companion-'+$release.label+'.tgz')
 $sourceZip=Join-Path $run 'source.zip'
 $proof=[ordered]@{source=$revision; label=$release.label; startedUtc=[DateTime]::UtcNow; platform=[Environment]::OSVersion.VersionString}
 Write-Host "Exporting $revision into $run"
@@ -47,12 +48,12 @@ if ($CompanionLab) {
     if (!(Test-Path -LiteralPath $fixture)) { throw 'Companion fixture missing.' }
     $info=Get-Content -LiteralPath $fixture -First 1 | ConvertFrom-Json
     if ($info.packages -notcontains ('com.syncollapse.atlas@'+$release.label) -or
-        !(Test-Path -LiteralPath (Join-Path $CompanionLab 'Assets\Harbor\Scenes\Tidal Station.unity'))) {
+        !(Test-Path -LiteralPath (Join-Path $CompanionLab 'Assets\Harbor\Scenes\Marker Run.unity'))) {
         throw 'Regenerate the companion lab for this version with VerifyCompanion.ps1.'
     }
 }
 $previous=@{}
-foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT','ATLAS_OPTIMIZER_COUNT','ATLAS_MEASUREMENTS','ATLAS_MONITOR_REPORT','ATLAS_NATIVE_CHILD','ATLAS_TEST_CHILD_ROOT','ATLAS_ENGINEERING_SCALE','ATLAS_ENGINEERING_REPORT')) {
+foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT','ATLAS_OPTIMIZER_COUNT','ATLAS_MEASUREMENTS','ATLAS_MONITOR_REPORT','ATLAS_NATIVE_CHILD','ATLAS_TEST_CHILD_ROOT','ATLAS_ENGINEERING_SCALE','ATLAS_ENGINEERING_REPORT','ATLAS_BUILD_WITNESS','ATLAS_ADVANCED_SET','ATLAS_DPI_MATRIX')) {
     $previous[$name]=[Environment]::GetEnvironmentVariable($name)
     Set-AtlasProcessVariable $name $null
 }
@@ -65,7 +66,7 @@ try {
     $proof.sdk=dotnet --version
     & "$tools\New-Guide.ps1" -Check
     Invoke-AtlasDotnet restore Atlas.slnx --locked-mode -v quiet
-    Invoke-AtlasDotnet build Atlas.slnx -c Release --no-restore -v quiet
+    Invoke-AtlasDotnet build Atlas.slnx -c Release --no-restore '-m:3' -v quiet
     $results=Join-Path $run 'TestResults'
     Invoke-AtlasDotnet test tests/Atlas.Tests --no-restore --no-build -c Release --verbosity minimal '--logger' 'trx;LogFileName=atlas.trx' --results-directory $results
     $counters=([xml](Get-Content -LiteralPath (Join-Path $results 'atlas.trx') -Raw)).TestRun.ResultSummary.Counters
@@ -85,13 +86,14 @@ try {
     $proof.runtimePackages=@(Get-Content -LiteralPath (Join-Path $publish 'licenses\runtime-packages.json') -Raw | ConvertFrom-Json | ForEach-Object { $_.name }).Count
     & "$tools\New-Installer.ps1" -Publish $publish -Output $msi
     & "$tools\New-Portable.ps1" -Publish $publish -Output $portable
-    $proof.privacy=& "$tools\Check-Privacy.ps1" -Publish $publish -PrivateRoot @($root,$source) -Containers @($msi,$portable)
+    $proof.companion=& "$tools\New-Companion.ps1" -Package (Join-Path $publish 'Extras\com.syncollapse.atlas') -Output $companion
+    $proof.privacy=& "$tools\Check-Privacy.ps1" -Publish $publish -PrivateRoot @($root,$source) -Containers @($msi,$portable,$companion)
     Write-Host "Checked $($proof.privacy.files) published files and $($proof.privacy.containers) containers for private build paths."
 } finally {
     Pop-Location
     foreach ($name in $previous.Keys) { Set-AtlasProcessVariable $name $previous[$name] }
 }
-$hashes=@($msi,$portable) | ForEach-Object {
+$hashes=@($msi,$portable,$companion) | ForEach-Object {
     (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($_)
 }
 $hashes | Set-Content -LiteralPath (Join-Path $staged 'SHA256SUMS.txt') -Encoding ascii

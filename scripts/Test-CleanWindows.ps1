@@ -1,6 +1,8 @@
 #requires -Version 7.0
 # Test only trusted local builds. This uses an ephemeral guest and never installs the app on the host.
-param([Parameter(Mandatory)][string]$Packages,[switch]$UpgradeFrom11)
+param([Parameter(Mandatory)][string]$Packages,[switch]$UpgradeFrom11,[switch]$UpgradeFrom12)
+if($UpgradeFrom11 -and $UpgradeFrom12){throw 'Use a fresh guest for each upgrade.'}
+$upgrading=$UpgradeFrom11 -or $UpgradeFrom12
 . "$PSScriptRoot\Environment.ps1"
 $cli=(Get-Command wsb.exe -CommandType Application -ErrorAction Stop).Source
 $release=Get-Content -LiteralPath (Join-Path $root 'packaging\release.json') -Raw | ConvertFrom-Json
@@ -23,14 +25,16 @@ foreach($key in $names.Keys){
     if(($digests[$key]+'  '+$name) -notin $checksums){throw "Checksum mismatch for $name."}
 }
 [IO.File]::Copy((Join-Path $PSScriptRoot 'Sandbox\Guest.ps1'),(Join-Path $inDir 'Guest.ps1'),$false)
-if($UpgradeFrom11) {
-    if($release.label -ne '1.2.0-rc.1'){throw 'This upgrade exercise targets 1.2.0 RC 1.'}
-    $oldRelease=Get-Content -LiteralPath (Join-Path $root 'validation\distribution-1.1.json') -Raw|ConvertFrom-Json
-    $oldMsi=Join-Path $root 'Distribution\1.1.0-rc.1\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64.msi'
+if($upgrading) {
+    if($release.label -ne '1.3.0-preview.1'){throw 'This upgrade exercise targets 1.3.0 Preview 1.'}
+    $version=if($UpgradeFrom12){'1.2'}else{'1.1'}
+    $oldRelease=Get-Content -LiteralPath (Join-Path $root "validation\distribution-$version.json") -Raw|ConvertFrom-Json
+    $oldLabel="$version.0-rc.1"
+    $oldMsi=Join-Path $root "Distribution\$oldLabel\SYNCOLLAPSE-Atlas-$oldLabel-win-x64.msi"
     $previous=Join-Path $inDir 'Previous.msi'
     [IO.File]::Copy($oldMsi,$previous,$false)
     $previousHash=(Get-FileHash -LiteralPath $previous).Hash
-    if($previousHash -ne $oldRelease.defaultLocation.installer.sha256){throw 'Unexpected 1.1 MSI.'}
+    if($previousHash -ne $oldRelease.defaultLocation.installer.sha256){throw "Unexpected $version MSI."}
     [IO.File]::Copy((Join-Path $PSScriptRoot 'Sandbox\Upgrade.ps1'),(Join-Path $inDir 'Upgrade.ps1'),$false)
 }
 $config='<Configuration><vGPU>Disable</vGPU><Networking>Disable</Networking><AudioInput>Disable</AudioInput><VideoInput>Disable</VideoInput><PrinterRedirection>Disable</PrinterRedirection><ClipboardRedirection>Disable</ClipboardRedirection><MemoryInMB>3072</MemoryInMB></Configuration>'
@@ -58,7 +62,7 @@ try {
     $null=Invoke-AtlasSandbox @('share','--id',$id,'--host-path',$inDir,'--sandbox-path','C:\AtlasInput')
     $null=Invoke-AtlasSandbox @('share','--id',$id,'--host-path',$outDir,'--sandbox-path','C:\AtlasProof','--allow-write')
     $guest='powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:\AtlasInput\Guest.ps1'
-    $guestTimeout=if($UpgradeFrom11){1500}else{780}
+    $guestTimeout=if($upgrading){1500}else{780}
     $result=Invoke-AtlasSandbox @('exec','--id',$id,'--run-as','System','--command',$guest) $guestTimeout
     $report=Join-Path $outDir 'guest.json'
     if(!(Test-Path $report)){throw "No guest report. Exit code $($result.ExitCode)."}
@@ -70,7 +74,8 @@ try {
     if($guestReport.online -or $guestReport.externalTools.Count -or $guestReport.globalDotnet -or
         !$guestReport.removed -or !$guestReport.gitLocalCommitAndPush -or
         !$guestReport.portable.closed -or !$guestReport.installer.closed){throw 'Incomplete guest evidence.'}
-    if($UpgradeFrom11 -and ($guestReport.previousSha256 -ne $previousHash -or !$guestReport.previous.closed -or
+    if($upgrading -and ($guestReport.previous.version -ne "$version.0.0" -or $guestReport.upgrade.version -ne '1.3.0.0' -or
+        $guestReport.upgrade.engineeringSchema -ne 5 -or $guestReport.previousSha256 -ne $previousHash -or !$guestReport.previous.closed -or
         !$guestReport.upgrade.previousRemoved -or !$guestReport.upgrade.catalogIntegrity -or
         !$guestReport.upgrade.engineeringIntegrity -or !$guestReport.upgrade.preservedAfterRemoval)) {
         throw 'Incomplete upgrade evidence.'
