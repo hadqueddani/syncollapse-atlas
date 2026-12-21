@@ -16,7 +16,7 @@ public sealed partial class Words
     public string ActivateProject => T("Set active project", "Usar este proyecto");
     public string ResizeInspector => T("Resize inspector · Drag or use the left and right arrows", "Ancho del inspector · Arrastra o usa las flechas izquierda y derecha");
     public string ChooseProject => T("Select a project", "Selecciona un proyecto");
-    public string Search => T("Search projects and assets", "Buscar proyectos y recursos");
+    public string Search => T("Search Atlas", "Buscar en Atlas");
     public string SearchProjects => T("Find by name, version or tag", "Buscar por nombre, versión o etiqueta");
     public string Commands => T("Command palette", "Paleta de comandos");
     public string Cancel => T("Cancel", "Cancelar");

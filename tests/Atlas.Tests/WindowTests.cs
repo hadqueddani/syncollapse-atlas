@@ -40,7 +40,12 @@ public sealed class TestInteraction : IInteraction
     { LastRows = rows; return Task.FromResult(ConfirmationAnswers.TryDequeue(out bool answer)?answer:Accept); }
     public Task<string?> Prompt(string title, string explanation, string initial, string action, bool allowEmpty = false)
         => Task.FromResult(Answer);
-    public Task<int?> Choose(string title, IReadOnlyList<string> items, string initial = "") => Task.FromResult(Result);
+    public IReadOnlyList<string> LastChoices {get;private set;}=[];
+    public Task<int?> Choose(string title, IReadOnlyList<string> items, string initial = "")
+    {
+        LastChoices=items;
+        return Task.FromResult(Result);
+    }
     public void ApplyTheme(bool light) => Application.Current!.RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark;
 }
 

@@ -64,6 +64,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     [ObservableProperty] private string searchText = "";
     partial void OnSearchTextChanged(string value)
     {
+        if(value.TrimStart().StartsWith('>'))return;
         if(Page==Media && Media!=null)Media.Find(value);
         if(Page==Models && Models!=null)Models.FilterRows();
     }
@@ -223,6 +224,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(Current));
                 OnPropertyChanged(nameof(Page));
                 OnPropertyChanged(nameof(SearchHint));
+                OnPropertyChanged(nameof(SearchHelp));
                 OnPropertyChanged(nameof(ShowingModels));
                 OnPropertyChanged(nameof(MediaStatusBar));
                 OnPropertyChanged(nameof(Inspector));
@@ -372,7 +374,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
     [RelayCommand] public Task PaletteAsync() => TryAsync(async () =>
     {
-        var list = QuickRoutes().Select(n => new ActionItem(n.Hint, () => NavigateAsync(n.Area))).ToList();
+        var list = QuickRoutes().Select(n => new ActionItem(ToolCaption(n), () => NavigateAsync(n.Area))).ToList();
         if (!Busy)
         {
             list.Add(new(SwitchLabel+"    Ctrl+Shift+O",SwitchWorkspaceAsync));
@@ -399,32 +401,47 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         if (chosen is int index) await list[index].Execute();
     });
 
-    [RelayCommand] public Task SearchAsync() => RunAsync(L.Search, async ct =>
+    [RelayCommand] public async Task SearchAsync()
     {
-        if(Page==Models) { await Models.FindAsync(SearchText.Trim()); return; }
-        if(Page==Media)
+        ActionItem? selected=null;
+        var project=Active?.Id;
+        await RunAsync(L.Search,async ct=>
         {
-            string term=SearchText.Trim();
-            if(Media.Home && term.Length>0)
+            string text=SearchText.Trim();
+            bool global=text.StartsWith('>');
+            if(global)text=text[1..].Trim();
+            if(!global && Page==Models){await Models.FindAsync(text);return;}
+            if(!global && Page==Media)
             {
-                await NavigateAsync(Area.Queue);
-                SearchText=term;
+                if(Media.Home && text.Length>0)
+                {
+                    await NavigateAsync(Area.Queue);
+                    SearchText=text;
+                }
+                Media.Find(text,true);
+                return;
             }
-            Media.Find(term,true);
-            return;
+            if(text.Length==0)return;
+            var projects=await Task.Run(()=>Db.Projects(text),ct);
+            var matches=projects.Select(p=>new ActionItem(L.Project+"    "+p.Name,()=>SelectAsync(p.Id,Area.Overview))).ToList();
+            matches.AddRange(QuickRoutes().Where(n=>MatchTool(n,text)).Select(n=>new ActionItem(ToolCaption(n),()=>NavigateAsync(n.Area))));
+            await AddSearchResults(matches,text,ct);
+            await AddToolResults(matches,text,ct);
+            ct.ThrowIfCancellationRequested();
+            if(matches.Count==0){Notify(L.NoMatch);return;}
+            if(await Ui.Choose(L.Search,matches.Select(x=>x.Title).ToList()) is int index)
+            {
+                ct.ThrowIfCancellationRequested();
+                selected=matches[index];
+            }
+        });
+        // Release the search operation before starting a new cancellable command.
+        if(selected!=null && !disposed && Active?.Id==project)
+        {
+            SearchText="";
+            await TryAsync(selected.Execute);
         }
-        string text = SearchText.Trim();
-        if (text.Length == 0) return;
-        var projects = await Task.Run(() => Db.Projects(text),ct);
-        var matches = projects.Select(p => new ActionItem(L.Project + "    " + p.Name, () => SelectAsync(p.Id, Area.Overview))).ToList();
-        matches.AddRange(QuickRoutes().Where(n=>n.Title.Contains(text,StringComparison.OrdinalIgnoreCase) ||
-            n.Area.ToString().Contains(text,StringComparison.OrdinalIgnoreCase)).Select(n=>new ActionItem(n.Hint,()=>NavigateAsync(n.Area))));
-        await AddSearchResults(matches, text, ct);
-        ct.ThrowIfCancellationRequested();
-        if (matches.Count == 0) { Notify(L.NoMatch); return; }
-        int? chosen = await Ui.Choose(L.Search, matches.Select(x => x.Title).ToList());
-        if (chosen is int index) { SearchText = ""; await matches[index].Execute(); }
-    });
+    }
 
     Task AddSearchResults(List<ActionItem> list, string text, CancellationToken ct) =>
         sections.Values.OfType<ISearchProvider>().SingleOrDefault()?.SearchAsync(list, text, ct) ?? Task.CompletedTask;

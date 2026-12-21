@@ -101,7 +101,7 @@
               </ComboBox.ItemTemplate>
             </ComboBox>
             <TextBox x:Name="GlobalSearch" Grid.Column="1" PlaceholderText="{Binding SearchHint}" Text="{Binding SearchText,Mode=TwoWay}"
-                     KeyDown="OnSearch" AutomationProperties.Name="{Binding L.Search}">
+                     KeyDown="OnSearch" ToolTip.Tip="{Binding SearchHelp}" AutomationProperties.Name="{Binding L.Search}">
               <TextBox.InnerLeftContent><c:Glyph Kind="Search" Width="16" Height="16" Ink="{DynamicResource Muted}" Margin="9,0,0,0"/></TextBox.InnerLeftContent>
               <TextBox.InnerRightContent><TextBlock Text="Ctrl+F" Classes="muted small center" Margin="0,0,10,0"/></TextBox.InnerRightContent>
             </TextBox>

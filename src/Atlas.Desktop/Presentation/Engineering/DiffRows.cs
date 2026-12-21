@@ -72,7 +72,7 @@ public sealed partial class DiffModel
                 Matches(x.Id.ToString(),key)).ToArray();
             Table.Set(L,T("Snapshot","Instantánea"),L.Files,L.EngSize,T("Reused","Reutilizados"),rows,x=>
                 new(x,"#"+x.Id+"   "+x.Stamp.Name,L.Date(x.Stamp.Utc),x.Stamp.Count.ToString("N0"),E.Size(x.Stamp.Bytes),
-                    x.Reused.ToString("N0"),"History"),emptyLabel:MetaHint);
+                    x.Reused.ToString("N0"),"History"),Array.FindIndex(rows,x=>x.Source==a),emptyLabel:MetaHint);
             Hint=SpaceLabel;
         }
         else if(Pair is not {} pair || Options || Linking)
