@@ -1,0 +1,25 @@
+{
+  "result": {
+    "label": "Atlas130LeaseB",
+    "Assets": 29,
+    "Links": 459,
+    "DynamicGaps": 6,
+    "Candidates": 3,
+    "ReadGaps": 0,
+    "verifiedOriginal": "d774d291e20edb532b0e148329da5e680ee90dc53b3ee82c28b739ab981706b3",
+    "verifiedMeta": "c76e73e85c9dc3dbf7bd4e5e8c1d09f53e06f8a95a6af2ceb8f276ed973558ee",
+    "editorConfirmed": true,
+    "BackedUp": 186
+  },
+  "durationMs": 17946.1103,
+  "processCpuMs": 3515.625,
+  "logicalCpuCount": 12,
+  "normalizedCpuPercent": 1.6324916380347891,
+  "startWorkingSet": 29925376,
+  "lifetimePeakWorkingSet": 113352704,
+  "endWorkingSet": 103124992,
+  "managedAllocated": 118074944,
+  "managedBefore": 96600,
+  "managedAfterCollection": 8360776,
+  "gpuMeasured": false
+}

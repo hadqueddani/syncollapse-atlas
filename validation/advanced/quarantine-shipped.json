@@ -1,0 +1,25 @@
+{
+  "result": {
+    "label": "Atlas130RecoveryC",
+    "Assets": 52,
+    "Links": 551,
+    "DynamicGaps": 17,
+    "Candidates": 4,
+    "ReadGaps": 0,
+    "verifiedOriginal": "d774d291e20edb532b0e148329da5e680ee90dc53b3ee82c28b739ab981706b3",
+    "verifiedMeta": "c76e73e85c9dc3dbf7bd4e5e8c1d09f53e06f8a95a6af2ceb8f276ed973558ee",
+    "editorConfirmed": true,
+    "BackedUp": 186
+  },
+  "durationMs": 28240.4812,
+  "processCpuMs": 3265.625,
+  "logicalCpuCount": 12,
+  "normalizedCpuPercent": 0.963635905278649,
+  "startWorkingSet": 29511680,
+  "lifetimePeakWorkingSet": 147812352,
+  "endWorkingSet": 141864960,
+  "managedAllocated": 197484920,
+  "managedBefore": 93736,
+  "managedAfterCollection": 9431240,
+  "gpuMeasured": false
+}

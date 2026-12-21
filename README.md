@@ -8,7 +8,7 @@ Previous public build · **[1.1.0 RC 1 · Windows x64](https://github.com/hadque
 
 A local workspace for Unity projects, assets, storage analysis, dependency inspection, version control and verified recovery. **AssetOptimizer** also works on independent images, audio, video and 3D models. English and Spanish, light and dark themes. The application works without Unity running and has no sign-in, telemetry client, subscription or remote activation.
 
-[Install](docs/INSTALL.md) · [English manual](docs/index.html) · [Guía en español](docs/es.html) · [Privacy](docs/PRIVACY.md) · [Release notes](CHANGELOG.md) · [Verification](validation/AUDIT-WORKLOG.md)
+[Install](docs/INSTALL.md) · [English manual](docs/index.html) · [Guía en español](docs/es.html) · [Privacy](docs/PRIVACY.md) · [Release notes](CHANGELOG.md) · [Verification](validation/AUDIT-WORKLOG.md) · [Informe y pruebas de 1.3](validation/advanced/INFORME.md) · [Galería local](validation/advanced/GALERIA.html)
 
 ![Atlas first launch with the original Signal Harbor project](validation/first-use.png)
 

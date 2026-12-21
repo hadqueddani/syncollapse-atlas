@@ -1,0 +1,10 @@
+{
+  "package": "com.syncollapse.atlas",
+  "version": "1.3.0-preview.1",
+  "files": 48,
+  "format": "ustar+gzip",
+  "sha256": "861BAD2EF7D00DA1A4EF998B43EC71B566C78B6BC893DF5117896806CFF18B4D",
+  "reproducible": true,
+  "damagedRejected": true,
+  "overwritePrevented": true
+}

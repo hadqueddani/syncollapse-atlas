@@ -1,0 +1,18 @@
+{
+  "editor": "6000.3.8f1",
+  "platform": "StandaloneWindows64",
+  "production": "Atlas130ProductionB",
+  "development": "Atlas130SailingB",
+  "productionTypes": [
+    "Syncollapse.Atlas.AtlasUsage"
+  ],
+  "developmentTypes": [
+    "Syncollapse.Atlas.AtlasDocument",
+    "Syncollapse.Atlas.AtlasFrameStream",
+    "Syncollapse.Atlas.AtlasPerformance",
+    "Syncollapse.Atlas.AtlasRecorder",
+    "Syncollapse.Atlas.AtlasUsage"
+  ],
+  "releaseHash": "5D740D03D7B6360AC818799E94C3F429C9DF4DF67FB195AC49D48F218F31B8EE",
+  "developmentHash": "ABD1941609DA6255F91684D4D711205C7A6DFE7CA37BD1C9DED58F5597A1501E"
+}

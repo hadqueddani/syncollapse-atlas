@@ -1,0 +1,174 @@
+{
+  "format": "atlas.geometry",
+  "schema": 1,
+  "sourceDigest": "10cde4a07df1e49857bfe2844b7e7580d9703f8e65f800b5acb97a72f5abd123",
+  "inputBytes": 4064698,
+  "inputVertices": 24954,
+  "inputTriangles": 36248,
+  "channels": "Normal, Uv0",
+  "features": {
+    "bones": 0,
+    "skins": 0,
+    "weights": 0,
+    "shapes": 0,
+    "animations": 0,
+    "curves": 0,
+    "warnings": 0,
+    "sourcePoints": 24963,
+    "extraChannels": 0,
+    "baked": false,
+    "approximateMaterials": false,
+    "otherPrimitives": false,
+    "missingLibraries": 0,
+    "animated": false
+  },
+  "options": {
+    "preset": "LodGeneration",
+    "reduction": 45,
+    "targetTriangles": 0,
+    "error": 0.02,
+    "borders": true,
+    "silhouette": true,
+    "uvSeams": true,
+    "normals": true,
+    "materials": true,
+    "attributes": true,
+    "deduplicate": true,
+    "trimDegenerate": false,
+    "rebuildNormals": false,
+    "cache": true,
+    "fetch": true,
+    "overdraw": true,
+    "quantize": true,
+    "compress": true,
+    "indices": "Automatic",
+    "format": "Glb",
+    "generateLods": true,
+    "unityGroup": true,
+    "levels": [
+      {
+        "keepPercent": 100,
+        "transition": 0.6,
+        "error": 0,
+        "distance": 1
+      },
+      {
+        "keepPercent": 65,
+        "transition": 0.3,
+        "error": 0.012,
+        "distance": 2
+      },
+      {
+        "keepPercent": 35,
+        "transition": 0.15,
+        "error": 0.035,
+        "distance": 4
+      },
+      {
+        "keepPercent": 15,
+        "transition": 0.02,
+        "error": 0.075,
+        "distance": 8
+      }
+    ],
+    "regions": []
+  },
+  "levels": [
+    {
+      "level": 0,
+      "name": "LOD0.glb",
+      "target": 36248,
+      "triangles": 36248,
+      "vertices": 24954,
+      "parts": 17,
+      "fileBytes": 528536,
+      "bundleBytes": 528536,
+      "bufferBytes": 1016016,
+      "simplificationMs": 86.0283,
+      "relativeError": 0,
+      "locked": 12469,
+      "transition": 0.6,
+      "referenceDistance": 1,
+      "transparentOrder": false
+    },
+    {
+      "level": 1,
+      "name": "LOD1.glb",
+      "target": 23561,
+      "triangles": 25864,
+      "vertices": 19762,
+      "parts": 17,
+      "fileBytes": 413756,
+      "bundleBytes": 413756,
+      "bufferBytes": 787568,
+      "simplificationMs": 75.1843,
+      "relativeError": 0.0014812022,
+      "locked": 12469,
+      "transition": 0.3,
+      "referenceDistance": 2,
+      "transparentOrder": false
+    },
+    {
+      "level": 2,
+      "name": "LOD2.glb",
+      "target": 12687,
+      "triangles": 17040,
+      "vertices": 15350,
+      "parts": 17,
+      "fileBytes": 305000,
+      "bundleBytes": 305000,
+      "bufferBytes": 593440,
+      "simplificationMs": 76.5987,
+      "relativeError": 0.034844,
+      "locked": 12469,
+      "transition": 0.15,
+      "referenceDistance": 4,
+      "transparentOrder": false
+    },
+    {
+      "level": 3,
+      "name": "LOD3.glb",
+      "target": 5437,
+      "triangles": 11864,
+      "vertices": 12762,
+      "parts": 17,
+      "fileBytes": 237700,
+      "bundleBytes": 237700,
+      "bufferBytes": 479568,
+      "simplificationMs": 81.1921,
+      "relativeError": 0.074859194,
+      "locked": 12469,
+      "transition": 0.02,
+      "referenceDistance": 8,
+      "transparentOrder": false
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "LOD0.glb",
+      "bytes": 528536,
+      "sha256": "8170093f790b085f21b2e06282b93a8b27a03aaf59a55ac7d185e9a910bdacd2"
+    },
+    {
+      "name": "Model.atlaslod",
+      "bytes": 3555963,
+      "sha256": "dd9b5907fd03bb87022eb332cfc47d401014c34229b478e743b0b3bfb62fed8e"
+    },
+    {
+      "name": "LOD1.glb",
+      "bytes": 413756,
+      "sha256": "06051d1d042516012e7b44e8f5fbb748eb4802117c30202cb0d9b3bb13bec63a"
+    },
+    {
+      "name": "LOD2.glb",
+      "bytes": 305000,
+      "sha256": "825bd58d64ac8faa83b14d17551f0702f382f460fbb89a1b6cecd3f216da25ed"
+    },
+    {
+      "name": "LOD3.glb",
+      "bytes": 237700,
+      "sha256": "ad51bfac93a7a220af7f4e47dd7e64776e127c87d7af020990fb8080809cd844"
+    }
+  ],
+  "utc": 639334892563713757
+}

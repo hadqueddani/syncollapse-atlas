@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Informe de evaluación · SYNCOLLAPSE Atlas</title>
+<link rel="icon" href="../../src/Atlas.Desktop/Brand/Atlas.ico">
+<link rel="stylesheet" href="report.css">
+</head>
+<body id="inicio">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header><div class="frame"><a href="#inicio" class="brand"><img src="../../src/Atlas.Desktop/Brand/Atlas.ico" width="34" height="34" alt="">SYNCOLLAPSE Atlas <span>1.3.0 Preview 1</span></a>
+<nav aria-label="Evaluación"><a href="INFORME.html" aria-current="page">Informe</a>
+<a href="GALERIA.html">Capturas</a>
+<a href="../../docs/es.html">Manual</a><a href="../../Distribution/1.3.0-preview.1/SHA256SUMS.txt">SHA-256</a></nav></div></header>
+<div class="frame wrap">
+<aside><div class="toc">SECCIONES</div>
+<nav aria-label="Secciones de esta página"><a href="#probar-la-entrega">Probar la entrega</a>
+<a href="#que-incluye-cada-modulo">Qué incluye cada módulo</a>
+<a href="#criterios-de-aceptacion">Criterios de aceptación</a>
+<a href="#arquitectura-y-archivos-principales">Arquitectura y archivos principales</a>
+<a href="#pruebas-de-escala-y-rendimiento">Pruebas de escala y rendimiento</a>
+<a href="#compilacion-y-pruebas">Compilación y pruebas</a>
+<a href="#datos-y-archivos-de-la-entrega">Datos y archivos de la entrega</a>
+<a href="#interfaz-y-regresiones">Interfaz y regresiones</a>
+<a href="#dependencias-riesgos-y-pendientes">Dependencias, riesgos y pendientes</a>
+<a href="#repetir-las-verificaciones">Repetir las verificaciones</a></nav></aside>
+<main id="contenido">
+<h1 id="syncollapse-atlas-1.3.0-preview-1">SYNCOLLAPSE Atlas 1.3.0 Preview 1</h1>
+<p><strong>Informe de evaluación · Windows x64 · 21 de diciembre de 2026</strong></p>
+<p>El instalador, la edición portable y el complemento están disponibles localmente. Los cinco módulos usan el catálogo de Atlas. Se pueden recorrer con Signal Harbor sin abrir un proyecto propio. Para obtener datos nuevos del motor se necesita Unity y, según la función, el complemento. La distribución sigue sin firma y puede mostrar la advertencia de editor desconocido. No se publicó en GitHub ni en una tienda.</p>
+<p><a href="GALERIA.html">39 capturas</a> · <a href="tests.json">394 pruebas</a> · <a href="../distribution.json">Verificación de la entrega</a></p>
+<h2 id="probar-la-entrega">Probar la entrega</h2>
+<ul>
+<li>Abre <a href="../../Distribution/1.3.0-preview.1/Portable/SYNCOLLAPSE%20Atlas/Atlas.Desktop.exe">Atlas.Desktop.exe</a> desde el Explorador o instala el <a href="../../Distribution/1.3.0-preview.1/SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64.msi">MSI</a>. Para trasladarlo a otro equipo, extrae el <a href="../../Distribution/1.3.0-preview.1/SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64-portable.zip">ZIP completo</a>. Mantén las subcarpetas junto al ejecutable.</li>
+<li>Elige <strong>Settings → Language → Español → Save</strong> y pulsa <strong>Crear copia de ejemplo</strong> en <strong>Resumen</strong>. Con la copia activa, pulsa <strong>Ctrl+Mayús+T</strong> para abrir las herramientas. <strong>Ctrl+Mayús+4</strong> a <strong>Ctrl+Mayús+8</strong> abren los cinco módulos. <strong>Ctrl+F</strong> enfoca el buscador. <strong>F1</strong> abre la <a href="../../docs/es.html">guía en español</a>. También está el <a href="../../docs/index.html">manual en inglés</a>.</li>
+<li>En <strong>Rendimiento</strong>, carga los informes de Signal Harbor. Abre la sesión de desarrollo de Marker Run y busca <code>Route0.json</code> en Eventos. Sigue la evidencia hasta el prefab y revisa <code>Breakwater.obj</code> en <strong>Modelos 3D</strong>.</li>
+<li>Abre <strong>Comparar proyectos</strong> para contrastar la referencia 1.2 con la copia. Para revisar una regla, elige <strong>Automatización</strong>, importa los ejemplos si lo deseas y pulsa <strong>Simular</strong>. Las reglas se entregan inactivas.</li>
+<li>Para grabar tu propio proyecto de confianza, conserva el <a href="../../Distribution/1.3.0-preview.1/SYNCOLLAPSE-Atlas-Companion-1.3.0-preview.1.tgz">complemento</a> en una carpeta estable y elige <strong>Install package from tarball</strong> en Unity Package Manager. También puedes instalar una copia de <code>Extras/com.syncollapse.atlas/package.json</code> desde disco. <a href="../../packages/com.syncollapse.atlas/README.md">Guía del complemento</a>.</li>
+</ul>
+<figure><a class="zoom" href="screens/Transit-0.png"><img src="screens/Transit-0.png" width="960" height="540" alt="Escena Marker Run de Signal Harbor. El modelo y el material se reutilizan entre las boyas." loading="lazy" decoding="async"></a><figcaption>Escena Marker Run de Signal Harbor. El modelo y el material se reutilizan entre las boyas.</figcaption></figure>
+<h2 id="que-incluye-cada-modulo">Qué incluye cada módulo</h2>
+<h3 id="rendimiento">Rendimiento</h3>
+<p>La extensión de Unity produce muestras en Play Mode o en un reproductor de desarrollo. Permite empezar de inmediato, programar el inicio y observar una grabación local. Atlas muestra tiempos, FPS, percentiles, mínimos del 1 % y 0,1 % con suficientes datos, CPU, GPU, memoria, GC y contadores de dibujo disponibles. Conserva extremos al reducir la gráfica. Permite fijar intervalos, investigar eventos y comparar sesiones con advertencias sobre hardware, límites y modos de ejecución.</p>
+<p>Una alerta indica una coincidencia o un umbral superado. La relación de un recurso con una escena o un instante requiere investigación antes de atribuirle el coste. <a href="../../docs/ADVANCED-FORMATS.md">Métodos estadísticos, señales y protocolo</a>.</p>
+<figure><a class="zoom" href="screens/Eng-Frames-range.png"><img src="screens/Eng-Frames-range.png" width="1280" height="720" alt="Cronología, pistas sincronizadas y selección de un intervalo" loading="lazy" decoding="async"></a><figcaption>Cronología, pistas sincronizadas y selección de un intervalo</figcaption></figure>
+<h3 id="uso-de-recursos">Uso de recursos</h3>
+<p>Integra GUID, fileID, referencias serializadas, observaciones de AssetDatabase, compilaciones, inventarios y sesiones. El análisis local de C# usa Roslyn para interpretar constantes, expresiones y patrones de carga compatibles sin ejecutar los scripts. Se pueden añadir símbolos, raíces, exclusiones y cargadores. El análisis muestra ciclos, rutas de dependencia, evidencia histórica, observaciones dinámicas y dudas. Compara hashes, imágenes, huellas de audio y geometría. El parecido no autoriza la sustitución.</p>
+<p>Una cuarentena requiere revisión y confirmación de cada conjunto, con respaldo y diario de cambios. Se mueve el recurso junto con su <code>.meta</code>. Una modificación inesperada, una colisión de GUID o la falta de coordinación con el editor impiden continuar. <a href="quarantine-shipped.json">Ensayo de recuperación con Unity</a>.</p>
+<figure><a class="zoom" href="screens/Eng-Usage-models-es.png"><img src="screens/Eng-Usage-models-es.png" width="1280" height="720" alt="Revisión de modelos, costes y enlace con el optimizador" loading="lazy" decoding="async"></a><figcaption>Revisión de modelos, costes y enlace con el optimizador</figcaption></figure>
+<h3 id="comparar-proyectos">Comparar proyectos</h3>
+<p>Compara directorios, archivos del proyecto activo, objetos de Git, respaldos e instantáneas. Relaciona archivos por GUID, ruta o hash e identifica coincidencias aproximadas. Permite inspeccionar texto con búsqueda y diferencias internas de línea, propiedades serializadas compatibles, imágenes, audio, vídeo y geometría. Se pueden asociar pruebas de compilación, memoria y rendimiento al análisis de impacto. Una instantánea guarda información y referencias. Para restaurar bytes hace falta el respaldo o la versión original.</p>
+<figure><a class="zoom" href="screens/Eng-Diff-code.png"><img src="screens/Eng-Diff-code.png" width="1440" height="900" alt="Diferencias de código con líneas y cambios dentro de la línea" loading="lazy" decoding="async"></a><figcaption>Diferencias de código con líneas y cambios dentro de la línea</figcaption></figure>
+<h3 id="automatizacion">Automatización</h3>
+<p>Editor visual de evento, condiciones anidadas, acciones principales y alternativas. Incluye diez plantillas desactivadas y cuatro ejemplos propios de Signal Harbor. Evalúa manualmente o por eventos, intervalos, calendario, inicio de Atlas e inactividad. Hay simulación, ámbitos de acceso, prioridad, bloqueo por proyecto, agrupación, enfriamiento, detección de ciclos, límites, reintentos y auditoría. Las reglas importadas se validan, reciben identificadores nuevos y quedan desactivadas. No existe una acción para ejecutar comandos arbitrarios.</p>
+<p>El programador funciona con Atlas abierto. El cierre de la aplicación, la suspensión, un desbordamiento o la falta del complemento pueden dejar eventos sin observar. Los trabajos de conversión automáticos se limitan a copias externas. <a href="reports/post-build.html">Ejemplo de informe después de compilar</a>.</p>
+<figure><a class="zoom" href="screens/Eng-Rule-editor.png"><img src="screens/Eng-Rule-editor.png" width="1280" height="720" alt="Regla con grupo lógico y alternativa" loading="lazy" decoding="async"></a><figcaption>Regla con grupo lógico y alternativa</figcaption></figure>
+<h3 id="mesh-optimizer">Mesh Optimizer</h3>
+<p>Dentro de AssetOptimizer, también sin proyecto, abre OBJ, FBX, glTF, GLB, STL, PLY y un subconjunto estático de DAE. Permite examinar submallas, materiales, UV, normales, distribución de índices y errores geométricos. El visor integrado por CPU incluye navegación orbital, comparación sincronizada, siluetas y distancia muestreada. La reducción permite fijar objetivos, tolerancia y zonas protegidas. Los objetivos pueden quedar limitados por bordes, atributos o materiales.</p>
+<p>Genera copias estáticas OBJ, GLB o glTF según compatibilidad. Reabre los niveles antes de publicarlos. La cola conserva prioridades, cancelación, historial y recuperación. La extensión opcional <code>.atlaslod</code> crea un LODGroup en Unity. Los modelos con esqueletos, pesos, animaciones o formas que no se pueden preservar quedan en inspección. Se conservan los originales. <a href="../../docs/ADVANCED-FORMATS.md">Formatos y límites</a>.</p>
+<figure><a class="zoom" href="screens/Atlas-Models-ES-1920x1080-100.png"><img src="screens/Atlas-Models-ES-1920x1080-100.png" width="1920" height="1080" alt="Comparación sincronizada de Breakwater en el visor 3D" loading="lazy" decoding="async"></a><figcaption>Comparación sincronizada de Breakwater en el visor 3D</figcaption></figure>
+<h2 id="criterios-de-aceptacion">Criterios de aceptación</h2>
+<p><strong>I</strong> indica implementación accesible en la aplicación. <strong>A</strong> indica prueba automatizada. La última columna separa las ejecuciones sobre Windows, archivos y procesos reales de los recorridos de la interfaz renderizados sin monitor. Todo el trabajo usó copias del ejemplo y datos de laboratorio. <a href="tests.json">Registro de las pruebas</a>.</p>
+<div class="table" role="region" aria-label="Criterios de aceptación" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Nº</th>
+<th scope="col">Criterio</th>
+<th scope="col">Estado</th>
+<th scope="col">Alcance de ejecución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Abrir un proyecto registrado</td>
+<td>I · A</td>
+<td>Ventana Win32, selección, escaneo y catálogo migrado. Unity abrió copias aisladas.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Conectar Unity</td>
+<td>I · A</td>
+<td><a href="companion-tarball.json">Instalación UPM por TGZ</a>, <a href="companion-local.json">por carpeta</a> y grabación observada en vivo.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Registrar métricas disponibles</td>
+<td>I · A</td>
+<td><a href="recording-retest.json">Play Mode y reproductor de desarrollo</a> con tiempos, memoria y dibujo. Los contadores ausentes quedan vacíos.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Inspeccionar fotogramas y picos</td>
+<td>I · A</td>
+<td>Sesiones reales y prueba de ventana con más de un millón de muestras sintéticas. Incluye zoom, desplazamiento, cursor y teclado.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Comparar sesiones</td>
+<td>I · A</td>
+<td>Sesiones de Unity en los controles de Avalonia. Compara intervalos y referencias y advierte si cambian las condiciones.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Analizar referencias estáticas y dinámicas</td>
+<td>I · A</td>
+<td>Roslyn, YAML, exportación de Unity y dos cargas instrumentadas en Marker Run.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Evidencia de uso</td>
+<td>I · A</td>
+<td><a href="live.json">Eventos de escena y carga</a>, gráfico por GUID y navegación al fotograma.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Detectar candidatos para revisión</td>
+<td>I · A</td>
+<td>Revisión de la ruta antigua y protección de rutas dinámicas. <a href="quarantine-shipped.json">Cuarentena y recuperación</a> en un laboratorio independiente.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Comparar versiones completas</td>
+<td>I · A</td>
+<td>1.2 y 1.3 incluidas en la distribución. Dos árboles de 256.002 archivos sintéticos cada uno, repositorios locales y archivos de respaldo.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Diferencias de código y escenas</td>
+<td>I · A</td>
+<td>Archivo C# y cambio real de intensidad de luz de 0,84 a 0,88 comprobado en el ejecutable de Windows.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Crear reglas</td>
+<td>I · A</td>
+<td>Editor de Avalonia con condiciones anidadas, alternativas y persistencia en SQLite.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Simular sin aplicar</td>
+<td>I · A</td>
+<td>El ejecutable verificó una coincidencia entre dos modelos. Las cuatro reglas importadas permanecieron inactivas.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Ejecutar tareas programadas</td>
+<td>I · A</td>
+<td>Temporizador real de escritorio, activación por eventos y calendarios con reloj de prueba. Atlas debe estar abierto.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Importar y ver modelos</td>
+<td>I · A</td>
+<td>Visor Win32, OBJ de la escena y archivos de prueba de siete familias de formatos.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Reducir geometría</td>
+<td>I · A</td>
+<td>Ejecución del motor nativo y reimportación. En el ejemplo, 36.248 → 17.026 triángulos.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Generar niveles de detalle</td>
+<td>I · A</td>
+<td><a href="reports/atlas-geometry.json">Cuatro niveles</a> importados dos veces en Unity. Se comprobaron las alturas y 68 identificadores de malla.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Comparar modelos</td>
+<td>I · A</td>
+<td>Cámara sincronizada, mapa de distancias y reapertura desde Project Diff. Solo se afirma el error muestreado.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Exportar archivos válidos</td>
+<td>I · A</td>
+<td>Relectura de OBJ y glTF/GLB. <a href="gltf.json">Ocho salidas</a> examinadas por dos lectores independientes y una representación LOD importada por Unity.</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Generar informes</td>
+<td>I · A</td>
+<td>Exportación real de <a href="reports/performance.html">HTML</a>, <a href="reports/performance.csv">CSV</a> y <a href="reports/performance.json">JSON</a>. Incluye un informe tras una compilación.</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Recuperar cambios autorizados</td>
+<td>I · A</td>
+<td>Pruebas de copia completa, incremental y restauración en destino nuevo, bloqueo ante alteraciones y recuperación de pareja con GUID verificado.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="arquitectura-y-archivos-principales">Arquitectura y archivos principales</h2>
+<p>Se amplió el espacio de trabajo existente en C# y .NET 10, Avalonia, MVVM, inyección de dependencias y SQLite. Los analizadores no dependen de controles visuales. Se reutilizaron Git CLI, el almacenamiento de evidencias, la cola, los lectores de respaldos, la verificación de rutas y el diario de recuperación. <a href="../../ARCHITECTURE.md">Arquitectura</a> y <a href="../../docs/DECISIONS.md">decisiones</a>.</p>
+<div class="table" role="region" aria-label="Archivos de implementación" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Componente</th>
+<th scope="col">Código principal</th>
+<th scope="col">Decisión</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capturas</td>
+<td><a href="../../src/Atlas.Engineering/Performance/UnityTelemetry.cs">UnityTelemetry</a>, <a href="../../src/Atlas.Engineering/Performance/PerformanceStatistics.cs">estadística</a>, <a href="../../src/Atlas.Desktop/Controls/FrameTimeline.cs">cronología</a></td>
+<td>Flujo local acotado, identificación de sesión, lectura de líneas completas, validación y publicación final por cambio de nombre.</td>
+</tr>
+<tr>
+<td>Referencias</td>
+<td><a href="../../src/Atlas.Engineering/Intelligence/ScriptReferences.cs">Referencias C#</a>, <a href="../../src/Atlas.Engineering/Intelligence/UsageGraph.cs">grafo</a>, <a href="../../src/Atlas.Engineering/Intelligence/AssetQuarantine.cs">protección</a></td>
+<td>Evidencia explícita por origen. No se compila ni se ejecuta código del proyecto para analizarlo.</td>
+</tr>
+<tr>
+<td>Comparación</td>
+<td><a href="../../src/Atlas.Engineering/Diff/Versions.cs">Versiones</a>, <a href="../../src/Atlas.Engineering/Diff/ProjectDiff.cs">identidad</a>, <a href="../../src/Atlas.Engineering/Diff/UnitySemanticDiff.cs">semántica</a></td>
+<td>Lectura en origen, comparación de datos y detalles a demanda. Sin checkout.</td>
+</tr>
+<tr>
+<td>Reglas</td>
+<td><a href="../../src/Atlas.Engineering/Automation/AutomationEngine.cs">Motor</a>, <a href="../../src/Atlas.Engineering/Automation/RulePlanner.cs">planificación</a>, <a href="../../src/Atlas.Engineering/Automation/AutomationMonitor.cs">observadores</a></td>
+<td>Acciones de tipos cerrados, bloqueos por proyecto, límites de cola y persistencia del resultado de cada ejecución.</td>
+</tr>
+<tr>
+<td>3D</td>
+<td><a href="../../src/Atlas.Optimizer/Geometry/GeometryEngine.cs">Motor</a>, <a href="../../src/Atlas.Optimizer/Geometry/MeshExporter.cs">exportación</a>, <a href="../../tools/MeshKit/Worker.cpp">tareas nativas</a>, <a href="../../src/Atlas.Desktop/Controls/MeshCanvas.cs">visor</a></td>
+<td>Validación y renderizado en C#, tareas nativas limitadas a un proceso hijo y entrega tras la relectura de los archivos.</td>
+</tr>
+<tr>
+<td>Unity</td>
+<td><a href="../../packages/com.syncollapse.atlas/Runtime/AtlasPerformance.cs">Grabador</a>, <a href="../../packages/com.syncollapse.atlas/Runtime/AtlasFrameStream.cs">publicación</a>, <a href="../../packages/com.syncollapse.atlas/Editor/AtlasLodImporter.cs">LODGroup</a></td>
+<td>Complemento opcional, sin escucha de red. La captura voluntaria queda fuera del reproductor final.</td>
+</tr>
+<tr>
+<td>Integración</td>
+<td><a href="../../src/Atlas.Engineering/Data/EngineeringStore.cs">Almacén</a>, <a href="../../src/Atlas.Desktop/AdvancedInstallationCheck.cs">diagnóstico de instalación</a>, <a href="../../scripts/Release.ps1">distribución</a></td>
+<td>Migraciones locales, análisis cancelable, verificación de las dos ediciones y del paquete de Unity.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="pruebas-de-escala-y-rendimiento">Pruebas de escala y rendimiento</h2>
+<p>Los siguientes casos son <strong>sintéticos</strong>. Se ejecutaron en Windows 11 Pro 26200, Core i5-12400F con 12 hilos lógicos, 20 GB de RAM, RTX 3060 y disco duro WDC WD10EZEX. Las pruebas de escala se hicieron durante el desarrollo. La suite final sobre el archivo de Git se ejecutó por separado. <a href="scale.json">Datos originales</a> y <a href="../SCALE-WORKLOG.md">método</a>.</p>
+<div class="table" role="region" aria-label="Rendimiento medido" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Prueba de servicio</th>
+<th scope="col" class="number">Tiempo (s)</th>
+<th scope="col" class="number">Pico conjunto (MiB)</th>
+<th scope="col" class="number">CPU (%)</th>
+<th scope="col" class="number">Pico GPU del equipo (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primer índice, 256.002 archivos</td>
+<td class="number">35,39</td>
+<td class="number">49,6</td>
+<td class="number">11,8</td>
+<td class="number">2</td>
+</tr>
+<tr>
+<td>Relectura, 256.002 entradas reutilizadas</td>
+<td class="number">1,89</td>
+<td class="number">44,1</td>
+<td class="number">8,8</td>
+<td class="number">1</td>
+</tr>
+<tr>
+<td>128.000 recursos y 384.000 enlaces</td>
+<td class="number">34,83</td>
+<td class="number">403,8</td>
+<td class="number">6,9</td>
+<td class="number">2</td>
+</tr>
+<tr>
+<td>Grafo con caché</td>
+<td class="number">5,53</td>
+<td class="number">420,1</td>
+<td class="number">9,8</td>
+<td class="number">1</td>
+</tr>
+<tr>
+<td>Primera instantánea de metadatos</td>
+<td class="number">45,95</td>
+<td class="number">202,9</td>
+<td class="number">7,8</td>
+<td class="number">1</td>
+</tr>
+<tr>
+<td>Instantánea con datos reutilizados</td>
+<td class="number">5,88</td>
+<td class="number">197,7</td>
+<td class="number">7,6</td>
+<td class="number">1</td>
+</tr>
+<tr>
+<td>Dos proyectos de 256.002 archivos</td>
+<td class="number">450,25</td>
+<td class="number">417,6</td>
+<td class="number">2,5</td>
+<td class="number">12</td>
+</tr>
+<tr>
+<td>Comparación con hashes reutilizados</td>
+<td class="number">7,29</td>
+<td class="number">418,0</td>
+<td class="number">9,5</td>
+<td class="number">0</td>
+</tr>
+<tr>
+<td>Comparación con instantánea</td>
+<td class="number">5,87</td>
+<td class="number">420,1</td>
+<td class="number">8,2</td>
+<td class="number">0</td>
+</tr>
+<tr>
+<td>1.080.000 fotogramas y 1.055 eventos</td>
+<td class="number">10,65</td>
+<td class="number">346,5</td>
+<td class="number">6,5</td>
+<td class="number">2</td>
+</tr>
+<tr>
+<td>384.000 notificaciones de archivos</td>
+<td class="number">1,25</td>
+<td class="number">37,1</td>
+<td class="number">9,7</td>
+<td class="number">1</td>
+</tr>
+<tr>
+<td>2.097.152 triángulos con exportación</td>
+<td class="number">10,36</td>
+<td class="number">1162,5</td>
+<td class="number">8,4</td>
+<td class="number">2</td>
+</tr>
+<tr>
+<td>Lote de 64 modelos</td>
+<td class="number">25,97</td>
+<td class="number">46,5</td>
+<td class="number">2,7</td>
+<td class="number">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>El pico conjunto es el máximo de memoria comprometida del grupo de procesos de Windows, incluyendo trabajadores. La CPU usa el tiempo de CPU de ese grupo sobre la duración y los 12 hilos lógicos. La GPU se muestreó con <code>nvidia-smi</code> para todo el dispositivo, incluidas otras aplicaciones. No se puede atribuir ese porcentaje a Atlas. La duración incluye las operaciones de cada ensayo. No es una garantía para otro equipo.</p>
+<ul>
+<li>Los 256.002 archivos ocupaban 48.272.938 bytes. Este caso mide el coste de muchas rutas pequeñas. La comparación encontró 320 cambios en ambas modalidades. Reutilizar hashes puede pasar por alto cambios con el mismo tamaño y fecha. Para una revisión completa activa <strong>Leer todos los archivos y recalcular hashes</strong>.</li>
+<li>La sesión generada representa 17.396,834 segundos de juego. La importación duró 8,68 s, la carga 0,94 s, el análisis 195 ms y la preparación de la gráfica de 1.920 columnas 13,5 ms. No se dejó un juego grabando casi cinco horas.</li>
+<li>El agrupamiento redujo las notificaciones a 128.000 rutas, con 32.000 coincidencias y 2.000 lotes. En una sobrecarga aparte se descartaron 100 de 16.484 avisos y se notificó <code>eventOverflow</code>. Se debe revisar y volver a analizar en ese caso.</li>
+<li>La geometría densa terminó con 734.002 triángulos. Se evaluaron 800.000 muestras de superficie, se hizo selección en ambas vistas y se reabrió la salida. El lote bajó de 1.179.648 a 648.832 triángulos con 64 verificaciones y cero fallos. Reducir triángulos no demuestra una mejora concreta de FPS.</li>
+<li>Al cancelar el índice y la captura de metadatos, el banco midió 4,6 ms y 41,4 ms hasta completar la cancelación. Las dos instantáneas previas siguieron disponibles.</li>
+</ul>
+<h3 id="respuesta-de-la-ventana-y-memoria">Respuesta de la ventana y memoria</h3>
+<p>En una ventana Win32 de 1.420 × 900, la ruta larga por las cinco herramientas completó 9.777 sondas sin vencimientos. La mayor demora observada de la cola de interfaz fue 37,69 ms y la de las sondas Win32 fue 125,35 ms. En esta ejecución se materializaron 12 filas de una lista con 128.000 recursos. Las sondas comprueban respuesta y no miden la frecuencia de refresco visual.</p>
+<p>Un perfil de memoria detectó que el inspector retenía el grafo tras salir. Al vaciar ese contexto, el uso administrado después de recolección explícita pasó de 275.684.264 a 46.270.792 bytes. El conjunto de trabajo al final pasó de 1.285.287.936 a 826.961.920 bytes, que incluye memoria nativa y reutilizable. No se promete la devolución inmediata de toda la memoria al sistema. <a href="inspection-retention.json">Perfiles y tiempos por acción</a> y <a href="index.json">comparación de escritura SQLite</a>.</p>
+<h3 id="grabacion-en-unity">Grabación en Unity</h3>
+<ul>
+<li>El <a href="live.json">ensayo en vivo</a> con la compilación revisada recibió 47 actualizaciones durante 12,005 s, importó 1.670 fotogramas, dos escenas y dos cargas instrumentadas. Cero discontinuidades. Se comprobó la reconexión con una grabación abandonada presente. Una sesión <a href="pause.json">pausada y reanudada</a> entregó los 128 fotogramas previstos.</li>
+<li>Otra <a href="recording-retest.json">repetición de Marker Run</a> registró 1.696 muestras en Play Mode y 1.712 en el reproductor de desarrollo. Son capturas diferentes de las incluidas, cuyos datos originales se conservaron. La ausencia de tiempo de GPU válido se representó sin valor.</li>
+<li>Para medir el coste del grabador se usó un reproductor de desarrollo D3D11 con cámara de 960 × 540 fuera de pantalla, sin VSync y sin tope. Cuatro ejecuciones alternaron bloques con y sin grabador tras calentamiento. En 32.768 intervalos la mediana de la diferencia entre tiempos medios emparejados fue <strong>+0,0313 ms</strong> con un intervalo observado de −0,0647 a +0,2353 ms. Hay variabilidad y la escena es pequeña.</li>
+<li>Se trasladó la publicación del archivo a un hilo de escritura. La mediana de la solicitud de parada pasó de 38,0 ms en la <a href="cost-a.json">primera medición</a> a 0,0198 ms. La mediana hasta disponer del archivo final fue 40,89 ms. En cada bloque, el tiempo medio de lectura de contadores osciló entre 3,06 y 4,88 µs por fotograma. <a href="cost-b.json">B</a> · <a href="cost-c.json">C</a> · <a href="cost-d.json">D</a> · <a href="cost-e.json">E</a>.</li>
+<li>En <a href="player-assemblies.json">las bibliotecas de ambos reproductores</a>, el de desarrollo contiene las clases de grabación y el de producción conserva únicamente la interfaz condicional AtlasUsage en el espacio de nombres del complemento. También se probaron los símbolos de desactivación.</li>
+</ul>
+<h2 id="compilacion-y-pruebas">Compilación y pruebas</h2>
+<p>La compilación se generó a partir del archivo de Git de <code>e6f04839eda5f7968b1cb14a9b9ed5d240d07a49960c95e82a622e25a21be4da</code>, en la rama <code>feature/advanced-engineering-tools</code>. Se conservan las distribuciones anteriores. La entrega es local y preliminar. <a href="../distribution.json">Registro de distribución</a> · <a href="../../CHANGELOG.md">Cambios</a> · <a href="../AUDIT-WORKLOG.md">Bitácora de la auditoría</a>.</p>
+<ul>
+<li><strong>Release win-x64</strong> con SDK 10.0.405, .NET 10.0.16 incluido y Avalonia 12.2.2. Doce proyectos en la solución y diez ensamblados propios distribuidos. Restauración con dependencias bloqueadas. Cero errores y cero advertencias de compilación.</li>
+<li><strong>394 pruebas aprobadas de 394</strong>, sin omisiones en el TRX final. Entre el inicio y el fin del registro transcurrieron 134 segundos. El <a href="tests.json">detalle por caso</a> incluye los módulos previos, la interfaz, la integración con exportaciones de Unity y los ejecutables de conversión. La consulta de NuGet, incluidas dependencias transitivas, no indicó vulnerabilidades conocidas en ese momento. El resultado no cubre vulnerabilidades desconocidas ni todas las bibliotecas nativas.</li>
+<li><strong>Distribución</strong> con revisión de los 609 archivos, tres contenedores y diez ensamblados propios. No se encontraron rutas privadas ni referencias a símbolos de depuración en el alcance de la comprobación. Los valores <a href="../../Distribution/1.3.0-preview.1/SHA256SUMS.txt">SHA-256</a> permiten comparar los bytes con la entrega local. Para acreditar la identidad del editor haría falta una firma de confianza.</li>
+<li><strong>Windows 11, compilación 26200</strong>. Se probó el asistente en la ruta predeterminada y en una temporal. Se canceló, instaló, reparó y desinstaló. La reparación repuso un documento retirado en la copia de prueba. Se comprobaron los archivos y la preservación del catálogo. Hubo dos mensajes de depuración MSI 2911 por recorrido al limpiar la carpeta de reversión. La comprobación posterior no encontró esa carpeta pendiente.</li>
+<li><strong>Apertura real con ruta de búsqueda restringida</strong>. La ventana instalada respondió en 1.577 y 1.656 ms. La portable respondió en 1.749 y 1.518 ms. Cerraron las cuatro instancias. Son cuatro arranques en este equipo.</li>
+</ul>
+<h3 id="instalacion-sin-herramientas-externas">Instalación sin herramientas externas</h3>
+<p>En Windows Sandbox 26100 se desactivaron red, portapapeles, cámara, micrófono, impresora y GPU virtual. Se asignaron 3 GiB y se usó una cuenta de sistema temporal. No se detectaron .NET global ni herramientas externas de las requeridas. Las pruebas cubren el motor de instalación y el diagnóstico del ejecutable. El asistente interactivo se verificó en el equipo anfitrión.</p>
+<ul>
+<li><a href="sandbox-clean.json">Instalación limpia</a>. Se extrajo el ZIP y se probó el MSI. El diagnóstico del ejecutable pasó en ambas ediciones. Git realizó un commit y un envío a un repositorio de prueba local. Se retiró la instalación.</li>
+<li><a href="sandbox-from-1.1.json">Actualización desde 1.1</a> y <a href="sandbox-from-1.2.json">desde 1.2</a>. Se retiró el producto anterior. Se conservaron las etiquetas, los favoritos, los límites, el idioma, el tema y el proyecto activo. Se comprobó la integridad de las bases de datos y la persistencia de los datos tras desinstalar.</li>
+<li>Se distribuyen FFmpeg 8.1.4, FFprobe, Git CLI 2.56.1.windows.2.atlas.1 y el proceso de geometría MeshKit. La lectura del proyecto, los respaldos y el análisis local funcionan con el editor cerrado. Para reproducir o importar contenido en Unity hace falta el editor compatible.</li>
+</ul>
+<h2 id="datos-y-archivos-de-la-entrega">Datos y archivos de la entrega</h2>
+<p>El diagnóstico <code>--verify-installation</code> abrió nueve capturas anteriores de compilación y memoria y comprobó cuatro grabaciones de rendimiento. En la sesión elegida leyó 1.725 fotogramas con p95 de 6,947 ms. Detectó 525 enlaces en el análisis combinado y una carga observada. Comprobó el cambio de luz, cuatro reglas desactivadas, una coincidencia en revisión y la relectura de un GLB reducido a 17.026 triángulos.</p>
+<p><strong>Diferencias de Signal Harbor</strong>. La referencia contiene 78 archivos y el ejemplo actual contiene 127. Los <strong>53 cambios</strong> de la distribución son 49 incorporaciones y cuatro ediciones, en la guía, la escena, el script del faro y la configuración de compilación. En el directorio de desarrollo aparecían 91 resultados. El <a href="checkout-comparison.json">contraste con los bytes distribuidos</a> aisló 28 cambios adicionales entre archivos comunes por saltos de línea y diez avisos asociados a metadatos. Conviene comparar dos extracciones hechas con el mismo criterio de finales de línea.</p>
+<p><strong>Complemento</strong>. La <a href="companion-preflight.json">prueba previa</a> comprobó reproducibilidad, rechazo de alteraciones y protección contra sobrescrituras. Ese archivo era anterior a la normalización de Git. De sus 48 archivos, 22 diferían del paquete final solo en finales de línea. El SHA-256 que corresponde al usuario es el de <a href="companion-tarball.json">la instalación del TGZ entregado</a>. La instalación por carpeta dio el mismo grafo de AssetDatabase con 46 assets y 61 dependencias directas, sin fallos.</p>
+<p><strong>Cambios recuperables</strong>. En la <a href="unity-roundtrip.json">prueba de reimportación</a> se contrastaron 126 archivos en una copia desechable con Unity 6000.3.8f1. Solo cambió <code>Tide.png</code>, de 74.626 a 33.255 bytes, conservando píxeles, GUID, vínculo del material y archivos <code>.meta</code>. La conversión de audio generó una copia de 32.880 bytes desde 176.444, con PCM verificado y original intacto. En <a href="quarantine-shipped.json">otro laboratorio</a> con el editor activo se respaldaron y recuperaron los 186 bytes del par <code>Lease.txt</code> y su <code>.meta</code>, con verificación de los dos hashes e identidad del recurso. El <a href="import-events.json">ensayo de eventos de importación</a> recuperó los últimos 16 de 19 avisos, tal como corresponde al límite del historial reciente.</p>
+<p><strong>Modelos</strong>. En <a href="gltf.json">ocho archivos glTF y GLB</a>, el validador de Khronos comunicó cero errores y cero advertencias. Indicó elementos sin uso y una extensión que no interpretaba. Se comprobó por separado la decodificación con glTF Transform y el recuento de vértices. <a href="lod.json">Unity reimportó</a> un LODGroup con 36.248, 25.864, 17.040 y 11.864 triángulos, 17 renderizadores por nivel y transiciones al 60, 30, 15 y 2 % de la altura de pantalla. Se conservaron 68 identificadores de malla y se observaron ocho enlaces de textura. Los hashes de los cuatro GLB y el <code>.atlaslod</code> de esta prueba coinciden con los generados por la suite del archivo final.</p>
+<h2 id="interfaz-y-regresiones">Interfaz y regresiones</h2>
+<p>La <a href="GALERIA.html">galería de 39 imágenes</a> reúne una escena de Unity y 38 capturas de los controles de Avalonia con datos de prueba. La <a href="dpi.json">matriz de renderizado</a> cubrió las cinco herramientas en inglés oscuro y español claro. Generó 140 imágenes durante el desarrollo y se repitieron 50 casos sobre el archivo de entrega. Se midieron áreas de cliente de 1280 × 720, 1366 × 768, 1920 × 1080 y 2560 × 1440 al 100, 125, 150 y 200 % cuando cabían 810 × 440 unidades lógicas. Al 200 % se necesitan al menos 1620 × 880 píxeles útiles. Las dos resoluciones menores se probaron hasta el 150 %.</p>
+<p>Se corrigieron el recorte vertical, el espacio del visor 3D en ventanas bajas, la retención de memoria del inspector y una carrera al reconectar con una grabación antigua. Cuatro fallos iniciales de regresión exigieron actualizar los datos de prueba de la escena predeterminada y la evidencia de materiales. Se conservaron las comprobaciones anteriores y se añadieron las de los dos casos. Dos pruebas de reconexión reprodujeron el fallo antes de la corrección y una tercera comprueba el cambio a un productor nuevo. Hay pruebas de teclado y ventana nativa además de las capturas sin pantalla.</p>
+<h2 id="dependencias-riesgos-y-pendientes">Dependencias, riesgos y pendientes</h2>
+<ul>
+<li>Roslyn Common y CSharp 5.13.0 usan MIT. Microsoft.CodeAnalysis.Analyzers 5.9.0 participa en la compilación. El trabajador nativo usa ufbx 0.25.0 bajo la alternativa A MIT y meshoptimizer 1.3 bajo MIT. Se conservan licencias, atribuciones y avisos. <a href="../../THIRD-PARTY-NOTICES.md">Avisos de terceros</a> · <a href="../../Distribution/1.3.0-preview.1/Portable/SYNCOLLAPSE%20Atlas/licenses/runtime-packages.json">Inventario de ejecución</a>.</li>
+<li>Antes de la venta hay que confirmar los derechos de redistribución de los componentes estáticos de MSVC 14.43 y revisar las condiciones de los códecs para cada mercado. La compilación propia de OpenH264 queda fuera de la cobertura que ofrece Cisco para sus binarios. Quedan pendientes la revisión de marca y la validación comercial final.</li>
+<li>Se ejecutó Unity 6000.3.8f1 en Windows 11 x64 con el pipeline integrado. Quedan por probar Windows 10, otras versiones de Unity, incluida la mínima declarada 2022.3, proyectos de producción con Addressables, otros controladores, contadores GPU válidos, lectores de pantalla y movimientos entre monitores físicos con escalas distintas. Linux y macOS quedan fuera de esta entrega.</li>
+<li>El análisis de uso puede omitir rutas dinámicas. Los cargadores propios necesitan instrumentación voluntaria con <code>AtlasUsage.Loaded</code>. El visor aproxima materiales y sombreado. La reducción se limita a mallas estáticas compatibles. Antes de aplicar un cambio conserva un respaldo independiente y comprueba la escena en Unity.</li>
+<li>Los registros y respaldos son locales. No se cifra automáticamente su contenido. Usa ubicaciones de confianza y protege el acceso de otras personas con la misma cuenta. No se configuró firma, tienda ni publicación. <a href="../../docs/PRIVACY.md">Privacidad</a> · <a href="../../docs/RECOVERY.md">Recuperación</a>.</li>
+</ul>
+<h2 id="repetir-las-verificaciones">Repetir las verificaciones</h2>
+<p>Usa PowerShell 7 desde la raíz, las herramientas indicadas en el <a href="../../README.md">README</a> y laboratorios nuevos. Los comandos de Unity requieren la instalación del editor y la configuración de <a href="../UNITY.md">pruebas de Unity</a>. Los ensayos de escala crean cientos de miles de archivos en <code>artifacts</code>.</p>
+<pre><code class="language-powershell">$dist = 'Distribution/1.3.0-preview.1'
+$extras = &quot;$dist/Portable/SYNCOLLAPSE Atlas/Extras&quot;
+$tgz = &quot;$dist/SYNCOLLAPSE-Atlas-Companion-1.3.0-preview.1.tgz&quot;
+./scripts/VerifyCompanion.ps1 -Label Atlas130Check01 -Tarball $tgz -DeployedExtras $extras
+./scripts/Test-AdvancedUnity.ps1 -Label Atlas130Check02 -Action Voyage
+./scripts/Test-AdvancedScale.ps1 -Suite All
+</code></pre>
+<p>Para probar la respuesta de la ventana pasa el nombre del archivo <code>scale-report-….json</code> generado a <a href="../../scripts/Test-AdvancedNative.ps1">Test-AdvancedNative.ps1</a> mediante <code>-ScaleReport</code>. El <a href="../../scripts/Test-CleanWindows.ps1">laboratorio sin red</a> admite <code>-Packages $dist</code> y las opciones de actualización. Consulta los registros de <a href="../ADVANCED-WORKLOG.md">implementación</a>, <a href="../GEOMETRY-WORKLOG.md">geometría</a>, <a href="../INTEGRATION-WORKLOG.md">integración</a> y <a href="../SCALE-WORKLOG.md">rendimiento</a> para los datos de entrada y el alcance de cada prueba.</p>
+</main>
+</div>
+<footer><div class="frame"><span>SYNCOLLAPSE · Evaluación local · Software independiente de Unity Technologies</span><a href="#inicio">Volver al inicio ↑</a></div></footer>
+</body>
+</html>

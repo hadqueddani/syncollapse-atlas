@@ -1,0 +1,151 @@
+{
+  "label": "1.3.0-preview.1",
+  "configuration": "<Configuration><vGPU>Disable</vGPU><Networking>Disable</Networking><AudioInput>Disable</AudioInput><VideoInput>Disable</VideoInput><PrinterRedirection>Disable</PrinterRedirection><ClipboardRedirection>Disable</ClipboardRedirection><MemoryInMB>3072</MemoryInMB></Configuration>",
+  "result": {
+    "startUtc": "2026-12-21T22:45:24.7118315Z",
+    "os": "Microsoft Windows NT 10.0.26100.0",
+    "system": true,
+    "online": false,
+    "phase": "completed",
+    "externalTools": [],
+    "globalDotnet": false,
+    "privateSystemTemp": true,
+    "Atlas.msi": "645CF9FDA442357DF5112630849C4C361C39CC4C8EC601D27A85F6F4CB95CDBE",
+    "Atlas.zip": "DAB92D37F919EDC3A09C9D9FFB7C6BCCD289B5BB2589424937FFCBC3F85147D4",
+    "portable": {
+      "diagnostic": {
+        "ok": true,
+        "git": "git version 2.56.1.windows.2.atlas.1",
+        "engine": "FFmpeg 8.1.4",
+        "engineering": {
+          "captures": 9,
+          "advanced": {
+            "recordings": 4,
+            "frames": 1725,
+            "p95": 6.947,
+            "links": 525,
+            "observed": true,
+            "changes": 53,
+            "light": true,
+            "disabledRules": 4,
+            "reviewed": 1,
+            "triangles": 36248,
+            "reimported": 17026
+          },
+          "outputDelta": -10644304,
+          "samples": 15,
+          "objects": 13,
+          "modeledGpuSaving": 10485676,
+          "findings": 12,
+          "plannedFiles": 1,
+          "html": true
+        },
+        "system": "Microsoft Windows NT 10.0.26100.0",
+        "runtime": "10.0.16",
+        "activeHardware": [],
+        "encoders": [
+          "webp",
+          "flac",
+          "libopenh264"
+        ],
+        "verified": 3,
+        "report": true
+      },
+      "responding": true,
+      "window": "SYNCOLLAPSE Atlas",
+      "privateModules": [
+        "coreclr.dll",
+        "hostpolicy.dll",
+        "libSkiaSharp.dll",
+        "libHarfBuzzSharp.dll",
+        "e_sqlite3.dll"
+      ],
+      "database": true,
+      "closed": true
+    },
+    "gitLocalCommitAndPush": true,
+    "previousSha256": "4ED669AA94E1B6399C2D92B63A4D5712B7F6BFD77B97A1EBF4DF7903DAD5F26D",
+    "previous": {
+      "version": "1.1.0.0",
+      "responding": true,
+      "window": "SYNCOLLAPSE Atlas",
+      "privateModules": [
+        "coreclr.dll",
+        "hostpolicy.dll",
+        "libSkiaSharp.dll",
+        "libHarfBuzzSharp.dll",
+        "e_sqlite3.dll"
+      ],
+      "database": true,
+      "closed": true,
+      "seeded": true
+    },
+    "installer": {
+      "diagnostic": {
+        "ok": true,
+        "git": "git version 2.56.1.windows.2.atlas.1",
+        "engine": "FFmpeg 8.1.4",
+        "engineering": {
+          "captures": 9,
+          "advanced": {
+            "recordings": 4,
+            "frames": 1725,
+            "p95": 6.947,
+            "links": 525,
+            "observed": true,
+            "changes": 53,
+            "light": true,
+            "disabledRules": 4,
+            "reviewed": 1,
+            "triangles": 36248,
+            "reimported": 17026
+          },
+          "outputDelta": -10644304,
+          "samples": 15,
+          "objects": 13,
+          "modeledGpuSaving": 10485676,
+          "findings": 12,
+          "plannedFiles": 1,
+          "html": true
+        },
+        "system": "Microsoft Windows NT 10.0.26100.0",
+        "runtime": "10.0.16",
+        "activeHardware": [],
+        "encoders": [
+          "webp",
+          "flac",
+          "libopenh264"
+        ],
+        "verified": 3,
+        "report": true
+      },
+      "responding": true,
+      "window": "SYNCOLLAPSE Atlas",
+      "privateModules": [
+        "coreclr.dll",
+        "hostpolicy.dll",
+        "libSkiaSharp.dll",
+        "libHarfBuzzSharp.dll",
+        "e_sqlite3.dll"
+      ],
+      "database": true,
+      "closed": true
+    },
+    "upgrade": {
+      "version": "1.3.0.0",
+      "previousRemoved": true,
+      "projectPreserved": true,
+      "favoriteAndTags": true,
+      "spanishLight": true,
+      "activeProject": 42,
+      "largeFileMiB": 73,
+      "gitLimitMiB": 101,
+      "catalogIntegrity": true,
+      "engineeringSchema": 5,
+      "engineeringIntegrity": true,
+      "preservedAfterRemoval": true
+    },
+    "removed": true,
+    "finishedUtc": "2026-12-21T22:50:21.7535465Z"
+  }
+}

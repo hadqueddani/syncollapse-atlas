@@ -1,0 +1,37 @@
+{
+  "result": {
+    "lab": "Atlas130LodA",
+    "Version": "6000.3.8f1",
+    "signals": 1,
+    "matched": 16,
+    "paths": [
+      "Assets/AtlasImports-03.txt",
+      "Assets/AtlasImports-04.txt",
+      "Assets/AtlasImports-05.txt",
+      "Assets/AtlasImports-06.txt",
+      "Assets/AtlasImports-07.txt",
+      "Assets/AtlasImports-08.txt",
+      "Assets/AtlasImports-09.txt",
+      "Assets/AtlasImports-10.txt",
+      "Assets/AtlasImports-11.txt",
+      "Assets/AtlasImports-12.txt",
+      "Assets/AtlasImports-13.txt",
+      "Assets/AtlasImports-14.txt",
+      "Assets/AtlasImports-15.txt",
+      "Assets/AtlasImports-16.txt",
+      "Assets/AtlasImports-17.txt",
+      "Assets/AtlasImports-18.txt"
+    ]
+  },
+  "durationMs": 574.6194,
+  "processCpuMs": 156.25,
+  "logicalCpuCount": 12,
+  "normalizedCpuPercent": 2.265992643710486,
+  "startWorkingSet": 30007296,
+  "lifetimePeakWorkingSet": 46718976,
+  "endWorkingSet": 46809088,
+  "managedAllocated": 3434416,
+  "managedBefore": 91584,
+  "managedAfterCollection": 2860904,
+  "gpuMeasured": false
+}

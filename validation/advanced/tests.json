@@ -1,0 +1,1983 @@
+{
+  "source": "e6f04839eda5f7968b1cb14a9b9ed5d240d07a49960c95e82a622e25a21be4da",
+  "build": "1.3.0-preview.1",
+  "sha256Trx": "1A9D6309E5AF7C91721B620287ECE3D9CAEFB5A85CCE5072B258460DC93056E6",
+  "started": "2026-12-21T17:33:58.6006604-05:00",
+  "finished": "2026-12-21T17:36:12.4873030-05:00",
+  "total": 394,
+  "passed": 394,
+  "omitted": 0,
+  "failed": 0,
+  "tests": [
+    {
+      "test": "AdvancedSignalHarborTests.FirstAndSecondProjectVersionsContainScriptAndRealSerializedLightChanges",
+      "state": "Passed",
+      "ms": 432.041
+    },
+    {
+      "test": "AdvancedSignalHarborTests.GraphResolvesCodePrefabImporterRemapsAndTwoRealDynamicLoadRecords",
+      "state": "Passed",
+      "ms": 1060.684
+    },
+    {
+      "test": "AdvancedSignalHarborTests.ImportedSampleRulesAreDisabledAndOnlyReviewDetailedMarker",
+      "state": "Passed",
+      "ms": 213.805
+    },
+    {
+      "test": "AdvancedSignalHarborTests.ImportedSampleRulesAreDisabledAndOnlyReviewDetailedMarker",
+      "state": "Passed",
+      "ms": 170.337
+    },
+    {
+      "test": "AnalysisStorageTests.ComparisonLimitsCheckBothSidesAndReclaimOnlyAbandonedPrivateCopies",
+      "state": "Passed",
+      "ms": 542.03
+    },
+    {
+      "test": "AnalysisStorageTests.DisablingReuseKeepsSnapshotsAndWorkingTreeIntact",
+      "state": "Passed",
+      "ms": 531.879
+    },
+    {
+      "test": "AnalysisStorageTests.LocalBudgetsBoundPartialRunsAndExpireWithoutCrossingDomains",
+      "state": "Passed",
+      "ms": 2480.476
+    },
+    {
+      "test": "ArchiveFormatTests.EvenValidDigestCannotAuthorizeUnsafePaths",
+      "state": "Passed",
+      "ms": 25.181
+    },
+    {
+      "test": "ArchiveFormatTests.EvenValidDigestCannotAuthorizeUnsafePaths",
+      "state": "Passed",
+      "ms": 28.779
+    },
+    {
+      "test": "ArchiveFormatTests.EvenValidDigestCannotAuthorizeUnsafePaths",
+      "state": "Passed",
+      "ms": 22.74
+    },
+    {
+      "test": "ArchiveFormatTests.EvenValidDigestCannotAuthorizeUnsafePaths",
+      "state": "Passed",
+      "ms": 22.108
+    },
+    {
+      "test": "ArchiveFormatTests.EvenValidDigestCannotAuthorizeUnsafePaths",
+      "state": "Passed",
+      "ms": 21.827
+    },
+    {
+      "test": "ArchiveFormatTests.EvenValidDigestCannotAuthorizeUnsafePaths",
+      "state": "Passed",
+      "ms": 18.058
+    },
+    {
+      "test": "ArchiveFormatTests.RoundTripsBoundedIndexAndRejectsDamage",
+      "state": "Passed",
+      "ms": 27.451
+    },
+    {
+      "test": "AssetIntelligenceTests.CodeConfigurationBundlesAddressesAssemblyConstraintsAndMissingKeys",
+      "state": "Passed",
+      "ms": 469.911
+    },
+    {
+      "test": "AssetIntelligenceTests.DuplicateGuidsMalformedXmlAndPartialDataAreNeverCleanEvidence",
+      "state": "Passed",
+      "ms": 261.31
+    },
+    {
+      "test": "AssetIntelligenceTests.EnabledScenesTransitiveChainsExclusiveSharedSubAssetsAndCycles",
+      "state": "Passed",
+      "ms": 472.66
+    },
+    {
+      "test": "AssetIntelligenceTests.ObservationsBelongToSessionAndSceneAndCannotCertifyANewerAsset",
+      "state": "Passed",
+      "ms": 333.234
+    },
+    {
+      "test": "AssetQuarantineTests.ExplicitReviewBackupQuarantineAndPairedRestoreByEitherPath",
+      "state": "Passed",
+      "ms": 1864.381
+    },
+    {
+      "test": "AssetQuarantineTests.HiddenNewReferenceAndTamperedVaultBlockMutation",
+      "state": "Passed",
+      "ms": 1727.878
+    },
+    {
+      "test": "AssetQuarantineTests.InterruptionBetweenFileAndSidecarRollsBackWithoutDiscardingProof",
+      "state": "Passed",
+      "ms": 1301.994
+    },
+    {
+      "test": "AssetQuarantineTests.MissingAcknowledgementNeverMutatesAndGuidCollisionBlocksRecovery",
+      "state": "Passed",
+      "ms": 1562.536
+    },
+    {
+      "test": "AutomationEffectsTests.CatalogSnapshotsComparisonAndRecoveryCopiesUseTheExistingServices",
+      "state": "Passed",
+      "ms": 1431.138
+    },
+    {
+      "test": "AutomationEffectsTests.MissingDestinationOrArchivedProjectCannotCreateAReportOrBackup",
+      "state": "Passed",
+      "ms": 178.487
+    },
+    {
+      "test": "AutomationEffectsTests.ModelThresholdUsesImportedTriangleCountAndEstimatedVertexBuffers",
+      "state": "Passed",
+      "ms": 1092.916
+    },
+    {
+      "test": "AutomationEffectsTests.PostBuildReadsActualFrameSeriesAndScansStorageWithoutLeakingIdentifiers",
+      "state": "Passed",
+      "ms": 447.132
+    },
+    {
+      "test": "AutomationEffectsTests.PreflightExaminesTheLastPathAndReusesOnlyOneProjectSnapshotPerOperation",
+      "state": "Passed",
+      "ms": 1234.907
+    },
+    {
+      "test": "AutomationEffectsTests.PreflightFailsClosedOnUnavailableEvidenceInEitherBranchAndOnReadFailure",
+      "state": "Passed",
+      "ms": 286.901
+    },
+    {
+      "test": "AutomationEffectsTests.PreflightUsesTheSelectedGeneratedScopeAndRejectsUnexpectedPaths",
+      "state": "Passed",
+      "ms": 330.57
+    },
+    {
+      "test": "AutomationEffectsTests.TypedMediaTriggerPreviewsQueuesAndConvertsOneVerifiedExternalCopy",
+      "state": "Passed",
+      "ms": 7460.899
+    },
+    {
+      "test": "AutomationEngineTests.CancellationAndTimeoutAreSeparateAndReleaseTheLock",
+      "state": "Passed",
+      "ms": 1297.412
+    },
+    {
+      "test": "AutomationEngineTests.DryRunNeverInvokesEffectsAndRealRunRetriesReadOnlyWorkWithAuditTrail",
+      "state": "Passed",
+      "ms": 794.395
+    },
+    {
+      "test": "AutomationEngineTests.FailedMutationsNeverRepeatAndInterruptedRunsAreNotReplayed",
+      "state": "Passed",
+      "ms": 324.558
+    },
+    {
+      "test": "AutomationEngineTests.RequestsAreBoundedAndCoalescedWithOnlyOneWorkerPerProject",
+      "state": "Passed",
+      "ms": 1681.245
+    },
+    {
+      "test": "AutomationEngineTests.ScheduleClaimsEachSlotOnceAndRearmsAfterInput",
+      "state": "Passed",
+      "ms": 574.886
+    },
+    {
+      "test": "AutomationEngineTests.TenThousandEventsDebounceSuppressAndGroupByProject",
+      "state": "Passed",
+      "ms": 44.464
+    },
+    {
+      "test": "AutomationMonitorTests.ATemporaryLockAndConcurrentReadersDoNotLoseOrDuplicateBuilds",
+      "state": "Passed",
+      "ms": 926.489
+    },
+    {
+      "test": "AutomationMonitorTests.EditorLockAndAtomicBatchRequireExactProjectVersionAndSafeRelativePaths",
+      "state": "Passed",
+      "ms": 203.652
+    },
+    {
+      "test": "AutomationMonitorTests.FileSystemReportsCreateRenameDeleteAndManifestChangesButSuppressesAtlasOutputs",
+      "state": "Passed",
+      "ms": 742.606
+    },
+    {
+      "test": "AutomationMonitorTests.ObservedBuildAndBudgetUseProjectBoundEvidenceAndCannotFireTwice",
+      "state": "Passed",
+      "ms": 511.839
+    },
+    {
+      "test": "AutomationTests.NestedGroupsUseThreeValuedLogicEvenForNegatedConditions",
+      "state": "Passed",
+      "ms": 4.453
+    },
+    {
+      "test": "AutomationTests.RuleDocumentsDropEnablementAndRejectExecutableFieldsOrInvalidValues",
+      "state": "Passed",
+      "ms": 45.333
+    },
+    {
+      "test": "AutomationTests.ScheduleHandlesDstGapsRepeatedHoursMonthEndIntervalsAndMisses",
+      "state": "Passed",
+      "ms": 3.425
+    },
+    {
+      "test": "AutomationTests.TypedFieldsValidateScopeUnitsAndDirectoryComponents",
+      "state": "Passed",
+      "ms": 4.769
+    },
+    {
+      "test": "BackupScaleTests.StreamWrittenDataAndRecoverAcrossPackBoundaries",
+      "state": "Passed",
+      "ms": 703.792
+    },
+    {
+      "test": "BackupTests.CancellationRecordsClosedFailureAndSealedPartialCanRecover",
+      "state": "Passed",
+      "ms": 711.69
+    },
+    {
+      "test": "BackupTests.FullIncrementalTracksChangesByContentAndRestoresByteForByte",
+      "state": "Passed",
+      "ms": 799.525
+    },
+    {
+      "test": "BackupTests.LocksConcurrentChangesMissingBaseAndSafeExclusions",
+      "state": "Passed",
+      "ms": 827.746
+    },
+    {
+      "test": "BackupTests.OpenExternalFullAndIncrementalWithoutCatalogOrSource",
+      "state": "Passed",
+      "ms": 984.46
+    },
+    {
+      "test": "BackupTests.RestoreBesidePackIsIsolatedAndCannotReplacePack",
+      "state": "Passed",
+      "ms": 426.067
+    },
+    {
+      "test": "BackupTests.VerifyDetectsDamageAndMissingBaseAndProtectsPublishedDirectories",
+      "state": "Passed",
+      "ms": 532.78
+    },
+    {
+      "test": "BuildWatchTests.NewUnityReportFeedsOneCombinedAutomationReportAcrossRestart",
+      "state": "Passed",
+      "ms": 1469.282
+    },
+    {
+      "test": "CatalogTests.InstalledAndPortableCatalogsAreIndependentAndStayInTheirOwnLocations",
+      "state": "Passed",
+      "ms": 128.494
+    },
+    {
+      "test": "CatalogTests.ProjectLifecycleAndTagSearch",
+      "state": "Passed",
+      "ms": 156.285
+    },
+    {
+      "test": "CatalogTests.SettingsSurviveRestartAndNormalize",
+      "state": "Passed",
+      "ms": 64.569
+    },
+    {
+      "test": "CoreTests.Categories",
+      "state": "Passed",
+      "ms": 0.024
+    },
+    {
+      "test": "CoreTests.Categories",
+      "state": "Passed",
+      "ms": 6.515
+    },
+    {
+      "test": "CoreTests.Categories",
+      "state": "Passed",
+      "ms": 0.031
+    },
+    {
+      "test": "CoreTests.Categories",
+      "state": "Passed",
+      "ms": 0.03
+    },
+    {
+      "test": "CoreTests.Categories",
+      "state": "Passed",
+      "ms": 0.384
+    },
+    {
+      "test": "CoreTests.KeyUnderRoot",
+      "state": "Passed",
+      "ms": 0.312
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.042
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.031
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.025
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.032
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.037
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.704
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.033
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.039
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.428
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.022
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.045
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.032
+    },
+    {
+      "test": "CoreTests.UnsafeKeysRejected",
+      "state": "Passed",
+      "ms": 0.034
+    },
+    {
+      "test": "DiagnosticTests.CheckEvidenceAndCacheInvalidation",
+      "state": "Passed",
+      "ms": 222.346
+    },
+    {
+      "test": "DiagnosticTests.DuplicatesRequireEqualContentAndDoNotIncludeCaches",
+      "state": "Passed",
+      "ms": 227.036
+    },
+    {
+      "test": "DiagnosticTests.UnexpectedPackageDataIsReportedAndNotFollowed",
+      "state": "Passed",
+      "ms": 12.232
+    },
+    {
+      "test": "DiffDetailsTests.PixelChangesIncludeAlphaAndDifferentResolutionsNeverInventCoordinates",
+      "state": "Passed",
+      "ms": 623.688
+    },
+    {
+      "test": "DiffDetailsTests.SoundComparesPeaksAndMoviesSeekToSameClock",
+      "state": "Passed",
+      "ms": 3170.492
+    },
+    {
+      "test": "DiffDetailsTests.VerifiedBackupsUsePrivateTemporaryMediaAndReleaseItOnExit",
+      "state": "Passed",
+      "ms": 675.717
+    },
+    {
+      "test": "DiffEvidenceTests.ExplicitLinksDistinguishRegressionHardwareAndMissingData",
+      "state": "Passed",
+      "ms": 508.692
+    },
+    {
+      "test": "DiffEvidenceTests.SelectedStructureAndIdentifiersAreProtectedInAllThreeFormats",
+      "state": "Passed",
+      "ms": 471.691
+    },
+    {
+      "test": "DiffSourceTests.GitReaderUsesOneProjectRawBlobsAndDoesNotTouchTheWorkingTree",
+      "state": "Passed",
+      "ms": 2514.541
+    },
+    {
+      "test": "DiffSourceTests.GitReaderUsesOneProjectRawBlobsAndDoesNotTouchTheWorkingTree",
+      "state": "Passed",
+      "ms": 2143.18
+    },
+    {
+      "test": "DiffSourceTests.IncrementalInspectionReadsVerifiedContentAndCannotEscapeTheManifest",
+      "state": "Passed",
+      "ms": 337.48
+    },
+    {
+      "test": "EngineeringBuildTests.BundleGroupsCannotInflateInstalledBytes",
+      "state": "Passed",
+      "ms": 136.515
+    },
+    {
+      "test": "EngineeringBuildTests.EngineeringMigrationRetainsCatalogAndEvidenceAndRejectsFutureSchema",
+      "state": "Passed",
+      "ms": 278.78
+    },
+    {
+      "test": "EngineeringBuildTests.EngineTypeTotalsDoNotInventAssetChurnWhenUnityRenumbersContainers",
+      "state": "Passed",
+      "ms": 168.882
+    },
+    {
+      "test": "EngineeringBuildTests.InvalidReportsNeverReplaceGoodHistory",
+      "state": "Passed",
+      "ms": 284.725
+    },
+    {
+      "test": "EngineeringBuildTests.MovingAResourceAndReusingItsOldNameCannotStealItsIdentityOrInventLinkChurn",
+      "state": "Passed",
+      "ms": 250.532
+    },
+    {
+      "test": "EngineeringBuildTests.MultiComparisonTracksMovesChangesRegressionAndCoverage",
+      "state": "Passed",
+      "ms": 175.864
+    },
+    {
+      "test": "EngineeringBuildTests.OneAtomicHistoryAndNoDoubleCountThroughDiamondOrCycle",
+      "state": "Passed",
+      "ms": 368.12
+    },
+    {
+      "test": "EngineeringBuildTests.OutputFolderHasNoMadeUpAssetOrBuildInfo",
+      "state": "Passed",
+      "ms": 117.673
+    },
+    {
+      "test": "EngineeringExecutionTests.AllBackupsPrecedeConfirmationAndUndoIsIndividualAndIdempotent",
+      "state": "Passed",
+      "ms": 994.406
+    },
+    {
+      "test": "EngineeringExecutionTests.CancellationAfterFirstMoveRollsTheWholeBatchBack",
+      "state": "Passed",
+      "ms": 660.282
+    },
+    {
+      "test": "EngineeringExecutionTests.ChangedBackupBlocksApplyAndLocksBlockPreparation",
+      "state": "Passed",
+      "ms": 897.521
+    },
+    {
+      "test": "EngineeringExecutionTests.EscapeOrChangedIndexIsRejected",
+      "state": "Passed",
+      "ms": 448.545
+    },
+    {
+      "test": "EngineeringExecutionTests.InterruptionSurvivesRestartAndRestoreRefusesNewerContent",
+      "state": "Passed",
+      "ms": 1724.558
+    },
+    {
+      "test": "EngineeringExecutionTests.RestartCancelsUnapprovedBatchAndPreservesOtherJournalEntries",
+      "state": "Passed",
+      "ms": 581.942
+    },
+    {
+      "test": "EngineeringExecutionTests.SameLengthSameTimestampChangeBlocksPlanBeforeDeletion",
+      "state": "Passed",
+      "ms": 617.026
+    },
+    {
+      "test": "EngineeringMemoryMathTests.ArraysKeepTheirLayerCountAndVolumesShrink",
+      "state": "Passed",
+      "ms": 1.671
+    },
+    {
+      "test": "EngineeringMemoryMathTests.AudioAssumptionsDoNotIncreaseConfidenceAndNativeAnimationIsNotEstimatedRam",
+      "state": "Passed",
+      "ms": 4.816
+    },
+    {
+      "test": "EngineeringMemoryMathTests.AudioChangesNeverUseSourceBitrateToEstimateStreamingOrCompressedPayload",
+      "state": "Passed",
+      "ms": 0.876
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.036
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.049
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.028
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.028
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.029
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.026
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.026
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.701
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.027
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.057
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.028
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.027
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.028
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.032
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.029
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.633
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.037
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.069
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.021
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.026
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.027
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.027
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.07
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.03
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.029
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.028
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.03
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.056
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.025
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.032
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.025
+    },
+    {
+      "test": "EngineeringMemoryMathTests.BlockPayloads",
+      "state": "Passed",
+      "ms": 0.031
+    },
+    {
+      "test": "EngineeringMemoryMathTests.DepthOnlyAndStencilSurfacesNeedKnownLayouts",
+      "state": "Passed",
+      "ms": 0.859
+    },
+    {
+      "test": "EngineeringMemoryMathTests.EachLevelHasItsOwnMinimumAlignmentAndResidentState",
+      "state": "Passed",
+      "ms": 4.32
+    },
+    {
+      "test": "EngineeringMemoryMathTests.MeshStrideIncludesPaddingAndAttributesAreNotCountedTwice",
+      "state": "Passed",
+      "ms": 1.166
+    },
+    {
+      "test": "EngineeringMemoryMathTests.MsaaIncludesDepthAndAnOptionalSingleSampleResolve",
+      "state": "Passed",
+      "ms": 0.42
+    },
+    {
+      "test": "EngineeringMemoryMathTests.PlatformConstraintsArePerProfile",
+      "state": "Passed",
+      "ms": 3.615
+    },
+    {
+      "test": "EngineeringMemoryMathTests.ReportedGraphicsFormatIsIndependentOfReadablePixelsAndClearedOnFormatChange",
+      "state": "Passed",
+      "ms": 0.964
+    },
+    {
+      "test": "EngineeringMemoryTests.ARealInventoryCannotSilentlyAcceptASyntheticObject",
+      "state": "Passed",
+      "ms": 147.409
+    },
+    {
+      "test": "EngineeringMemoryTests.EditorSubassetsCanShareOneSourceWithoutDuplicatingItsSize",
+      "state": "Passed",
+      "ms": 431.92
+    },
+    {
+      "test": "EngineeringMemoryTests.IndexedOfflineInputsUsePlatformOverridesAndInvalidateOnMetaEdit",
+      "state": "Passed",
+      "ms": 416.658
+    },
+    {
+      "test": "EngineeringMemoryTests.MeasurementsHaveIndependentCountersAndObjectDiffs",
+      "state": "Passed",
+      "ms": 184.575
+    },
+    {
+      "test": "EngineeringMemoryTests.MissingObservationFieldsAreNotMeasurementsOfZero",
+      "state": "Passed",
+      "ms": 182.769
+    },
+    {
+      "test": "EngineeringMemoryTests.RequireRepeatedGrowthWithCollectionsAndStableScene",
+      "state": "Passed",
+      "ms": 214.539
+    },
+    {
+      "test": "EngineeringMemoryTests.SimulationNeverMutatesOriginalOrAddsRamToGpu",
+      "state": "Passed",
+      "ms": 0.538
+    },
+    {
+      "test": "EngineeringRebuildTests.FixedArgumentsAndSeparatePaths",
+      "state": "Passed",
+      "ms": 8.467
+    },
+    {
+      "test": "EngineeringRebuildTests.MismatchedOrSyntheticBatchEvidenceNeverCommitted",
+      "state": "Passed",
+      "ms": 188.884
+    },
+    {
+      "test": "EngineeringRebuildTests.ReviewChecksCompanionProjectApprovalAndNoExistingDestination",
+      "state": "Passed",
+      "ms": 146.102
+    },
+    {
+      "test": "EngineeringReceiptTests.ExpiredPacketRequiresClosedEditorAndUnchangedOriginal",
+      "state": "Passed",
+      "ms": 1430.536
+    },
+    {
+      "test": "EngineeringReceiptTests.ImpersonatedReceiptOrChangedHashNeverCompletesAnAction",
+      "state": "Passed",
+      "ms": 2136.644
+    },
+    {
+      "test": "EngineeringReceiptTests.NoEditorRequestIsPublishedIfTheJournalCannotCommit",
+      "state": "Passed",
+      "ms": 1091.804
+    },
+    {
+      "test": "EngineeringRegressionTests.LockedGeneratedFileIsNeverScoredAsRecoverable",
+      "state": "Passed",
+      "ms": 591.245
+    },
+    {
+      "test": "EngineeringRegressionTests.OnlyLocallySelectedOutputsHaveLocationsAndChangesBlockReveal",
+      "state": "Passed",
+      "ms": 259.257
+    },
+    {
+      "test": "EngineeringRegressionTests.OutputPotentialNeedsLocalHashesAndStaysSeparateFromSourceAndDisk",
+      "state": "Passed",
+      "ms": 1025.928
+    },
+    {
+      "test": "EngineeringRegressionTests.ReuseRequiresTheSameCaptureAndMissingGraphCannotProveDeletion",
+      "state": "Passed",
+      "ms": 239.984
+    },
+    {
+      "test": "EngineeringRegressionTests.ScannerReusesFullYamlHashesButNeverAPartialRead",
+      "state": "Passed",
+      "ms": 1158.809
+    },
+    {
+      "test": "EngineeringRegressionTests.TestEvidenceIsIdentifiedInExportsAndBlocksEvenRealLocalSteps",
+      "state": "Passed",
+      "ms": 1043.924
+    },
+    {
+      "test": "EngineeringReportTests.EveryReportIsStructuredLocalizedAndShareable",
+      "state": "Passed",
+      "ms": 1124.516
+    },
+    {
+      "test": "EngineeringReportTests.EveryReportIsStructuredLocalizedAndShareable",
+      "state": "Passed",
+      "ms": 655.116
+    },
+    {
+      "test": "EngineeringReportTests.EveryReportIsStructuredLocalizedAndShareable",
+      "state": "Passed",
+      "ms": 1049.785
+    },
+    {
+      "test": "EngineeringReportTests.EveryRuleProvidesTechnicalAndLocalizedGuidance",
+      "state": "Passed",
+      "ms": 0.485
+    },
+    {
+      "test": "EngineeringReportTests.PortableCaptureRoundTripsExactlyAndNeverOverwrites",
+      "state": "Passed",
+      "ms": 204.325
+    },
+    {
+      "test": "EngineeringReportTests.PortableCaptureRoundTripsExactlyAndNeverOverwrites",
+      "state": "Passed",
+      "ms": 222.976
+    },
+    {
+      "test": "EngineeringReportTests.PortableCaptureRoundTripsExactlyAndNeverOverwrites",
+      "state": "Passed",
+      "ms": 229.174
+    },
+    {
+      "test": "EngineeringReportTests.PortableCaptureRoundTripsExactlyAndNeverOverwrites",
+      "state": "Passed",
+      "ms": 190.607
+    },
+    {
+      "test": "EngineeringReportTests.PreventsSpreadsheetFormulasAndMarkupInjectionEvenForFullReports",
+      "state": "Passed",
+      "ms": 164.718
+    },
+    {
+      "test": "EngineeringReportTests.RepeatedExecutableNamesKeepDistinctReportKeys",
+      "state": "Passed",
+      "ms": 440.085
+    },
+    {
+      "test": "EngineeringReportTests.RepeatedExecutableNamesKeepDistinctReportKeys",
+      "state": "Passed",
+      "ms": 347.121
+    },
+    {
+      "test": "EngineeringRuleTests.IntegratedEvidenceHonorsDynamicLoadingAndNeverDeletesDuplicates",
+      "state": "Passed",
+      "ms": 551.902
+    },
+    {
+      "test": "EngineeringRuleTests.ProfilesRoundTripHaveRealRulesAndAdjustableMetricWeights",
+      "state": "Passed",
+      "ms": 130.074
+    },
+    {
+      "test": "EngineeringRuleTests.SettingsAreMergedByObjectBeforeComputingSavings",
+      "state": "Passed",
+      "ms": 12.017
+    },
+    {
+      "test": "EngineeringRuleTests.TimingAndCpuSafetyAndStableIgnoreDecisions",
+      "state": "Passed",
+      "ms": 2.097
+    },
+    {
+      "test": "EngineeringSignalHarborTests.ActualBundleManifestAndSyntheticAddressablesProjectionImportSeparately",
+      "state": "Passed",
+      "ms": 159.133
+    },
+    {
+      "test": "EngineeringSignalHarborTests.CachedAndFullReleaseReportsRetainCoverageAndShowReversibility",
+      "state": "Passed",
+      "ms": 423.367
+    },
+    {
+      "test": "EngineeringSignalHarborTests.LatestUnityDetailedReportsMatchPlayerOutputsAndActualDependencyPaths",
+      "state": "Passed",
+      "ms": 294.202
+    },
+    {
+      "test": "EngineeringSignalHarborTests.RealEditorSceneTransitionExplainsGrowthAndObjectMembership",
+      "state": "Passed",
+      "ms": 175.304
+    },
+    {
+      "test": "EngineeringSignalHarborTests.RealPlayAndDevelopmentSessionsAreSeparate",
+      "state": "Passed",
+      "ms": 268.171
+    },
+    {
+      "test": "EngineeringSignalHarborTests.RealPlayAndDevelopmentSessionsAreSeparate",
+      "state": "Passed",
+      "ms": 268.71
+    },
+    {
+      "test": "EngineeringSignalHarborTests.RealPlayAndDevelopmentSessionsAreSeparate",
+      "state": "Passed",
+      "ms": 547.734
+    },
+    {
+      "test": "EngineeringSignalHarborTests.ReviewedImporterChangesHaveASeparateRebuildWithTheSameScenes",
+      "state": "Passed",
+      "ms": 301.091
+    },
+    {
+      "test": "EngineeringSignalHarborTests.ShippedInventoryMatchesTheOriginalAssetsAndTheirSidecars",
+      "state": "Passed",
+      "ms": 716.828
+    },
+    {
+      "test": "FailureLabTests.DeniedDirectoryRaisesScanIssueAndBlocksIncompleteBackup",
+      "state": "Passed",
+      "ms": 203.539
+    },
+    {
+      "test": "FailureLabTests.UnexpectedProcessExitLeavesRecoverableSealedArchive",
+      "state": "Passed",
+      "ms": 1226.032
+    },
+    {
+      "test": "FrameResourceTests.VisitKeepsRepeatedScenesAndConfirmedInferredAndHistoricalEvidenceDistinct",
+      "state": "Passed",
+      "ms": 1061.31
+    },
+    {
+      "test": "GeometryChangesTests.ComparingVerifiedExportRefusesAReplacedSidecar",
+      "state": "Passed",
+      "ms": 784.624
+    },
+    {
+      "test": "GeometryChangesTests.MeshDiffReadsEverySidecarFromTheCorrespondingGitOrBackupTree",
+      "state": "Passed",
+      "ms": 5011.141
+    },
+    {
+      "test": "GeometryTests.AnimatedAndUnexpectedAttributesNeverEnterSimplifier",
+      "state": "Passed",
+      "ms": 8.695
+    },
+    {
+      "test": "GeometryTests.BidirectionalSurfaceSamplesMeasureKnownTranslationAndLeaveUnsampledFacesUncolored",
+      "state": "Passed",
+      "ms": 21.248
+    },
+    {
+      "test": "GeometryTests.CoincidentPositionsWithDifferentUvNormalTangentOrColorStaySeparate",
+      "state": "Passed",
+      "ms": 76.588
+    },
+    {
+      "test": "GeometryTests.LodStepsUseOriginalMeshRelativeBudgetsAndRealTransitionHeights",
+      "state": "Passed",
+      "ms": 185.423
+    },
+    {
+      "test": "GeometryTests.PlanarGridReachesTargetPreservesAttributesAndLockedLocations",
+      "state": "Passed",
+      "ms": 460.267
+    },
+    {
+      "test": "GeometryTests.ProtectedSubmeshesStayIntactAndExactDegeneratesCanBeRemoved",
+      "state": "Passed",
+      "ms": 55.411
+    },
+    {
+      "test": "GitTests.AuthorIsPerCommitAndLfsCannotBecomeABlob",
+      "state": "Passed",
+      "ms": 3506.501
+    },
+    {
+      "test": "GitTests.InspectStageDiffCommitAndRefuseStaleIndex",
+      "state": "Passed",
+      "ms": 3919.633
+    },
+    {
+      "test": "GitTests.NewRepoRulesLfsAndNestedReadOnlyScope",
+      "state": "Passed",
+      "ms": 1361.341
+    },
+    {
+      "test": "GitTests.PullDoesNotReplaceAnIgnoredLocalFile",
+      "state": "Passed",
+      "ms": 3558.664
+    },
+    {
+      "test": "GitTests.RemoteOperationsStayLocalUseReviewedOriginAndRefuseDivergence",
+      "state": "Passed",
+      "ms": 7402.339
+    },
+    {
+      "test": "GitTests.StageFileNeverStagesAnEntireReplacementDirectory",
+      "state": "Passed",
+      "ms": 1142.372
+    },
+    {
+      "test": "GraphTests.DuplicateOwnersAreAmbiguous",
+      "state": "Passed",
+      "ms": 151.413
+    },
+    {
+      "test": "GraphTests.RejectsUntrustedPathsAndIncompleteExportsWithoutLosingLastImport",
+      "state": "Passed",
+      "ms": 208.337
+    },
+    {
+      "test": "GraphTests.TraversesBothWaysAndPrioritizesValidEditorEvidence",
+      "state": "Passed",
+      "ms": 407.983
+    },
+    {
+      "test": "IndexTests.ReaderIsolationRollbackAndPaging",
+      "state": "Passed",
+      "ms": 116.019
+    },
+    {
+      "test": "InfrastructureTests.JunctionsAreNeitherTraversedNorFollowed",
+      "state": "Passed",
+      "ms": 362.912
+    },
+    {
+      "test": "InfrastructureTests.LockedFilesAndNoOverwrite",
+      "state": "Passed",
+      "ms": 153.947
+    },
+    {
+      "test": "InfrastructureTests.RejectsOverlappingTreesAndSnapshots",
+      "state": "Passed",
+      "ms": 7.58
+    },
+    {
+      "test": "InfrastructureTests.StateLogsNoSecrets",
+      "state": "Passed",
+      "ms": 16.937
+    },
+    {
+      "test": "InfrastructureTests.WalkIncludesUnicodeAndCancellation",
+      "state": "Passed",
+      "ms": 47.597
+    },
+    {
+      "test": "JournalTests.DistinguishesInterruptedAndVerifiedOperations",
+      "state": "Passed",
+      "ms": 131.736
+    },
+    {
+      "test": "LocalizationTests.LocalizedErrorsKeepSpecificRemediesAndNativeMessages",
+      "state": "Passed",
+      "ms": 3.603
+    },
+    {
+      "test": "MediaTests.ExternalConverterNeedsUserSelectedTool",
+      "state": "Passed",
+      "ms": 17.92
+    },
+    {
+      "test": "MediaTests.LocalFfmpegConvertsSyntheticAudioAndVideo",
+      "state": "Passed",
+      "ms": 464.198
+    },
+    {
+      "test": "MediaTests.PngCopyIsBoundedAndNeverReplacesPriorCopies",
+      "state": "Passed",
+      "ms": 225.725
+    },
+    {
+      "test": "MeshExportTests.CancellationAfterEncodingLeavesNoOutputOrStagingAndDoesNotTouchMeta",
+      "state": "Passed",
+      "ms": 172.683
+    },
+    {
+      "test": "MeshExportTests.ColoredObjRoundTripPreservesTheRgbVertexExtension",
+      "state": "Passed",
+      "ms": 751.806
+    },
+    {
+      "test": "MeshExportTests.FourLevelSetWithHighPrecisionAttributesAndCompressedIndicesIsReimported",
+      "state": "Passed",
+      "ms": 3881.842
+    },
+    {
+      "test": "MeshExportTests.NotEnoughSpaceOrChangedSidecarWithSameLengthAndDateStopsTheExport",
+      "state": "Passed",
+      "ms": 130.192
+    },
+    {
+      "test": "MeshExportTests.OutputChangedAfterRoundTripIsRejectedAndOnlyOwnedFilesAreCleaned",
+      "state": "Passed",
+      "ms": 194.364
+    },
+    {
+      "test": "MeshExportTests.OutputsRoundTripAndReferenceTheNewTextureWithoutModifyingOriginals",
+      "state": "Passed",
+      "ms": 161.982
+    },
+    {
+      "test": "MeshExportTests.OutputsRoundTripAndReferenceTheNewTextureWithoutModifyingOriginals",
+      "state": "Passed",
+      "ms": 364.323
+    },
+    {
+      "test": "MeshExportTests.OutputsRoundTripAndReferenceTheNewTextureWithoutModifyingOriginals",
+      "state": "Passed",
+      "ms": 555.943
+    },
+    {
+      "test": "MeshExportTests.OutputsRoundTripAndReferenceTheNewTextureWithoutModifyingOriginals",
+      "state": "Passed",
+      "ms": 322.603
+    },
+    {
+      "test": "MeshExportTests.OutputsRoundTripAndReferenceTheNewTextureWithoutModifyingOriginals",
+      "state": "Passed",
+      "ms": 286.598
+    },
+    {
+      "test": "MeshGltfTests.InterleavedWithSparseUVsAndMirroredChildUsesCorrectWinding",
+      "state": "Passed",
+      "ms": 14.37
+    },
+    {
+      "test": "MeshGltfTests.RejectsCorruptOrUnsupportedScenes",
+      "state": "Passed",
+      "ms": 9.967
+    },
+    {
+      "test": "MeshGltfTests.RejectsCorruptOrUnsupportedScenes",
+      "state": "Passed",
+      "ms": 6.374
+    },
+    {
+      "test": "MeshGltfTests.RejectsCorruptOrUnsupportedScenes",
+      "state": "Passed",
+      "ms": 16.579
+    },
+    {
+      "test": "MeshGltfTests.RejectsCorruptOrUnsupportedScenes",
+      "state": "Passed",
+      "ms": 67.501
+    },
+    {
+      "test": "MeshGltfTests.RejectsCorruptOrUnsupportedScenes",
+      "state": "Passed",
+      "ms": 13.179
+    },
+    {
+      "test": "MeshGltfTests.RejectsCorruptOrUnsupportedScenes",
+      "state": "Passed",
+      "ms": 8.381
+    },
+    {
+      "test": "MeshGltfTests.RejectsCorruptOrUnsupportedScenes",
+      "state": "Passed",
+      "ms": 9.927
+    },
+    {
+      "test": "MeshGltfTests.SkinBoneMorphOrAnimationPreventsDestructiveFlattening",
+      "state": "Passed",
+      "ms": 8.907
+    },
+    {
+      "test": "MeshImportTests.BadInputsAreRejected",
+      "state": "Passed",
+      "ms": 128.098
+    },
+    {
+      "test": "MeshImportTests.BadInputsAreRejected",
+      "state": "Passed",
+      "ms": 62.776
+    },
+    {
+      "test": "MeshImportTests.BadInputsAreRejected",
+      "state": "Passed",
+      "ms": 79.24
+    },
+    {
+      "test": "MeshImportTests.BadInputsAreRejected",
+      "state": "Passed",
+      "ms": 345.602
+    },
+    {
+      "test": "MeshImportTests.BadInputsAreRejected",
+      "state": "Passed",
+      "ms": 262.288
+    },
+    {
+      "test": "MeshImportTests.FbxObjectTransformsConvertedFromCentimetresToWorldMetres",
+      "state": "Passed",
+      "ms": 52.58
+    },
+    {
+      "test": "MeshImportTests.NeverExecuteAnUnverifiedWorkerAndReleaseFilesOnCancellation",
+      "state": "Passed",
+      "ms": 32.106
+    },
+    {
+      "test": "MeshImportTests.ObjWithLibraryAndTextureUsesLocalRelativePathsAndIndependentIndices",
+      "state": "Passed",
+      "ms": 68.443
+    },
+    {
+      "test": "MeshImportTests.WorkerReusesItsPipesAcrossCodecsAndRejectsOutOfRangeIndices",
+      "state": "Passed",
+      "ms": 49.611
+    },
+    {
+      "test": "MeshLegacyTests.BinaryPlySupportsBothEndianOrders",
+      "state": "Passed",
+      "ms": 10.533
+    },
+    {
+      "test": "MeshLegacyTests.BinaryPlySupportsBothEndianOrders",
+      "state": "Passed",
+      "ms": 4.627
+    },
+    {
+      "test": "MeshLegacyTests.ColladaRejectsDtdCyclesAndExternalObjects",
+      "state": "Passed",
+      "ms": 26.091
+    },
+    {
+      "test": "MeshLegacyTests.ColladaRespectsUnitsUpAxisAndMatrixOrder",
+      "state": "Passed",
+      "ms": 74.537
+    },
+    {
+      "test": "MeshLegacyTests.ConcavePlyWithVertexColorsTriangulatesWithoutFillingNotch",
+      "state": "Passed",
+      "ms": 9.483
+    },
+    {
+      "test": "MeshLegacyTests.TextAndBinaryStlIncludingMisleadingSolidHeaderImportTheSameCorners",
+      "state": "Passed",
+      "ms": 26.114
+    },
+    {
+      "test": "MeshQueueTests.CancelOneContinueRemainingRetryAndRefuseMutatedPlan",
+      "state": "Passed",
+      "ms": 544.617
+    },
+    {
+      "test": "MeshQueueTests.PrioritiesPauseSharedLeaseAndDestinationFoldersPersistAcrossRestarts",
+      "state": "Passed",
+      "ms": 1128.723
+    },
+    {
+      "test": "MeshQueueTests.RecoverDistinguishesAbandonedStageAndAlreadyPublishedOutputByCompleteDigestSet",
+      "state": "Passed",
+      "ms": 769.354
+    },
+    {
+      "test": "MeshQueueTests.VersionTwoOptimizerJournalMigratesWithoutReplacingMediaPreferencesOrRecipes",
+      "state": "Passed",
+      "ms": 250.702
+    },
+    {
+      "test": "MeshRendererTests.NearPlaneClippingAndDepthWorkWithoutDrawingBehindTheCamera",
+      "state": "Passed",
+      "ms": 244.596
+    },
+    {
+      "test": "MeshRendererTests.NineViewsShowDistinctDataAndPickTheVisibleTriangle",
+      "state": "Passed",
+      "ms": 138.888
+    },
+    {
+      "test": "MeshRendererTests.ProceduralMarkerLoadsSharedTextureAndSupportsInteractiveCancellation",
+      "state": "Passed",
+      "ms": 528.002
+    },
+    {
+      "test": "MeshRendererTests.TwoCameraPanelsUseSameCoordinatesAndSilhouettesDistinguishUncoveredPixels",
+      "state": "Passed",
+      "ms": 221.05
+    },
+    {
+      "test": "MeshUnityGroupTests.OptionalCompanionAssetRoundTripsAndRejectsMalformedRecords",
+      "state": "Passed",
+      "ms": 534.91
+    },
+    {
+      "test": "MeshUnityGroupTests.OptionalCompanionAssetRoundTripsAndRejectsMalformedRecords",
+      "state": "Passed",
+      "ms": 657.234
+    },
+    {
+      "test": "MeshUnityGroupTests.OptionalCompanionAssetRoundTripsAndRejectsMalformedRecords",
+      "state": "Passed",
+      "ms": 816.472
+    },
+    {
+      "test": "MeshUnityGroupTests.SampleLodsContainOneSharedTextureAndIndependentMeshLevels",
+      "state": "Passed",
+      "ms": 2187.537
+    },
+    {
+      "test": "ModelSurveyTests.CacheChecksExternalBufferHashEvenIfSizeAndTimeArePreserved",
+      "state": "Passed",
+      "ms": 527.244
+    },
+    {
+      "test": "ModelSurveyTests.ChangedOrCancelledSurveyCannotPublishStaleEvidence",
+      "state": "Passed",
+      "ms": 367.113
+    },
+    {
+      "test": "ModelSurveyTests.RanksSupportedSourcesUsesRealLayoutAndMasksNames",
+      "state": "Passed",
+      "ms": 670.26
+    },
+    {
+      "test": "NativeWindowTests.AdvancedToolsNativeWindow",
+      "state": "Passed",
+      "ms": 12142.711
+    },
+    {
+      "test": "NativeWindowTests.EngineeringNativeWindowStress",
+      "state": "Passed",
+      "ms": 12254.296
+    },
+    {
+      "test": "NativeWindowTests.ScanAndReadReportsInNativeWindow",
+      "state": "Passed",
+      "ms": 6660.362
+    },
+    {
+      "test": "OptimizerCatalogTests.ImagesEncodeIndependentlyOfSystemTools",
+      "state": "Passed",
+      "ms": 181.023
+    },
+    {
+      "test": "OptimizerCatalogTests.NativeMetadataScopesDuplicatesAndIncrementalResults",
+      "state": "Passed",
+      "ms": 413.385
+    },
+    {
+      "test": "OptimizerCatalogTests.QueueAndProfileRoundTripInSeparateSqliteDatabase",
+      "state": "Passed",
+      "ms": 431.421
+    },
+    {
+      "test": "OptimizerCatalogTests.RealCapabilityProbeAndPcmInspection",
+      "state": "Passed",
+      "ms": 1695.607
+    },
+    {
+      "test": "OptimizerCodecTests.AnimatedGifConservesFramesAndTimingAndCannotBeFlattenedSilently",
+      "state": "Passed",
+      "ms": 3602.823
+    },
+    {
+      "test": "OptimizerCodecTests.AudioFormatsAndWaveform",
+      "state": "Passed",
+      "ms": 3553.304
+    },
+    {
+      "test": "OptimizerCodecTests.AutomaticVideoCompletesWithoutHardwareAndRetriesWhenAnEncoderDisappears",
+      "state": "Passed",
+      "ms": 2187.106
+    },
+    {
+      "test": "OptimizerCodecTests.CpuVideoMatrixAndTiming",
+      "state": "Passed",
+      "ms": 5604.864
+    },
+    {
+      "test": "OptimizerCodecTests.ImageFormatsRoundTrip",
+      "state": "Passed",
+      "ms": 4261.551
+    },
+    {
+      "test": "OptimizerCodecTests.LosslessAudioVerifiesSamplesAcrossBitDepths",
+      "state": "Passed",
+      "ms": 6586.048
+    },
+    {
+      "test": "OptimizerCodecTests.VideoAlphaAndHardwareWhenPresent",
+      "state": "Passed",
+      "ms": 3330.076
+    },
+    {
+      "test": "OptimizerExchangeTests.CancellingAnExportLeavesExistingFilesIntact",
+      "state": "Passed",
+      "ms": 21.698
+    },
+    {
+      "test": "OptimizerExchangeTests.CancellingAnExportLeavesExistingFilesIntact",
+      "state": "Passed",
+      "ms": 34.346
+    },
+    {
+      "test": "OptimizerExchangeTests.JsonCsvAndTypedPresetsRoundTrip",
+      "state": "Passed",
+      "ms": 319.592
+    },
+    {
+      "test": "OptimizerExchangeTests.RunningVideoCancellationReapsChildrenAndDeletesPendingFiles",
+      "state": "Passed",
+      "ms": 3295.603
+    },
+    {
+      "test": "OptimizerMetadataTests.LoadMeterMeasuresItsOwnProcess",
+      "state": "Passed",
+      "ms": 806.703
+    },
+    {
+      "test": "OptimizerMetadataTests.MetadataRemovalIsOptInForTheSameFormat",
+      "state": "Passed",
+      "ms": 48.852
+    },
+    {
+      "test": "OptimizerMetadataTests.MetadataRemovalIsOptInForTheSameFormat",
+      "state": "Passed",
+      "ms": 60.978
+    },
+    {
+      "test": "OptimizerMetadataTests.MetadataRemovalIsOptInForTheSameFormat",
+      "state": "Passed",
+      "ms": 118.494
+    },
+    {
+      "test": "OptimizerMonitorTests.SampleARealEncoderAndReleaseItsHandles",
+      "state": "Passed",
+      "ms": 7080.231
+    },
+    {
+      "test": "OptimizerQueueTests.ChangedSidecarsLockedSourcesLowSpaceAndLateCollisionsAreSafe",
+      "state": "Passed",
+      "ms": 831.358
+    },
+    {
+      "test": "OptimizerQueueTests.DamagedRecoveryFileBeforePublicationPreventsReplacement",
+      "state": "Passed",
+      "ms": 350.222
+    },
+    {
+      "test": "OptimizerQueueTests.PriorityPauseCancellationAndResumptionPreserveUnstartedJobs",
+      "state": "Passed",
+      "ms": 1151.786
+    },
+    {
+      "test": "OptimizerQueueTests.RecoveryIgnoresImpostorAtFormerStagingPathAndRepositoryMetadata",
+      "state": "Passed",
+      "ms": 315.734
+    },
+    {
+      "test": "OptimizerQueueTests.ReplaceBindsConsentToOnePlanAndRecoversExactOriginal",
+      "state": "Passed",
+      "ms": 388.672
+    },
+    {
+      "test": "OptimizerQueueTests.RestartDoesNotRepublishOrReapplyUnfinishedWork",
+      "state": "Passed",
+      "ms": 295.832
+    },
+    {
+      "test": "OptimizerResilienceTests.BatchWriterCommitsEveryTransitionForIndependentReadersAndReleasesOnFailure",
+      "state": "Passed",
+      "ms": 511.78
+    },
+    {
+      "test": "OptimizerResilienceTests.FutureSchemaIsNeverResetAndInvalidJsonDoesNotBlockOtherRecords",
+      "state": "Passed",
+      "ms": 266.682
+    },
+    {
+      "test": "OptimizerResilienceTests.MissingOverrideFallsBackToTheShippedEngineAndCancellationStillWins",
+      "state": "Passed",
+      "ms": 3050.69
+    },
+    {
+      "test": "OptimizerResilienceTests.PreservesCorruptJournalWithoutTouchingProjectCatalogOrBackups",
+      "state": "Passed",
+      "ms": 127.282
+    },
+    {
+      "test": "OptimizerScaleTests.MixedBatchFromDiscoveryToReport",
+      "state": "Passed",
+      "ms": 4026.475
+    },
+    {
+      "test": "OptimizerWindowTests.VideoAndSoundPreviewsWithShortcutsAndReopen",
+      "state": "Passed",
+      "ms": 7972.858
+    },
+    {
+      "test": "OptimizerWindowTests.VirtualListSelectionRemainsResponsiveAndPersists",
+      "state": "Passed",
+      "ms": 10088.077
+    },
+    {
+      "test": "OptimizerWindowTests.WholeFlowAndRenderedViews",
+      "state": "Passed",
+      "ms": 8189.253
+    },
+    {
+      "test": "PerformanceTests.DisconnectionCannotSwitchToOlderAbandonedStreamButCanFollowNewProducer",
+      "state": "Passed",
+      "ms": 245.629
+    },
+    {
+      "test": "PerformanceTests.FinalPublicationWinsOverAbandonedRecordingAfterPause",
+      "state": "Passed",
+      "ms": 163.862
+    },
+    {
+      "test": "PerformanceTests.FinalPublicationWinsOverAbandonedRecordingAfterPause",
+      "state": "Passed",
+      "ms": 170.204
+    },
+    {
+      "test": "PerformanceTests.FrameTimesAreNotAnArithmeticAverageOfInstantaneousFps",
+      "state": "Passed",
+      "ms": 5.174
+    },
+    {
+      "test": "PerformanceTests.ImportsAreAtomicMissingValuesAreDistinctAndCorruptPacketsAreRejected",
+      "state": "Passed",
+      "ms": 308.104
+    },
+    {
+      "test": "PerformanceTests.InstrumentationCostRemainsAnIndependentMeasuredChannel",
+      "state": "Passed",
+      "ms": 276.882
+    },
+    {
+      "test": "PerformanceTests.InstrumentationCostRemainsAnIndependentMeasuredChannel",
+      "state": "Passed",
+      "ms": 333.074
+    },
+    {
+      "test": "PerformanceTests.IntervalsHardwareAndQualityAffectInterpretationOfDeltas",
+      "state": "Passed",
+      "ms": 8.436
+    },
+    {
+      "test": "PerformanceTests.LimitingFactorsRequireCountersAndKnownClockConditions",
+      "state": "Passed",
+      "ms": 11.126
+    },
+    {
+      "test": "PerformanceTests.LongSessionKeepsSlowestTailsAndExtremaInEveryDecimatedBucket",
+      "state": "Passed",
+      "ms": 89.789
+    },
+    {
+      "test": "PerformanceTests.TailSurvivesTornLinesDisconnectAndReconnectWithBoundedHistory",
+      "state": "Passed",
+      "ms": 263.178
+    },
+    {
+      "test": "PreviewTests.BoundedImageTextAndWave",
+      "state": "Passed",
+      "ms": 107.682
+    },
+    {
+      "test": "PreviewTests.ExternalOpenerRefusesProgramsInstallersShortcutsAndScriptAssociations",
+      "state": "Passed",
+      "ms": 29.795
+    },
+    {
+      "test": "ProjectDiffTests.BackupPairAndWorkspaceShowOneTrueDifferenceWithoutExtraction",
+      "state": "Passed",
+      "ms": 450.03
+    },
+    {
+      "test": "ProjectDiffTests.DirectoryHintsStayIsolatedAndPreserveEveryFieldAcrossBatches",
+      "state": "Passed",
+      "ms": 1184.833
+    },
+    {
+      "test": "ProjectDiffTests.GuidTokenBoundariesArePreservedAcrossBufferReads",
+      "state": "Passed",
+      "ms": 200.499
+    },
+    {
+      "test": "ProjectDiffTests.LockedSourceFailsSnapshotWithoutPartialPublicationOrLeakingWorkerHandles",
+      "state": "Passed",
+      "ms": 264.886
+    },
+    {
+      "test": "ProjectDiffTests.SnapshotReuseRetentionAtomicRemovalMoveByGuidAndDependencyImpact",
+      "state": "Passed",
+      "ms": 370.661
+    },
+    {
+      "test": "ProjectDiffTests.TwoBranchesTwoCommitsAndWorkingTreeRemainIndependent",
+      "state": "Passed",
+      "ms": 4341.304
+    },
+    {
+      "test": "ProjectDiffTests.TwoDirectoriesDetectMetadataAndVersionChangesAndValidateAtPreview",
+      "state": "Passed",
+      "ms": 322.842
+    },
+    {
+      "test": "ProjectTests.DiscoveryAndDetection",
+      "state": "Passed",
+      "ms": 58.145
+    },
+    {
+      "test": "ProjectTests.DiscoverySkipsOptedOutTreesAndAtlasPartialsButPreservesOrdinaryProjectNames",
+      "state": "Passed",
+      "ms": 126.113
+    },
+    {
+      "test": "ProjectTests.DuplicateAndRenameKeepVersionAndGuid",
+      "state": "Passed",
+      "ms": 379.59
+    },
+    {
+      "test": "ProjectTests.DuplicateDoesNotPublishIfSourceChangesOrOperationIsCancelled",
+      "state": "Passed",
+      "ms": 178.255
+    },
+    {
+      "test": "ProjectTests.DuplicateDoesNotPublishIfSourceChangesOrOperationIsCancelled",
+      "state": "Passed",
+      "ms": 281.975
+    },
+    {
+      "test": "ProjectTests.DuplicateDoesNotPublishIfSourceChangesOrOperationIsCancelled",
+      "state": "Passed",
+      "ms": 187.483
+    },
+    {
+      "test": "ProjectTests.DuplicateDoesNotPublishIfSourceChangesOrOperationIsCancelled",
+      "state": "Passed",
+      "ms": 181.204
+    },
+    {
+      "test": "ProjectTests.DuplicateDoesNotPublishIfSourceChangesOrOperationIsCancelled",
+      "state": "Passed",
+      "ms": 273.227
+    },
+    {
+      "test": "ProjectTests.EditorLockAndVersionMismatchAreRespected",
+      "state": "Passed",
+      "ms": 98.485
+    },
+    {
+      "test": "ProjectTests.RenamingNeitherMovesNorOverlapsOtherRegisteredProjects",
+      "state": "Passed",
+      "ms": 272.604
+    },
+    {
+      "test": "RecoveryTests.ChangesAfterReviewAndTamperedPathsCannotBeRemoved",
+      "state": "Passed",
+      "ms": 391.884
+    },
+    {
+      "test": "RecoveryTests.CleanupIsExplicitExactRecoverableAndNeverDeletesFolders",
+      "state": "Passed",
+      "ms": 409.227
+    },
+    {
+      "test": "RulePlannerTests.ConflictsHaveDeterministicPriorityAndLineageBlocksCycles",
+      "state": "Passed",
+      "ms": 41.22
+    },
+    {
+      "test": "RulePlannerTests.MigratedCaptureAndSnapshotIdentifiersCannotBeReusedAfterPruning",
+      "state": "Passed",
+      "ms": 475.182
+    },
+    {
+      "test": "RulePlannerTests.RuleBookSeedsOnceRequiresReviewAndRejectsCircularChangesAtomically",
+      "state": "Passed",
+      "ms": 435.812
+    },
+    {
+      "test": "RulePlannerTests.SimulationShowsDisabledDraftFilesAndAccessButNeverEnablesIt",
+      "state": "Passed",
+      "ms": 16.986
+    },
+    {
+      "test": "SampleTests.OriginalSampleWorksWithOfflineEvidence",
+      "state": "Passed",
+      "ms": 209.734
+    },
+    {
+      "test": "SampleTests.ReadUnityGeneratedExportWhenLabIsPresent",
+      "state": "Passed",
+      "ms": 511.626
+    },
+    {
+      "test": "ScanTests.CancelledWorkDoesNotPublish",
+      "state": "Passed",
+      "ms": 338.608
+    },
+    {
+      "test": "ScanTests.LockedMetaRetriedWithUnchangedTimestamp",
+      "state": "Passed",
+      "ms": 185.024
+    },
+    {
+      "test": "ScanTests.ReconcilesQueriesHistoryChangesAndDeletion",
+      "state": "Passed",
+      "ms": 290.893
+    },
+    {
+      "test": "ScriptReferenceTests.ConditionalCodeUncertainPathsAndRecursionAreRetained",
+      "state": "Passed",
+      "ms": 27.501
+    },
+    {
+      "test": "ScriptReferenceTests.ConstantsResourcesAliasesInterpolationHelpersAndExternalFiles",
+      "state": "Passed",
+      "ms": 30.664
+    },
+    {
+      "test": "SemanticDiffTests.LargeTextKeepsEveryLineWithBoundedFallbackAndCancellation",
+      "state": "Passed",
+      "ms": 66.033
+    },
+    {
+      "test": "SemanticDiffTests.TextViewsRetainLineNumbersAndDoNotSplitGraphemes",
+      "state": "Passed",
+      "ms": 7.288
+    },
+    {
+      "test": "SemanticDiffTests.UnityClassIdAndObjectIdTransformOwnershipAndPrefabOverrides",
+      "state": "Passed",
+      "ms": 0.892
+    },
+    {
+      "test": "SemanticDiffTests.UnityClassIdAndObjectIdTransformOwnershipAndPrefabOverrides",
+      "state": "Passed",
+      "ms": 10.397
+    },
+    {
+      "test": "SemanticDiffTests.WholeItemReorderingIsDistinctFromPropertyEdits",
+      "state": "Passed",
+      "ms": 12.859
+    },
+    {
+      "test": "SerializationTests.LockedSidecarIsRetryable",
+      "state": "Passed",
+      "ms": 13.287
+    },
+    {
+      "test": "SerializationTests.ReadsOnlyUnitySerializationAndSkipsBuiltIns",
+      "state": "Passed",
+      "ms": 40.963
+    },
+    {
+      "test": "SimilarityTests.ByteIdentityAndResizedPicturesAreDistinctAndInvalidMediaIsIsolated",
+      "state": "Passed",
+      "ms": 708.724
+    },
+    {
+      "test": "SimilarityTests.ModelsCompareShapeAcrossFilesAndInvalidateCachedExternalBuffers",
+      "state": "Passed",
+      "ms": 1001.319
+    },
+    {
+      "test": "SimilarityTests.SameSoundDifferentEncodingAndPitchControlUseRealFfmpeg",
+      "state": "Passed",
+      "ms": 1271.563
+    },
+    {
+      "test": "SmartSignalTests.ExplicitRootsDynamicActionsAndObservedLoadsAreNotSuggestedForRemoval",
+      "state": "Passed",
+      "ms": 997.704
+    },
+    {
+      "test": "SmartSignalTests.SessionAndGeometryUseIndependentThresholdsAndRetainImportedMemoryAndWitnesses",
+      "state": "Passed",
+      "ms": 1670.909
+    },
+    {
+      "test": "TreemapTests.TilesPreserveAreaWithoutOverlap",
+      "state": "Passed",
+      "ms": 11.446
+    },
+    {
+      "test": "TreemapTests.ZeroAndInvalidWeights",
+      "state": "Passed",
+      "ms": 6.365
+    },
+    {
+      "test": "WindowTests.ActualReviewRequiresExplicitActionAndPaletteRespectsEscape",
+      "state": "Passed",
+      "ms": 1419.19
+    },
+    {
+      "test": "WindowTests.AdvancedDpiToolsResizeWithLiveViewsAndAccessibleCommands",
+      "state": "Passed",
+      "ms": 11216.23
+    },
+    {
+      "test": "WindowTests.AnalysisStorageSettingsPersistWithoutAProject",
+      "state": "Passed",
+      "ms": 471.455
+    },
+    {
+      "test": "WindowTests.AutomationDesktopProcessesRealTimersRegistrationAndRemoteCatalogEvents",
+      "state": "Passed",
+      "ms": 6182.706
+    },
+    {
+      "test": "WindowTests.AutomationWindowCreatesNestedRulesSimulatesAndInspectsActualFileResults",
+      "state": "Passed",
+      "ms": 1722.847
+    },
+    {
+      "test": "WindowTests.ChangeLayoutAndReadDuringIndexWriteThenCancelFromKeyboard",
+      "state": "Passed",
+      "ms": 499.731
+    },
+    {
+      "test": "WindowTests.CreateVerifyRestoreAndRegisterFromBackupsWindow",
+      "state": "Passed",
+      "ms": 968.175
+    },
+    {
+      "test": "WindowTests.DemoCopiesOnceDrillsDownAndDetectsIntendedPair",
+      "state": "Passed",
+      "ms": 1157.726
+    },
+    {
+      "test": "WindowTests.DiffWindowComparesIsolatedHarborDirectoriesSnapshotsAndReportEvidence",
+      "state": "Passed",
+      "ms": 9336.737
+    },
+    {
+      "test": "WindowTests.EngineeringBuildWorkflowAndThreeWayComparison",
+      "state": "Passed",
+      "ms": 2562.596
+    },
+    {
+      "test": "WindowTests.EngineeringDpiLayoutsKeepControlsReachableInBothLanguages",
+      "state": "Passed",
+      "ms": 8009.758
+    },
+    {
+      "test": "WindowTests.EngineeringGitReviewPinsFallbackAndRejectsPendingOrStaleFiles",
+      "state": "Passed",
+      "ms": 3196.334
+    },
+    {
+      "test": "WindowTests.EngineeringMemoryWorkflowAndRecorder",
+      "state": "Passed",
+      "ms": 3605.71
+    },
+    {
+      "test": "WindowTests.EngineeringPaletteHasReadableTextInBothThemes",
+      "state": "Passed",
+      "ms": 1.162
+    },
+    {
+      "test": "WindowTests.EngineeringSearchFindsFullToolNamesAndResolvesLocalEvidenceWithoutExecutingRules",
+      "state": "Passed",
+      "ms": 1019.213
+    },
+    {
+      "test": "WindowTests.EngineeringSmartWorkflowReviewIgnoreProfilesAndRequests",
+      "state": "Passed",
+      "ms": 10173.54
+    },
+    {
+      "test": "WindowTests.HarborImportsRequireConsentAndDryRunReadsTriangleCounts",
+      "state": "Passed",
+      "ms": 6672.003
+    },
+    {
+      "test": "WindowTests.ImportNavigateChangeLanguageAndRestart",
+      "state": "Passed",
+      "ms": 392.307
+    },
+    {
+      "test": "WindowTests.InspectorKeyboardResizePersistsWithoutSavingAutomaticCollapse",
+      "state": "Passed",
+      "ms": 279.768
+    },
+    {
+      "test": "WindowTests.IntelligenceWindowFollowsHarborLoadsFiltersReferencesAndExportsWithoutKeys",
+      "state": "Passed",
+      "ms": 3180.836
+    },
+    {
+      "test": "WindowTests.LocalizedNavigationAndCompactInspection",
+      "state": "Passed",
+      "ms": 3050.789
+    },
+    {
+      "test": "WindowTests.MeshWindowProjectDiffComparesRealTreesAndReturnsToImpact",
+      "state": "Passed",
+      "ms": 1754.73
+    },
+    {
+      "test": "WindowTests.MeshWindowSpanishQueueSelectPrioritySearchRetryAndReadOnlySkin",
+      "state": "Passed",
+      "ms": 1464.155
+    },
+    {
+      "test": "WindowTests.MeshWindowStandaloneCameraPickingReductionLodsAndVerifiedExport",
+      "state": "Passed",
+      "ms": 4848.286
+    },
+    {
+      "test": "WindowTests.PerformanceWindowFollowsRealHarborFramesSelectionsTargetsAndReport",
+      "state": "Passed",
+      "ms": 2562.018
+    },
+    {
+      "test": "WindowTests.ReviewFindingsAndRefuseThenRestoreCleanup",
+      "state": "Passed",
+      "ms": 643.545
+    },
+    {
+      "test": "WindowTests.ScanBrowsePreviewGridAndSearch",
+      "state": "Passed",
+      "ms": 870.681
+    },
+    {
+      "test": "WindowTests.ScanWhileDispatcherRemainsResponsive",
+      "state": "Passed",
+      "ms": 873.786
+    },
+    {
+      "test": "WindowTests.SidebarKeyboardReachesAllModulesAcrossDividersAndScrolling",
+      "state": "Passed",
+      "ms": 478.517
+    },
+    {
+      "test": "WindowTests.SidebarSeparatesGroupsWithoutMovingTheSelectedContent",
+      "state": "Passed",
+      "ms": 5672.957
+    },
+    {
+      "test": "WindowTests.SmallDisplayKeepsReviewAndCancellationVisible",
+      "state": "Passed",
+      "ms": 174.691
+    },
+    {
+      "test": "WindowTests.SmartSignalWindowConnectsRealPlayerPeakToGeometryAndBack",
+      "state": "Passed",
+      "ms": 2730.925
+    },
+    {
+      "test": "WindowTests.StageReviewDeclineThenCommitViaWindow",
+      "state": "Passed",
+      "ms": 3304.346
+    },
+    {
+      "test": "WindowTests.StorageComparisonsAndNavigation",
+      "state": "Passed",
+      "ms": 959.996
+    },
+    {
+      "test": "WindowTests.TraverseGraphAndCompareUnityEvidence",
+      "state": "Passed",
+      "ms": 578.558
+    },
+    {
+      "test": "WindowTests.TraverseOfflineGraph",
+      "state": "Passed",
+      "ms": 470.959
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "companion": "1.3.0-preview.1",
+  "fromDistribution": true,
+  "packageMode": "local-tarball",
+  "packageSha256": "4ED679C08CBF0840A7C9C344E9AF18C8532EADCCDD317CA3B3307EBBB87576EB",
+  "editor": "6000.3.8f1",
+  "pipeline": "Built-in",
+  "assets": 46,
+  "failures": 0,
+  "packages": 9,
+  "edges": 61,
+  "scene": "Build scene enabled",
+  "prefab": "Regular prefab, children 79"
+}

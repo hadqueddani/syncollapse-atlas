@@ -1,0 +1,39 @@
+{
+  "utc": "2026-12-21T22:43:57.3455036Z",
+  "editor": "6000.3.8f1",
+  "pipeline": "Built-in",
+  "packages": 9,
+  "toolSha256": "190E84C8D3BEB250E0EEF642B539D05EEE1C587A7344610446587AE5868C3EFD",
+  "assets": 46,
+  "directEdges": 61,
+  "failed": 0,
+  "identicalGraph": true,
+  "filesCompared": 126,
+  "changes": [
+    "Assets/Harbor/Textures/Tide.png"
+  ],
+  "material": "Assets/Harbor/Materials/Sound.mat",
+  "reimported": true,
+  "conversions": {
+    "engine": "FFmpeg 8.1.4",
+    "media": 8,
+    "texture": {
+      "guid": "a822023fe3b9369488966793e8125392",
+      "input": 74626,
+      "result": 33255,
+      "samePixels": true,
+      "sourceSha256": "63c78fb9f7593c89befe19b1440310113dec6df5aec9648f7ba59fa42113034d",
+      "outputSha256": "3b2f3c3c447cf1b3b69a8a29607a06d17bc3a8c12d76157840909f02dc9b1dbb",
+      "recoveryMatches": true
+    },
+    "audio": {
+      "guid": "e253d82e244ff7443ba44d8b33746239",
+      "input": 176444,
+      "result": 32880,
+      "pcm": "73608afadcea11f7a257e4269becdc8e4fd2b9a9a40b51063359883b47251bfd",
+      "sourcePreserved": true
+    },
+    "sidecarsPreserved": true,
+    "reports": 2
+  }
+}

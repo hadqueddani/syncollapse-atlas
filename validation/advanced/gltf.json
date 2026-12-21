@@ -1,0 +1,86 @@
+[
+  {
+    "file": "Glb-False-False/Model.glb",
+    "vertices": 4,
+    "triangles": 2,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "issues": []
+  },
+  {
+    "file": "Glb-True-False/Model.glb",
+    "vertices": 4,
+    "triangles": 2,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "issues": [
+      "UNSUPPORTED_EXTENSION"
+    ]
+  },
+  {
+    "file": "Gltf-False-True/Model.gltf",
+    "vertices": 4,
+    "triangles": 2,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "issues": []
+  },
+  {
+    "file": "Gltf-True-True/Model.gltf",
+    "vertices": 4,
+    "triangles": 2,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "issues": [
+      "UNSUPPORTED_EXTENSION"
+    ]
+  },
+  {
+    "file": "lod/LOD0.glb",
+    "vertices": 1089,
+    "triangles": 2048,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "issues": [
+      "UNSUPPORTED_EXTENSION",
+      "UNUSED_MESH_TANGENT",
+      "UNUSED_OBJECT"
+    ]
+  },
+  {
+    "file": "lod/LOD1.glb",
+    "vertices": 730,
+    "triangles": 1330,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "issues": [
+      "UNSUPPORTED_EXTENSION",
+      "UNUSED_MESH_TANGENT",
+      "UNUSED_OBJECT"
+    ]
+  },
+  {
+    "file": "lod/LOD2.glb",
+    "vertices": 423,
+    "triangles": 716,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "issues": [
+      "UNSUPPORTED_EXTENSION",
+      "UNUSED_MESH_TANGENT",
+      "UNUSED_OBJECT"
+    ]
+  },
+  {
+    "file": "lod/LOD3.glb",
+    "vertices": 218,
+    "triangles": 306,
+    "numErrors": 0,
+    "numWarnings": 0,
+    "issues": [
+      "UNSUPPORTED_EXTENSION",
+      "UNUSED_MESH_TANGENT",
+      "UNUSED_OBJECT"
+    ]
+  }
+]

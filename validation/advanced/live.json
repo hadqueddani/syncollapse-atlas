@@ -1,0 +1,332 @@
+{
+  "result": {
+    "Origin": "Editor",
+    "Unity": "6000.3.8f1",
+    "Platform": "WindowsEditor",
+    "Configuration": "Play Mode",
+    "Issues": 0,
+    "Count": 1670,
+    "Seconds": 12.004933,
+    "voyage": true,
+    "destination": "Signal Harbor",
+    "loads": [
+      "Assets/Harbor/Resources/Signal/Marker.prefab",
+      "Assets/Harbor/Resources/Signal/Route0.json"
+    ],
+    "liveUpdates": 47,
+    "events": {
+      "Scene": 2,
+      "Marker": 4,
+      "Loading": 3,
+      "Asset": 2,
+      "Resident": 426,
+      "Unload": 1
+    },
+    "P50": 6.946,
+    "P95": 8.126,
+    "P99": 9.489,
+    "Over": 4,
+    "Stutters": 4,
+    "Discontinuities": 0,
+    "measurements": {
+      "Frame": {
+        "Count": 1670,
+        "Minimum": 17,
+        "Maximum": 1686,
+        "Mean": 851.5,
+        "First": 17,
+        "Last": 1686,
+        "PeakIndex": 1669,
+        "Exceeded": 0
+      },
+      "FrameUs": {
+        "Count": 1670,
+        "Minimum": 2566,
+        "Maximum": 197662,
+        "Mean": 7188.582634730539,
+        "First": 5203,
+        "Last": 6932,
+        "PeakIndex": 1200,
+        "Exceeded": 4
+      },
+      "MainUs": {
+        "Count": 1670,
+        "Minimum": 2718,
+        "Maximum": 196048,
+        "Mean": 7181.281437125748,
+        "First": 5311,
+        "Last": 6924,
+        "PeakIndex": 1200,
+        "Exceeded": 0
+      },
+      "RenderUs": null,
+      "ScriptsUs": {
+        "Count": 1670,
+        "Minimum": 681,
+        "Maximum": 129580,
+        "Mean": 2336.6185628742514,
+        "First": 1061,
+        "Last": 2068,
+        "PeakIndex": 1200,
+        "Exceeded": 0
+      },
+      "PhysicsUs": {
+        "Count": 1670,
+        "Minimum": 0,
+        "Maximum": 31153,
+        "Mean": 19.11317365269461,
+        "First": 2,
+        "Last": 2,
+        "PeakIndex": 1200,
+        "Exceeded": 0
+      },
+      "AnimationUs": {
+        "Count": 1670,
+        "Minimum": 0,
+        "Maximum": 0,
+        "Mean": 0,
+        "First": 0,
+        "Last": 0,
+        "PeakIndex": 0,
+        "Exceeded": 0
+      },
+      "UiUs": {
+        "Count": 1670,
+        "Minimum": 0,
+        "Maximum": 0,
+        "Mean": 0,
+        "First": 0,
+        "Last": 0,
+        "PeakIndex": 0,
+        "Exceeded": 0
+      },
+      "CustomUs": {
+        "Count": 1670,
+        "Minimum": 655,
+        "Maximum": 128383,
+        "Mean": 2301.75628742515,
+        "First": 769,
+        "Last": 2031,
+        "PeakIndex": 1200,
+        "Exceeded": 0
+      },
+      "WaitUs": {
+        "Count": 1670,
+        "Minimum": 0,
+        "Maximum": 1,
+        "Mean": 0.004790419161676647,
+        "First": 0,
+        "Last": 0,
+        "PeakIndex": 546,
+        "Exceeded": 0
+      },
+      "CpuUs": {
+        "Count": 1670,
+        "Minimum": 2722,
+        "Maximum": 196053,
+        "Mean": 7203.513173652695,
+        "First": 6962,
+        "Last": 6881,
+        "PeakIndex": 1203,
+        "Exceeded": 0
+      },
+      "GpuUs": null,
+      "DrawCalls": {
+        "Count": 1670,
+        "Minimum": 27,
+        "Maximum": 397,
+        "Mean": 212.12335329341317,
+        "First": 27,
+        "Last": 47,
+        "PeakIndex": 395,
+        "Exceeded": 0
+      },
+      "Batches": {
+        "Count": 1670,
+        "Minimum": 27,
+        "Maximum": 397,
+        "Mean": 212.12335329341317,
+        "First": 27,
+        "Last": 47,
+        "PeakIndex": 395,
+        "Exceeded": 0
+      },
+      "SetPass": {
+        "Count": 1670,
+        "Minimum": 25,
+        "Maximum": 111,
+        "Mean": 66.40239520958085,
+        "First": 27,
+        "Last": 28,
+        "PeakIndex": 395,
+        "Exceeded": 0
+      },
+      "Triangles": {
+        "Count": 1670,
+        "Minimum": 1468,
+        "Maximum": 1628900,
+        "Mean": 836775.9664670659,
+        "First": 1468,
+        "Last": 38188,
+        "PeakIndex": 674,
+        "Exceeded": 0
+      },
+      "Vertices": {
+        "Count": 1670,
+        "Minimum": 2936,
+        "Maximum": 1175470,
+        "Mean": 609649.122754491,
+        "First": 2936,
+        "Last": 39893,
+        "PeakIndex": 391,
+        "Exceeded": 0
+      },
+      "TargetChanges": {
+        "Count": 1670,
+        "Minimum": 6,
+        "Maximum": 9,
+        "Mean": 8.74491017964072,
+        "First": 6,
+        "Last": 9,
+        "PeakIndex": 1,
+        "Exceeded": 0
+      },
+      "Shadows": {
+        "Count": 1670,
+        "Minimum": 60,
+        "Maximum": 319,
+        "Mean": 225.80538922155688,
+        "First": 60,
+        "Last": 190,
+        "PeakIndex": 434,
+        "Exceeded": 0
+      },
+      "RenderOps": {
+        "Count": 1670,
+        "Minimum": 17,
+        "Maximum": 35,
+        "Mean": 26.311377245508982,
+        "First": 17,
+        "Last": 23,
+        "PeakIndex": 276,
+        "Exceeded": 0
+      },
+      "Used": {
+        "Count": 1670,
+        "Minimum": 133153920,
+        "Maximum": 172053453,
+        "Mean": 137996893.3538922,
+        "First": 133533978,
+        "Last": 133673824,
+        "PeakIndex": 1200,
+        "Exceeded": 0
+      },
+      "Reserved": {
+        "Count": 1670,
+        "Minimum": 393747605,
+        "Maximum": 430750845,
+        "Mean": 397993484.09461075,
+        "First": 394160189,
+        "Last": 393747605,
+        "PeakIndex": 1200,
+        "Exceeded": 0
+      },
+      "Managed": {
+        "Count": 1670,
+        "Minimum": 11898880,
+        "Maximum": 13791232,
+        "Mean": 12820278.879041916,
+        "First": 11993088,
+        "Last": 12705792,
+        "PeakIndex": 76,
+        "Exceeded": 0
+      },
+      "Native": null,
+      "GcAlloc": {
+        "Count": 1670,
+        "Minimum": 10016,
+        "Maximum": 807501,
+        "Mean": 340051.39640718565,
+        "First": 311100,
+        "Last": 440704,
+        "PeakIndex": 38,
+        "Exceeded": 0
+      },
+      "Collections": {
+        "Count": 1670,
+        "Minimum": 62,
+        "Maximum": 356,
+        "Mean": 200.99041916167664,
+        "First": 62,
+        "Last": 356,
+        "PeakIndex": 1668,
+        "Exceeded": 0
+      },
+      "Graphics": {
+        "Count": 1670,
+        "Minimum": 25541781,
+        "Maximum": 62545021,
+        "Mean": 29844170.178443115,
+        "First": 27002941,
+        "Last": 25541781,
+        "PeakIndex": 1200,
+        "Exceeded": 0
+      },
+      "LoadUs": {
+        "Count": 1670,
+        "Minimum": 0,
+        "Maximum": 32661,
+        "Mean": 27.694610778443113,
+        "First": 1,
+        "Last": 3,
+        "PeakIndex": 1200,
+        "Exceeded": 0
+      },
+      "ShaderUs": {
+        "Count": 1670,
+        "Minimum": 0,
+        "Maximum": 0,
+        "Mean": 0,
+        "First": 0,
+        "Last": 0,
+        "PeakIndex": 0,
+        "Exceeded": 0
+      },
+      "PresentUs": {
+        "Count": 1670,
+        "Minimum": 0,
+        "Maximum": 0,
+        "Mean": 0,
+        "First": 0,
+        "Last": 0,
+        "PeakIndex": 0,
+        "Exceeded": 0
+      },
+      "SampleUs": {
+        "Count": 1670,
+        "Minimum": 4,
+        "Maximum": 883,
+        "Mean": 9.050299401197606,
+        "First": 883,
+        "Last": 6,
+        "PeakIndex": 0,
+        "Exceeded": 0
+      }
+    },
+    "findings": [
+      "Pacing",
+      "Loading"
+    ]
+  },
+  "durationMs": 34393.3246,
+  "processCpuMs": 1765.625,
+  "logicalCpuCount": 12,
+  "normalizedCpuPercent": 0.4278022505177259,
+  "startWorkingSet": 29319168,
+  "lifetimePeakWorkingSet": 71315456,
+  "endWorkingSet": 71983104,
+  "managedAllocated": 28541808,
+  "managedBefore": 93536,
+  "managedAfterCollection": 2029488,
+  "gpuMeasured": false
+}

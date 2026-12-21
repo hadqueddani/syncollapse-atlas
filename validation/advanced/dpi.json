@@ -1,0 +1,106 @@
+{
+  "engine": "Avalonia.Headless",
+  "test": "WindowTests.AdvancedDpiToolsResizeWithLiveViewsAndAccessibleCommands",
+  "matrix": {
+    "renders": 140,
+    "source": "PNG IHDR",
+    "pages": [
+      "Automation",
+      "Diff",
+      "Intelligence",
+      "Models",
+      "Performance"
+    ],
+    "languages": [
+      "EN",
+      "ES"
+    ],
+    "clientArea": [
+      {
+        "pixels": "1280x720",
+        "percent": [
+          100,
+          125,
+          150
+        ],
+        "images": 30
+      },
+      {
+        "pixels": "1366x768",
+        "percent": [
+          100,
+          125,
+          150
+        ],
+        "images": 30
+      },
+      {
+        "pixels": "1920x1080",
+        "percent": [
+          100,
+          125,
+          150,
+          200
+        ],
+        "images": 40
+      },
+      {
+        "pixels": "2560x1440",
+        "percent": [
+          100,
+          125,
+          150,
+          200
+        ],
+        "images": 40
+      }
+    ]
+  },
+  "matrixTrxSha256": "352B8A2FA8495B16710F5827968BA6BF88EB6D97BABF3DA5B6F241E3E89B2211",
+  "release": {
+    "renders": 50,
+    "source": "PNG IHDR",
+    "pages": [
+      "Automation",
+      "Diff",
+      "Intelligence",
+      "Models",
+      "Performance"
+    ],
+    "languages": [
+      "EN",
+      "ES"
+    ],
+    "clientArea": [
+      {
+        "pixels": "1280x720",
+        "percent": [
+          100,
+          150
+        ],
+        "images": 20
+      },
+      {
+        "pixels": "1366x768",
+        "percent": [
+          125
+        ],
+        "images": 10
+      },
+      {
+        "pixels": "1920x1080",
+        "percent": [
+          200
+        ],
+        "images": 10
+      },
+      {
+        "pixels": "2560x1440",
+        "percent": [
+          125
+        ],
+        "images": 10
+      }
+    ]
+  }
+}

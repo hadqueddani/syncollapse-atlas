@@ -1,17 +1,18 @@
 {
-  "source": "16665db3cebd4299a47b5aba0f8e892b326e9a3bdcadb4b4359943e79ae861a1",
-  "label": "1.2.0-rc.1",
-  "startedUtc": "2026-12-21T08:59:19.8901664Z",
+  "source": "e6f04839eda5f7968b1cb14a9b9ed5d240d07a49960c95e82a622e25a21be4da",
+  "label": "1.3.0-preview.1",
+  "startedUtc": "2026-12-21T22:33:16.4867597Z",
   "platform": "Microsoft Windows NT 10.0.26200.0",
-  "sourceZipSha256": "0F6000F71B10ED4224AE8D35A9FA7F971A3C3C3E55F0DEC7248787EEA7FEA502",
+  "sourceZipSha256": "B0D37D196D62E4E0477E6FBF090CCADF87436BF719D597BA5B1AE8CA58BD70FE",
   "tools": {
     "MediaKit": 10,
-    "GitKit": 6
+    "GitKit": 6,
+    "MeshKit": 1
   },
   "sdk": "10.0.405",
   "tests": {
-    "total": 240,
-    "passed": 240,
+    "total": 394,
+    "passed": 394,
     "failed": 0,
     "skipped": 0,
     "unity": true,
@@ -27,10 +28,11 @@
   "standalone": {
     "toolFiles": {
       "MediaKit": 10,
-      "GitKit": 6
+      "GitKit": 6,
+      "MeshKit": 1
     },
     "nativeImports": {
-      "files": 32,
+      "files": 33,
       "external": [
         "advapi32.dll",
         "api-ms-win-core-synch-l1-2-0.dll",
@@ -90,11 +92,24 @@
       "engine": "FFmpeg 8.1.4",
       "engineering": {
         "captures": 9,
+        "advanced": {
+          "recordings": 4,
+          "frames": 1725,
+          "p95": 6.947,
+          "links": 525,
+          "observed": true,
+          "changes": 53,
+          "light": true,
+          "disabledRules": 4,
+          "reviewed": 1,
+          "triangles": 36248,
+          "reimported": 17026
+        },
         "outputDelta": -10644304,
         "samples": 15,
-        "objects": 10,
+        "objects": 13,
         "modeledGpuSaving": 10485676,
-        "findings": 11,
+        "findings": 12,
         "plannedFiles": 1,
         "html": true
       },
@@ -113,18 +128,25 @@
       "report": true
     }
   },
-  "runtimePackages": 24,
+  "runtimePackages": 26,
+  "companion": {
+    "package": "com.syncollapse.atlas",
+    "version": "1.3.0-preview.1",
+    "files": 48,
+    "format": "ustar+gzip",
+    "sha256": "4ED679C08CBF0840A7C9C344E9AF18C8532EADCCDD317CA3B3307EBBB87576EB"
+  },
   "privacy": {
-    "files": 430,
-    "containers": 2,
+    "files": 609,
+    "containers": 3,
     "assemblies": 10,
     "debugReferences": 0,
     "privatePathMatches": 0
   },
   "defaultLocation": {
     "platform": "Microsoft Windows NT 10.0.26200.0",
-    "release": "1.2.0-rc.1",
-    "startedUtc": "2026-12-21T09:01:27.5698751Z",
+    "release": "1.3.0-preview.1",
+    "startedUtc": "2026-12-21T22:37:11.9069968Z",
     "wizard": {
       "Cancel": [
         "Install Atlas",
@@ -148,20 +170,20 @@
     },
     "installer": {
       "defaultLocation": true,
-      "sha256": "1FF4A8C112845F45B566F8E06125F4E2F09C5D02C267BD679250B2DDFB821204",
+      "sha256": "645CF9FDA442357DF5112630849C4C361C39CC4C8EC601D27A85F6F4CB95CDBE",
       "productRegistered": true,
       "startShortcut": true,
-      "filesVerified": 430,
+      "filesVerified": 609,
       "repair": true,
       "uninstall": true,
       "cleanupDiagnostics": 2
     },
-    "finishedUtc": "2026-12-21T09:01:59.7962265Z"
+    "finishedUtc": "2026-12-21T22:37:48.5587958Z"
   },
   "isolatedLaunch": {
     "platform": "Microsoft Windows NT 10.0.26200.0",
-    "release": "1.2.0-rc.1",
-    "startedUtc": "2026-12-21T09:01:59.8169699Z",
+    "release": "1.3.0-preview.1",
+    "startedUtc": "2026-12-21T22:37:48.5806562Z",
     "wizard": {
       "Cancel": [
         "Install Atlas",
@@ -185,17 +207,18 @@
     },
     "installer": {
       "defaultLocation": false,
-      "sha256": "1FF4A8C112845F45B566F8E06125F4E2F09C5D02C267BD679250B2DDFB821204",
+      "sha256": "645CF9FDA442357DF5112630849C4C361C39CC4C8EC601D27A85F6F4CB95CDBE",
       "productRegistered": true,
       "startShortcut": true,
-      "filesVerified": 430,
+      "filesVerified": 609,
       "standalone": {
         "toolFiles": {
           "MediaKit": 10,
-          "GitKit": 6
+          "GitKit": 6,
+          "MeshKit": 1
         },
         "nativeImports": {
-          "files": 32,
+          "files": 33,
           "external": [
             "advapi32.dll",
             "api-ms-win-core-synch-l1-2-0.dll",
@@ -255,11 +278,24 @@
           "engine": "FFmpeg 8.1.4",
           "engineering": {
             "captures": 9,
+            "advanced": {
+              "recordings": 4,
+              "frames": 1725,
+              "p95": 6.947,
+              "links": 525,
+              "observed": true,
+              "changes": 53,
+              "light": true,
+              "disabledRules": 4,
+              "reviewed": 1,
+              "triangles": 36248,
+              "reimported": 17026
+            },
             "outputDelta": -10644304,
             "samples": 15,
-            "objects": 10,
+            "objects": 13,
             "modeledGpuSaving": 10485676,
-            "findings": 11,
+            "findings": 12,
             "plannedFiles": 1,
             "html": true
           },
@@ -281,10 +317,10 @@
       "runs": [
         {
           "run": 1,
-          "windowReadyMs": 1574,
-          "workingSet": 166445056,
-          "cpuMs": 15.62,
-          "idleSampleMs": 2021,
+          "windowReadyMs": 1577,
+          "workingSet": 180961280,
+          "cpuMs": 0.0,
+          "idleSampleMs": 2012,
           "responding": true,
           "title": "SYNCOLLAPSE Atlas",
           "privateModules": [
@@ -297,9 +333,9 @@
         },
         {
           "run": 2,
-          "windowReadyMs": 1501,
-          "workingSet": 169140224,
-          "cpuMs": 15.62,
+          "windowReadyMs": 1656,
+          "workingSet": 182767616,
+          "cpuMs": 0.0,
           "idleSampleMs": 2014,
           "responding": true,
           "title": "SYNCOLLAPSE Atlas",
@@ -319,15 +355,16 @@
       "catalogPreserved": true
     },
     "portable": {
-      "sha256": "48BFA6165A8B68867531F55B905C0BF6587C9DFDF6E42861FF90950CB5F49F49",
-      "filesVerified": 430,
+      "sha256": "DAB92D37F919EDC3A09C9D9FFB7C6BCCD289B5BB2589424937FFCBC3F85147D4",
+      "filesVerified": 609,
       "standalone": {
         "toolFiles": {
           "MediaKit": 10,
-          "GitKit": 6
+          "GitKit": 6,
+          "MeshKit": 1
         },
         "nativeImports": {
-          "files": 32,
+          "files": 33,
           "external": [
             "advapi32.dll",
             "api-ms-win-core-synch-l1-2-0.dll",
@@ -387,11 +424,24 @@
           "engine": "FFmpeg 8.1.4",
           "engineering": {
             "captures": 9,
+            "advanced": {
+              "recordings": 4,
+              "frames": 1725,
+              "p95": 6.947,
+              "links": 525,
+              "observed": true,
+              "changes": 53,
+              "light": true,
+              "disabledRules": 4,
+              "reviewed": 1,
+              "triangles": 36248,
+              "reimported": 17026
+            },
             "outputDelta": -10644304,
             "samples": 15,
-            "objects": 10,
+            "objects": 13,
             "modeledGpuSaving": 10485676,
-            "findings": 11,
+            "findings": 12,
             "plannedFiles": 1,
             "html": true
           },
@@ -413,10 +463,10 @@
       "runs": [
         {
           "run": 1,
-          "windowReadyMs": 1969,
-          "workingSet": 164892672,
-          "cpuMs": 15.62,
-          "idleSampleMs": 2014,
+          "windowReadyMs": 1749,
+          "workingSet": 181493760,
+          "cpuMs": 0.0,
+          "idleSampleMs": 2009,
           "responding": true,
           "title": "SYNCOLLAPSE Atlas",
           "privateModules": [
@@ -429,10 +479,10 @@
         },
         {
           "run": 2,
-          "windowReadyMs": 1432,
-          "workingSet": 168878080,
-          "cpuMs": 0.0,
-          "idleSampleMs": 2018,
+          "windowReadyMs": 1518,
+          "workingSet": 182874112,
+          "cpuMs": 15.62,
+          "idleSampleMs": 2012,
           "responding": true,
           "title": "SYNCOLLAPSE Atlas",
           "privateModules": [
@@ -445,7 +495,7 @@
         }
       ]
     },
-    "finishedUtc": "2026-12-21T09:03:01.8578858Z"
+    "finishedUtc": "2026-12-21T22:38:57.3756301Z"
   },
-  "finishedUtc": "2026-12-21T09:03:04.1413077Z"
+  "finishedUtc": "2026-12-21T22:39:01.4068979Z"
 }
