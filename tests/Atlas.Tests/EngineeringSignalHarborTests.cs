@@ -82,6 +82,28 @@ public class EngineeringSignalHarborTests
     }
 
     [Fact]
+    public async Task ActualBundleManifestAndSyntheticAddressablesProjectionImportSeparately()
+    {
+        using var lab=new Lab();
+        var engine=new BuildAnalysis(lab.Store);
+        var bundles=await engine.LoadAsync(await lab.Import.ImportAsync(lab.Project,Demo("Harbor.bundles"),Ct),Ct);
+        Assert.False(bundles.Header.Synthetic);
+        Assert.Equal(3,bundles.Layout.Bundles.Length);
+        Assert.Equal(404059,bundles.Layout.UnclassifiedBytes);
+        Assert.Equal(0,bundles.Layout.KnownLocalBytes);
+        Assert.Equal("harbor-textures.bundle",Assert.Single(bundles.Layout.Dependencies["harbor-models.bundle"]));
+        Assert.Contains(Chart,bundles.Layout.Members["harbor-textures.bundle"]);
+        var fake=Path.Combine(SampleTests.Root,"tests","Fixtures","Engineering","Synthetic-Addressables.json");
+        var layout=await engine.LoadAsync(await lab.Import.ImportAsync(lab.Project,fake,Ct),Ct);
+        Assert.True(layout.Header.Synthetic);
+        Assert.Equal(1300,layout.Layout.KnownLocalBytes);
+        Assert.Equal(900,layout.Layout.KnownRemoteBytes);
+        Assert.Null(layout.Header.InstalledBytes);
+        Assert.Equal(2,layout.Layout.SharedMembers[Chart].Length);
+        Assert.DoesNotContain("example.invalid",File.ReadAllText(fake));
+    }
+
+    [Fact]
     public async Task ShippedInventoryMatchesTheOriginalAssetsAndTheirSidecars()
     {
         using var lab=new Lab();

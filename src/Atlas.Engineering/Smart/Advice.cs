@@ -24,7 +24,7 @@ public sealed record Signature(long Size,long Modified,string Hash,string Guid="
 public sealed record Suggestion(ChangeAction Action, string Value="",string Target="");
 public sealed record Advice(string Id,Rule Rule,string Category,string[] Files,string Platform,string Evidence,string Current,
     Suggestion Suggestion,Execution Execution,EvidenceQuality Confidence,Risk Risk,Impact Quality,Effort Cost,
-    Savings Savings,string[] Dependencies,double Priority,Signature? Signature=null,string ObjectKey="",string? Context=null)
+    Savings Savings,string[] Dependencies,double Priority,Signature? Signature=null,string ObjectKey="",string? Context=null,bool MoreDependencies=false)
 {
     [JsonIgnore] public string Path => Files.FirstOrDefault()??"";
     [JsonIgnore] public bool Applicable => Execution is Execution.LocalReview or Execution.EditorReview;

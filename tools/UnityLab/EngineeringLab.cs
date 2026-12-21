@@ -46,6 +46,35 @@ public static class EngineeringLab
         AtlasInventory.ExportBatch();
     }
 
+    public static void BuildBundles()
+    {
+        Check();
+        var directory=Path.Combine(Directory.GetParent(Application.dataPath).Parent.FullName,
+            "Bundles-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
+        if(Directory.Exists(directory))throw new IOException("Output already exists.");
+        Directory.CreateDirectory(directory);
+        var map=new[]{
+            new AssetBundleBuild {assetBundleName="harbor-textures.bundle",assetNames=new[]{Base+"/Tidal chart.png",Base+"/Sounding marks.png"}},
+            new AssetBundleBuild {assetBundleName="harbor-models.bundle",assetNames=new[]{Base+"/Sounding grid.mat",Base+"/Sounding grid.obj"}},
+            new AssetBundleBuild {assetBundleName="harbor-audio.bundle",assetNames=new[]{Base+"/Depth bell.wav",Base+"/Coastal music.wav"}}
+        };
+        var target=BuildTarget.StandaloneWindows64;
+        var manifest=BuildPipeline.BuildAssetBundles(directory,map,BuildAssetBundleOptions.ChunkBasedCompression,target);
+        var path=AtlasBundles.Export(manifest,directory,target,map);
+        Debug.Log("[AtlasLab] Built AssetBundles "+Path.GetFileName(path));
+
+        // DTO contract test only. Does not emulate loading the optional package.
+        var textures=new {Name="shore.bundle",FileSize=900UL,LoadPath="https://example.invalid/bundles/?discard=true",
+            Files=new[]{new { Assets=new[]{new { AssetPath=Base+"/Tidal chart.png"} } } } };
+        var models=new {Name="grid.bundle",FileSize=1300UL,LoadPath="{UnityEngine.AddressableAssets.Addressables.RuntimePath}/grid.bundle",
+            Dependencies=new[]{textures},Files=new[]{new {OtherAssets=new[]{new {AssetPath=Base+"/Tidal chart.png"}}}}};
+        var layout=new { BuildTarget="StandaloneWindows64",PackageVersion="fixture",Groups=new[]{new { Name="Synthetic",Bundles=new object[]{textures,models}}} };
+        var write=typeof(AtlasBundles).GetMethod("WriteLayout",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic);
+        var sample=(string)write.Invoke(null,new object[]{layout,DateTime.UtcNow.Ticks,true});
+        if(File.ReadAllText(sample).Contains("discard"))throw new InvalidDataException("A remote URL leaked.");
+        Debug.Log("[AtlasLab] Synthetic layout "+Path.GetFileName(sample));
+    }
+
     public static void Generate()
     {
         Check();

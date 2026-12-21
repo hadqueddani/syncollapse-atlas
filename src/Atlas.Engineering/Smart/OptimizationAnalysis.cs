@@ -27,7 +27,7 @@ public static class GitPreflight
 
 public sealed record AnalysisRequest(OptimizationProfile Profile, PlatformProfile Device, BuildBudget Limits,
     Capture? Inventory=null, Capture? Build=null,Capture? Previous=null,Capture? Session=null,
-    string[]? Excluded=null,string[]? Ignored=null,bool TrustGit=false);
+    string[]? Excluded=null,string[]? Ignored=null,bool TrustGit=false,Capture? Layout=null);
 
 public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store,MemoryAnalysis memory,MemoryImporter importer,
     DiagnosticService diagnostics, BuildAnalysis builds)
@@ -63,6 +63,14 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
             var previous=request.Previous==null?null:await builds.LoadAsync(request.Previous,ct);
             rules.InspectBuild(build,previous,request.Limits,ct);
         }
+        BuildView? layout=null;
+        if(request.Layout!=null && !policy.CleanupOnly && request.Layout.Id!=request.Build?.Id)
+        {
+            Guard.Require(request.Layout.Project==project.Id,"projectMismatch");
+            layout=await builds.LoadAsync(request.Layout,ct);
+            Guard.Require(layout.Scope==BuildScope.BundleLayout,"schema");
+            rules.InspectBuild(layout,null,request.Limits,ct);
+        }
         if (request.Session!=null && !policy.CleanupOnly)
         {
             Guard.Require(request.Session.Project==project.Id,"projectMismatch");
@@ -93,12 +101,12 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
                     $"{Units.Size(analysis.Totals.Cpu!.Value)} > {Units.Size(device.CpuBudget!.Value)}":
                     $"{Units.Size(analysis.Totals.Gpu!.Value)} > {Units.Size(device.GpuBudget!.Value)}",
                     execution:Execution.Information,risk:Risk.Low,key:alert,context:alert);
-            await ProjectEvidence(project,settings,build,analysis,policy,rules,ct,progress);
+            await ProjectEvidence(project,settings,build,layout,analysis,policy,rules,ct,progress);
         }
         var cleanup=new Dictionary<string,IndexEntry>();
         foreach (var file in db.GeneratedFiles(project.Id,ct))
         {
-            var rule=file.Origin==Origin.Temporary?Rule.TemporaryFile:Rule.ShaderCache;
+            var rule=file.Path.StartsWith("Library/ShaderCache/",StringComparison.Ordinal)?Rule.ShaderCache:Rule.TemporaryFile;
             if (file.Bytes<=0 || !policy.Includes(rule) || !AssetRules.Cache(file.Path) ||
                 file.Path.Contains("/.atlas-",StringComparison.OrdinalIgnoreCase) ||
                 file.Path.Split('/').Any(x=>x.ToLowerInvariant() is ".git" or ".hg" or ".svn")) continue;
@@ -108,6 +116,7 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
                 savings:new(Local:file.Bytes));
         }
         var items=rules.Results();
+        if(!policy.CleanupOnly)AddReferences(project.Id,items,build,layout,ct);
         var resources=analysis.Items.Select(x=>x.Resource).ToDictionary(x=>x.Key);
         int checkedFiles=0;
         for(int i=0;i<items.Length;i++)
@@ -142,7 +151,40 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         return batch;
     },ct);
 
-    async Task ProjectEvidence(Project project,Preferences settings,BuildView? build,MemoryResult mem,
+    void AddReferences(long project,Advice[] items,BuildView? build,BuildView? layout,CancellationToken ct)
+    {
+        const int maximum=256;
+        var filter=items.Where(x=>x.Execution!=Execution.Information || x.Rule==Rule.NoReferences)
+            .SelectMany(x=>x.Files).Where(AssetRules.IsAsset).ToHashSet(RelativePath.Comparer);
+        if(filter.Count==0)return;
+        Dictionary<string,HashSet<string>> index=new(RelativePath.Comparer);
+        void Add(string target,string owner)
+        {
+            if(target==owner || !filter.Contains(target))return;
+            if(!index.TryGetValue(target,out var paths))index[target]=paths=new(RelativePath.Comparer);
+            if(paths.Count<=maximum)paths.Add(owner);
+        }
+        foreach(var (target,owner) in db.ReferencePaths(project,ct))Add(target,owner);
+        foreach(var view in new[]{build,layout}.OfType<BuildView>())
+        {
+            foreach(var (owner,targets) in view.Dependencies.Concat(view.Layout.Members))
+            {
+                ct.ThrowIfCancellationRequested();
+                foreach(var target in targets)Add(target,owner);
+            }
+        }
+        for(int i=0;i<items.Length;i++)
+        {
+            ct.ThrowIfCancellationRequested();
+            var item=items[i];
+            if(!item.Files.Any(index.ContainsKey))continue;
+            var all=item.Dependencies.Concat(item.Files.Where(index.ContainsKey).SelectMany(f=>index[f]))
+                .Distinct(RelativePath.Comparer).Take(maximum+1).ToArray();
+            items[i]=item with {Dependencies=all.Take(maximum).Order(RelativePath.Comparer).ToArray(),MoreDependencies=all.Length>maximum};
+        }
+    }
+
+    async Task ProjectEvidence(Project project,Preferences settings,BuildView? build,BuildView? layout,MemoryResult mem,
         OptimizationProfile profile,OptimizationRules rules,CancellationToken ct,IProgress<WorkProgress>? progress)
     {
         foreach (string topic in new[]{DiagnosticService.Problems,DiagnosticService.Duplicates})
@@ -158,6 +200,11 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         }
         var built=build?.Packed.Select(x=>x.Path).ToHashSet()??[];
         var bundled=mem.Items.Where(x=>!string.IsNullOrEmpty(x.Resource.Bundle)).Select(x=>x.Resource.Path).ToHashSet();
+        foreach(var view in new[]{build,layout}.OfType<BuildView>())
+        {
+            built.UnionWith(view.Dependencies.Values.SelectMany(x=>x));
+            bundled.UnionWith(view.Layout.Members.Values.SelectMany(x=>x));
+        }
         var duplicates=new Dictionary<string,List<IndexEntry>>();
         foreach (var row in db.IndexedAssets(project.Id,ct))
         {

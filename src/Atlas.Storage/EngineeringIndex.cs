@@ -27,6 +27,25 @@ public sealed partial class AtlasDatabase
         }
     }
 
+    // The graph inspector resolves confidence. Here we only need possible inbound paths for impact review.
+    public IEnumerable<(string Target,string Owner)> ReferencePaths(long project,CancellationToken ct)
+    {
+        using var db=Open();
+        using var query=db.Command("""
+            SELECT substr(m.path,1,length(m.path)-5),r.path
+            FROM refs r JOIN files m ON m.project=r.project AND m.guid=r.guid
+            WHERE r.project=$p AND m.path LIKE '%.meta'
+            UNION ALL
+            SELECT target,path FROM editor_links WHERE project=$p AND path<>target
+            """,("$p",project));
+        using var reader=query.ExecuteReader();
+        while(reader.Read())
+        {
+            ct.ThrowIfCancellationRequested();
+            yield return (reader.GetString(0),reader.GetString(1));
+        }
+    }
+
     public IEnumerable<IndexEntry> GeneratedFiles(long project,CancellationToken ct)
     {
         using var db=Open();

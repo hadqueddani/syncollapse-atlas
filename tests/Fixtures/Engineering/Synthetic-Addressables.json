@@ -1,0 +1,9 @@
+[
+{"kind":"header","schema":"atlas.build","version":1,"origin":"Addressables","utc":639334301659626426,"platform":"StandaloneWindows64","unity":"","project":"Engineering120","label":"Addressables · fixture","configuration":"BuildLayout","options":"LayoutFileTime","synthetic":true},
+{"kind":"bundle","path":"shore.bundle","bytes":900,"role":"Addressables","group":"Synthetic","location":"Remote","fingerprint":""},
+{"kind":"member","path":"Assets/Harbor/Station/Tidal chart.png","container":"shore.bundle"},
+{"kind":"bundle","path":"grid.bundle","bytes":1300,"role":"Addressables","group":"Synthetic","location":"Local","fingerprint":""},
+{"kind":"member","path":"Assets/Harbor/Station/Tidal chart.png","container":"grid.bundle"},
+{"kind":"requires","path":"grid.bundle","target":"shore.bundle"},
+{"kind":"complete","count":5,"issues":0}
+]
