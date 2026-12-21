@@ -38,6 +38,17 @@ internal sealed class GitProcess(string root, string executable)
         bool network = false, bool optional = false, bool allowTruncated = false)
     {
         ct.ThrowIfCancellationRequested();
+        var info = StartInfo(args,network);
+        using var process = new Process { StartInfo = info };
+        if (!process.Start()) throw new IOException("Could not start Git.");
+        process.StandardInput.Close();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromMinutes(network ? 10 : 2));
+        return await ReadText(process,timeout,ct,limit,optional,allowTruncated).ConfigureAwait(false);
+    }
+
+    ProcessStartInfo StartInfo(string[] args,bool network)
+    {
         var info = new ProcessStartInfo(SafeFileSystem.ExistingFile(executable))
         {
             WorkingDirectory = SafeFileSystem.Root(root), UseShellExecute = false, CreateNoWindow = true,
@@ -65,11 +76,12 @@ internal sealed class GitProcess(string root, string executable)
             "-c","remote.origin.mirror=false","-c","push.followTags=false","-c","push.recurseSubmodules=no",
             "-c","fetch.prune=false","-c","fetch.pruneTags=false","-c","fetch.recurseSubmodules=false"];
         foreach (var item in common.Concat(args)) info.ArgumentList.Add(item);
-        using var process = new Process { StartInfo = info };
-        if (!process.Start()) throw new IOException("Could not start Git.");
-        process.StandardInput.Close();
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromMinutes(network ? 10 : 2));
+        return info;
+    }
+
+    static async Task<Output> ReadText(Process process,CancellationTokenSource timeout,CancellationToken ct,int limit,
+        bool optional,bool allowTruncated)
+    {
         var output = Capture(process.StandardOutput, limit, timeout.Token);
         var error = Capture(process.StandardError, LogLimit, timeout.Token);
         try
@@ -89,6 +101,45 @@ internal sealed class GitProcess(string root, string executable)
             throw new GitFailure(Explain((await error.ConfigureAwait(false)).Value),process.ExitCode);
         if (!allowTruncated && truncated) throw new InvalidDataException("Git output exceeds the inspection limit.");
         return new(text,truncated,process.ExitCode);
+    }
+
+    // A binary command shares the same trusted executable, root, environment and network isolation.
+    // Killing a blocked reader on cancellation unblocks both Windows anonymous pipes.
+    public async Task PipeAsync(string[] args,Action<Stream,Stream,CancellationToken> transfer,CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        using var process=new Process {StartInfo=StartInfo(args,false)};
+        if(!process.Start())throw new IOException("Could not start Git.");
+        void Stop()
+        {
+            try{if(!process.HasExited)process.Kill(true);}
+            catch(Exception e) when(e is InvalidOperationException or System.ComponentModel.Win32Exception){}
+        }
+        using var timeout=CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromMinutes(30));
+        using var cancel=timeout.Token.Register(Stop);
+        var error=Capture(process.StandardError,LogLimit,CancellationToken.None);
+        try
+        {
+            await Task.Run(()=>
+            {
+                using var data=new BufferedStream(process.StandardOutput.BaseStream,64*1024);
+                transfer(process.StandardInput.BaseStream,data,timeout.Token);
+                process.StandardInput.Close();
+                if(data.ReadByte()!=-1)throw new InvalidDataException("Unexpected data after the Git response.");
+            },timeout.Token).ConfigureAwait(false);
+            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+            var stderr=await error.ConfigureAwait(false);
+            if(process.ExitCode!=0)throw new GitFailure(Explain(stderr.Value),process.ExitCode);
+        }
+        catch
+        {
+            Stop();
+            try{await error.ConfigureAwait(false);}catch(IOException){}
+            ct.ThrowIfCancellationRequested();
+            if(timeout.IsCancellationRequested)throw new IOException("Git timed out during inspection.");
+            throw;
+        }
     }
 
     static async Task<(string Value, bool Truncated)> Capture(StreamReader reader, int limit, CancellationToken ct)

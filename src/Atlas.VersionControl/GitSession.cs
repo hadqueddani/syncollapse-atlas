@@ -35,7 +35,7 @@ public enum RemoteCommand { Fetch, Pull, Push }
 public sealed record RemotePlan(RemoteCommand Command, string Branch, string Head, string Endpoint, string Stamp);
 
 /// <summary>A Git session is created only after per-repository user consent. Consent is never saved in the catalog.</summary>
-public sealed class GitSession
+public sealed partial class GitSession
 {
     readonly GitProcess cli;
     readonly string prefix;

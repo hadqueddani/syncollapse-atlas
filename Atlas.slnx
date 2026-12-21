@@ -9,5 +9,6 @@
   <Project Path="src/Atlas.Backups/Atlas.Backups.csproj" />
   <Project Path="src/Atlas.Engineering/Atlas.Engineering.csproj" />
   <Project Path="src/Atlas.Desktop/Atlas.Desktop.csproj" />
+  <Project Path="tools/EngineeringLab/EngineeringLab.csproj" />
   <Project Path="tests/Atlas.Tests/Atlas.Tests.csproj" />
 </Solution>

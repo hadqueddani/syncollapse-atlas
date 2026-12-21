@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="../Atlas.Backups/Atlas.Backups.csproj" />
     <ProjectReference Include="../Atlas.Analytics/Atlas.Analytics.csproj" />
     <ProjectReference Include="../Atlas.Optimizer/Atlas.Optimizer.csproj" />
     <ProjectReference Include="../Atlas.VersionControl/Atlas.VersionControl.csproj" />

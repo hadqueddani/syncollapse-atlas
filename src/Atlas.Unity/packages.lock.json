@@ -23,7 +23,7 @@
       "atlas.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
+          "Atlas.Core": "[1.3.0-preview.1, )",
           "NAudio.WinMM": "[2.4.0, )",
           "SkiaSharp": "[3.119.4, )"
         }

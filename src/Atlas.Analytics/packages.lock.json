@@ -58,7 +58,7 @@
       "atlas.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
+          "Atlas.Core": "[1.3.0-preview.1, )",
           "NAudio.WinMM": "[2.4.0, )",
           "SkiaSharp": "[3.119.4, )"
         }
@@ -66,16 +66,16 @@
       "atlas.storage": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
-          "Atlas.Infrastructure": "[1.0.0-rc.1, )",
+          "Atlas.Core": "[1.3.0-preview.1, )",
+          "Atlas.Infrastructure": "[1.3.0-preview.1, )",
           "Microsoft.Data.Sqlite": "[10.0.16, )"
         }
       },
       "atlas.unity": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
-          "Atlas.Infrastructure": "[1.0.0-rc.1, )"
+          "Atlas.Core": "[1.3.0-preview.1, )",
+          "Atlas.Infrastructure": "[1.3.0-preview.1, )"
         }
       },
       "Microsoft.Data.Sqlite": {

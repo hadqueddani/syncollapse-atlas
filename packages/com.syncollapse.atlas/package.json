@@ -1,6 +1,6 @@
 {
   "name": "com.syncollapse.atlas",
-  "version": "1.2.0-rc.1",
+  "version": "1.3.0-preview.1",
   "displayName": "SYNCOLLAPSE Atlas Companion",
   "description": "Local build, asset and memory evidence, opt-in captures and reviewed importer changes for SYNCOLLAPSE Atlas.",
   "unity": "2022.3",
