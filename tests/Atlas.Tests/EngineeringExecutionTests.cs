@@ -40,20 +40,20 @@ public class EngineeringExecutionTests
         using var lab=new Lab();
         var (p,plan)=await Plan(lab);
         var service=Executor(lab);
-        var reviewed=await service.PrepareAsync(p,plan,new(),false,Ct);
+        var reviewed=await service.PrepareAsync(p,plan,null,Ct);
         Assert.Equal(14,reviewed.BackedUp);
         Assert.Equal(2,Directory.GetFiles(service.RecoveryFolder(plan.Id),"*.bin").Length);
         Assert.Equal(ActionState.Prepared,reviewed.State);
-        await Assert.ThrowsAsync<EngineeringException>(()=>service.ApplyLocalAsync(p,plan.Id,"",new(),false,Ct));
+        await Assert.ThrowsAsync<EngineeringException>(()=>service.ApplyLocalAsync(p,plan.Id,"",null,Ct));
         Assert.All(plan.Steps,s=>Assert.True(File.Exists(Path.Combine(p.Root,s.Path))));
-        var applied=await service.ApplyLocalAsync(p,plan.Id,plan.Id,new(),false,Ct);
+        var applied=await service.ApplyLocalAsync(p,plan.Id,plan.Id,null,Ct);
         Assert.Equal(ActionState.Applied,applied.State);
         Assert.Equal(14,applied.ActualLocal);
         Assert.All(plan.Steps,s=>Assert.False(File.Exists(Path.Combine(p.Root,s.Path))));
         Assert.True(File.Exists(Path.Combine(p.Root,"Temp/ignore.meta")));
         Assert.True(File.Exists(Path.Combine(p.Root,"Temp/UnityLockfile")));
         Assert.True(File.Exists(Path.Combine(p.Root,"Temp/.git/HEAD")));
-        await Assert.ThrowsAsync<EngineeringException>(()=>service.ApplyLocalAsync(p,plan.Id,plan.Id,new(),false,Ct));
+        await Assert.ThrowsAsync<EngineeringException>(()=>service.ApplyLocalAsync(p,plan.Id,plan.Id,null,Ct));
         var partial=await service.RestoreAsync(p,plan.Id,true,Ct,"Temp/uno.bin");
         Assert.Equal(ActionState.PartlyRestored,partial.State);
         Assert.Equal(6,partial.ActualLocal);
@@ -75,12 +75,12 @@ public class EngineeringExecutionTests
         using var lab=new Lab();
         var (p,plan)=await Plan(lab);
         var service=Executor(lab);
-        await service.PrepareAsync(p,plan,new(),false,Ct);
+        await service.PrepareAsync(p,plan,null,Ct);
         string path=Path.Combine(p.Root,"Temp/uno.bin");
         DateTime time=File.GetLastWriteTimeUtc(path);
         File.WriteAllText(path,"modified");
         File.SetLastWriteTimeUtc(path,time);
-        var failure=await Assert.ThrowsAsync<EngineeringException>(()=>service.ApplyLocalAsync(p,plan.Id,plan.Id,new(),false,Ct));
+        var failure=await Assert.ThrowsAsync<EngineeringException>(()=>service.ApplyLocalAsync(p,plan.Id,plan.Id,null,Ct));
         Assert.Equal("changed",failure.Code);
         Assert.Equal("modified",File.ReadAllText(path));
         Assert.True(File.Exists(Path.Combine(p.Root,"Logs/dos.txt")));
@@ -94,11 +94,11 @@ public class EngineeringExecutionTests
         var (p,plan)=await Plan(lab);
         var service=Executor(lab);
         using(var locked=File.Open(Path.Combine(p.Root,"Temp/uno.bin"),FileMode.Open,FileAccess.Read,FileShare.None))
-            await Assert.ThrowsAnyAsync<IOException>(()=>service.PrepareAsync(p,plan,new(),false,Ct));
+            await Assert.ThrowsAnyAsync<IOException>(()=>service.PrepareAsync(p,plan,null,Ct));
         plan=plan with {Id=Guid.NewGuid().ToString("N")};
-        await service.PrepareAsync(p,plan,new(),false,Ct);
+        await service.PrepareAsync(p,plan,null,Ct);
         File.WriteAllText(Directory.GetFiles(service.RecoveryFolder(plan.Id),"*.bin").First(),"bad");
-        await Assert.ThrowsAsync<EngineeringException>(()=>service.ApplyLocalAsync(p,plan.Id,plan.Id,new(),false,Ct));
+        await Assert.ThrowsAsync<EngineeringException>(()=>service.ApplyLocalAsync(p,plan.Id,plan.Id,null,Ct));
         Assert.All(plan.Steps,s=>Assert.True(File.Exists(Path.Combine(p.Root,s.Path))));
     }
 
@@ -108,10 +108,10 @@ public class EngineeringExecutionTests
         using var lab=new Lab();
         var (p,plan)=await Plan(lab);
         var service=Executor(lab);
-        await service.PrepareAsync(p,plan,new(),false,Ct);
+        await service.PrepareAsync(p,plan,null,Ct);
         using var stop=CancellationTokenSource.CreateLinkedTokenSource(Ct);
         var signal=new Synchronous(x=> {if (x.Stage=="quarantine" && x.Done==1) stop.Cancel();});
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>service.ApplyLocalAsync(p,plan.Id,plan.Id,new(),false,stop.Token,signal));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>service.ApplyLocalAsync(p,plan.Id,plan.Id,null,stop.Token,signal));
         Assert.Equal(ActionState.Restored,lab.Store.Action(p.Id,plan.Id).State);
         foreach(var s in plan.Steps) Assert.Equal(s.Signature!.Hash,await Streams.HashAsync(Path.Combine(p.Root,s.Path),Ct));
     }
@@ -121,7 +121,7 @@ public class EngineeringExecutionTests
     {
         using var lab=new Lab();
         var (p,plan)=await Plan(lab);
-        var job=await Executor(lab).PrepareAsync(p,plan,new(),false,Ct);
+        var job=await Executor(lab).PrepareAsync(p,plan,null,Ct);
         lab.Store.Record(job,ActionState.Applying);
         var first=plan.Steps[0];
         var partial=Path.Combine(p.Root,RelativePath.Parent(first.Path),".atlas-smart-"+plan.Id+"-0.pending");
@@ -134,8 +134,8 @@ public class EngineeringExecutionTests
         Assert.Equal(ActionState.Restored,result.State);
         Assert.False(File.Exists(partial));
         var (updated,newPlan)=await Plan(lab);
-        await executor.PrepareAsync(updated,newPlan,new(),false,Ct);
-        await executor.ApplyLocalAsync(updated,newPlan.Id,newPlan.Id,new(),false,Ct);
+        await executor.PrepareAsync(updated,newPlan,null,Ct);
+        await executor.ApplyLocalAsync(updated,newPlan.Id,newPlan.Id,null,Ct);
         var newPath=lab.F.Put("Temp/uno.bin","belonging to the user");
         await Assert.ThrowsAsync<EngineeringException>(()=>executor.RestoreAsync(updated,newPlan.Id,true,Ct));
         Assert.Equal("belonging to the user",File.ReadAllText(newPath));
@@ -148,9 +148,9 @@ public class EngineeringExecutionTests
         var (p,plan)=await Plan(lab);
         var service=Executor(lab);
         var bad=plan with {Steps=[plan.Steps.First() with {Path="Assets/Wave.cs"}]};
-        await Assert.ThrowsAsync<EngineeringException>(()=>service.PrepareAsync(p,bad,new(),false,Ct));
+        await Assert.ThrowsAsync<EngineeringException>(()=>service.PrepareAsync(p,bad,null,Ct));
         await Scan(lab);
-        await Assert.ThrowsAsync<EngineeringException>(()=>service.PrepareAsync(p,plan,new(),false,Ct));
+        await Assert.ThrowsAsync<EngineeringException>(()=>service.PrepareAsync(p,plan,null,Ct));
         Assert.Equal("class Wave {}",File.ReadAllText(Path.Combine(p.Root,"Assets/Wave.cs")));
     }
 }

@@ -144,7 +144,7 @@ public sealed partial class SmartModel
         string key=advice.Path;
         if(file)
         {
-            if(advice.Files.Length==0)return;
+            if(advice.OutputPath || advice.Files.Length==0)return;
             if(advice.Files.Length>1)
             {
                 if(await Ui.Choose(L.SmartExclude,advice.Files) is not int i)return;
@@ -157,7 +157,7 @@ public sealed partial class SmartModel
             var labels=new Dictionary<string,IgnoredAdvice>(Prefs.IgnoredLabels){[advice.Id]=new(advice.Rule,key)};
             await Hub.SaveAsync(Prefs with {Ignored=[..Prefs.Ignored,advice.Id],IgnoredLabels=labels});
         }
-        var keep=await Task.Run(()=>data.Items.Where(a=>file?!a.Files.Contains(key,RelativePath.Comparer):a.Id!=advice.Id).ToArray());
+        var keep=await Task.Run(()=>data.Items.Where(a=>file?a.OutputPath || !a.Files.Contains(key,RelativePath.Comparer):a.Id!=advice.Id).ToArray());
         batch=data with {Items=keep};
         picked.IntersectWith(keep.Select(x=>x.Id));MarkChanged();
         await Refilter(ct);

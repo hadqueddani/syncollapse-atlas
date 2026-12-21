@@ -27,6 +27,9 @@ public sealed record Advice(string Id,Rule Rule,string Category,string[] Files,s
     Savings Savings,string[] Dependencies,double Priority,Signature? Signature=null,string ObjectKey="",string? Context=null,bool MoreDependencies=false)
 {
     [JsonIgnore] public string Path => Files.FirstOrDefault()??"";
+    [JsonIgnore] public bool OutputPath=>IsOutput(Rule,Current);
+    internal static bool IsOutput(Rule rule,string current)=>rule is Rule.DuplicateOutput or Rule.BuildLimit or
+        Rule.IdenticalBundles or Rule.ExternalDependency || rule==Rule.BuildRegression && current!=BuildMetric.Packed.ToString();
     [JsonIgnore] public bool Applicable => Execution is Execution.LocalReview or Execution.EditorReview;
     public static string Key(Rule rule,string key,string platform) => Convert.ToHexStringLower(
         SHA256.HashData(Encoding.UTF8.GetBytes(rule+"\n"+platform+"\n"+key)))[..32];

@@ -11,15 +11,16 @@ namespace Atlas.Engineering;
 
 public static class GitPreflight
 {
-    public static async Task<GitEvidence> ReadAsync(Project project,string program,bool trusted,CancellationToken ct)
+    public static async Task<GitEvidence> ReadAsync(Project project,GitSession? session,CancellationToken ct)
     {
         string? root=ProjectProbe.RepositoryRoot(SafeFileSystem.Root(project.Root));
         if (root==null) return new("none");
-        if (!trusted) return new("untrusted");
-        var git=await GitSession.ConnectAsync(project.Root,root,program,true,ct).ConfigureAwait(false);
-        var status=await git.StatusAsync(ct).ConfigureAwait(false);
+        // Never choose another executable or grant trust to a newly discovered parent repository.
+        if (session==null || !RelativePath.Comparer.Equals(project.Root,session.Root) ||
+            !RelativePath.Comparer.Equals(root,session.Repository))return new("untrusted");
+        var status=await session.StatusAsync(ct).ConfigureAwait(false);
         return new(status.Conflict?"conflict":status.Clean?"clean":"dirty",status.Changes.Count,status.Head,
-            Digest(Exchange.Pack(status)),status.Changes.Select(c=>c.Path).ToArray());
+            Digest(Exchange.Pack(new {session.Repository,session.Executable,status})),status.Changes.Select(c=>c.Path).ToArray());
     }
 
     internal static string Digest(string raw) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(raw)));
@@ -27,7 +28,7 @@ public static class GitPreflight
 
 public sealed record AnalysisRequest(OptimizationProfile Profile, PlatformProfile Device, BuildBudget Limits,
     Capture? Inventory=null, Capture? Build=null,Capture? Previous=null,Capture? Session=null,
-    string[]? Excluded=null,string[]? Ignored=null,bool TrustGit=false,Capture? Layout=null);
+    string[]? Excluded=null,string[]? Ignored=null,[property:System.Text.Json.Serialization.JsonIgnore] GitSession? Git=null,Capture? Layout=null);
 
 public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store,MemoryAnalysis memory,MemoryImporter importer,
     DiagnosticService diagnostics, BuildAnalysis builds)
@@ -50,7 +51,7 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         var rules=new OptimizationRules(policy,device,request.Excluded,request.Ignored);
         var revision=Revision(project);
         var gate=new ProgressGate(progress);
-        var git=await GitPreflight.ReadAsync(project,settings.GitExecutable,request.TrustGit,ct);
+        var git=await GitPreflight.ReadAsync(project,request.Git,ct);
         bool backup=db.HistoryOf(project.Id,["full","incremental"]).Any(o=>o.Status=="verified");
         if (!backup) rules.Add(Rule.BackupStatus,"Backups",[],"0",execution:Execution.Information,risk:Risk.Low);
         if (git.State is "dirty" or "conflict" or "untrusted")

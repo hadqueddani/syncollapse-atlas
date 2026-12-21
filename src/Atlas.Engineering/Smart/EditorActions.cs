@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Atlas.Core;
+using Atlas.VersionControl;
 using Atlas.Infrastructure;
 
 namespace Atlas.Engineering;
@@ -17,17 +18,17 @@ public sealed partial class OptimizationExecutor
 {
     public const string ReceiptFolder="Library/SyncollapseAtlas/receipts";
 
-    public Task<ActionRecord> RequestEditorAsync(Project p,string id,string confirmation,Preferences prefs,bool trusted,
+    public Task<ActionRecord> RequestEditorAsync(Project p,string id,string confirmation,GitSession? session,
         string directory,CancellationToken ct,bool undo=false,string? onlyPath=null) => Task.Run(async () =>
     {
         var job=store.Action(p.Id,id);
         Guard.Require(id==confirmation && job.Plan.Editor && (undo ?
             job.State is ActionState.EditorApplied or ActionState.PartlyRestored : job.State==ActionState.Prepared),"confirm");
         await Verify(p,job,ct);
-        if (!undo) await Preflight(p,job,prefs,trusted,ct);
+        if (!undo) await Preflight(p,job,session,ct);
         else
         {
-            var git=await GitPreflight.ReadAsync(p,prefs.GitExecutable,trusted,ct);
+            var git=await GitPreflight.ReadAsync(p,session,ct);
             Guard.Require(git.State is "none" or "clean" or "dirty","gitReview");
             Guard.Require(!(git.Paths??[]).Intersect(job.Plan.Steps.Select(s=>s.Path),RelativePath.Comparer).Any(),"gitPending");
         }

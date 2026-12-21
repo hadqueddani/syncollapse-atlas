@@ -4,6 +4,7 @@ using Atlas.Core;
 using Atlas.Infrastructure;
 using Atlas.Storage;
 using Atlas.Unity;
+using Atlas.VersionControl;
 
 namespace Atlas.Engineering;
 
@@ -86,14 +87,14 @@ public sealed partial class OptimizationExecutor(EngineeringStore store,AtlasDat
         SafeFileSystem.RequireUnchanged(p.Root,expected);
     }
 
-    async Task Preflight(Project p,ActionRecord job,Preferences prefs,bool trusted,CancellationToken ct)
+    async Task Preflight(Project p,ActionRecord job,GitSession? session,CancellationToken ct)
     {
         Identity(p,job);
         var plan=job.Plan;
         Guard.Require(p.ScannedUtc==plan.Scanned && catalog.Get(p.Id)?.ScannedUtc==plan.Scanned &&
             plan.Revision==analyzer.Revision(p),"stale");
         if (!plan.Editor) Closed(p);
-        var git=await GitPreflight.ReadAsync(p,prefs.GitExecutable,trusted,ct).ConfigureAwait(false);
+        var git=await GitPreflight.ReadAsync(p,session,ct).ConfigureAwait(false);
         Guard.Require(git.State is "none" or "clean" or "dirty" && git.State==plan.Git.State &&
             git.Fingerprint==plan.Git.Fingerprint,"gitReview");
         var pending=git.Paths?.ToHashSet(RelativePath.Comparer)??[];
@@ -110,7 +111,7 @@ public sealed partial class OptimizationExecutor(EngineeringStore store,AtlasDat
         }
     }
 
-    public Task<ActionRecord> PrepareAsync(Project p,OptimizationPlan plan,Preferences settings,bool trusted,CancellationToken ct,
+    public Task<ActionRecord> PrepareAsync(Project p,OptimizationPlan plan,GitSession? session,CancellationToken ct,
         IProgress<WorkProgress>? progress=null) => Task.Run(async () =>
     {
         ct.ThrowIfCancellationRequested();
@@ -122,7 +123,7 @@ public sealed partial class OptimizationExecutor(EngineeringStore store,AtlasDat
         job=store.Record(job,ActionState.Preparing,true);
         try
         {
-            await Preflight(p,job,settings,trusted,ct);
+            await Preflight(p,job,session,ct);
             long needed=plan.Steps.Sum(s=>checked(s.Signature!.Size+s.Signature.MetaSize));
             Capacity(state.Home,needed);
             Directory.CreateDirectory(vault);

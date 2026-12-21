@@ -86,7 +86,7 @@ public sealed partial class WindowTests
             EngineeringCapture(window,shell,"Smart-weights",1280,720);
             page.ProfilePanelCommand.Execute("rules");
             page.RuleFields.Single(x=>x.Key=="NoReferences").Enabled=false;
-            Assert.Equal("29 / 30",page.Fields.First().Value);
+            Assert.Equal("30 / 31",page.Fields.First().Value);
             Assert.Equal("Estación 2K",page.InspectorTitle);
             EngineeringCapture(window,shell,"Smart-rules",1280,720);
             page.ProfilePanelCommand.Execute("limits");

@@ -29,7 +29,7 @@ public static class OptimizationPlanner
         List<Savings> totals=[];
         HashSet<string> conflicts=[];
         HashSet<string> countedFiles=new(RelativePath.Comparer);
-        foreach (var group in selected.GroupBy(a=>a.Path,RelativePath.Comparer))
+        foreach (var group in selected.GroupBy(a=>a.OutputPath?"\0"+a.Path:a.Path,RelativePath.Comparer))
         {
             ct.ThrowIfCancellationRequested();
             var items=group.ToArray();
@@ -55,9 +55,10 @@ public static class OptimizationPlanner
             var values=Project(items,memory,source.Device);
             if (values.Source.HasValue || values.Local.HasValue || values.Build.HasValue)
             {
-                if (items.SelectMany(x=>x.Files).Distinct(RelativePath.Comparer).Any(countedFiles.Contains))
+                var paths=items.SelectMany(x=>x.Files.Select(f=>x.OutputPath?"\0"+f:f)).Distinct(RelativePath.Comparer).ToArray();
+                if (paths.Any(countedFiles.Contains))
                     values=values with {Source=null,Local=null,Build=null};
-                else countedFiles.UnionWith(items.SelectMany(x=>x.Files));
+                else countedFiles.UnionWith(paths);
             }
             totals.Add(values);
         }

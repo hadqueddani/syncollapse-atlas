@@ -1,12 +1,13 @@
 using System.Security.Cryptography;
 using Atlas.Core;
+using Atlas.VersionControl;
 using Atlas.Infrastructure;
 
 namespace Atlas.Engineering;
 
 public sealed partial class OptimizationExecutor
 {
-    public Task<ActionRecord> ApplyLocalAsync(Project p,string id,string confirmation,Preferences preferences,bool trusted,
+    public Task<ActionRecord> ApplyLocalAsync(Project p,string id,string confirmation,GitSession? session,
         CancellationToken ct,IProgress<WorkProgress>? progress=null) => Task.Run(async () =>
     {
         ct.ThrowIfCancellationRequested();
@@ -18,7 +19,7 @@ public sealed partial class OptimizationExecutor
         try
         {
             await Verify(p,job,ct);
-            await Preflight(p,job,preferences,trusted,ct);
+            await Preflight(p,job,session,ct);
             job=store.Record(job,ActionState.Applying);
             for(int i=0;i<job.Plan.Steps.Length;i++)
             {

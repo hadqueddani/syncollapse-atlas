@@ -57,7 +57,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
     };
     string Context()=>System.Text.Json.JsonSerializer.Serialize(new {Strategy,Device,Prefs.Budget,inv=Inventory?.Id,build=Player?.Id,
         previous=Baseline?.Id,layout=Layout?.Id,session=Recording?.Id,Shell.Options.GitExecutable,Shell.Options.GitLimitMiB,Shell.Options.LargeFileMiB});
-    Task<bool> Trust(Project project,CancellationToken ct)=>Task.Run(()=>Shell.Section<VersionControlModel>().Trusts(project),ct);
+    Task<Atlas.VersionControl.GitSession?> Trust(Project project,CancellationToken ct)=>Task.Run(()=>Shell.Section<VersionControlModel>().ReviewedSession(project),ct);
 
     protected override void Reset()
     {
@@ -77,7 +77,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
         InitProfiles();InitFilters();
         var p=Active!;
         if(batch!=null && (batch.Project!=p.Id || batch.Scanned!=p.ScannedUtc || context!=Context() ||
-            batch.Revision!=await Task.Run(()=>Hub.Advice.Revision(p),ct) || batch.Git.State!="none" && await Trust(p,ct)!=(batch.Git.State!="untrusted")))
+            batch.Revision!=await Task.Run(()=>Hub.Advice.Revision(p),ct) || batch.Git.State!="none" && (await Trust(p,ct)!=null)!=(batch.Git.State!="untrusted")))
         {
             ct.ThrowIfCancellationRequested();
             ClearBatch();
@@ -92,7 +92,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
         var p=await RefreshIndex(ct);
         var profile=Strategy;
         var device=Device;
-        bool trusted=await Trust(p,ct);
+        var trusted=await Trust(p,ct);
         var input=new AnalysisRequest(profile,device,Prefs.Budget,Inventory,Player,Baseline,Recording,
             Prefs.Excluded,Prefs.Ignored,trusted,Layout);
         string stamp=Context();

@@ -79,19 +79,18 @@ public sealed partial class SmartModel
         if(a.Rule==Rule.Inconsistent)notes.Add(L.Explain(a.Evidence).Fix);
         if(a.Rule==Rule.GitChanges)links.Add(Go(L.VersionControl,Area.VersionControl));
         if(a.Rule==Rule.BackupStatus)links.Add(Go(L.Backups,Area.Backups));
-        if(a.Rule is Rule.BuildRegression or Rule.BuildLimit or Rule.IdenticalBundles or Rule.RepeatedDependency)links.Add(Go(L.BuildTool,Area.Builds));
+        if(a.Rule is Rule.BuildRegression or Rule.BuildLimit or Rule.DuplicateOutput or Rule.IdenticalBundles or Rule.RepeatedDependency)links.Add(Go(L.BuildTool,Area.Builds));
         if(a.Rule is Rule.MemoryLimit or Rule.SessionGrowth)links.Add(Go(L.MemoryTool,Area.Memory));
         if(a.Rule==Rule.Inconsistent)links.Add(Go(L.Diagnostics,Area.Diagnostics));
-        if(a.Files.Length>1)links.Add(Link(L.Files+"  ·  "+a.Files.Length,"List",()=>PickFile(a.Files,false)));
+        if(a.Files.Length>1)links.Add(Link(L.Files+"  ·  "+a.Files.Length,"List",()=>PickFile(a.Files,false,!a.OutputPath)));
         if(a.Dependencies.Length>0)links.Add(Link(T("Referenced by","Referenciado por")+"  ·  "+a.Dependencies.Length,"Dependencies",()=>PickFile(a.Dependencies,true)));
-        if(a.Path.Length>0)links.AddRange(FileLinks(a.Path,a.Rule is not (Rule.BuildLimit or Rule.IdenticalBundles or Rule.ExternalDependency)
-            && (a.Rule!=Rule.BuildRegression || a.Current==BuildMetric.Packed.ToString())));
+        if(a.Path.Length>0)links.AddRange(FileLinks(a.Path,!a.OutputPath));
         if(a.Category is "Audio" or "Texture" or "Video")
             links.Add(Go("AssetOptimizer",Area.Optimizer));
         if(Findings)
         {
             links.Add(Link(L.SmartIgnore,"Close",()=>IgnoreAsync(a,false)));
-            if(a.Files.Length>0)links.Add(Link(L.SmartExclude,"Folder",()=>IgnoreAsync(a,true)));
+            if(!a.OutputPath && a.Files.Length>0)links.Add(Link(L.SmartExclude,"Folder",()=>IgnoreAsync(a,true)));
         }
         if(a.MoreDependencies)notes.Add(T("First 256 possible consumers. Runtime loaders may add others.",
             "Primeros 256 consumidores posibles. La carga dinámica puede añadir otros."));
@@ -101,11 +100,11 @@ public sealed partial class SmartModel
             E.Category(a.Category)+"   ·   "+E.Name(a.Execution),fields,notes,links);
     }
 
-    async Task PickFile(string[] paths,bool graph)
+    async Task PickFile(string[] paths,bool graph,bool source=true)
     {
         if(await Ui.Choose(graph?L.Dependencies:L.Files,paths) is not int pick)return;
         var path=paths[pick];
-        if(!AssetRules.IsAsset(path)){await Ui.Copy(path);Shell.Notify(L.Copied);return;}
+        if(!source || !AssetRules.IsAsset(path)){await Ui.Copy(path);Shell.Notify(L.Copied);return;}
         await At(path,graph);
     }
 }

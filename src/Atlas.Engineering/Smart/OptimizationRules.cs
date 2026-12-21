@@ -28,7 +28,7 @@ public sealed class OptimizationRules
         Risk risk=Risk.Moderate,Impact quality=Impact.None,Effort cost=Effort.Low,Savings? savings=null,string[]? dependencies=null,
         string key="",string objectKey="",string? context=null)
     {
-        if (!profile.Includes(rule) || files.Any(excluded.Contains)) return;
+        if (!profile.Includes(rule) || !Advice.IsOutput(rule,current) && files.Any(excluded.Contains)) return;
         string id=Advice.Key(rule,key.Length>0?key:files.FirstOrDefault()??evidence,device.Target.ToString());
         if (ignored.Contains(id)) return;
         if (profile.PreserveQuality && quality!=Impact.None && execution==Execution.EditorReview)
@@ -132,6 +132,22 @@ public sealed class OptimizationRules
 
     public void InspectBuild(BuildView current,BuildView? previous,BuildBudget budget,CancellationToken ct)
     {
+        // Only local, explicitly hashed physical output records establish this upper bound.
+        // Packed, remote and source sizes are deliberately absent from the calculation.
+        if(current.LocalFolder && profile.Includes(Rule.DuplicateOutput))
+        {
+            var groups=current.Files.Where(x=>x.Bytes>0 && x.Fingerprint.Length==64 && x.Fingerprint.All(char.IsAsciiHexDigit))
+                .GroupBy(x=>(x.Bytes,x.Fingerprint));
+            foreach(var group in groups)
+            {
+                ct.ThrowIfCancellationRequested();
+                if(group.Count()<2)continue;
+                var files=group.Select(x=>x.Path).Order(StringComparer.Ordinal).ToArray();
+                Add(Rule.DuplicateOutput,"Build",files,"SHA-256 "+group.Key.Fingerprint,
+                    $"{files.Length} × {Units.Size(group.Key.Bytes)}",execution:Execution.Manual,confidence:EvidenceQuality.Confirmed,
+                    risk:Risk.High,cost:Effort.High,savings:new(Build:checked((files.Length-1)*group.Key.Bytes)),key:group.Key.Fingerprint);
+            }
+        }
         var layout=current.Layout;
         foreach (var pair in layout.SharedMembers)
             Add(Rule.RepeatedDependency,"AssetBundle",[pair.Key],string.Join(" · ",pair.Value.Take(8)),dependencies:pair.Value,

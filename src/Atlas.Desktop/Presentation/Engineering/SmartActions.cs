@@ -27,7 +27,7 @@ public sealed partial class SmartModel
         {
             var trusted=await Trust(p,ct);
             started=true;
-            var record=await Hub.Executor.PrepareAsync(p,current,Shell.Options,trusted,ct,Shell.Progress());
+            var record=await Hub.Executor.PrepareAsync(p,current,trusted,ct,Shell.Progress());
             ct.ThrowIfCancellationRequested();
             string target=current.Editor?T("Write the request outside this project? Unity will require a second approval.",
                 "¿Crear la solicitud fuera del proyecto? Unity exigirá una aprobación adicional."):
@@ -41,9 +41,10 @@ public sealed partial class SmartModel
             }
             ct.ThrowIfCancellationRequested();
             if(!Here || current!=plan || context!=Context())throw new EngineeringException("stale");
+            if(!ReferenceEquals(trusted,await Trust(p,ct)))throw new EngineeringException("gitReview");
             var saved=current.Editor?
-                await Hub.Executor.RequestEditorAsync(p,current.Id,current.Id,Shell.Options,trusted,output!,ct):
-                await Hub.Executor.ApplyLocalAsync(p,current.Id,current.Id,Shell.Options,trusted,ct,Shell.Progress());
+                await Hub.Executor.RequestEditorAsync(p,current.Id,current.Id,trusted,output!,ct):
+                await Hub.Executor.ApplyLocalAsync(p,current.Id,current.Id,trusted,ct,Shell.Progress());
             ResultMessage(saved);
         }
         finally
@@ -108,7 +109,7 @@ public sealed partial class SmartModel
         try
         {
             var result=plan.Editor?
-                await Hub.Executor.RequestEditorAsync(p,plan.Id,plan.Id,Shell.Options,await Trust(p,ct),directory!,ct,true,path):
+                await Hub.Executor.RequestEditorAsync(p,plan.Id,plan.Id,await Trust(p,ct),directory!,ct,true,path):
                 await Hub.Executor.RestoreAsync(p,plan.Id,true,ct,path,Shell.Progress());
             ResultMessage(result);
         }

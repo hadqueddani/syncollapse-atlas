@@ -151,6 +151,14 @@ public sealed partial class EngineeringLanguage
             T("Git status requires review or trust.", "El estado de Git requiere revisión o autorización."),
             T("Pending edits or unresolved conflicts can cause a plan to include unintended changes.", "Las ediciones pendientes o conflictos pueden introducir cambios imprevistos."),
             T("Review Version Control and resolve conflicts before proceeding.", "Revisa Control de versiones y resuelve los conflictos antes de continuar.")),
+        Rule.DuplicateOutput=>new(
+            T("Identical output files", "Archivos de salida idénticos"),
+            T("An inspected output folder contained equal-size files with identical SHA-256 hashes.",
+                "Una carpeta de compilación contenía archivos de igual tamaño con huellas SHA-256 idénticas."),
+            T("The estimate is an upper bound assuming one remaining copy. Different loaders can require separate file paths.",
+                "El ahorro máximo supone conservar una copia. Distintos cargadores pueden necesitar rutas independientes."),
+            T("Review the build pipeline and test a new output. Keep the original files intact.",
+                "Revisa el proceso de compilación y prueba una nueva salida. Conserva intactos los archivos originales.")),
         Rule.SessionGrowth=>new(
             T("Sustained memory growth", "Crecimiento de memoria sostenido"),
             T("Recorded minimum usage rose across three windows in one scene.", "El uso mínimo registrado subió en tres intervalos dentro de una escena."),

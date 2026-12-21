@@ -22,6 +22,7 @@ var executor=new OptimizationExecutor(store,db,state,engine,scanner);
 var project=db.Register(new ProjectProbe().Inspect(lab));
 var token=CancellationToken.None;
 var settings=new Preferences();
+var reviewed=await Atlas.VersionControl.GitSession.ConnectAsync(lab,lab,"",true,token);
 var profile=new OptimizationProfile("Lab",TextureLimit:2048,TextureFormat:"BC3",Vertices:4000,SampleRate:32000,ProtectTiming:false);
 var device=PlatformProfile.Defaults[0];
 var previous=store.HistoryOfActions(project.Id).FirstOrDefault();
@@ -29,7 +30,7 @@ var request=Path.Combine(state.Home,"active.txt");
 
 async Task Issue(string id,bool undo,string? only=null)
 {
-    var q=await executor.RequestEditorAsync(project,id,id,settings,true,state.Home,token,undo,only);
+    var q=await executor.RequestEditorAsync(project,id,id,reviewed,state.Home,token,undo,only);
     File.WriteAllLines(request,[Path.GetFileName(q.Request),q.RequestKey]);
     Console.WriteLine($"Unity request {q.State} {q.RequestKey} · backed up {q.BackedUp}");
 }
@@ -54,7 +55,7 @@ switch(args[0])
         project=db.Get(project.Id)!;
         var src=Directory.GetFiles(Path.Combine(lab,"Library/SyncollapseAtlas"),"inventory-*.json").Order().Last();
         var inventory=await importer.ImportAsync(project,src,EvidenceKind.Inventory,token);
-        var batch=await engine.RunAsync(project,settings,new(profile,device,new(),Inventory:inventory,TrustGit:true),token);
+        var batch=await engine.RunAsync(project,settings,new(profile,device,new(),Inventory:inventory,Git:reviewed),token);
         Console.WriteLine($"Inventory {inventory.Count} · rejected {batch.Memory.Stale} · Git {batch.Git.State} · findings {batch.Items.Length}");
         var items=batch.Items.Where(a=>a.Execution==Execution.EditorReview && a.Path.StartsWith("Assets/Harbor/Station/",StringComparison.Ordinal)).ToArray();
         foreach(var item in items) Console.WriteLine($"{item.Rule} {item.Path} {item.Suggestion}");
@@ -63,7 +64,7 @@ switch(args[0])
         var plan=OptimizationPlanner.Make(batch,items.Select(x=>x.Id),token);
         if(!plan.Ready) throw new InvalidOperationException(string.Join(", ",plan.Conflicts));
         Console.WriteLine($"Plan {plan.Id} · GPU estimate {plan.AuthorizedScope.Gpu} · CPU estimate {plan.AuthorizedScope.Cpu}");
-        await executor.PrepareAsync(project,plan,settings,true,token);
+        await executor.PrepareAsync(project,plan,reviewed,token);
         await Issue(plan.Id,false);
         break;
     }

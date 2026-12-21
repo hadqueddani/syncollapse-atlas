@@ -10,7 +10,7 @@ public enum Rule
     AudioSize, LongAudio, ShortStream, HighSampleRate, DuplicateAudio, VideoRate, VideoSize,
     Duplicate, NoReferences, MeshDensity, MeshReadable, RepeatedDependency, IdenticalBundles,
     ExternalDependency, ShaderVariants, BuildRegression, BuildLimit, MemoryLimit, ShaderCache,
-    TemporaryFile, Inconsistent, BackupStatus, GitChanges, SessionGrowth
+    TemporaryFile, Inconsistent, BackupStatus, GitChanges, SessionGrowth, DuplicateOutput
 }
 public enum Risk { Low, Moderate, High, Unknown }
 public enum Effort { Low, Moderate, High }
@@ -33,7 +33,8 @@ public sealed record OptimizationProfile(string Name,DeviceFamily Platform=Devic
 {
     [System.Text.Json.Serialization.JsonIgnore] public Weights Ranking => Priorities??new Weights();
     public bool Includes(Rule rule) =>
-        (!CleanupOnly || rule is Rule.TemporaryFile or Rule.ShaderCache) && Disabled?.Contains(rule)!=true;
+        (!CleanupOnly || rule is Rule.TemporaryFile or Rule.ShaderCache) && (IncludeOrphans || rule!=Rule.NoReferences) &&
+        Disabled?.Contains(rule)!=true;
 
     public static OptimizationProfile[] Defaults =>
     [

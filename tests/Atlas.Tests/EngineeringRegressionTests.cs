@@ -68,6 +68,30 @@ public class EngineeringRegressionTests
     }
 
     [Fact]
+    public async Task OutputPotentialNeedsLocalHashesAndStaysSeparateFromSourceAndDisk()
+    {
+        using var lab=new Lab();
+        var p=await Scan(lab);
+        foreach(var file in new[]{"A.data","B.data","C.data","D.data"})
+            await File.WriteAllTextAsync(Path.Combine(lab.F.Destination,file),file=="D.data"?"XYZ":"abc",Ct);
+        var unverified=await lab.Import.RegisterFolderAsync(p,lab.F.Destination,Ct);
+        var verified=await lab.Import.RegisterFolderAsync(p,lab.F.Destination,Ct,hashFiles:true);
+        var service=Analysis(lab);
+        var options=new AnalysisRequest(OptimizationProfile.Defaults[7],PlatformProfile.Defaults[0],new(),Build:unverified);
+        Assert.DoesNotContain((await service.RunAsync(p,new(),options,Ct)).Items,x=>x.Rule==Rule.DuplicateOutput);
+        var batch=await service.RunAsync(p,new(),options with {Build=verified},Ct);
+        var group=Assert.Single(batch.Items,x=>x.Rule==Rule.DuplicateOutput);
+        Assert.True(group.OutputPath);
+        Assert.Equal(3,group.Files.Length);
+        Assert.Equal(new Savings(Build:6),group.Savings);
+        var plan=OptimizationPlanner.Make(batch,[group.Id],Ct);
+        Assert.Equal(group.Savings,plan.Potential);
+        Assert.False(plan.Ready);
+        Assert.Empty(plan.Steps);
+        Assert.Null(plan.AuthorizedScope.Build);
+    }
+
+    [Fact]
     public async Task ReuseRequiresTheSameCaptureAndMissingGraphCannotProveDeletion()
     {
         using var lab=new Lab();

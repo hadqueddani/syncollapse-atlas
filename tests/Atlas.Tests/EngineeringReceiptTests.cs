@@ -29,9 +29,9 @@ public class EngineeringReceiptTests
         var plan=OptimizationPlanner.Make(batch,[item.Id],Ct);
         Assert.True(plan.Ready);
         var service=new OptimizationExecutor(lab.Store,lab.Catalog,lab.Home,engine,new(lab.Catalog,new(),new()));
-        await service.PrepareAsync(p,plan,new(),false,Ct);
-        await Assert.ThrowsAsync<EngineeringException>(()=>service.RequestEditorAsync(p,plan.Id,"other",new(),false,lab.F.Destination,Ct));
-        var job=await service.RequestEditorAsync(p,plan.Id,plan.Id,new(),false,lab.F.Destination,Ct);
+        await service.PrepareAsync(p,plan,null,Ct);
+        await Assert.ThrowsAsync<EngineeringException>(()=>service.RequestEditorAsync(p,plan.Id,"other",null,lab.F.Destination,Ct));
+        var job=await service.RequestEditorAsync(p,plan.Id,plan.Id,null,lab.F.Destination,Ct);
         Assert.Equal(Original,File.ReadAllText(meta));
         return (p,service,job);
     }
@@ -67,7 +67,7 @@ public class EngineeringReceiptTests
         var result=await Check();
         Assert.Equal(ActionState.EditorApplied,result.State);
         Assert.True(result.Results.Single().GuidIntact);
-        var undo=await service.RequestEditorAsync(p,job.Plan.Id,job.Plan.Id,new(),false,lab.F.Destination,Ct,true);
+        var undo=await service.RequestEditorAsync(p,job.Plan.Id,job.Plan.Id,null,lab.F.Destination,Ct,true);
         var packet=Exchange.Read<EditorRequest>(File.ReadAllText(undo.Request));
         Assert.Equal(GitPreflight.Digest(Original),packet.Files.Single().RestoreHash);
         lab.F.Put(Sprite.Path+".meta",Original);
