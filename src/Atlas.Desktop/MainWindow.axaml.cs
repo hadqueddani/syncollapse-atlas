@@ -87,7 +87,7 @@ public sealed partial class MainWindow : Window
             Area.Backups or Area.VersionControl or Area.Dependencies => 550,
             Area.Diagnostics => 425,
             Area.Memory or Area.Smart or Area.Builds=>590,
-            Area.Performance or Area.Intelligence or Area.Diff or Area.Automation or Area.Models=>570,
+            Area.Performance or Area.Intelligence or Area.Diff or Area.Automation or Area.Models=>390,
             >=Area.Optimizer => 460,
             _ => 0
         };

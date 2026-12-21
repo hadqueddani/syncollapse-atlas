@@ -52,6 +52,10 @@ public sealed partial class WindowTests
             Assert.Equal(biggest.Title,shell.Section<AssetsModel>().Selected?.Path);
             await shell.NavigateAsync(Area.Dependencies);
             var graph=shell.Section<DependenciesModel>();
+            Assert.Equal("Marker Run.unity",graph.Name);
+            Assert.True(graph.HasOut);
+            graph.Query="Signal Harbor.unity";
+            await graph.PickAsync();
             Assert.Equal("Signal Harbor.unity",graph.Name);
             Assert.True(graph.HasOut);
             graph.Query="North Light.prefab";

@@ -35,6 +35,18 @@ public sealed partial class WindowTests
             await shell.ScanAsync();
             await shell.NavigateAsync(Area.Dependencies);
             var page = shell.Section<DependenciesModel>();
+            if (!exported || File.Exists(Path.Combine(lab,"Assets/Harbor/Scenes/Marker Run.unity")))
+            {
+                Assert.Equal("Marker Run.unity",page.Name);
+                while (!page.Outgoing.Any(r=>r.Name=="MarkerRun.cs") && page.NextOut)
+                    await page.PageCommand.ExecuteAsync("out+");
+                var route=page.Outgoing.Single(r=>r.Name=="MarkerRun.cs");
+                Assert.Equal(Confidence.Inferred,route.Edge.Confidence);
+                await page.FollowAsync(route);
+                Assert.Contains(page.Incoming,r=>r.Name=="Marker Run.unity");
+                page.Query="Signal Harbor.unity";
+                await page.PickAsync();
+            }
             Assert.Equal("Signal Harbor.unity",page.Name);
             while (!page.Outgoing.Any(r => r.Name=="North Light.prefab") && page.NextOut)
                 await page.PageCommand.ExecuteAsync("out+");

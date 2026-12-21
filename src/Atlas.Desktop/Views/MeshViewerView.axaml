@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
               x:Class="Atlas.Desktop.Views.MeshViewerView" x:DataType="vm:MeshViewer">
-  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="5">
+  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Classes="meshDisplay">
     <Grid ColumnDefinitions="1.05*,Auto,1.05*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="3">
       <c:ChoiceBox Name="MeshDisplay" ItemsSource="{Binding Modes}" Picked="{Binding Mode}" AutomationProperties.Name="{Binding L.MMode}"/>
       <ComboBox Grid.Column="1" Width="76" ItemsSource="{Binding UvSets}" SelectedIndex="{Binding UvSet,Mode=TwoWay}" IsVisible="{Binding Uv}" AutomationProperties.Name="{Binding L.MUVSet}"/>
@@ -34,11 +34,11 @@
     </StackPanel>
     <Border Grid.Row="2" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" ClipToBounds="True">
       <Grid RowDefinitions="Auto,*">
-        <Grid ColumnDefinitions="*,*" Margin="9,5" IsVisible="{Binding Split}">
+        <Grid ColumnDefinitions="*,*" Classes="meshCaption" IsVisible="{Binding Split}">
           <TextBlock Classes="small dim ellipsis" Text="{Binding LabelA}" ToolTip.Tip="{Binding LabelA}"/>
           <TextBlock Grid.Column="1" Margin="9,0,0,0" Classes="small accent ellipsis" Text="{Binding LabelB}" ToolTip.Tip="{Binding LabelB}"/>
         </Grid>
-        <Grid ColumnDefinitions="*,Auto" Margin="9,5" IsVisible="{Binding !Split}">
+        <Grid ColumnDefinitions="*,Auto" Classes="meshCaption" IsVisible="{Binding !Split}">
           <TextBlock Classes="small dim ellipsis" Text="{Binding ImageLabel}" ToolTip.Tip="{Binding ImageLabel}"/>
           <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Projection}"/>
         </Grid>

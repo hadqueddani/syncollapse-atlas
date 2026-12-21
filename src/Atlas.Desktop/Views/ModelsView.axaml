@@ -10,7 +10,7 @@
       <Button Classes="icon" Command="{Binding AddFolderCommand}" ToolTip.Tip="{Binding L.MediaFolder}" AutomationProperties.Name="{Binding L.MediaFolder}" Grid.Column="4" Name="ModelFolder"><c:Glyph Kind="Folder"/></Button>
       <Button Grid.Column="5" Name="ModelOpen" Content="{Binding L.MOpen}" Command="{Binding OpenCommand}"/>
     </Grid>
-    <Border Grid.Row="1" BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,0,1" Margin="0,0,0,8">
+    <Border Grid.Row="1" Classes="modelTabs" BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,0,1">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Orientation="Horizontal" Spacing="4" IsEnabled="{Binding Shell.Idle}">
             <Button Name="MeshScene" Classes="workTab" Classes.current="{Binding Scene}" Content="{Binding L.MViewport}" Command="{Binding SwitchTabCommand}" CommandParameter="0" Padding="7,6"/>
@@ -39,7 +39,7 @@
         </StackPanel>
         <Button Classes="link" Content="{Binding LastName}" ToolTip.Tip="{Binding L.MOpen}" HorizontalAlignment="Center" IsVisible="{Binding HasRecent}" Command="{Binding RecentCommand}"/>
       </StackPanel>
-      <Grid RowDefinitions="*,Auto,Auto,Auto" RowSpacing="6" IsVisible="{Binding Loaded}">
+      <Grid RowDefinitions="*,Auto,Auto,Auto" Classes="modelScene" IsVisible="{Binding Loaded}">
         <v:MeshViewerView DataContext="{Binding Viewer}"/>
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding HasConstraint}">
           <StackPanel Spacing="3" VerticalAlignment="Center">
@@ -52,7 +52,7 @@
         <Panel Grid.Row="2" IsEnabled="{Binding Shell.Idle}" IsVisible="{Binding !ReadOnly}">
           <Grid ColumnDefinitions="Auto,*,75,Auto" ColumnSpacing="9" IsVisible="{Binding Editor.Single}">
             <TextBlock Classes="dim small center" Text="{Binding L.MPercent}"/>
-            <Slider Grid.Column="1" Name="ReductionSlider" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5"
+            <Slider Grid.Column="1" Classes="meshAmount" Name="ReductionSlider" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5"
                     Value="{Binding Editor.Reduction,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MPercent}"/>
             <TextBlock Grid.Column="2" Classes="center" Text="{Binding Editor.ReductionText}" ToolTip.Tip="{Binding L.MTargetAuto}" HorizontalAlignment="Right"/>
             <Button Grid.Column="3" Command="{Binding SwitchPanelCommand}" CommandParameter="1" ToolTip.Tip="{Binding L.MTarget}"

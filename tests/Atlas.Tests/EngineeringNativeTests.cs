@@ -54,6 +54,9 @@ public sealed partial class NativeWindowTests
     }
 
     static string SimulatedAsset(int i)=>$"Assets/Grid/{i/100:D4}/Part-{i:D6}."+(i%100==0?"png":"mat");
+    // Separate orphan controls from the moved-by-GUID materials in the build report.
+    const int UnlistedCount=120;
+    static string Unlisted(int n)=>$"Assets/Grid/Unlisted-{n:D3}.mat";
     static long BuildSize(int i,bool current)=>1000L+i%256+(current && i%17==1?1310720L:0L);
     static void MakeProject(string demo,int count)
     {
@@ -81,6 +84,12 @@ public sealed partial class NativeWindowTests
         });
         const int more=1;
         File.WriteAllText(Path.Combine(demo,"Assets","Grid.meta"),$"fileFormatVersion: 2\nguid: {GuidOffset-more:x32}\nfolderAsset: yes\n");
+        for(int n=0;n<UnlistedCount;n++)
+        {
+            var file=Path.Combine(demo,Unlisted(n));
+            File.WriteAllText(file,"%YAML 1.1\n--- !u!21 &2100000\nMaterial:\n  m_Name: Unlisted "+n+"\n");
+            File.WriteAllText(file+".meta",$"fileFormatVersion: 2\nguid: {2*GuidOffset+n:x32}\n");
+        }
         const int tempFiles=40;
         var temp=Path.Combine(demo,"Temp","生成");
         Directory.CreateDirectory(temp);
@@ -167,7 +176,7 @@ public sealed partial class NativeWindowTests
             await Task.Run(()=>{MakeProject(project.Root,count);MakeBuild(a,count,false);MakeBuild(b,count,true);});
             await Watch("scan-rebuild",shell.RebuildAsync);
             long files=shell.Active!.FileCount;
-            Assert.Equal(project.FileCount+count*2+count/100+41,files);
+            Assert.Equal(project.FileCount+count*2+count/100+41+UnlistedCount*2,files);
             File.AppendAllText(Path.Combine(project.Root,SimulatedAsset(1)),"edited\n");
             await Watch("scan-incremental",shell.ScanAsync);
             ui.FileResult=a;
@@ -198,6 +207,12 @@ public sealed partial class NativeWindowTests
             Assert.True(smart.Analysis!.Synthetic);
             var recommendations=smart.Analysis!.Items.Length;
             Assert.True(recommendations>=changes,$"{recommendations} recommendations, {changes} regressions.");
+            var unlinked=smart.Analysis.Items.Where(x=>x.Rule==Rule.NoReferences)
+                .Select(x=>x.Path).ToHashSet(StringComparer.Ordinal);
+            // Synthetic records prove neither current inclusion nor disuse. Their matching
+            // GUID is historical evidence and must prevent a no-reference recommendation.
+            Assert.DoesNotContain(SimulatedAsset(9),unlinked);
+            Assert.All(Enumerable.Range(0,UnlistedCount),i=>Assert.Contains(Unlisted(i),unlinked));
             Assert.True(smart.Table.Many,$"Expected more than one page, received {smart.Table.Total} rows for {recommendations} issues.");
             int realized=window.GetVisualDescendants().OfType<ListBox>()
                 .Where(x=>x.Classes.Contains("evidence") && x.IsEffectivelyVisible).Single().GetRealizedContainers().Count();
