@@ -12,10 +12,15 @@ public sealed class ChoiceBox : ComboBox
     public ChoiceBox()
     {
         HorizontalContentAlignment=Avalonia.Layout.HorizontalAlignment.Stretch;
-        ItemTemplate=new Avalonia.Controls.Templates.FuncDataTemplate<object>((value,_)=>new TextBlock
+        ItemTemplate=new Avalonia.Controls.Templates.FuncDataTemplate<object>((value,_)=>
         {
-            Text=value?.ToString(),TextTrimming=Avalonia.Media.TextTrimming.CharacterEllipsis,
-            VerticalAlignment=Avalonia.Layout.VerticalAlignment.Center
+            var label=new TextBlock
+            {
+                Text=value?.ToString(),TextTrimming=Avalonia.Media.TextTrimming.CharacterEllipsis,
+                VerticalAlignment=Avalonia.Layout.VerticalAlignment.Center
+            };
+            ToolTip.SetTip(label,label.Text);
+            return label;
         });
     }
     public static readonly StyledProperty<object?> PickedProperty=AvaloniaProperty.Register<ChoiceBox,object?>(

@@ -5,7 +5,12 @@ namespace Atlas.Desktop.Views;
 
 public sealed partial class BuildView : UserControl
 {
-    public BuildView()=>InitializeComponent();
+    public BuildView()
+    {
+        InitializeComponent();
+        // Keep a usable virtualized table below the treemap on small/high-DPI screens.
+        SizeChanged+=(_,change)=>DistributionCharts.Height=Math.Clamp(change.NewSize.Height-489,108,204);
+    }
 
     void TileSize(object? sender,SizeChangedEventArgs e)
     {

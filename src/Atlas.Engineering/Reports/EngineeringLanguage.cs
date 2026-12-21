@@ -35,7 +35,7 @@ public sealed partial class EngineeringLanguage(bool spanish)
         BuildCategory.Other => T("Other", "Otros"),
         BuildCategory.Prefab => T("Prefabs", "Prefabs"),
         BuildMetric.Output => T("Build files", "Archivos de salida"),
-        BuildMetric.Packed => T("Packed assets", "Recursos empaquetados"),
+        BuildMetric.Packed => T("Packed assets", "Empaquetados"),
         BuildMetric.Bundles => T("Bundles", "Paquetes"),
         ChangeKind.Added => T("Added", "Añadido"),
         ChangeKind.Removed => T("Removed", "Quitado"),

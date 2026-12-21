@@ -160,7 +160,8 @@
       <Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="BorderBrush" Value="{DynamicResource Edge}"/>
       <Setter Property="CornerRadius" Value="4"/><Setter Property="BorderThickness" Value="1"/>
     </Style>
-    <Style Selector="TextBox"><Setter Property="Padding" Value="10,5"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+    <Style Selector="TextBox"><Setter Property="PlaceholderForeground" Value="{DynamicResource Muted}"/><Setter Property="Padding" Value="10,5"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+    <Style Selector="TextBox:not(:disabled) /template/ TextBlock#PART_Placeholder"><Setter Property="Opacity" Value="1"/></Style>
     <Style Selector="TextBox.mono"><Setter Property="FontFamily" Value="Consolas, monospace"/><Setter Property="FontSize" Value="12"/></Style>
     <Style Selector="ComboBox"><Setter Property="HorizontalAlignment" Value="Stretch"/></Style>
     <Style Selector="ListBox">

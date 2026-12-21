@@ -26,7 +26,9 @@ public sealed partial class WindowTests
         window.Width=width;window.Height=height;
         window.UpdateLayout();Dispatcher.UIThread.RunJobs();
         Capture(window,"Eng-"+name);
-        var bounds=window.FindControl<ContentControl>("PageView")!.Bounds;
+        var page=window.FindControl<ContentControl>("PageView")!;
+        CheckNames(page,name);
+        var bounds=page.Bounds;
         Assert.True(bounds.Width>520,$"Unexpected viewport {bounds}");
         foreach(var list in window.GetVisualDescendants().OfType<ListBox>().Where(x=>x.Classes.Contains("evidence") && x.IsEffectivelyVisible))
         {

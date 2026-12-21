@@ -76,8 +76,8 @@
             <c:EngineeringPlot Grid.Column="1" Items="{Binding Plot}" Selected="{Binding PlotIndex}" Choose="{Binding TimePointCommand}" Ink="{DynamicResource Accent}" Rule="{DynamicResource Line}" AutomationProperties.Name="{Binding L.EngPlot}"/>
           </Grid></Panel>
         </StackPanel>
-        <Grid Grid.Row="3" ColumnDefinitions="1.58*,1*" ColumnSpacing="18" IsVisible="{Binding HasDerivedChart}" Margin="0,12,0,2">
-          <Grid RowDefinitions="Auto,*" RowSpacing="7" Height="184">
+        <Grid Grid.Row="3" x:Name="DistributionCharts" Height="180" ColumnDefinitions="1.58*,1*" ColumnSpacing="18" IsVisible="{Binding HasDerivedChart}" Margin="0,12,0,2">
+          <Grid RowDefinitions="Auto,*" RowSpacing="7">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
               <TextBlock Classes="h2" FontSize="13" Text="{Binding MapTitle}"/>
               <TextBlock Grid.Column="1" Classes="mono muted center" Text="{Binding MapHint}"/>
@@ -103,7 +103,7 @@
             </ItemsControl>
             <TextBlock Grid.Row="1" Text="{Binding L.EngNoMeasure}" IsVisible="{Binding !HasMap}" Classes="note" VerticalAlignment="Center"/>
           </Grid>
-          <Grid Grid.Column="1" RowDefinitions="Auto,*" Height="184" RowSpacing="6">
+          <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="6">
             <TextBlock Classes="label" Text="{Binding LegendTitle}"/>
             <ScrollViewer Grid.Row="1" Padding="0,0,10,0">
               <ItemsControl ItemsSource="{Binding Distribution}">
