@@ -47,11 +47,13 @@ public static class BuildComparison
         else
         {
             var remaining = left.ToDictionary(x=>x.Key);
-            var paths = left.GroupBy(x=>x.Path).Where(g=>g.Count()==1).ToDictionary(g=>g.Key,g=>g.First());
+            var paths = new Dictionary<string,Contribution?>(StringComparer.Ordinal);
+            foreach(var asset in left)
+                if(!paths.TryAdd(asset.Path,asset))paths[asset.Path]=null;
             foreach (var item in right)
             {
                 ct.ThrowIfCancellationRequested();
-                if (!remaining.Remove(item.Key,out var former) && paths.TryGetValue(item.Path,out var match) &&
+                if (!remaining.Remove(item.Key,out var former) && paths.TryGetValue(item.Path,out var match) && match!=null &&
                     (item.Guid.Length == 0 || match.Guid.Length == 0))
                     remaining.Remove(match.Key,out former);
                 if (former == null) changes.Add(new(ChangeKind.Added,null,item));
@@ -72,7 +74,8 @@ public static class BuildComparison
         CompareEdges(before.Layout.Members,after.Layout.Members);
         void CompareEdges(Dictionary<string,string[]> a,Dictionary<string,string[]> b)
         {
-            if ((a.Count==0 || b.Count==0) && a.Count!=b.Count && (before.Scope==BuildScope.Partial || after.Scope==BuildScope.Partial))
+            // A v1 capture without edge records cannot prove that a graph was collected and empty.
+            if ((a.Count==0 || b.Count==0) && a.Count!=b.Count)
             {
                 warnings.Add("missingGraph"); return;
             }

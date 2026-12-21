@@ -167,6 +167,6 @@ public sealed partial class SmartModel
         if(verifiedBuild is not {} delta)return;
         await Hub.SaveAsync(Prefs with {BuildId=delta.To.Id,Baseline=delta.From.Id});
         await Shell.NavigateAsync(Area.Builds);
-        await Shell.Section<BuildModel>().ShowComparisonAsync(delta.From.Id);
+        await Shell.Section<BuildModel>().ShowComparisonAsync(delta.From.Id,delta.Metric);
     });
 }

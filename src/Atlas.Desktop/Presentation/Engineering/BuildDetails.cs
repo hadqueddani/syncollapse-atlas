@@ -44,7 +44,7 @@ public sealed partial class BuildModel
                      new(L.EngCategory,E.Name(value.Category)),new("GUID",value.Guid.Length>0?value.Guid:"—"),
                      new(T("Containers","Contenedores"),string.Join(", ",value.Containers))],
                     [E.Choices(comparisons[changeIndex].Warnings),T("Size changes do not identify the cause. Check configuration, content and dependencies.",
-                        "La diferencia de tamaño no identifica la causa. Revisa ajustes, contenido y dependencias.")],FileLinks(change.Path).Append(Smart()));
+                        "La diferencia de tamaño no identifica la causa. Revisa ajustes, contenido y dependencias.")],FileLinks(change.Path,comparisons[changeIndex].Metric==BuildMetric.Packed).Append(Smart()));
                 break;
             case CatChange cat:
                 Inspect(E.Name(cat.Type),E.Name(metric),"Storage",L.EngDiff,[new(L.EngChange,E.Delta(cat.Delta),true)],
@@ -102,7 +102,14 @@ public sealed partial class BuildModel
         var details=new List<DetailField>{new(E.Name(metric),E.Size(c.Bytes)+"   ·   "+c.Bytes.ToString("N0")+" B",true),
             new(L.EngCategory,E.Name(c.Category))};
         List<string> notes=[];
-        var links=FileLinks(c.Path).ToList();
+        var links=FileLinks(c.Path,metric==BuildMetric.Packed).ToList();
+        if(data.LocalFolder && metric==BuildMetric.Output)
+            links.Insert(0,Link(L.Reveal,"Folder",()=>Run(L.Reveal,async ct=>
+            {
+                var root=await Hub.Builds.LocateOutputAsync(data,c,ct);
+                ct.ThrowIfCancellationRequested();
+                if(Here && view==data)Shell.Native.Reveal(root,c.Path);
+            })));
         if(metric==BuildMetric.Packed)
         {
             details.Add(new(L.EngSource,E.Size(c.SourceBytes)));
@@ -137,8 +144,8 @@ public sealed partial class BuildModel
             notes.Add(T("Remote and unknown delivery sizes are not included in installed size.",
                 "Los paquetes remotos o de entrega desconocida quedan fuera del tamaño instalado."));
         }
-        if(metric==BuildMetric.Output)notes.Add(T("File in the recorded build folder. The output path may package many original assets.",
-            "Archivo de la carpeta compilada. La ruta de salida puede agrupar muchos recursos originales."));
+        if(metric==BuildMetric.Output)notes.Add(T("An output file can contain multiple assets. Its path does not identify the sources.",
+            "Un archivo de salida puede agrupar varios recursos. Su ruta no identifica los originales."));
         if(c.Role!="")details.Add(new(T("Role","Función"),c.Role));
         if(c.Fingerprint!="")details.Add(new(T("Fingerprint","Huella"),c.Fingerprint));
         if(data.Header.Synthetic)notes.Insert(0,E.Message("synthetic"));

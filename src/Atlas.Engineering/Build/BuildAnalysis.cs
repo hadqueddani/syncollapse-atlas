@@ -5,6 +5,7 @@ namespace Atlas.Engineering;
 public sealed record BuildView(Capture Capture, Contribution[] Files, Contribution[] Packed, BuildPart[] Steps,
     Dictionary<string,string[]> Dependencies, SceneUsage[] Scenes, BundleAnalysis Layout)
 {
+    [System.Text.Json.Serialization.JsonIgnore] public bool LocalFolder {get;internal init;}
     public CaptureHeader Header => Capture.Header;
     public BuildScope Scope => Header.Origin switch
     {
@@ -51,8 +52,30 @@ public sealed record BuildView(Capture Capture, Contribution[] Files, Contributi
 
 public sealed class BuildAnalysis(EngineeringStore store)
 {
-    public Task<BuildView> LoadAsync(Capture capture, CancellationToken ct) =>
-        Task.Run(()=>Analyze(capture, store.Rows(capture,ct).Select(Exchange.Read<BuildPart>),ct),ct);
+    // A capture is append-only. Reuse a view already held by another page, without pinning
+    // a large report in memory after the user closes it. Scope the cache to this database.
+    readonly object sync = new();
+    readonly Queue<WeakReference<BuildView>> recent = new();
+    public Task<BuildView> LoadAsync(Capture capture, CancellationToken ct)
+    {
+        if(ct.IsCancellationRequested)return Task.FromCanceled<BuildView>(ct);
+        lock(sync)
+            foreach(var entry in recent)
+                if(entry.TryGetTarget(out var view) && view.Capture==capture)return Task.FromResult(view);
+        return Task.Run(()=>
+        {
+            var data=Analyze(capture,store.Rows(capture,ct).Select(Exchange.Read<BuildPart>),ct);
+            if(capture.Header.Origin=="Folder" && !string.IsNullOrWhiteSpace(store.Preference(capture.Project,"output."+capture.Digest,"")))
+                data=data with {LocalFolder=true};
+            ct.ThrowIfCancellationRequested();
+            lock(sync)
+            {
+                if(recent.Count>=8)recent.Dequeue();
+                recent.Enqueue(new(data));
+            }
+            return data;
+        },ct);
+    }
 
     // Unity's anonymous PackedAssetInfo offsets and ordinals change when the set of containers changes.
     // Attribute those bytes to a type total, without inferring per-object identity across captures.
@@ -72,7 +95,8 @@ public sealed class BuildAnalysis(EngineeringStore store)
         ct.ThrowIfCancellationRequested();
         Guard.Require(capture.Header.Family == EvidenceKind.Build);
         List<Contribution> files = [], bundles = [];
-        Dictionary<string,List<BuildPart>> assets = new(StringComparer.Ordinal);
+        Dictionary<string,BuildPart> assets = new(StringComparer.Ordinal);
+        Dictionary<string,List<BuildPart>> multiple = new(StringComparer.Ordinal);
         List<BuildPart> steps = [], links = [];
         HashSet<string> scenes = new(StringComparer.Ordinal);
         Dictionary<string,HashSet<string>> edges = [], usage = [];
@@ -88,8 +112,11 @@ public sealed class BuildAnalysis(EngineeringStore store)
                 case "step": steps.Add(row); break;
                 case "asset":
                     var key = Identity(row);
-                    if (!assets.TryGetValue(key,out var entries)) assets[key] = entries = [];
-                    entries.Add(row);
+                    if(!assets.TryAdd(key,row))
+                    {
+                        if(!multiple.TryGetValue(key,out var entries))multiple[key]=entries=[assets[key]];
+                        entries.Add(row);
+                    }
                     if (row.Container.Length>0) links.Add(row);
                     break;
                 case "scene": scenes.Add(row.Path); break;
@@ -101,11 +128,16 @@ public sealed class BuildAnalysis(EngineeringStore store)
         Guard.Require(count == capture.Count, "incomplete");
         var packed = new Contribution[assets.Count];
         int i=0;
-        foreach (var (_,parts) in assets)
+        foreach (var (identity,first) in assets)
         {
             ct.ThrowIfCancellationRequested();
+            if(!multiple.TryGetValue(identity,out var parts))
+            {
+                packed[i++]=Entry(first,identity);
+                continue;
+            }
             var main = parts.MaxBy(x=>x.Bytes)!;
-            packed[i++] = parts.Count == 1 ? Entry(main) : Entry(main) with
+            packed[i++] = Entry(main,identity) with
             {
                 Bytes = parts.Sum(x=>x.Bytes!.Value),
                 SourceBytes = Unique(parts.Select(x=>x.SourceBytes)),
@@ -121,7 +153,7 @@ public sealed class BuildAnalysis(EngineeringStore store)
             BundleAnalysis.Analyze([..bundles],links,ct));
     }
 
-    static Contribution Entry(BuildPart p) => new(Identity(p),AnonymousEngine(p)?RelativePath.Parent(p.Path):p.Path,p.Guid,p.Category,p.Bytes!.Value,p.SourceBytes,
+    static Contribution Entry(BuildPart p,string? identity=null) => new(identity??Identity(p),AnonymousEngine(p)?RelativePath.Parent(p.Path):p.Path,p.Guid,p.Category,p.Bytes!.Value,p.SourceBytes,
         p.ImportedBytes,p.RawBytes,p.Fingerprint,p.Container.Length>0 ? [p.Container] : [],p.Location,p.Group,p.Role,p.Variants);
     static long? Unique(IEnumerable<long?> numbers)
     {

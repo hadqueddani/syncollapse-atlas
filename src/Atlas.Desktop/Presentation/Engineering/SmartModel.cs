@@ -56,7 +56,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
         _=>T("Connect Git before applying","Conecta Git antes de aplicar")
     };
     string Context()=>System.Text.Json.JsonSerializer.Serialize(new {Strategy,Device,Prefs.Budget,inv=Inventory?.Id,build=Player?.Id,
-        previous=Baseline?.Id,layout=Layout?.Id,session=Recording?.Id,Shell.Options.GitExecutable,Shell.Options.GitLimitMiB});
+        previous=Baseline?.Id,layout=Layout?.Id,session=Recording?.Id,Shell.Options.GitExecutable,Shell.Options.GitLimitMiB,Shell.Options.LargeFileMiB});
     Task<bool> Trust(Project project,CancellationToken ct)=>Task.Run(()=>Shell.Section<VersionControlModel>().Trusts(project),ct);
 
     protected override void Reset()

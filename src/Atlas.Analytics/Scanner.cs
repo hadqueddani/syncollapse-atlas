@@ -53,7 +53,7 @@ public sealed class Scanner(AtlasDatabase db, SerializationReader serialized, Pr
                 var item = pending[i];
                 var data = readings[i]!;
                 writer.Put(new(item.Relative, item.Bytes, item.Utc, AssetRules.Classify(item.Relative),
-                    AssetRules.OriginOf(item.Relative), data.Guid, ReadIssue: data.Issue), data.References);
+                    AssetRules.OriginOf(item.Relative), data.Guid, Hash: data.Hash, ReadIssue: data.Issue), data.References);
                 readings[i] = null;
             }
             pending.Clear();

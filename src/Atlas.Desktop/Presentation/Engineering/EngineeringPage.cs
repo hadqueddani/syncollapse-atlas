@@ -176,10 +176,10 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
     protected PageButton Link(string title,string icon,Func<Task> task,bool primary=false)=>
         new(title,icon,new AsyncRelayCommand(()=>Safe(task)),primary);
 
-    protected IEnumerable<PageButton> FileLinks(string? path)
+    protected IEnumerable<PageButton> FileLinks(string? path,bool source=true)
     {
         if(string.IsNullOrEmpty(path))yield break;
-        if(AssetRules.IsAsset(path))
+        if(source && AssetRules.IsAsset(path))
         {
             yield return Link(L.OpenInAssets,"Assets",()=>At(path,false));
             yield return Link(L.Dependencies,"Dependencies",()=>At(path,true));

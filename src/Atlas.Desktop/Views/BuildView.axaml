@@ -51,9 +51,10 @@
             <Button Grid.Column="2" Command="{Binding CompareMarkedCommand}" Classes="compact" Content="{Binding HistoryHeading}"
                     IsEnabled="{Binding CanCompareMarked}" IsVisible="{Binding History}"/>
           </Grid>
-          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9" IsVisible="{Binding HasMultiple}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" IsVisible="{Binding HasMultiple}">
             <TextBlock Classes="label" Text="{Binding L.EngTarget}"/>
             <c:ChoiceBox Grid.Column="1" ItemsSource="{Binding SelectedComparisons}" SelectedIndex="{Binding Comparison,Mode=TwoWay}" AutomationProperties.Name="{Binding L.EngTarget}"/>
+            <c:ChoiceBox Grid.Column="2" Width="168" ItemsSource="{Binding ComparisonMetrics}" Picked="{Binding ComparisonMeasure,Mode=TwoWay}" AutomationProperties.Name="{Binding L.EngScope}"/>
           </Grid>
           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9" IsVisible="{Binding ShowScenes}">
             <TextBlock Classes="label" Text="{Binding L.EngScene}"/>

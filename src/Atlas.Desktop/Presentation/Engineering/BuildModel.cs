@@ -14,7 +14,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
     BuildMetric metric=BuildMetric.Packed;
     int tab,display,compareMode;
     string folder="";
-    BuildCategory? category;
+    BuildCategory? category,deltaCategory;
     string? scene;
     long baseline;
     readonly HashSet<long> marked=[];
@@ -42,7 +42,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
         view.Header.Synthetic?T("Synthetic","Sintético"):"",E.Source(view.Header.Configuration)}.Where(x=>x!="").Distinct());
     public string WarnText=>warnings.Length+" "+(warnings.Length==1?T("warning","advertencia"):L.EngWarnings.ToLower(E.Culture));
     public bool HasWarning=>warnings.Length>0;
-    public bool HasMultiple=>Compare && comparisons.Length>1;
+    public bool HasMultiple=>Compare && comparisons.Length>0 && (comparisons.Length>1 || comparisons[0].To.Id!=view?.Capture.Id);
     public bool CanCompareMarked=>marked.Count>0;
     public string HistoryHeading=>L.EngCompareSelected+"  ("+marked.Count+")";
     public string NoticeText {get;private set;}="";
@@ -92,7 +92,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
         {
             if(!Ready || value==null || value.Value==metric)return;
             metric=value.Value;
-            category=null;folder="";FindValue="";comparisons=[];
+            deltaCategory=category=null;folder="";FindValue="";comparisons=[];
             UpdateCategories();
             Schedule();
         }
@@ -124,7 +124,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
     public int DeltaMode
     {
         get=>compareMode;
-        set {if(value>=0 && value<=2 && value!=compareMode && Ready){compareMode=value;FindValue="";Schedule();}}
+        set {if(value>=0 && value<=2 && value!=compareMode && Ready){compareMode=value;deltaCategory=null;FindValue="";Schedule();}}
     }
     protected override void Reset()
     {
@@ -133,7 +133,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
     }
     void ClearView()
     {
-        scene=null;category=null;folder="";changeIndex=0;comparisons=[];warnings=[];
+        scene=null;deltaCategory=category=null;folder="";changeIndex=0;comparisons=[];warnings=[];
         Metrics=[];Map=[];Plot=[];SceneOptions=[];Distribution=[];SceneBars=[];
         visible=[];DeltaBars=[];SelectedComparisons=[];PlotIndex=-1;
         NoticeText="";FindValue="";
@@ -144,7 +144,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
     {
         Captures=Choices(Hub.BuildHistory);
         var chosen=Hub.CurrentBuild;
-        if(view?.Capture.Id!=chosen?.Id)ClearView();
+        if(view?.Capture.Id!=chosen?.Id){ClearView();marked.Clear();baseline=Prefs.Baseline;metric=BuildMetric.Packed;}
         Displays=[L.EngMap,L.EngRanking,L.EngHierarchy];
         Differences=[L.EngChanges,L.EngCategory,L.EngLinks];
         BuildBudgetFields();
@@ -235,9 +235,10 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
         await PrepareView(ct);
         Changed();
     }
-    internal async Task ShowComparisonAsync(long earlier)
+    internal async Task ShowComparisonAsync(long earlier,BuildMetric? preferred=null)
     {
         marked.Clear();
+        if(preferred.HasValue && MetricsList.Any(x=>x.Value==preferred.Value))metric=preferred.Value;
         compareMode=0;comparisons=[];changeIndex=0;
         if(baseline!=earlier)await SelectBaseAsync(earlier);
         await ModeAsync("compare");
@@ -255,7 +256,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
     {
         if(!Here)return;
         tab=key switch{"scenes"=>1,"compare"=>2,"history"=>3,"budget"=>4,_=>0};
-        FindValue="";NoticeText="";Table.Reset();
+        deltaCategory=null;FindValue="";NoticeText="";Table.Reset();
         if(Budgets)BuildBudgetFields();
         await RefreshRows();
     });

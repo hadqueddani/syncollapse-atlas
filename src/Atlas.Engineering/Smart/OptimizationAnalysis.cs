@@ -60,6 +60,7 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         Guard.Require(build==null || build.Capture.Project==project.Id,"projectMismatch");
         if (build!=null && !policy.CleanupOnly)
         {
+            Guard.Require(request.Previous==null || request.Previous.Project==project.Id,"projectMismatch");
             var previous=request.Previous==null?null:await builds.LoadAsync(request.Previous,ct);
             rules.InspectBuild(build,previous,request.Limits,ct);
         }
@@ -80,6 +81,7 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
                     session.Capture.Header.Origin,execution:Execution.Information,confidence:EvidenceQuality.Low,risk:Risk.Unknown);
         }
 
+        long? sourceBytes=null;
         MemoryResult analysis;
         if(policy.CleanupOnly)
             analysis=new(project.Id,project.ScannedUtc,device,[],MemoryTotals.Of([]),0,0,0,null,null);
@@ -101,7 +103,7 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
                     $"{Units.Size(analysis.Totals.Cpu!.Value)} > {Units.Size(device.CpuBudget!.Value)}":
                     $"{Units.Size(analysis.Totals.Gpu!.Value)} > {Units.Size(device.GpuBudget!.Value)}",
                     execution:Execution.Information,risk:Risk.Low,key:alert,context:alert);
-            await ProjectEvidence(project,settings,build,layout,analysis,policy,rules,ct,progress);
+            sourceBytes=await ProjectEvidence(project,settings,build,layout,analysis,policy,rules,ct,progress);
         }
         var cleanup=new Dictionary<string,IndexEntry>();
         foreach (var file in db.GeneratedFiles(project.Id,ct))
@@ -116,6 +118,7 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
                 savings:new(Local:file.Bytes));
         }
         var items=rules.Results();
+        bool reRank=false;
         if(!policy.CleanupOnly)AddReferences(project.Id,items,build,layout,ct);
         var resources=analysis.Items.Select(x=>x.Resource).ToDictionary(x=>x.Key);
         int checkedFiles=0;
@@ -140,14 +143,18 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
                 }
                 catch (Exception e) when (SafeFileSystem.Recoverable(e))
                 {
-                    items[i]=item with {Execution=Execution.Information,Context="unavailable",Savings=new(),Confidence=EvidenceQuality.Insufficient};
+                    var locked=item with {Execution=Execution.Information,Context="unavailable",Savings=new(),Confidence=EvidenceQuality.Insufficient};
+                    items[i]=locked with {Priority=Ranking.Score(locked,policy.Ranking)};
+                    reRank=true;
                 }
                 gate.Report("hash",++checkedFiles,cleanup.Count,file.Path);
             }
         }
         Guard.Require(db.Get(project.Id)?.ScannedUtc==project.ScannedUtc && revision==Revision(project),"stale");
+        if(reRank)items=Ranking.Sort(items,OrderMetric.Priority).ToArray();
         var batch=new AnalysisBatch(project.Id,project.ScannedUtc,Units.Now,policy,device,items,analysis,git,backup,
-            build?.Capture.Id,request.Session?.Id,revision);
+            build?.Capture.Id,request.Session?.Id,revision,
+            new(sourceBytes,project.TotalBytes,build?.Header.OutputBytes,analysis.Totals.Cpu,analysis.Totals.Gpu));
         return batch;
     },ct);
 
@@ -184,7 +191,7 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         }
     }
 
-    async Task ProjectEvidence(Project project,Preferences settings,BuildView? build,BuildView? layout,MemoryResult mem,
+    async Task<long> ProjectEvidence(Project project,Preferences settings,BuildView? build,BuildView? layout,MemoryResult mem,
         OptimizationProfile profile,OptimizationRules rules,CancellationToken ct,IProgress<WorkProgress>? progress)
     {
         foreach (string topic in new[]{DiagnosticService.Problems,DiagnosticService.Duplicates})
@@ -205,11 +212,14 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
             built.UnionWith(view.Dependencies.Values.SelectMany(x=>x));
             bundled.UnionWith(view.Layout.Members.Values.SelectMany(x=>x));
         }
+        long sourceBytes=0;
+        var duplicateHashes=db.HashGroups(project.Id,ct).Select(f=>f.Detail).ToHashSet(StringComparer.Ordinal);
         var duplicates=new Dictionary<string,List<IndexEntry>>();
         foreach (var row in db.IndexedAssets(project.Id,ct))
         {
             var f=row.File;
-            if (f.Hash is {Length:64} hash)
+            sourceBytes=checked(sourceBytes+f.Bytes);
+            if (f.Hash is {Length:64} hash && duplicateHashes.Contains(hash))
             {
                 if (!duplicates.TryGetValue(hash,out var copies)) duplicates[hash]=copies=[];
                 copies.Add(f);
@@ -230,5 +240,6 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
                 files.Select(x=>x.Path).ToArray(),$"SHA-256 {hash}",confidence:EvidenceQuality.Confirmed,risk:Risk.High,
                 cost:Effort.High,savings:new(Source:extra,Local:extra),key:hash);
         }
+        return sourceBytes;
     }
 }

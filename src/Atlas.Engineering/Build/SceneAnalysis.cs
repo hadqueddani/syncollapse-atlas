@@ -62,7 +62,13 @@ internal static class SceneAnalysis
     public static SceneUsage[] Resolve(string[] scenes, IReadOnlyDictionary<string,string[]> outgoing,
         Contribution[] packed, CancellationToken ct,Dictionary<string,HashSet<string>> usage)
     {
-        var byPath = packed.GroupBy(c=>c.Path).ToDictionary(x=>x.Key,x=>x.Sum(c=>c.Bytes));
+        if(scenes.Length==0)return [];
+        Dictionary<string,long> byPath=new(StringComparer.Ordinal);
+        foreach(var item in packed)
+        {
+            ct.ThrowIfCancellationRequested();
+            byPath[item.Path]=checked(byPath.GetValueOrDefault(item.Path)+item.Bytes);
+        }
         Dictionary<string,int> counts = [];
         Dictionary<string,Dictionary<string,string>> maps = [];
         // Each reached asset has one predecessor per scene. A diamond or cycle never adds a second copy.
@@ -86,7 +92,11 @@ internal static class SceneAnalysis
             }
             if(usage.TryGetValue(scene,out var observed))
                 foreach(var path in observed)
-                    if(path!=scene && !parents.ContainsKey(path)) counts[path]=counts.GetValueOrDefault(path)+1;
+                    if(path!=scene && !parents.ContainsKey(path))
+                    {
+                        if(++visited>6_000_000)throw new EngineeringException("largeGraph");
+                        counts[path]=counts.GetValueOrDefault(path)+1;
+                    }
             maps[scene] = parents;
         }
         return maps.Select(pair =>

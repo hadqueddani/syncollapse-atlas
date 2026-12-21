@@ -143,7 +143,7 @@ public sealed partial class EngineeringStore
             hash.AppendData(Encoding.UTF8.GetBytes(raw));
         }
 
-        public Capture Publish(CaptureHeader header, int issues, CancellationToken ct)
+        public Capture Publish(CaptureHeader header, int issues, CancellationToken ct, string? folder=null)
         {
             header.Check();
             Guard.Require(issues is >= 0 and <= 4_000_000);
@@ -155,6 +155,9 @@ public sealed partial class EngineeringStore
             if (find.ExecuteScalar() is long same) return new(same,project,header,count,issues,digest);
             db.Execute("UPDATE evidence SET family=$f,utc=$u,header=$h,amount=$n,issues=$i,digest=$d WHERE id=$id",tx,
                 ("$f",(int)header.Family),("$u",header.Utc),("$h",json),("$n",count),("$i",issues),("$d",digest),("$id",id));
+            // Keep user-selected folders out of the capture and of every export.
+            if (folder!=null)
+                db.Execute("INSERT INTO preferences VALUES($p,$k,$v)",tx,("$p",project),("$k","output."+digest),("$v",Exchange.Pack(folder)));
             ct.ThrowIfCancellationRequested();
             tx.Commit();
             return new(id,project,header,count,issues,digest);

@@ -64,8 +64,7 @@ public sealed partial class SmartModel
         ct.ThrowIfCancellationRequested();
         inPlan=request.lookup;stepRows=request.rows;
         Message=ready.Conflicts.Length>0?e.Choices(ready.Conflicts):!HasSteps?L.SmartManual:L.SmartOnly;
-        var mem=batch?.Memory.Totals;
-        var numbers=new Savings(Local:Active?.TotalBytes,Build:Player?.Header.OutputBytes,Cpu:mem?.Cpu,Gpu:mem?.Gpu);
+        var numbers=ready.Before??new Savings();
         Projection=Measures.Select(m=>
         {
             long? before=numbers.For(m);
@@ -74,7 +73,8 @@ public sealed partial class SmartModel
             long? after=change.HasValue && before.HasValue && before.Value>=change.Value?before-change:null;
             string hint=m switch
             {
-                OrderMetric.Source=>L.MemFileHint,OrderMetric.Build=>L.SmartUnknown,OrderMetric.Local=>L.ReviewWarning,
+                OrderMetric.Source=>T("Indexed files under Assets, excluding .meta. Importer actions preserve source data.",
+                    "Archivos indexados de Assets sin .meta. Los ajustes de importación conservan los originales."),OrderMetric.Build=>L.SmartUnknown,OrderMetric.Local=>L.ReviewWarning,
                 _=>L.MemSeparate
             };
             return new PlanValue(e.Name(m),e.Size(before),e.Size(after),e.Delta(change),e.Delta(potential),hint);

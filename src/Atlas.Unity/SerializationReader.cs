@@ -1,12 +1,13 @@
 using System.Buffers;
 using System.Text;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Atlas.Core;
 using Atlas.Infrastructure;
 
 namespace Atlas.Unity;
 
-public sealed record AssetEvidence(string? Guid, IReadOnlyCollection<string> References, string? Issue = null);
+public sealed record AssetEvidence(string? Guid, IReadOnlyCollection<string> References, string? Issue = null, string? Hash = null);
 
 /// <summary>Extract only explicit Unity GUID fields. A complete graph is impossible from text alone.</summary>
 public sealed partial class SerializationReader
@@ -48,7 +49,11 @@ public sealed partial class SerializationReader
     static AssetEvidence ReadYaml(string path, CancellationToken ct)
     {
         using var stream = Streams.Read(path, shared: true);
-        using var source = new StreamReader(stream, Encoding.UTF8, true, 16384);
+        // The scanner already consumes these bytes. Reuse the hash only after a full
+        // serialized read. Binary, unsupported or truncated reads remain uncached.
+        using var sha = SHA256.Create();
+        using var hashing = new CryptoStream(stream, sha, CryptoStreamMode.Read);
+        using var source = new StreamReader(hashing, Encoding.UTF8, true, 16384);
         var buffer = ArrayPool<char>.Shared.Rent(Chunk + Overlap);
         var refs = new HashSet<string>(StringComparer.Ordinal);
         try
@@ -77,7 +82,7 @@ public sealed partial class SerializationReader
                 carry = Math.Min(length, Overlap);
                 data[^carry..].CopyTo(buffer);
             }
-            return new(null, refs);
+            return new(null, refs, Hash:hashing.HasFlushedFinalBlock && sha.Hash is {} digest ? Convert.ToHexStringLower(digest) : null);
         }
         finally { ArrayPool<char>.Shared.Return(buffer, true); }
     }

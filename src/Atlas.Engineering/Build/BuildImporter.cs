@@ -42,7 +42,26 @@ public sealed class BuildImporter(EngineeringStore store)
         gate.Report("folder",write.Count,write.Count,"",total,true);
         // Utc here is the time of observation. The build date and build configuration are unknown.
         return write.Publish(new("atlas.build",1,"header",Units.Now, platforms.Count==1 ? platforms.First() : "Unknown",
-            "Folder", Label:Path.GetFileName(root),OutputBytes:total),issues,ct);
+            "Folder", Label:Path.GetFileName(root),OutputBytes:total),issues,ct,root);
+    },ct);
+
+    // An imported JSON file can never grant access to a directory.
+    public Task<string> LocateOutputAsync(BuildView view,Contribution file,CancellationToken ct) => Task.Run(async()=>
+    {
+        ct.ThrowIfCancellationRequested();
+        Guard.Require(view.LocalFolder && view.Files.Contains(file),"buildFolder");
+        var root=store.Preference(view.Capture.Project,"output."+view.Capture.Digest,"");
+        Guard.Require(!string.IsNullOrWhiteSpace(root),"buildFolder");
+        root=SafeFileSystem.Root(root);
+        var path=SafeFileSystem.Child(root,file.Path);
+        var current=SafeFileSystem.Stat(root,file.Path);
+        Guard.Require(current.Bytes==file.Bytes,"changed");
+        if(file.Fingerprint.Length>0)
+        {
+            Guard.Require(await Streams.HashAsync(path,ct)==file.Fingerprint,"changed");
+            SafeFileSystem.RequireUnchanged(root,current);
+        }
+        return root;
     },ct);
 
     public Task<Capture> ImportAsync(Project project,string file, CancellationToken ct,IProgress<WorkProgress>? progress=null) =>
@@ -59,6 +78,10 @@ public sealed class BuildImporter(EngineeringStore store)
         public string Check(string kind, System.Text.Json.JsonElement json, CaptureHeader header)
         {
             var item = Exchange.Decode<BuildPart>(json).Checked();
+            // A folder observation has no asset map or project settings, even if someone
+            // injects synthetic records in an otherwise well-formed report.
+            Guard.Require(header.Origin!="Folder" || kind=="file" && !header.Detailed &&
+                header.DurationMs==null && header.Configuration=="" && header.Unity=="" && header.Options=="","schema");
             if (kind is "file" or "asset" or "bundle")
             {
                 Guard.Require(unique.Add((kind,item.Path,kind=="asset"?item.Container:"",kind=="asset"?item.Id:"")), "repeated");

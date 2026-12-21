@@ -84,7 +84,8 @@ public sealed partial class SmartModel
         if(a.Rule==Rule.Inconsistent)links.Add(Go(L.Diagnostics,Area.Diagnostics));
         if(a.Files.Length>1)links.Add(Link(L.Files+"  ·  "+a.Files.Length,"List",()=>PickFile(a.Files,false)));
         if(a.Dependencies.Length>0)links.Add(Link(T("Referenced by","Referenciado por")+"  ·  "+a.Dependencies.Length,"Dependencies",()=>PickFile(a.Dependencies,true)));
-        if(a.Path.Length>0)links.AddRange(FileLinks(a.Path));
+        if(a.Path.Length>0)links.AddRange(FileLinks(a.Path,a.Rule is not (Rule.BuildLimit or Rule.IdenticalBundles or Rule.ExternalDependency)
+            && (a.Rule!=Rule.BuildRegression || a.Current==BuildMetric.Packed.ToString())));
         if(a.Category is "Audio" or "Texture" or "Video")
             links.Add(Go("AssetOptimizer",Area.Optimizer));
         if(Findings)

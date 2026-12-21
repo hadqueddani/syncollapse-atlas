@@ -80,7 +80,7 @@ public sealed class DiagnosticService(AtlasDatabase db, ProjectProbe probe)
         var failures = new ConcurrentQueue<Finding>();
         long count = 0, bytes = 0;
         var options = new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = 2 };
-        foreach (var batch in db.HashCandidates(project.Id, ct).Where(f => !reuseHashes || f.Hash == null).Chunk(256))
+        foreach (var batch in db.HashCandidates(project.Id, ct, reuseHashes).Chunk(256))
         {
             await Parallel.ForEachAsync(Enumerable.Range(0, batch.Length), options, async (i, token) =>
             {

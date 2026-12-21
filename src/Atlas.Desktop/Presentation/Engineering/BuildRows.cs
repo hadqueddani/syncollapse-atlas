@@ -14,6 +14,12 @@ public sealed partial class BuildModel
     public string MapTitle=>T("Largest contributions","Mayores contribuciones");
     public string LegendTitle=>L.EngCategory+"   ·   "+L.EngShare;
     public string SceneTitle=>L.EngSceneSize;
+    public Choice<BuildMetric>[] ComparisonMetrics {get;private set;}=[];
+    public Choice<BuildMetric>? ComparisonMeasure
+    {
+        get=>ComparisonMetrics.FirstOrDefault(x=>x.Value==metric);
+        set=>Measure=value;
+    }
     public bool DiffStats=>CompareReady && comparisons.Length>0;
     public bool ShowDiffBars=>DiffStats && DeltaBars.Length>0;
     public MeterRow[] DeltaBars {get;private set;}=[];
@@ -184,6 +190,8 @@ public sealed partial class BuildModel
             }
             ct.ThrowIfCancellationRequested();
             comparisons=[..rows];previous=earlier;
+            ComparisonMetrics=Enum.GetValues<BuildMetric>().Where(m=>m==choice || earlier.Items(m).Length>0)
+                .Select(m=>new Choice<BuildMetric>(m,E.Name(m))).ToArray();
             SelectedComparisons=comparisons.Select(d=>CaptureChoice.Of(d.To,L).Label).ToArray();
         }
         if(comparisons.Length==0)return;
@@ -199,10 +207,12 @@ public sealed partial class BuildModel
             new(L.EngTime+" Δ",E.Duration(d.DurationDelta)),new(L.EngChanges,d.Changes.Length.ToString("N0"))];
         if(compareMode==0)
         {
-            var changes=await Task.Run(()=>d.Changes.Where(x=>Matches(x.Path,filter)).ToArray(),ct);
+            var group=deltaCategory;
+            var changes=await Task.Run(()=>d.Changes.Where(x=>(!group.HasValue || x.After?.Category==group || x.Before?.Category==group) &&
+                Matches(x.Path,filter)).ToArray(),ct);
             ct.ThrowIfCancellationRequested();
             visible=changes;
-            Table.Set(L,L.EngChanges,T("Before","Antes"),T("After","Después"),"Δ  ·  "+E.Name(d.Metric),changes,x=>
+            Table.Set(L,group.HasValue?E.Name(group.Value):L.EngChanges,T("Before","Antes"),T("After","Después"),"Δ  ·  "+E.Name(d.Metric),changes,x=>
                 new(x,Name(x.Path),E.Name(x.Kind)+"  ·  "+Parent(x.Path),E.Size(x.Before?.Bytes),E.Size(x.After?.Bytes),E.Delta(x.Delta),FileIcon(x.Path)));
         }
         else if(compareMode==1)
@@ -225,13 +235,9 @@ public sealed partial class BuildModel
     [RelayCommand] public void DeltaBar(MeterRow? row)
     {
         if(row?.Data is not BuildCategory k)return;
-        compareMode=0;FindValue="";
         if(comparisons.Length==0)return;
-        var d=comparisons[changeIndex];
-        var matches=d.Changes.Where(c=>c.After?.Category==k || c.Before?.Category==k).ToArray();
-        visible=matches;
-        Table.Set(L,E.Name(k),T("Before","Antes"),T("After","Después"),L.EngChange,matches,c=>
-            new(c,Name(c.Path),E.Name(c.Kind)+"  ·  "+Parent(c.Path),E.Size(c.Before?.Bytes),E.Size(c.After?.Bytes),E.Delta(c.Delta),FileIcon(c.Path)));
-        Changed();
+        compareMode=0;FindValue="";
+        deltaCategory=deltaCategory==k?null:k;
+        Schedule();
     }
 }

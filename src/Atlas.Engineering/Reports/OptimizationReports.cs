@@ -84,6 +84,19 @@ public sealed partial class EngineeringBook
         Table("projection","Estimated savings","Ahorro estimado",[Kind,..SavingColumns()],
             [ [T("All selected ideas","Toda la selección"),..Projection(plan.Potential)],
               [T("Executable steps","Pasos aplicables"),..Projection(plan.AuthorizedScope)] ]);
+        if(plan.Before is {} before)
+        {
+            long? After(long? initial,long? saving)=>initial>=saving?initial-saving:null;
+            var saving=plan.AuthorizedScope;
+            Table("balance","Before and projected after","Antes y después proyectado",
+                [Kind,F("source","Assets without .meta (B)","Assets sin .meta (B)"),F("local","Project (B)","Proyecto (B)"),
+                 F("build","Output (B)","Salida (B)"),F("ram","RAM (B)","RAM (B)"),F("gpu","GPU (B)","GPU (B)")],
+                [[T("Before","Antes"),..Projection(before)],
+                 [T("After executable steps","Tras pasos aplicables"),After(before.Source,saving.Source),After(before.Local,saving.Local),
+                    After(before.Build,saving.Build),After(before.Cpu,saving.Cpu),After(before.Gpu,saving.Gpu)]]);
+            Limits.Add(T("RAM and GPU cover modeled resources only. Local savings refer to the project tree. Protected copies still occupy disk space.",
+                "RAM y GPU solo cubren recursos estimados. El ahorro local se refiere a la carpeta del proyecto. Las copias de recuperación siguen ocupando disco."));
+        }
         var lookup=plan.Selected.ToDictionary(x=>x.Id);
         Table("steps","Execution order","Orden de ejecución",[F("order","Order","Orden"),PathColumn,F("guid","GUID","GUID"),RiskCol,
             F("steps","Changes","Cambios"),Dependencies,F("sourceHash","Source SHA-256","SHA-256 de fuente"),F("metaHash","Metadata SHA-256","SHA-256 de .meta"),

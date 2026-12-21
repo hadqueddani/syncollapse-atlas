@@ -13,7 +13,7 @@ namespace Atlas.Tests;
 
 // Uses production Win32/Skia/HarfBuzz on a fresh, non-input desktop. A separate process keeps the
 // native dispatcher independent of the headless Avalonia platform which owns the other UI tests.
-public sealed class NativeWindowTests
+public sealed partial class NativeWindowTests
 {
     [DllImport("user32", CharSet=CharSet.Unicode, SetLastError=true)]
     static extern nint CreateDesktop(string name, nint device, nint mode, uint flags, uint access, nint attributes);
@@ -74,13 +74,14 @@ public sealed class NativeWindowTests
             await File.WriteAllTextAsync(path,result,ct);
     }
 
-    static async Task LaunchIsolated(string root, CancellationToken ct)
+    static async Task LaunchIsolated(string root, CancellationToken ct, bool engineering=false)
     {
         // Assign the process desktop at launch, before COM initializes an STA message window.
         string exe=Path.ChangeExtension(typeof(NativeWindowTests).Assembly.Location,".exe");
         var name="AtlasNative_"+Path.GetFileName(root);
         var info=new Startup {Size=Marshal.SizeOf<Startup>(),Desktop=name};
-        var command=new StringBuilder($"\"{exe}\" -method {typeof(NativeWindowTests).FullName}.{nameof(ScanAndReadReportsInNativeWindow)}");
+        var method=engineering?nameof(EngineeringNativeWindowStress):nameof(ScanAndReadReportsInNativeWindow);
+        var command=new StringBuilder($"\"{exe}\" -method {typeof(NativeWindowTests).FullName}.{method}");
         var env=new ProcessStartInfo().Environment;
         env["ATLAS_NATIVE_CHILD"]=root;
         var block=string.Join('\0',env.OrderBy(k=>k.Key,StringComparer.OrdinalIgnoreCase).Select(k=>k.Key+"="+k.Value))+"\0\0";
@@ -93,7 +94,7 @@ public sealed class NativeWindowTests
             if (!CreateProcess(exe,command,0,0,false,0x08000400,memory,AppContext.BaseDirectory,ref info,out handles))
                 throw new Win32Exception(Marshal.GetLastWin32Error());
             using var child=Process.GetProcessById((int)handles.Pid);
-            try { await child.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromMinutes(5),ct); }
+            try { await child.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromMinutes(engineering?30:5),ct); }
             finally { if (!child.HasExited) child.Kill(true); }
             var error=Path.Combine(root,"native-error.txt");
             Assert.True(child.ExitCode==0,File.Exists(error)?File.ReadAllText(error):$"Native UI test exited with {child.ExitCode}.");
@@ -107,7 +108,7 @@ public sealed class NativeWindowTests
         }
     }
 
-    static async Task RunWindow(string root)
+    static async Task RunWindow(string root,Func<string,Task>? exercise=null)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
         var result=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -123,7 +124,7 @@ public sealed class NativeWindowTests
                 using var loop=new CancellationTokenSource();
                 Dispatcher.UIThread.Post(async ()=>
                 {
-                    try { await Exercise(root); result.TrySetResult(); }
+                    try { await (exercise??Exercise)(root); result.TrySetResult(); }
                     catch (Exception ex) { result.TrySetException(ex); }
                     finally { loop.Cancel(); }
                 });

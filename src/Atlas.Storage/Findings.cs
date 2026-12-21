@@ -158,12 +158,12 @@ public sealed partial class AtlasDatabase
         }
     }
 
-    public IEnumerable<IndexEntry> HashCandidates(long project, CancellationToken ct)
+    public IEnumerable<IndexEntry> HashCandidates(long project, CancellationToken ct, bool onlyMissing=false)
     {
         using var db = Open();
         using var registration = ct.Register(() => SQLitePCL.raw.sqlite3_interrupt(db.Handle));
         using var query = db.Command($"""
-            SELECT {FileColumns} FROM files WHERE project=$p AND kind!=$meta AND origin=0 AND bytes IN
+            SELECT {FileColumns} FROM files WHERE project=$p AND kind!=$meta AND origin=0 {(onlyMissing ? "AND hash IS NULL" : "")} AND bytes IN
              (SELECT bytes FROM files WHERE project=$p AND origin=0 AND bytes>0 AND kind!=$meta GROUP BY bytes HAVING COUNT(*)>1)
              ORDER BY bytes DESC,path
             """, ("$p",project), ("$meta",(int)AssetKind.Metadata));

@@ -6,7 +6,7 @@ public sealed record PlanStep(string Path,string[] Recommendations,Suggestion[] 
     Signature? Signature,Risk Risk,Savings Estimate, string[] Dependencies);
 public sealed record OptimizationPlan(string Id,long Project,long Scanned,long Created,string Revision,
     OptimizationProfile Profile,PlatformProfile Platform,Advice[] Selected,PlanStep[] Steps,Savings Potential,Savings AuthorizedScope,
-    string[] Conflicts,GitEvidence Git,long? BuildId=null)
+    string[] Conflicts,GitEvidence Git,long? BuildId=null,Savings? Before=null)
 {
     public bool Ready => Steps.Length>0 && Conflicts.Length==0;
     public bool Editor => Steps.Any(s=>s.Execution==Execution.EditorReview);
@@ -46,7 +46,8 @@ public static class OptimizationPlanner
                     conflicts.Add("incompatible");
                 if (first.Execution==Execution.EditorReview && (!AssetRules.IsAsset(group.Key) || ordered.Any(s=>s.Action==ChangeAction.Quarantine)))
                     conflicts.Add("incompatible");
-                var projected=Project(changes,memory,source.Device);
+                // Both controlled actions preserve the original bytes under Assets/.
+                var projected=Project(changes,memory,source.Device) with {Source=0};
                 steps.Add(new(group.Key,changes.Select(x=>x.Id).ToArray(),ordered,first.Execution,
                     first.Signature,changes.Max(a=>a.Risk),projected,
                     changes.SelectMany(a=>a.Dependencies).Distinct().ToArray()));
@@ -66,7 +67,7 @@ public static class OptimizationPlanner
         var changed=source.Git.Paths?.ToHashSet(RelativePath.Comparer);
         if(changed!=null && steps.Any(s=>changed.Contains(s.Path) || changed.Contains(s.Path+".meta"))) conflicts.Add("gitPending");
         return new(Guid.NewGuid().ToString("N"),source.Project,source.Scanned,Units.Now,source.Revision,source.Profile,
-            source.Device,selected,[..steps],Savings.Combine(totals),Savings.Combine(steps.Select(s=>s.Estimate)),[..conflicts],source.Git,source.BuildId);
+            source.Device,selected,[..steps],Savings.Combine(totals),Savings.Combine(steps.Select(s=>s.Estimate)),[..conflicts],source.Git,source.BuildId,source.Before);
     }
 
     static Savings Project(Advice[] group,Dictionary<string,MemoryEstimate> original,PlatformProfile device)
