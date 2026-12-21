@@ -11,7 +11,7 @@ public sealed class DiagnosticService(AtlasDatabase db, ProjectProbe probe)
     public const string Problems = "checks", Opportunities = "optimize", Duplicates = "duplicates";
 
     public Task<int> CheckAsync(Project project, Preferences options, string topic, CancellationToken ct,
-        IProgress<WorkProgress>? progress = null) => Task.Run(async () =>
+        IProgress<WorkProgress>? progress = null, bool reuseHashes = false) => Task.Run(async () =>
     {
         var actual = db.Get(project.Id);
         if (actual == null || actual.Root != project.Root || actual.ScannedUtc <= 0)
@@ -22,7 +22,7 @@ public sealed class DiagnosticService(AtlasDatabase db, ProjectProbe probe)
         gate.Report(topic, 0);
         try
         {
-            if (topic == Duplicates) return await HashAsync(actual, ct, gate).ConfigureAwait(false);
+            if (topic == Duplicates) return await HashAsync(actual, ct, gate, reuseHashes).ConfigureAwait(false);
             var data = topic switch
             {
                 Problems => CheckProject(actual, settings, ct),
@@ -75,12 +75,12 @@ public sealed class DiagnosticService(AtlasDatabase db, ProjectProbe probe)
             p.GitLimitMiB * Units.MiB, git, ct)) yield return item;
     }
 
-    async Task<int> HashAsync(Project project, CancellationToken ct, ProgressGate progress)
+    async Task<int> HashAsync(Project project, CancellationToken ct, ProgressGate progress, bool reuseHashes)
     {
         var failures = new ConcurrentQueue<Finding>();
         long count = 0, bytes = 0;
         var options = new ParallelOptions { CancellationToken = ct, MaxDegreeOfParallelism = 2 };
-        foreach (var batch in db.HashCandidates(project.Id, ct).Chunk(256))
+        foreach (var batch in db.HashCandidates(project.Id, ct).Where(f => !reuseHashes || f.Hash == null).Chunk(256))
         {
             await Parallel.ForEachAsync(Enumerable.Range(0, batch.Length), options, async (i, token) =>
             {
