@@ -83,9 +83,10 @@ public static class BuildClassification
         if (kind == "bundle") return string.IsNullOrEmpty(role) || r != "addressables" ? BuildCategory.AssetBundle : BuildCategory.Addressables;
         if (p.Contains("/streamingassets/aa/") || p.Contains("/addressables/") || r == "addressables") return BuildCategory.Addressables;
         if (p.Contains("/streamingassets/") || r == "streamingassets") return BuildCategory.StreamingAssets;
-        if (r is "player" or "playerbinary" or "engine" or "unityextensions" ||
+        if (p.StartsWith("/__engine/",StringComparison.Ordinal) || p is "/resources/unity_builtin_extra" or "/library/unity default resources" ||
+            r is "player" or "playerbinary" or "engine" or "unityextensions" ||
             name is "unityplayer.dll" or "unityplayer.so" or "unityplayer.dylib" or "globalgamemanagers" or "boot.config"
-                or "unitycrashhandler64.exe" or "resources.assets.ress" || name.EndsWith(".wasm")) return BuildCategory.Engine;
+                or "unitycrashhandler64.exe" || name.EndsWith(".wasm")) return BuildCategory.Engine;
         if (r is "managedlibrary" or "managedassembly" or "monoscript" or "script" or "scriptingruntime"
             || p.Contains("/managed/") && name.EndsWith(".dll")) return BuildCategory.Script;
         if (r is "plugin" or "nativeplugin" || p.Contains("/plugins/")) return BuildCategory.Plugin;

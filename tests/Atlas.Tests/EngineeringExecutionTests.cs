@@ -62,6 +62,9 @@ public class EngineeringExecutionTests
         Assert.Equal(0,restored.ActualLocal);
         Assert.Equal(ActionState.Restored,restored.State);
         Assert.Equal("report",File.ReadAllText(Path.Combine(p.Root,"Logs/dos.txt")));
+        Assert.Equal(14,restored.AppliedResults!.Sum(x=>x.ActualLocal));
+        Assert.Contains(restored.Events!,s=>s.State==ActionState.Applying);
+        Assert.Contains(restored.Events!,s=>s.State==ActionState.PartlyRestored);
         Assert.Single(lab.Store.HistoryOfActions(p.Id));
         Assert.NotNull(lab.Catalog.FileAt(p.Id,"Logs/dos.txt"));
     }

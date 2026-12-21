@@ -38,6 +38,25 @@ public class EngineeringSignalHarborTests
         Assert.True(a.Header.Utc<b.Header.Utc);
     }
 
+    [Fact]
+    public async Task ReviewedImporterChangesHaveASeparateRebuildWithTheSameScenes()
+    {
+        using var lab=new Lab();
+        var engine=new BuildAnalysis(lab.Store);
+        var old=await engine.LoadAsync(await lab.Import.ImportAsync(lab.Project,Demo("Station.build"),Ct),Ct);
+        var current=await engine.LoadAsync(await lab.Import.ImportAsync(lab.Project,Demo("Station-optimized.build"),Ct),Ct);
+        var comparison=BuildComparison.Compare(old,current,BuildMetric.Packed,Ct);
+        Assert.Empty(comparison.Settings);
+        Assert.Empty(comparison.Warnings);
+        Assert.Empty(comparison.Links);
+        Assert.Equal(-10644304,comparison.OutputDelta);
+        var chart=Assert.Single(comparison.Changes,x=>x.Path==Chart);
+        Assert.Equal(-10485676,chart.Delta);
+        Assert.Equal(chart.Before!.Guid,chart.After!.Guid);
+        Assert.Equal(chart.Before.SourceBytes,chart.After.SourceBytes);
+        Assert.Equal(146192636,current.Files.Sum(r=>r.Bytes));
+    }
+
     [Theory]
     [InlineData("Editor",13,276)]
     [InlineData("Harbor",15,58)]

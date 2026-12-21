@@ -11,8 +11,10 @@ public sealed record ActionSummary(string Id,long Project,long Utc,ActionState S
 public sealed record ChangeEvidence(string Path,string Before,string After,long? ActualLocal=null,
     string MetaHash="",bool? GuidIntact=null,bool? SameReferences=null,int? ImportErrors=null,
     long? NativeBefore=null,long? NativeAfter=null,bool Reverted=false,string[]? References=null);
+public sealed record ActionEvent(long Utc,ActionState State,string Issue,string RequestKey);
 public sealed record ActionRecord(OptimizationPlan Plan,string RootKey,ActionState State,long Utc,ChangeEvidence[] Results,
-    long BackedUp=0,string Issue="",string Request="",string RequestKey="",string[]? UndoPaths=null)
+    long BackedUp=0,string Issue="",string Request="",string RequestKey="",string[]? UndoPaths=null,long Expires=0,
+    ActionEvent[]? Events=null,ChangeEvidence[]? AppliedResults=null)
 {
     public ActionSummary Summary => new(Plan.Id,Plan.Project,Utc,State);
     public long? ActualLocal => MemoryTotals.Known(Results.Select(r=>r.ActualLocal));
@@ -45,7 +47,13 @@ public sealed partial class EngineeringStore
 
     internal ActionRecord Record(ActionRecord record,ActionState state,bool insert=false)
     {
-        var next=record with {State=state,Utc=Units.Now};
+        long now=Units.Now;
+        var next=record with
+        {
+            State=state,Utc=now,Events=[..record.Events??[],new(now,state,record.Issue,record.RequestKey)],
+            AppliedResults=state is ActionState.Applied or ActionState.EditorApplied && record.AppliedResults==null && record.Results.Length>0
+                ?record.Results:record.AppliedResults
+        };
         using var db=Open();
         string sql=insert?"INSERT INTO actions(id,project,utc,state,payload) VALUES($k,$p,$u,$s,$v)":
             "UPDATE actions SET utc=$u,state=$s,payload=$v WHERE project=$p AND id=$k AND state=$prior";

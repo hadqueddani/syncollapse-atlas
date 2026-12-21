@@ -25,6 +25,27 @@ public static class EngineeringLab
             throw new InvalidOperationException("A fresh Signal Harbor lab copy is required.");
     }
 
+    // Test the same code called by the review window, without adding any unattended entry point to the package.
+    public static void Review()
+    {
+        Check();
+        string root=Directory.GetParent(Application.dataPath).FullName;
+        string folder=Path.Combine(Directory.GetParent(root).FullName,"Review120");
+        string[] selected=File.ReadAllLines(Path.Combine(folder,"active.txt"));
+        if(selected.Length!=2 || selected[0]!=Path.GetFileName(selected[0]) || !Guid.TryParseExact(selected[1],"N",out _) ||
+            !selected[0].EndsWith("-"+selected[1]+".json",StringComparison.Ordinal))
+            throw new InvalidDataException("Unexpected test request.");
+        string file=Path.Combine(folder,selected[0]);
+        string text=File.ReadAllText(file);
+        if(!text.Contains("Assets/Harbor/Station/"))throw new InvalidOperationException();
+        var change=typeof(AtlasInventory).Assembly.GetType("Syncollapse.Atlas.AtlasChanges",true);
+        var flags=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
+        var review=change.GetMethod("Read",flags).Invoke(null,new object[]{file});
+        change.GetMethod("Run",flags).Invoke(null,new[]{review,selected[1]});
+        Debug.Log("[AtlasLab] Verified request "+selected[1]);
+        AtlasInventory.ExportBatch();
+    }
+
     public static void Generate()
     {
         Check();
