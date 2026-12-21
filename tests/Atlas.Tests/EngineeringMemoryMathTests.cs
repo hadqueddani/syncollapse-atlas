@@ -81,6 +81,61 @@ public class EngineeringMemoryMathTests
     }
 
     [Fact]
+    public void DepthOnlyAndStencilSurfacesNeedKnownLayouts()
+    {
+        var surface=new RenderSpec(new(4,4,"None"),"D24_UNorm",4);
+        Assert.Equal(16*3*4,TextureCalculator.Render(surface));
+        Assert.Equal(16*4*4,TextureCalculator.Render(surface with {DepthFormat="D24_UNorm_S8_UInt"}));
+        Assert.Equal(16*2*4,TextureCalculator.Render(surface with {DepthFormat="D16_UNorm"}));
+        Assert.Null(TextureCalculator.Render(surface with {DepthFormat="None"}));
+        Assert.Null(TextureCalculator.Render(surface with {DepthFormat="Depth"}));
+        Assert.Null(TextureCalculator.Render(surface with {DepthFormat="BC7"}));
+        var render=new ResourceSpec("resource","Assets/Test.renderTexture","","1",128,0,0,Render:surface with {DepthFormat="D32_SFloat_S8_UInt"});
+        var r=MemoryEstimator.Estimate(render,PlatformProfile.Defaults[0]);
+        Assert.Equal(16*8*4,r.Gpu);
+        Assert.Contains("depthPacking",r.Limits);
+    }
+
+    [Fact]
+    public void ReportedGraphicsFormatIsIndependentOfReadablePixelsAndClearedOnFormatChange()
+    {
+        var profile=PlatformProfile.Defaults[0];
+        var resource=new ResourceSpec("resource","Assets/Engine.png","","1",20,0,0,
+            Texture:new(4,4,"RGB24",Readable:true),ActualFormat:"R8G8B8A8_UNorm");
+        var before=MemoryEstimator.Estimate(resource,profile);
+        Assert.Equal(48,before.Cpu);
+        Assert.Equal(64,before.Gpu);
+        Assert.Contains("graphicsFormat",before.Limits);
+        var resized=MemoryEstimator.Simulate(before,profile,new(Maximum:2));
+        Assert.Equal(12,resized.After.Cpu);
+        Assert.Equal(16,resized.After.Gpu);
+        var converted=MemoryEstimator.Simulate(before,profile,new(Format:"BC1"));
+        Assert.Equal(8,converted.After.Gpu);
+        Assert.Equal(8,converted.After.Cpu);
+        Assert.Empty(converted.After.Resource.ActualFormat);
+        var unknown=MemoryEstimator.Estimate(resource with {ActualFormat="FutureFormat"},profile);
+        Assert.Equal(48,unknown.Cpu);
+        Assert.Null(unknown.Gpu);
+        Assert.Equal(EvidenceQuality.Insufficient,unknown.Confidence);
+    }
+
+    [Fact]
+    public void AudioAssumptionsDoNotIncreaseConfidenceAndNativeAnimationIsNotEstimatedRam()
+    {
+        var spec=new ResourceSpec("resource","Assets/A.wav","","1",4,0,0,
+            Audio:new(48000,48000,2,16,LoadPolicy.DecompressOnLoad,"Vorbis"));
+        var device=PlatformProfile.Defaults[0];
+        var estimate=MemoryEstimator.Estimate(spec,device);
+        Assert.Equal(EvidenceQuality.Medium,estimate.Confidence);
+        Assert.Equal(EvidenceQuality.Low,MemoryEstimator.Simulate(estimate,device,new(Channels:1)).After.Confidence);
+        var animation=MemoryEstimator.Estimate(spec with {Audio=null,Use="AnimationClip",NativeBytes=8000},device);
+        Assert.Equal(ResourceType.Animation,animation.Resource.Type);
+        Assert.Null(animation.Cpu);
+        Assert.Null(animation.Gpu);
+        Assert.Equal(8000,animation.Resource.NativeBytes);
+    }
+
+    [Fact]
     public void AudioChangesNeverUseSourceBitrateToEstimateStreamingOrCompressedPayload()
     {
         var a=new AudioSpec(48000L*120,48000,2,16,LoadPolicy.DecompressOnLoad,"Vorbis",false);

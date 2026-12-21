@@ -39,7 +39,8 @@ public static class TextureCalculator
         Add(new(1,1,2,3),"RGB565","R5G6B5","B5G6R5");
         Add(new(1,1,2,4),"RGBA4444","ARGB4444","R4G4B4A4","B4G4R4A4");
         Add(new(1,1,3,3),"RGB24","R8G8B8","B8G8R8");
-        Add(new(1,1,4,1),"RFloat","R32","D32","D24","D24_UNorm_S8_UInt","Depth24Stencil8","Depth");
+        Add(new(1,1,3,1),"D24");
+        Add(new(1,1,4,1),"RFloat","R32","D32","D24_UNorm_S8_UInt","Depth24Stencil8");
         Add(new(1,1,8,1),"D32_SFloat_S8_UInt","Depth32Stencil8");
         Add(new(1,1,4,2),"RGHalf","RG32","R16G16");
         Add(new(1,1,4,3),"B10G11R11_UFloatPack32","RGB9e5Float","RGB111110Float");
@@ -130,11 +131,20 @@ public static class TextureCalculator
         Guard.Require(input.Samples is 1 or 2 or 4 or 8 or 16, "geometry");
         Guard.Text(input.DepthFormat,96);
         Guard.Text(input.Camera,256);
+        Validate(input.Color);
+        bool depthOnly=input.Color.Format=="None";
+        long depth=0;
+        if (input.DepthFormat is not ("" or "None"))
+        {
+            // "Depth" alone is an API request, not a reported depth/stencil representation.
+            if (input.DepthFormat is not ("S8" or "S8_UInt" or "D16" or "D16_UNorm" or "D24" or "D24_UNorm" or
+                "D32" or "D32_SFloat" or "D24_UNorm_S8_UInt" or "Depth24Stencil8" or "D32_SFloat_S8_UInt" or "Depth32Stencil8"))
+                return null;
+            depth=Compute(input.Color with { Format=input.DepthFormat,Mipmaps=false,FirstResident=null })!.Full;
+        }
+        if(depthOnly)return depth==0?null:checked(depth*input.Samples);
         var color=Compute(input.Color);
         if (color==null) return null;
-        var depth = string.IsNullOrEmpty(input.DepthFormat) || input.DepthFormat=="None" ? 0 :
-            Compute(input.Color with { Format=input.DepthFormat,Mipmaps=false,FirstResident=null })?.Full;
-        if (depth == null) return null;
         // Multisampled surfaces use the base level. A separate single-sample resolve may hold a mip chain.
         return checked(input.Samples==1 ? color.Full+depth : (color.Levels[0].Bytes+depth)*input.Samples+
             (input.Resolve ? color.Full : 0));

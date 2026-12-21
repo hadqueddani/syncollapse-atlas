@@ -194,6 +194,7 @@ public sealed partial class EngineeringLanguage(bool spanish)
             var size=t.Maximum>0?TextureCalculator.Compute(t):null;
             return $"{size?.Width??t.Width} × {size?.Height??t.Height}"+(t.Depth>1?" × "+t.Depth:"")+(t.Layers>1?" × "+t.Layers+" "+T("layers","capas"):"")+
                 (t.Cube?" × 6":"")+" · "+t.Format+(b==null?"":$" · {b.Value.X}×{b.Value.Y} / {b.Value.Bytes} B · {b.Value.BitsPerPixel:0.##} bpp · {b.Value.Channels} ch")+
+                (r.ActualFormat.Length>0?" · GPU "+r.ActualFormat:"")+
                 $" · mip {Yes(t.Mipmaps)} · R/W {Yes(t.Readable)}"+(t.Maximum>0?" · max "+t.Maximum:"")+(t.Streaming?" · streaming":"");
         }
         if(r.Render is {} render)return $"{render.Color.Width} × {render.Color.Height} · {render.Color.Format} · {render.DepthFormat} · MSAA ×{render.Samples} · mip {Yes(render.Color.Mipmaps)} · Resolve {Yes(render.Resolve)}";

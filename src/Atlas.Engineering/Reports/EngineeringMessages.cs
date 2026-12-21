@@ -85,6 +85,8 @@ public sealed partial class EngineeringLanguage
         "unavailable" => T("The file changed, is locked or could not be read.", "El archivo cambió, está bloqueado o no se pudo leer."),
         "streamed" => T("Full mip chain shown. Actual residency depends on streaming.", "Se muestra la cadena completa de mipmaps. La residencia depende del streaming."),
         "cpuCopy" => T("A readable CPU copy is included as a separate estimate.", "La copia legible por CPU se estima por separado."),
+        "graphicsFormat" => T("The GPU model uses the reported graphics format. The readable copy uses the texture format. Devices can differ.", "El cálculo de GPU usa el formato gráfico registrado. La copia legible usa el formato de textura. Puede variar según el dispositivo."),
+        "depthPacking" => T("D32 + S8 assumes an 8-byte packed layout. Verify padding on the target.", "D32 + S8 presupone 8 bytes con relleno. Comprueba la alineación en el dispositivo."),
         "rgbExpansion" => T("Some devices expand RGB24 to four channels.", "Algunos dispositivos amplían RGB24 a cuatro canales."),
         "formatUnknown" => T("Unknown pixel format. No byte estimate is available.", "Formato de píxel desconocido. No hay estimación en bytes."),
         "checkFormat" => T("Check the device, graphics API and fallback format.", "Comprueba el dispositivo, la API gráfica y el formato alternativo."),

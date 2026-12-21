@@ -109,6 +109,25 @@ public class EngineeringMemoryTests
     }
 
     [Fact]
+    public async Task MissingObservationFieldsAreNotMeasurementsOfZero()
+    {
+        using var lab=new Lab();
+        var api=new MemoryImporter(lab.Store);
+        var sample=new SamplePoint("sample",0,0,0,"Shore",UsedBytes:10,Inventory:true);
+        var withoutTime=new{kind="sample",index=0,frame=0,scene="Shore",usedBytes=0};
+        var withoutBytes=new{kind="object",index=0,id="A",name="Geometry",type="Mesh"};
+        foreach(var raw in new[]{Json(H,withoutTime),Json(H,sample,withoutBytes)})
+        {
+            var file=lab.F.Put("broken.json",raw);
+            await Assert.ThrowsAsync<EngineeringException>(()=>api.ImportAsync(lab.Project,file,EvidenceKind.Session,Ct));
+        }
+        Assert.Empty(lab.Store.History(lab.Project.Id,EvidenceKind.Session,1));
+        var ok=lab.F.Put("zero.json",Json(H,sample,new ObjectObservation("object",0,"A","Geometry","Mesh",0)));
+        var capture=await api.ImportAsync(lab.Project,ok,EvidenceKind.Session,Ct);
+        Assert.Equal(0,Assert.Single((await api.LoadAsync(capture,Ct)).Objects[0]).NativeBytes);
+    }
+
+    [Fact]
     public async Task ARealInventoryCannotSilentlyAcceptASyntheticObject()
     {
         using var lab=new Lab();

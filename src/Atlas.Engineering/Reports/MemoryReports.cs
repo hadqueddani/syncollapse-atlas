@@ -18,13 +18,14 @@ public sealed partial class EngineeringBook
         Detail("Maximum edge","Lado máximo",p.MaxTexture>0?p.MaxTexture:null);
         if(p.SupportedFormats is {Length:>0})Detail("Allowed formats","Formatos admitidos",string.Join(", ",p.SupportedFormats.Select(SafeFormat)));
     }
-    string SafeFormat(string value)=>!Private || TextureCalculator.Formats.Contains(value) || value is "DXT1" or "DXT5" or "BGRA32" or "None" or "BC6H"
+    string SafeFormat(string value)=>!Private || value=="" || TextureCalculator.Format(value)!=null || TextureCalculator.Formats.Contains(value) || value is "DXT1" or "DXT5" or "BGRA32" or "None" or "BC6H"
         or "PCM" or "Vorbis" or "ADPCM" or "MP3" or "AAC" or "Low" or "Medium" or "High" or "Off"?value:Alias(value);
     string Configuration(ResourceSpec r)
     {
         if(!Private)return L.Settings(r);
         var safe=r with
         {
+            ActualFormat=SafeFormat(r.ActualFormat),
             Texture=r.Texture is {} t?t with {Format=SafeFormat(t.Format)}:null,
             Audio=r.Audio is {} a?a with {Codec=SafeFormat(a.Codec)}:null,
             Mesh=r.Mesh is {} m?m with {Compression=SafeFormat(m.Compression)}:null,
@@ -64,7 +65,7 @@ public sealed partial class EngineeringBook
             result.Items.Select(m=>R(Alias(m.Resource.Path),Alias(m.Resource.ObjectId),L.Name(m.Resource.Type),m.Cpu,m.Gpu,m.Resident,m.Resource.NativeBytes,
                 m.Decoded,m.Preloaded,m.Animation,L.Name(m.Confidence),L.Name(m.Resource.Origin),Configuration(m.Resource),
                 L.Name(m.Compatibility),L.Message(m.Method),L.Choices(m.Limits))));
-        Table("mips","Texture mip levels","Niveles mip de texturas",[PathColumn,F("level","Level","Nivel"),F("width","Width","Ancho"),
+        Table("mips","GPU model by mip level","Modelo de GPU por nivel mip",[PathColumn,F("level","Level","Nivel"),F("width","Width","Ancho"),
             F("height","Height","Alto"),F("depth","Depth","Profundidad"),Bytes],MipRows(result.Items));
         Table("attributes","Vertex attributes","Atributos de vértice",[PathColumn,F("attribute","Attribute","Atributo"),F("format","Format","Formato"),
             F("dimension","Components","Componentes"),F("stream","Stream","Flujo"),F("offset","Offset","Posición"),Bytes],
@@ -84,7 +85,7 @@ public sealed partial class EngineeringBook
     IEnumerable<object?[]> MipRows(IEnumerable<MemoryEstimate> items)
     {
         foreach(var m in items)
-            if(m.Resource.Texture is {} t && TextureCalculator.Compute(t) is {} calc)
+            if(m.Resource.GraphicsTexture is {} t && TextureCalculator.Compute(t) is {} calc)
                 foreach(var level in calc.Levels)yield return R(Alias(m.Resource.Path),level.Level,level.Width,level.Height,level.Depth,level.Bytes);
     }
 

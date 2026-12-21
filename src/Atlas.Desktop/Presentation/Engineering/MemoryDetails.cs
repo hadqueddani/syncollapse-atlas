@@ -57,12 +57,12 @@ public sealed partial class MemoryModel
             fields.Add(new(L.MemInventory,inv.Header.Platform+"  ·  "+E.Time(inv.Header.Utc)));
         if(r.NativeBytes!=null)fields.Add(new(L.MemNative+" · Editor",E.Size(r.NativeBytes)));
         if(m.Resident!=null)fields.Add(new(T("GPU · resident","GPU · residente"),E.Size(m.Resident)));
-        if(r.Texture is {} texture && TextureCalculator.Compute(texture) is {} calc)
+        if(r.GraphicsTexture is {} texture && TextureCalculator.Compute(texture) is {} calc)
         {
             if(r.SourceWidth!=null)fields.Add(new(T("Source resolution","Resolución de origen"),r.SourceWidth+" × "+r.SourceHeight));
             fields.Add(new(T("Pixel dimensions","Dimensiones en píxeles"),calc.Width+" × "+calc.Height));
             fields.Add(new(T("Block alignment","Alineación de bloque"),calc.Block.MinBlocks+" × "+calc.Block.MinBlocks+" min · "+texture.RowAlignment+" B"));
-            fields.Add(new("Mipmaps",string.Join("\n",calc.Levels.Select(l=>$"{l.Level}    {l.Width} × {l.Height}"+(l.Depth>1?" × "+l.Depth:"")+"   "+E.Size(l.Bytes)))));
+            fields.Add(new("GPU · Mipmaps",string.Join("\n",calc.Levels.Select(l=>$"{l.Level}    {l.Width} × {l.Height}"+(l.Depth>1?" × "+l.Depth:"")+"   "+E.Size(l.Bytes)))));
         }
         if(r.Audio is {} a)
         {

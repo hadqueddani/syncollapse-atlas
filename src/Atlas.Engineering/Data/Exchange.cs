@@ -90,7 +90,9 @@ internal static class Exchange
         Converters = { new JsonStringEnumConverter(null, false) }
     };
     public static string Pack<T>(T value) => JsonSerializer.Serialize(value, Json);
-    public static T Decode<T>(JsonElement row) => row.Deserialize<T>(Json) ?? throw new EngineeringException("invalid");
+    // Missing measurements must not deserialize as a numeric zero. Keep the historical store reader compatible.
+    static readonly JsonSerializerOptions External = new(Json) { RespectRequiredConstructorParameters=true };
+    public static T Decode<T>(JsonElement row) => row.Deserialize<T>(External) ?? throw new EngineeringException("invalid");
     public static T Read<T>(string raw) => JsonSerializer.Deserialize<T>(raw, Json) ?? throw new EngineeringException("invalid");
 
     // Cap each JSON record before the serializer allocates an entire element. Syntax is validated separately.

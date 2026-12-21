@@ -17,7 +17,8 @@ public sealed record ResourceSpec(string Kind,string Path,string Guid,string Obj
     [JsonIgnore] public string Key => Path+"#"+ObjectId;
     [JsonIgnore] public ResourceType Type => Texture!=null ? ResourceType.Texture : Audio!=null ? ResourceType.Audio :
         Mesh!=null ? ResourceType.Mesh : Render!=null ? ResourceType.RenderTexture :
-        Video!=null ? ResourceType.Video : AnimationBytes.HasValue ? ResourceType.Animation : ResourceType.Other;
+        Video!=null ? ResourceType.Video : AnimationBytes.HasValue || Use=="AnimationClip" ? ResourceType.Animation : ResourceType.Other;
+    [JsonIgnore] public TextureSpec? GraphicsTexture=>Texture!=null && ActualFormat.Length>0?Texture with {Format=ActualFormat}:Texture;
 
     internal ResourceSpec Checked()
     {
@@ -27,7 +28,11 @@ public sealed record ResourceSpec(string Kind,string Path,string Guid,string Obj
         Guard.Text(Bundle,512); Guard.Text(ActualFormat,128); Guard.Text(Platform,128);
         Guard.Bytes(SourceBytes,ImportedBytes,NativeBytes,AnimationBytes,SourceWidth,SourceHeight);
         Guard.Require(Modified>=0 && MetaModified>=0 && Modified<=DateTime.MaxValue.Ticks && MetaModified<=DateTime.MaxValue.Ticks);
-        if (Texture!=null) TextureCalculator.Compute(Texture);
+        if (Texture!=null)
+        {
+            TextureCalculator.Compute(Texture);
+            if(ActualFormat.Length>0)TextureCalculator.Compute(GraphicsTexture!);
+        }
         if (Audio!=null) AudioCalculator.Compute(Audio);
         if (Mesh!=null) GeometryCalculator.Compute(Mesh);
         if (Render!=null)
@@ -99,14 +104,22 @@ public static class MemoryEstimator
         {
             method="pixelBlocks";
             compatibility=profile.Compatibility(texture);
-            if (TextureCalculator.Compute(texture) is TextureSize size)
+            var pixels=TextureCalculator.Compute(texture);
+            var graphics=input.ActualFormat.Length>0?TextureCalculator.Compute(input.GraphicsTexture!):pixels;
+            cpu=pixels?.Cpu;
+            gpu=graphics?.Full;
+            resident=graphics?.Resident;
+            if (texture.Streaming) limits.Add("streamed");
+            if (texture.Readable) limits.Add("cpuCopy");
+            if (input.ActualFormat.Length>0 && (pixels?.Full!=graphics?.Full || input.ActualFormat!=texture.Format))
+                limits.Add("graphicsFormat");
+            if (texture.Format=="RGB24" && input.ActualFormat.Length==0) limits.Add("rgbExpansion");
+            if (pixels==null || graphics==null)
             {
-                gpu=size.Full; cpu=size.Cpu; resident=size.Resident;
-                if (texture.Streaming) limits.Add("streamed");
-                if (texture.Readable) limits.Add("cpuCopy");
-                if (texture.Format=="RGB24") limits.Add("rgbExpansion");
+                limits.Add("formatUnknown");
+                if(graphics==null)compatibility=FormatSupport.Unknown;
+                quality=EvidenceQuality.Insufficient;
             }
-            else limits.Add("formatUnknown");
             if (compatibility!=FormatSupport.Typical) limits.Add("checkFormat");
             limits.Add("driver");
         }
@@ -116,6 +129,7 @@ public static class MemoryEstimator
             compatibility=profile.Compatibility(rt.Color);
             gpu=TextureCalculator.Render(rt);
             if (gpu==null) limits.Add("formatUnknown");
+            if (rt.DepthFormat is "D32_SFloat_S8_UInt" or "Depth32Stencil8")limits.Add("depthPacking");
             if (rt.Temporary) limits.Add("temporary");
             limits.Add("driver");
         }
@@ -132,7 +146,7 @@ public static class MemoryEstimator
             if (clip.Load==LoadPolicy.DecompressOnLoad)
             {
                 limits.Add("representation");
-                quality=EvidenceQuality.Medium;
+                if(quality>EvidenceQuality.Medium)quality=EvidenceQuality.Medium;
             }
             if (clip.Load==LoadPolicy.CompressedInMemory && clip.EncodedPayload==null) limits.Add("missingPayload");
             if (clip.Music || clip.TimingCritical) limits.Add("latency");
@@ -171,7 +185,7 @@ public static class MemoryEstimator
             if (!projected.Mipmaps && tex.Mipmaps) risks.Add("aliasing");
             if (!projected.Readable && tex.Readable) risks.Add("cpuAccess");
             if (profile.Compatibility(projected)!=FormatSupport.Typical) risks.Add("checkFormat");
-            resource=resource with { Texture=projected };
+            resource=resource with { Texture=projected,ActualFormat=projected.Format==tex.Format?resource.ActualFormat:"" };
         }
         else if (resource.Audio is AudioSpec sound)
         {
