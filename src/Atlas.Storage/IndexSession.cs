@@ -28,6 +28,10 @@ public sealed class IndexSession : IDisposable
     {
         this.db = db;
         this.project = project;
+        // A single scan writer changes several indexes per file. Let SQLite keep the active
+        // secondary-index pages in memory while readers remain at the normal 8 MiB setting.
+        // The cache grows on demand and this dedicated connection is disposed at scan end.
+        db.Execute("PRAGMA main.cache_size=-49152");
         transaction = db.BeginTransaction();
         Prepare("CREATE TEMP TABLE seen(path TEXT PRIMARY KEY) WITHOUT ROWID").ExecuteNonQuery();
         Prepare("DELETE FROM issues WHERE project=$p").ExecuteNonQuery();

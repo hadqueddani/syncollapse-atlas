@@ -1,0 +1,898 @@
+{
+  "scale-6abdc53e90": {
+    "synthetic": true,
+    "workload": "seed",
+    "result": {
+      "synthetic": true,
+      "revision": false,
+      "assets": 128000,
+      "files": 256002,
+      "edges": 384000
+    },
+    "error": null,
+    "durationMs": 60088.9855,
+    "processCpuMs": 40031.25,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 5.551662209374462,
+    "startWorkingSet": 31506432,
+    "lifetimePeakWorkingSet": 50991104,
+    "endWorkingSet": 48545792,
+    "sampledPeakPrivate": 25194496,
+    "startManaged": 185392,
+    "sampledPeakManaged": 9098248,
+    "managedAllocated": 1597318456,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 181968,
+      "workingSet": 48582656,
+      "handles": 292
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 25194496,
+      "cpuMs": 40031.25,
+      "normalizedCpuPercent": 5.551662209374462
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 119,
+      "meanPercent": 3.3781512605042017,
+      "maxPercent": 11,
+      "maxUsedMiB": 1853
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 958,
+      "p50": 8.2624,
+      "p95": 9.764699999999998,
+      "p99": 10.228499999999997,
+      "max": 14.278499999999994
+    }
+  },
+  "scale-cb37503ea8": {
+    "synthetic": true,
+    "workload": "scan",
+    "result": {
+      "Count": 256002,
+      "Bytes": 48272938,
+      "Issues": 0,
+      "Reused": 0,
+      "Samples": 181
+    },
+    "error": null,
+    "durationMs": 35385.0506,
+    "processCpuMs": 50187.5,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 11.819374554368071,
+    "startWorkingSet": 31490048,
+    "lifetimePeakWorkingSet": 85032960,
+    "endWorkingSet": 70135808,
+    "sampledPeakPrivate": 52002816,
+    "startManaged": 185280,
+    "sampledPeakManaged": 11940472,
+    "managedAllocated": 12337658584,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 291760,
+      "workingSet": 63991808,
+      "handles": 317
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 52011008,
+      "cpuMs": 50187.5,
+      "normalizedCpuPercent": 11.819374554368071
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 70,
+      "meanPercent": 0.4,
+      "maxPercent": 2,
+      "maxUsedMiB": 1826
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 565,
+      "p50": 8.3082,
+      "p95": 9.700600000000001,
+      "p99": 10.327300000000001,
+      "max": 13.882599999999996
+    }
+  },
+  "scale-ec9663f652": {
+    "synthetic": true,
+    "workload": "rescan",
+    "result": {
+      "Count": 256002,
+      "Bytes": 48272938,
+      "Issues": 0,
+      "Reused": 256002,
+      "Samples": 13
+    },
+    "error": null,
+    "durationMs": 1888.639,
+    "processCpuMs": 1984.375,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 8.75575392297487,
+    "startWorkingSet": 31760384,
+    "lifetimePeakWorkingSet": 79241216,
+    "endWorkingSet": 67268608,
+    "sampledPeakPrivate": 46211072,
+    "startManaged": 185352,
+    "sampledPeakManaged": 13262160,
+    "managedAllocated": 499660928,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 253232,
+      "workingSet": 63205376,
+      "handles": 297
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 46211072,
+      "cpuMs": 1984.375,
+      "normalizedCpuPercent": 8.75575392297487
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 4,
+      "meanPercent": 0.5,
+      "maxPercent": 1,
+      "maxUsedMiB": 1794
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 30,
+      "p50": 8.413699999999999,
+      "p95": 9.805100000000003,
+      "p99": 10.154800000000002,
+      "max": 10.154800000000002
+    }
+  },
+  "scale-0d0dde0dcf": {
+    "synthetic": true,
+    "workload": "graph",
+    "result": {
+      "Assets": 128000,
+      "Links": 384000,
+      "Components": 1,
+      "ReadGaps": 0,
+      "Candidates": 0,
+      "CacheHits": 0,
+      "reached": 127999,
+      "Samples": 250
+    },
+    "error": null,
+    "durationMs": 34830.5106,
+    "processCpuMs": 28906.25,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 6.915931248698567,
+    "startWorkingSet": 31678464,
+    "lifetimePeakWorkingSet": 453136384,
+    "endWorkingSet": 446205952,
+    "sampledPeakPrivate": 423387136,
+    "startManaged": 185424,
+    "sampledPeakManaged": 376563616,
+    "managedAllocated": 10090556288,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 410024,
+      "workingSet": 381059072,
+      "handles": 310
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 423387136,
+      "cpuMs": 28906.25,
+      "normalizedCpuPercent": 6.915931248698567
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 69,
+      "meanPercent": 0.2028985507246377,
+      "maxPercent": 2,
+      "maxUsedMiB": 1826
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 553,
+      "p50": 8.715499999999999,
+      "p95": 10.012900000000002,
+      "p99": 14.247100000000003,
+      "max": 38.916799999999995
+    }
+  },
+  "scale-28c2dc2f09": {
+    "synthetic": true,
+    "workload": "graph-warm",
+    "result": {
+      "Assets": 128000,
+      "Links": 384000,
+      "Components": 1,
+      "ReadGaps": 0,
+      "Candidates": 0,
+      "CacheHits": 128002,
+      "reached": 127999,
+      "Samples": 20
+    },
+    "error": null,
+    "durationMs": 5531.2436,
+    "processCpuMs": 6500,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 9.792855022090633,
+    "startWorkingSet": 31477760,
+    "lifetimePeakWorkingSet": 468602880,
+    "endWorkingSet": 463572992,
+    "sampledPeakPrivate": 440475648,
+    "startManaged": 185464,
+    "sampledPeakManaged": 391264120,
+    "managedAllocated": 990213360,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 379160,
+      "workingSet": 390144000,
+      "handles": 303
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 440475648,
+      "cpuMs": 6515.625,
+      "normalizedCpuPercent": 9.816395538970658
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 11,
+      "meanPercent": 0.2727272727272727,
+      "maxPercent": 1,
+      "maxUsedMiB": 1825
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 81,
+      "p50": 8.262300000000003,
+      "p95": 30.709599999999995,
+      "p99": 86.61949999999999,
+      "max": 86.61949999999999
+    }
+  },
+  "scale-eae0aea620": {
+    "synthetic": true,
+    "workload": "snapshot",
+    "result": {
+      "Bytes": 48272938,
+      "Count": 256002,
+      "Reused": 0,
+      "AddedEntries": 256002,
+      "Samples": 272
+    },
+    "error": null,
+    "durationMs": 45950.6401,
+    "processCpuMs": 43140.625,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 7.823725796875968,
+    "startWorkingSet": 31621120,
+    "lifetimePeakWorkingSet": 247869440,
+    "endWorkingSet": 238501888,
+    "sampledPeakPrivate": 212463616,
+    "startManaged": 185440,
+    "sampledPeakManaged": 164324248,
+    "managedAllocated": 2533725712,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 4007688,
+      "workingSet": 146804736,
+      "handles": 317
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 212738048,
+      "cpuMs": 43140.625,
+      "normalizedCpuPercent": 7.823725796875968
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 91,
+      "meanPercent": 0.02197802197802198,
+      "maxPercent": 1,
+      "maxUsedMiB": 1826
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 731,
+      "p50": 8.185499999999998,
+      "p95": 9.818399999999997,
+      "p99": 10.764899999999997,
+      "max": 45.821600000000004
+    }
+  },
+  "scale-584937ae76": {
+    "synthetic": true,
+    "workload": "snapshot-warm",
+    "result": {
+      "Bytes": 48272938,
+      "Count": 256002,
+      "Reused": 256002,
+      "AddedEntries": 0,
+      "Samples": 34
+    },
+    "error": null,
+    "durationMs": 5877.3364,
+    "processCpuMs": 5328.125,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 7.554619753714738,
+    "startWorkingSet": 31363072,
+    "lifetimePeakWorkingSet": 237400064,
+    "endWorkingSet": 228450304,
+    "sampledPeakPrivate": 203194368,
+    "startManaged": 185360,
+    "sampledPeakManaged": 159185760,
+    "managedAllocated": 1150952808,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 367728,
+      "workingSet": 95731712,
+      "handles": 303
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 207269888,
+      "cpuMs": 5328.125,
+      "normalizedCpuPercent": 7.554619753714738
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 12,
+      "meanPercent": 0.16666666666666666,
+      "maxPercent": 1,
+      "maxUsedMiB": 1794
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 94,
+      "p50": 8.468699999999998,
+      "p95": 10.3234,
+      "p99": 11.6068,
+      "max": 11.6068
+    }
+  },
+  "scale-9720452f39": {
+    "synthetic": true,
+    "workload": "cancel",
+    "result": {
+      "scanCancelMs": 4.6039,
+      "captureCancelMs": 41.4288,
+      "snapshots": 2,
+      "stable": true
+    },
+    "error": null,
+    "durationMs": 445.1723,
+    "processCpuMs": 375,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 7.019753924491708,
+    "startWorkingSet": 31494144,
+    "lifetimePeakWorkingSet": 73531392,
+    "endWorkingSet": 73338880,
+    "sampledPeakPrivate": 40935424,
+    "startManaged": 185312,
+    "sampledPeakManaged": 9237864,
+    "managedAllocated": 56991328,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 3915608,
+      "workingSet": 73277440,
+      "handles": 309
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 41877504,
+      "cpuMs": 375,
+      "normalizedCpuPercent": 7.019753924491708
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 1,
+      "meanPercent": 0,
+      "maxPercent": 0,
+      "maxUsedMiB": 1794
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 7,
+      "p50": 9.0184,
+      "p95": 10.350000000000001,
+      "p99": 10.350000000000001,
+      "max": 10.350000000000001
+    }
+  },
+  "scale-5e35259631": {
+    "synthetic": true,
+    "workload": "revision",
+    "result": {
+      "synthetic": true,
+      "revision": true,
+      "assets": 128000,
+      "files": 256002,
+      "edges": 384000
+    },
+    "error": null,
+    "durationMs": 35063.9,
+    "processCpuMs": 36734.375,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 8.730340654253139,
+    "startWorkingSet": 31342592,
+    "lifetimePeakWorkingSet": 50491392,
+    "endWorkingSet": 49393664,
+    "sampledPeakPrivate": 25346048,
+    "startManaged": 185304,
+    "sampledPeakManaged": 8998664,
+    "managedAllocated": 1595737384,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 180776,
+      "workingSet": 48394240,
+      "handles": 290
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 25346048,
+      "cpuMs": 36734.375,
+      "normalizedCpuPercent": 8.730340654253139
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 69,
+      "meanPercent": 0.7246376811594203,
+      "maxPercent": 2,
+      "maxUsedMiB": 1794
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 560,
+      "p50": 8.362900000000003,
+      "p95": 9.734200000000001,
+      "p99": 10.054000000000002,
+      "max": 10.5672
+    }
+  },
+  "scale-716c56b301": {
+    "synthetic": true,
+    "workload": "diff",
+    "result": {
+      "left": 256002,
+      "right": 256002,
+      "reusedA": 0,
+      "reusedB": 0,
+      "changes": 320,
+      "Added": 64,
+      "Removed": 64,
+      "NewLinks": 224,
+      "LostLinks": 224,
+      "Affected": 127808,
+      "Moved": 64,
+      "Growth": 96,
+      "HasWarnings": false,
+      "Samples": 868
+    },
+    "error": null,
+    "durationMs": 450254.8999,
+    "processCpuMs": 137375,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 2.542541273667251,
+    "startWorkingSet": 31469568,
+    "lifetimePeakWorkingSet": 470077440,
+    "endWorkingSet": 468844544,
+    "sampledPeakPrivate": 435142656,
+    "startManaged": 185520,
+    "sampledPeakManaged": 401820944,
+    "managedAllocated": 3937295952,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 5106168,
+      "workingSet": 399474688,
+      "handles": 320
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 437870592,
+      "cpuMs": 137375,
+      "normalizedCpuPercent": 2.542541273667251
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 888,
+      "meanPercent": 0.36824324324324326,
+      "maxPercent": 12,
+      "maxUsedMiB": 2065
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 7180,
+      "p50": 8.362400000000001,
+      "p95": 9.7727,
+      "p99": 10.350099999999998,
+      "max": 48.7367
+    }
+  },
+  "scale-a35903ed76": {
+    "synthetic": true,
+    "workload": "diff-warm",
+    "result": {
+      "left": 256002,
+      "right": 256002,
+      "reusedA": 256002,
+      "reusedB": 256002,
+      "changes": 320,
+      "Added": 64,
+      "Removed": 64,
+      "NewLinks": 224,
+      "LostLinks": 224,
+      "Affected": 127808,
+      "Moved": 64,
+      "Growth": 96,
+      "HasWarnings": false,
+      "Samples": 50
+    },
+    "error": null,
+    "durationMs": 7286.6808,
+    "processCpuMs": 8328.125,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 9.524369678258264,
+    "startWorkingSet": 31436800,
+    "lifetimePeakWorkingSet": 470323200,
+    "endWorkingSet": 469082112,
+    "sampledPeakPrivate": 436092928,
+    "startManaged": 185432,
+    "sampledPeakManaged": 402061712,
+    "managedAllocated": 1872635432,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 4497344,
+      "workingSet": 432889856,
+      "handles": 302
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 438333440,
+      "cpuMs": 8328.125,
+      "normalizedCpuPercent": 9.524369678258264
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 15,
+      "meanPercent": 0,
+      "maxPercent": 0,
+      "maxUsedMiB": 1794
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 116,
+      "p50": 8.521799999999999,
+      "p95": 10.477600000000002,
+      "p99": 11.850700000000003,
+      "max": 12.996899999999997
+    }
+  },
+  "scale-33d9deec03": {
+    "synthetic": true,
+    "workload": "snapshot-diff",
+    "result": {
+      "left": 256002,
+      "right": 256002,
+      "reusedA": 256002,
+      "reusedB": 256002,
+      "changes": 320,
+      "Added": 64,
+      "Removed": 64,
+      "NewLinks": 224,
+      "LostLinks": 224,
+      "Affected": 127808,
+      "Moved": 64,
+      "Growth": 96,
+      "HasWarnings": false,
+      "Samples": 21
+    },
+    "error": null,
+    "durationMs": 5874.3661,
+    "processCpuMs": 5812.5,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 8.245570530580311,
+    "startWorkingSet": 31457280,
+    "lifetimePeakWorkingSet": 471691264,
+    "endWorkingSet": 469442560,
+    "sampledPeakPrivate": 440545280,
+    "startManaged": 185464,
+    "sampledPeakManaged": 404040040,
+    "managedAllocated": 1464969816,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 4618936,
+      "workingSet": 395096064,
+      "handles": 304
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 440545280,
+      "cpuMs": 5812.5,
+      "normalizedCpuPercent": 8.245570530580311
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 12,
+      "meanPercent": 0,
+      "maxPercent": 0,
+      "maxUsedMiB": 1797
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 93,
+      "p50": 8.555599999999998,
+      "p95": 10.951799999999999,
+      "p99": 21.052099999999996,
+      "max": 21.052099999999996
+    }
+  },
+  "scale-a95ddc13d2": {
+    "synthetic": true,
+    "workload": "frames",
+    "result": {
+      "count": 1080000,
+      "events": 1055,
+      "packets": 4219,
+      "bytes": 127681303,
+      "Seconds": 17396.834,
+      "seedMs": 522.5418,
+      "importMs": 8675.7657,
+      "loadMs": 936.479,
+      "analysisMs": 195.2231,
+      "plotMs": 13.4917,
+      "P99": 24,
+      "Low1": 37.28946986803671,
+      "Low01": 19.176817358570972,
+      "Stutters": 1081,
+      "peak": 1079999,
+      "bins": 1920,
+      "insights": 3,
+      "Samples": 40
+    },
+    "error": null,
+    "durationMs": 10653.9627,
+    "processCpuMs": 8281.25,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 6.47744117469706,
+    "startWorkingSet": 31563776,
+    "lifetimePeakWorkingSet": 386985984,
+    "endWorkingSet": 386985984,
+    "sampledPeakPrivate": 362729472,
+    "startManaged": 185920,
+    "sampledPeakManaged": 317526056,
+    "managedAllocated": 3287744240,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 2002592,
+      "workingSet": 301793280,
+      "handles": 301
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 363290624,
+      "cpuMs": 8281.25,
+      "normalizedCpuPercent": 6.47744117469706
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 21,
+      "meanPercent": 0.5714285714285714,
+      "maxPercent": 2,
+      "maxUsedMiB": 1794
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 169,
+      "p50": 8.638399999999997,
+      "p95": 9.899799999999999,
+      "p99": 11.1128,
+      "max": 12.6954
+    }
+  },
+  "scale-2a965cc3ed": {
+    "synthetic": true,
+    "workload": "bursts",
+    "result": {
+      "added": 384000,
+      "total": 128000,
+      "batches": 2000,
+      "matched": 32000,
+      "overloadInjected": 16484,
+      "dropped": 100,
+      "Block": "eventOverflow",
+      "perEightBatchesP95Ms": 5.9229,
+      "maxMs": 58.2679
+    },
+    "error": null,
+    "durationMs": 1251.6388,
+    "processCpuMs": 1453.125,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 9.67481592932402,
+    "startWorkingSet": 31588352,
+    "lifetimePeakWorkingSet": 64499712,
+    "endWorkingSet": 64249856,
+    "sampledPeakPrivate": 38625280,
+    "startManaged": 185808,
+    "sampledPeakManaged": 13536504,
+    "managedAllocated": 530368528,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 956096,
+      "workingSet": 60579840,
+      "handles": 271
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 38850560,
+      "cpuMs": 1453.125,
+      "normalizedCpuPercent": 9.67481592932402
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 3,
+      "meanPercent": 1,
+      "maxPercent": 1,
+      "maxUsedMiB": 1794
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 20,
+      "p50": 8.2044,
+      "p95": 9.624099999999999,
+      "p99": 9.646099999999997,
+      "max": 9.646099999999997
+    }
+  },
+  "scale-5f1cfbe52e": {
+    "synthetic": true,
+    "workload": "dense",
+    "result": {
+      "TriangleCount": 2097152,
+      "VertexCount": 1050625,
+      "TotalBytes": 60883245,
+      "generateMs": 162.3894,
+      "analyzeMs": 2125.3535,
+      "simplifyMs": 2219.5792,
+      "renderMs": 323.296,
+      "distanceMs": 2117.0487,
+      "writeReadMs": 3400.8463,
+      "Samples": 800000,
+      "Normalized": 0.00011007139496356246,
+      "triangles": 734002,
+      "Bytes": 17668711,
+      "verified": true
+    },
+    "error": null,
+    "durationMs": 10355.8674,
+    "processCpuMs": 6359.375,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 5.117368697349936,
+    "startWorkingSet": 31653888,
+    "lifetimePeakWorkingSet": 710770688,
+    "endWorkingSet": 710770688,
+    "sampledPeakPrivate": 738996224,
+    "startManaged": 185776,
+    "sampledPeakManaged": 680265744,
+    "managedAllocated": 933853432,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 57458064,
+      "workingSet": 648720384,
+      "handles": 342
+    },
+    "processTree": {
+      "processes": 5,
+      "stillActive": 1,
+      "peakJobMemory": 1218977792,
+      "cpuMs": 10484.375,
+      "normalizedCpuPercent": 8.436742987522868
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 21,
+      "meanPercent": 1.2857142857142858,
+      "maxPercent": 2,
+      "maxUsedMiB": 1794
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 164,
+      "p50": 8.1323,
+      "p95": 9.956699999999998,
+      "p99": 14.7547,
+      "max": 15.673500000000004
+    }
+  },
+  "scale-9708297707": {
+    "synthetic": true,
+    "workload": "batch",
+    "result": {
+      "summary": {
+        "Processed": 64,
+        "Failed": 0,
+        "Cancelled": 0,
+        "Saved": 19739979,
+        "OutputBytes": 14881973,
+        "Pending": 0
+      },
+      "triangles": 1179648,
+      "reduced": 648832,
+      "verified": 64
+    },
+    "error": null,
+    "durationMs": 25971.0326,
+    "processCpuMs": 6531.25,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 2.0956842252523042,
+    "startWorkingSet": 31735808,
+    "lifetimePeakWorkingSet": 87478272,
+    "endWorkingSet": 87093248,
+    "sampledPeakPrivate": 42831872,
+    "startManaged": 185840,
+    "sampledPeakManaged": 9806208,
+    "managedAllocated": 626689040,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 1760144,
+      "workingSet": 83181568,
+      "handles": 345
+    },
+    "processTree": {
+      "processes": 129,
+      "stillActive": 1,
+      "peakJobMemory": 48775168,
+      "cpuMs": 8484.375,
+      "normalizedCpuPercent": 2.7223840533779935
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 52,
+      "meanPercent": 0.17307692307692307,
+      "maxPercent": 2,
+      "maxUsedMiB": 1827
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 414,
+      "p50": 8.550800000000002,
+      "p95": 9.974200000000003,
+      "p99": 10.3748,
+      "max": 14.176500000000004
+    }
+  }
+}

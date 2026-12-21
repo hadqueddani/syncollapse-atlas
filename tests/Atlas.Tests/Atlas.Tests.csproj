@@ -18,6 +18,7 @@
 
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../tools/EngineeringLab/ProcessIo.cs" Link="Validation/ProcessIo.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
@@ -25,4 +26,3 @@
   </ItemGroup>
   <ItemGroup><PackageReference Include="Avalonia.BuildServices" PrivateAssets="all" ExcludeAssets="all" /></ItemGroup>
 </Project>
-

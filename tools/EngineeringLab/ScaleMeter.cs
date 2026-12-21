@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 using Atlas.Core;
+using Atlas.Validation;
 
 internal static partial class AdvancedVerification
 {
@@ -47,6 +48,7 @@ internal static partial class AdvancedVerification
         long peakManaged=startManaged,peakPrivate=host.PrivateMemorySize64;
         var cpu=host.TotalProcessorTime;
         using var family=new ProcessAccounting(host);
+        var initial=ProcessIo.Observe(host);
         var timer=Stopwatch.StartNew();
         var monitor=Pulse();
         ExceptionDispatchInfo? failure=null;
@@ -54,6 +56,7 @@ internal static partial class AdvancedVerification
         try{result=await run();}
         catch(Exception e){failure=ExceptionDispatchInfo.Capture(e);}
         timer.Stop();
+        var io=initial?.Elapsed(host);
         var elapsed=timer.Elapsed.TotalMilliseconds;
         var cpuMs=(host.TotalProcessorTime-cpu).TotalMilliseconds;
         var job=family.End(elapsed);
@@ -76,7 +79,7 @@ internal static partial class AdvancedVerification
             startWorkingSet,lifetimePeakWorkingSet=highWater,endWorkingSet,sampledPeakPrivate=peakPrivate,
             startManaged,sampledPeakManaged=peakManaged,managedAllocated=bytes,startHandles,
             afterCollection=new {managed=GC.GetTotalMemory(false),workingSet=host.WorkingSet64,handles=host.HandleCount},
-            processTree=job,deviceGpu=gpu,
+            processTree=job,deviceGpu=gpu,io,
             threadPoolExtraMs=new {interval=50,samples=excess.Count,p50=Quantile(.50),p95=Quantile(.95),p99=Quantile(.99),max=Quantile(1)}
         });
         failure?.Throw();

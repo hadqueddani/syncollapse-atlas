@@ -1,0 +1,176 @@
+{
+  "writer8MiB": {
+    "synthetic": true,
+    "workload": "index",
+    "result": {
+      "Count": 256002,
+      "Bytes": 48272938,
+      "Issues": 0,
+      "Reused": 0,
+      "Samples": 164
+    },
+    "error": null,
+    "durationMs": 27213.6985,
+    "processCpuMs": 48312.5,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 14.794173113465877,
+    "startWorkingSet": 31293440,
+    "lifetimePeakWorkingSet": 83398656,
+    "endWorkingSet": 69165056,
+    "sampledPeakPrivate": 50049024,
+    "startManaged": 168936,
+    "sampledPeakManaged": 15333472,
+    "managedAllocated": 12327968896,
+    "startHandles": 249,
+    "afterCollection": {
+      "managed": 1599824,
+      "workingSet": 68976640,
+      "handles": 317
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 50049024,
+      "cpuMs": 48312.5,
+      "normalizedCpuPercent": 14.794173113465877
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 54,
+      "meanPercent": 0,
+      "maxPercent": 0,
+      "maxUsedMiB": 1797
+    },
+    "io": {
+      "Reads": 1345957,
+      "Writes": 894036,
+      "ReadBytes": 3464659215,
+      "WrittenBytes": 3304471175
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 433,
+      "p50": 8.498600000000003,
+      "p95": 9.913499999999999,
+      "p99": 10.393,
+      "max": 13.936700000000002
+    }
+  },
+  "writer64MiB": {
+    "synthetic": true,
+    "workload": "index",
+    "result": {
+      "Count": 256002,
+      "Bytes": 48272938,
+      "Issues": 0,
+      "Reused": 0,
+      "Samples": 120
+    },
+    "error": null,
+    "durationMs": 20017.0091,
+    "processCpuMs": 40671.875,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 16.932214496853412,
+    "startWorkingSet": 31473664,
+    "lifetimePeakWorkingSet": 144678912,
+    "endWorkingSet": 65671168,
+    "sampledPeakPrivate": 117874688,
+    "startManaged": 185376,
+    "sampledPeakManaged": 14871512,
+    "managedAllocated": 12337590176,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 1434944,
+      "workingSet": 65777664,
+      "handles": 320
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 117874688,
+      "cpuMs": 40671.875,
+      "normalizedCpuPercent": 16.932214496853412
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 40,
+      "meanPercent": 0,
+      "maxPercent": 0,
+      "maxUsedMiB": 1795
+    },
+    "io": {
+      "Reads": 622680,
+      "Writes": 181319,
+      "ReadBytes": 502231185,
+      "WrittenBytes": 385182343
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 318,
+      "p50": 8.346200000000003,
+      "p95": 9.7466,
+      "p99": 10.054699999999997,
+      "max": 10.242600000000003
+    }
+  },
+  "writer48MiB": {
+    "synthetic": true,
+    "workload": "index",
+    "result": {
+      "Count": 256002,
+      "Bytes": 48272938,
+      "Issues": 0,
+      "Reused": 0,
+      "Samples": 117
+    },
+    "error": null,
+    "durationMs": 19730.1583,
+    "processCpuMs": 40562.5,
+    "logicalCpuCount": 12,
+    "normalizedCpuPercent": 17.132190639004317,
+    "startWorkingSet": 31547392,
+    "lifetimePeakWorkingSet": 130834432,
+    "endWorkingSet": 70397952,
+    "sampledPeakPrivate": 98189312,
+    "startManaged": 185352,
+    "sampledPeakManaged": 14738336,
+    "managedAllocated": 12334104168,
+    "startHandles": 257,
+    "afterCollection": {
+      "managed": 1433872,
+      "workingSet": 70479872,
+      "handles": 319
+    },
+    "processTree": {
+      "processes": 1,
+      "stillActive": 1,
+      "peakJobMemory": 98197504,
+      "cpuMs": 40562.5,
+      "normalizedCpuPercent": 17.132190639004317
+    },
+    "deviceGpu": {
+      "device": 0,
+      "systemWide": true,
+      "count": 39,
+      "meanPercent": 0,
+      "maxPercent": 0,
+      "maxUsedMiB": 1795
+    },
+    "io": {
+      "Reads": 627919,
+      "Writes": 185726,
+      "ReadBytes": 523698312,
+      "WrittenBytes": 403233421
+    },
+    "threadPoolExtraMs": {
+      "interval": 50,
+      "samples": 313,
+      "p50": 8.529899999999998,
+      "p95": 9.911900000000003,
+      "p99": 10.286700000000003,
+      "max": 11.207799999999999
+    }
+  }
+}

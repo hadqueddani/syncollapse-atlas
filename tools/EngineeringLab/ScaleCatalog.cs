@@ -13,7 +13,7 @@ internal static partial class AdvancedVerification
     {
         string op=args[0];
         var (home,root,count)=ScaleHome(args[1]);
-        var state=new LocalState(Directory.CreateDirectory(SafeFileSystem.Child(home,"Data")).FullName);
+        var state=new LocalState(Directory.CreateDirectory(SafeFileSystem.Child(op=="index"?output:home,"Data")).FullName);
         var db=new AtlasDatabase(state);
         var project=db.Register(new ProjectProbe().Inspect(root));
         var store=new EngineeringStore(state);
@@ -22,9 +22,9 @@ internal static partial class AdvancedVerification
         int expected=count*2+2;
         switch(op)
         {
-            case "scan" or "rescan":
+            case "scan" or "rescan" or "index":
             {
-                var scan=await new Scanner(db,new(),new()).ScanAsync(project,Ct,progress);
+                var scan=await new Scanner(db,new(),new()).ScanAsync(project,Ct,progress,rebuild:op=="index");
                 if(scan.Count!=expected || scan.Issues!=0 || op=="rescan" && scan.Reused!=expected)
                     throw new InvalidDataException($"Index mismatch {scan.Count}, {scan.Reused}, {scan.Issues}");
                 return new {scan.Count,scan.Bytes,scan.Issues,scan.Reused,progress.Samples};

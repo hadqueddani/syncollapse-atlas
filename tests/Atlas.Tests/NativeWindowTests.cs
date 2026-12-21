@@ -74,13 +74,14 @@ public sealed partial class NativeWindowTests
             await File.WriteAllTextAsync(path,result,ct);
     }
 
-    static async Task LaunchIsolated(string root, CancellationToken ct, bool engineering=false)
+    static async Task LaunchIsolated(string root, CancellationToken ct, bool engineering=false, bool advanced=false)
     {
         // Assign the process desktop at launch, before COM initializes an STA message window.
         string exe=Path.ChangeExtension(typeof(NativeWindowTests).Assembly.Location,".exe");
         var name="AtlasNative_"+Path.GetFileName(root);
         var info=new Startup {Size=Marshal.SizeOf<Startup>(),Desktop=name};
-        var method=engineering?nameof(EngineeringNativeWindowStress):nameof(ScanAndReadReportsInNativeWindow);
+        var method=advanced?nameof(AdvancedToolsNativeWindow):
+            engineering?nameof(EngineeringNativeWindowStress):nameof(ScanAndReadReportsInNativeWindow);
         var command=new StringBuilder($"\"{exe}\" -method {typeof(NativeWindowTests).FullName}.{method}");
         var env=new ProcessStartInfo().Environment;
         env["ATLAS_NATIVE_CHILD"]=root;
@@ -94,7 +95,7 @@ public sealed partial class NativeWindowTests
             if (!CreateProcess(exe,command,0,0,false,0x08000400,memory,AppContext.BaseDirectory,ref info,out handles))
                 throw new Win32Exception(Marshal.GetLastWin32Error());
             using var child=Process.GetProcessById((int)handles.Pid);
-            try { await child.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromMinutes(engineering?30:5),ct); }
+            try { await child.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromMinutes(engineering || advanced?30:5),ct); }
             finally { if (!child.HasExited) child.Kill(true); }
             var error=Path.Combine(root,"native-error.txt");
             Assert.True(child.ExitCode==0,File.Exists(error)?File.ReadAllText(error):$"Native UI test exited with {child.ExitCode}.");
