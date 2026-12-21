@@ -14,7 +14,7 @@
               <TextBlock Text="Atlas" FontSize="21" FontWeight="SemiBold" LineHeight="24"/>
             </StackPanel>
           </StackPanel>
-          <StackPanel Grid.Row="1" Spacing="17" Margin="0,6,0,8">
+          <StackPanel Grid.Row="1" Spacing="16" Margin="0,4,0,6">
             <Button Command="{Binding SwitchWorkspaceCommand}" HorizontalAlignment="Stretch" Padding="10,6"
                     ToolTip.Tip="{Binding SwitchLabel, StringFormat='{}{0}   Ctrl+Shift+O'}" AutomationProperties.Name="{Binding SwitchLabel}">
               <StackPanel Orientation="Horizontal" Spacing="9">
@@ -24,29 +24,46 @@
             </Button>
             <TextBlock Classes="caption" Text="{Binding L.Workspace}" Margin="11,0,0,0" IsVisible="{Binding Expanded}"/>
           </StackPanel>
-          <ListBox Grid.Row="2" Classes="nav" ItemsSource="{Binding RailNavigation}" SelectedItem="{Binding Current, Mode=TwoWay}"
+          <ListBox Grid.Row="2" Classes="nav" Classes.compact="{Binding Compact}"
+                   ItemsSource="{Binding RailNavigation}" SelectedItem="{Binding Current, Mode=TwoWay}"
                    SelectionMode="AlwaysSelected" x:Name="ModuleList" AutomationProperties.Name="{Binding L.Workspace}">
+            <ListBox.ItemContainerTheme>
+              <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}" x:DataType="vm:Navigation">
+                <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+                <Setter Property="Template">
+                  <ControlTemplate>
+                    <!-- Keep the group divider outside the highlighted, focusable row. -->
+                    <Grid RowDefinitions="Auto,Auto">
+                      <Border Classes="rule" IsVisible="{Binding SectionStart}" IsHitTestVisible="False" Margin="10,6"/>
+                      <ContentPresenter Grid.Row="1" Name="PART_ContentPresenter" TemplatedControl.IsTemplateFocusTarget="True"
+                                        MinHeight="36" Margin="0,1" ToolTip.Tip="{Binding Hint}" VerticalContentAlignment="Center"
+                                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                        Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" BorderThickness="1"
+                                        Padding="{TemplateBinding Padding}" Content="{TemplateBinding Content}"
+                                        ContentTemplate="{TemplateBinding ContentTemplate}"/>
+                    </Grid>
+                  </ControlTemplate>
+                </Setter>
+              </ControlTheme>
+            </ListBox.ItemContainerTheme>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:Navigation">
-                <StackPanel ToolTip.Tip="{Binding Hint}">
-                  <Border Classes="rule" IsVisible="{Binding SectionStart}" Margin="0,1,0,7"/>
-                  <StackPanel Orientation="Horizontal" Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="10">
                   <c:Glyph Kind="{Binding Icon}" Width="18" Height="18"/>
                   <TextBlock Text="{Binding Title}" VerticalAlignment="Center" FontSize="13"
                              IsVisible="{Binding $parent[Window].((vm:ShellModel)DataContext).Expanded}"/>
-                  </StackPanel>
                 </StackPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <StackPanel Grid.Row="3" Spacing="10" Margin="0,10">
+          <StackPanel Grid.Row="3" Spacing="8" Margin="0,6,0,8">
             <Border Classes="rule"/>
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,0,0,0" IsVisible="{Binding Expanded}">
                 <c:Glyph Kind="Info" Width="14" Height="14" Ink="{DynamicResource Muted}"/>
                 <TextBlock Text="{Binding Version}" Classes="mono muted center"/>
               </StackPanel>
-              <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="{Binding L.ToggleSidebar}"
+              <Button Grid.Column="1" Classes="icon" MinWidth="43" Command="{Binding ToggleSidebarCommand}" ToolTip.Tip="{Binding L.ToggleSidebar}"
                       AutomationProperties.Name="{Binding L.ToggleSidebar}"><c:Glyph Kind="Menu"/></Button>
             </Grid>
           </StackPanel>

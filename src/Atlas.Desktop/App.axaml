@@ -178,8 +178,17 @@
       <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
     <Style Selector="ListBox.nav ListBoxItem">
-      <Setter Property="MinHeight" Value="38"/><Setter Property="Margin" Value="0,1"/>
-      <Setter Property="Padding" Value="10,6"/><Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+      <Setter Property="Padding" Value="9,5"/>
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:focus /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+    </Style>
+    <Style Selector="ListBox.nav.compact ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter">
       <Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="Background" Value="{DynamicResource Selected}"/>
