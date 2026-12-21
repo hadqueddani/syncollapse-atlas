@@ -24,16 +24,13 @@ namespace Syncollapse.Atlas
         int written, markers, skipped;
         internal int Count {get; private set;}
         internal volatile bool Failed;
-        internal bool Completed {get; private set;}
+        internal volatile bool Completed;
+        internal bool Stopped=>!writer.IsAlive;
 
         internal AtlasFrameStream(string folder,string id,string header)
         {
-            AtlasDocument.Local(folder);
-            Directory.CreateDirectory(folder);
-            AtlasDocument.Local(folder);
-            var drive=new DriveInfo(Path.GetPathRoot(folder));
-            if(drive.DriveType==DriveType.Network || drive.AvailableFreeSpace<32L*1024*1024)
-                throw new IOException("Unavailable local drive.");
+            if(folder.StartsWith(@"\\",StringComparison.Ordinal) || folder.StartsWith("//",StringComparison.Ordinal))
+                throw new IOException("Local folder required.");
             string file=Path.Combine(folder,"performance-"+id);
             live=file+".live";
             Destination=file+".json";
@@ -69,6 +66,15 @@ namespace Syncollapse.Atlas
             var events=new List<string>();
             try
             {
+                // Disk checks and directory creation may block for hundreds of milliseconds.
+                // They run before the first write, on the same background thread as publication.
+                string folder=Path.GetDirectoryName(live);
+                var drive=new DriveInfo(Path.GetPathRoot(folder));
+                if(drive.DriveType==DriveType.Network || drive.AvailableFreeSpace<32L*1024*1024)
+                    throw new IOException("Unavailable local drive.");
+                AtlasDocument.Local(folder);
+                Directory.CreateDirectory(folder);
+                AtlasDocument.Local(folder);
                 using(var file=new FileStream(live,FileMode.CreateNew,FileAccess.Write,FileShare.Read|FileShare.Delete,65536))
                 using(var output=new StreamWriter(file,new UTF8Encoding(false),65536))
                 {
@@ -128,9 +134,14 @@ namespace Syncollapse.Atlas
             catch(Exception){ Failed=true; } // Leave the partial stream distinct from a complete session.
         }
 
-        public void Dispose()
+        internal void Finish()
         {
             lock(gate){ending=true;Monitor.Pulse(gate);}
+        }
+        public void Dispose()
+        {
+            Finish();
+            // Only scene teardown or an application quit should need a bounded wait.
             if(!writer.Join(3000))Failed=true;
         }
     }

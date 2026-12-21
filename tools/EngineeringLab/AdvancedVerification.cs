@@ -62,6 +62,8 @@ internal static partial class AdvancedVerification
         switch(args[0])
         {
             case "scale": await RunScale(args[1..]);break;
+            case "cost": await Measure("cost",()=>VerifyTiming(args[1]));break;
+            case "pause": await Measure("pause",()=>VerifyPause(args[1]));break;
             case "recipes": await Measure("recipes",HarborRules);break;
             case "imports": await Measure("imports",()=>VerifyImports(args[1]));break;
             case "beacon": await Measure("beacon",Beacon);break;

@@ -20,6 +20,7 @@ namespace Syncollapse.Atlas
         static readonly ProfilerMarker SampleMarker=new ProfilerMarker("Atlas.CaptureFrame");
         static AtlasPerformance current;
         public static bool Running => current && current.stream!=null;
+        public static bool Finishing => current && current.finishing;
         public static int Frames => Running?current.stream.Count:0;
         public static string LastFile {get; private set;}
         public static bool LastFailed {get; private set;}
@@ -30,7 +31,7 @@ namespace Syncollapse.Atlas
         AtlasFrameStream stream;
         double end;
         int startedFrame,target,sync,quality,width,height;
-        bool timings;
+        bool timings,finishing;
         ulong timeStamp;
         string scene;
         struct Counter
@@ -191,7 +192,7 @@ namespace Syncollapse.Atlas
 
         internal static void Observe(string key,UnityEngine.Object obj,string type,string label="")
         {
-            if(!Running)return;
+            if(!Running || Finishing)return;
             string path=Asset(key),guid="";
             long? id=null;
 #if UNITY_EDITOR
@@ -210,7 +211,7 @@ namespace Syncollapse.Atlas
 
         public static void Inventory()
         {
-            if(!Running)return;
+            if(!Running || Finishing)return;
             // Explicit action only. This enumeration can itself produce a spike.
             AtlasUsage.Event("Inventory");
             void Record<T>() where T:UnityEngine.Object
@@ -281,6 +282,7 @@ namespace Syncollapse.Atlas
 
         void Update()
         {
+            if(finishing){CheckWriter();return;}
             if(stream==null || Time.frameCount<=startedFrame+1)return;
             try
             {
@@ -295,25 +297,49 @@ namespace Syncollapse.Atlas
             }
         }
 
+        // A stop request ends sampling immediately. Keep Running true until the
+        // writer closes and atomically publishes the file, or reports a failure.
         public static void StopCapture()
         {
-            if(!current)return;
+            if(!current || current.finishing)return;
             var item=current;
-            item.Close();
-            Destroy(item.gameObject);
+            item.EndSampling();
+            if(item.stream==null){item.CheckWriter();return;}
+#if UNITY_EDITOR
+            // Pausing Play Mode stops MonoBehaviour.Update but should not stall a save.
+            UnityEditor.EditorApplication.update+=item.CheckWriter;
+#endif
         }
 
-        void OnDestroy(){ Close(); }
-        void OnApplicationQuit(){Close();}
-        void Close()
+        void CheckWriter()
         {
-            if(current!=this)return;
-            current=null;
+            if(current!=this || stream!=null && !stream.Stopped)return;
+            Close();
+            Destroy(gameObject);
+        }
+
+        void EndSampling()
+        {
+            if(finishing)return;
+            finishing=true;
+            stream?.Finish();
             SceneManager.activeSceneChanged-=Changed;
             SceneManager.sceneLoaded-=Loaded;
             SceneManager.sceneUnloaded-=Unloaded;
             foreach(var item in counters)if(item.Recorder.Valid)item.Recorder.Dispose();
             counters.Clear();
+        }
+
+        void OnDestroy(){Close();}
+        void OnApplicationQuit(){Close();}
+        void Close()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.update-=CheckWriter;
+#endif
+            if(current!=this)return;
+            current=null;
+            EndSampling();
             if(stream==null)return;
             stream.Dispose();
             if(!stream.Completed || stream.Failed)LastFailed=true;

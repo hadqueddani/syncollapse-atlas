@@ -2,9 +2,9 @@
   "name": "com.syncollapse.atlas",
   "version": "1.3.0-preview.1",
   "displayName": "SYNCOLLAPSE Atlas Companion",
-  "description": "Local build, asset and memory evidence, opt-in captures and reviewed importer changes for SYNCOLLAPSE Atlas.",
+  "description": "Local build and asset evidence, opt-in performance and import tracking, static LOD groups and reviewed importer changes for SYNCOLLAPSE Atlas.",
   "unity": "2022.3",
   "author": { "name": "SYNCOLLAPSE" },
   "license": "LicenseRef-SYNCOLLAPSE",
-  "keywords": ["assets", "dependencies", "editor"]
+  "keywords": ["assets", "dependencies", "editor", "profiling", "lod"]
 }

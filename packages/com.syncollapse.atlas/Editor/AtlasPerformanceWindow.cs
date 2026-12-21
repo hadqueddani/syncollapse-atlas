@@ -24,7 +24,7 @@ namespace Syncollapse.Atlas
         string T(string en,string es)=>spanish?es:en;
         void Update()
         {
-            if(scheduled && Application.isPlaying && !AtlasPerformance.Running)
+            if(scheduled && Application.isPlaying && !EditorApplication.isPaused && !AtlasPerformance.Running)
             {
                 if(start==0)start=DateTime.UtcNow.AddSeconds(delay).Ticks;
                 if(DateTime.UtcNow.Ticks>=start)
@@ -57,17 +57,18 @@ namespace Syncollapse.Atlas
                 marker=EditorGUILayout.TextField(T("Custom marker","Marcador propio"),marker);
                 using(new EditorGUILayout.HorizontalScope())
                 {
-                    using(new EditorGUI.DisabledScope(!Application.isPlaying))
+                    using(new EditorGUI.DisabledScope(!Application.isPlaying || EditorApplication.isPaused))
                         if(GUILayout.Button(T("Record now","Grabar ahora")))AtlasPerformance.Begin(AtlasPaths.Folder,seconds,marker);
                     if(GUILayout.Button(T("Schedule in Play Mode","Programar en Play Mode"))){scheduled=true;start=0;}
                 }
             }
             if(scheduled && GUILayout.Button(T("Cancel schedule","Cancelar programación")))scheduled=false;
-            GUILayout.Label(AtlasPerformance.Running?AtlasPerformance.Frames+T(" frames"," fotogramas"):
+            GUILayout.Label(AtlasPerformance.Finishing?T("Saving frames…","Guardando fotogramas…"):
+                AtlasPerformance.Running?AtlasPerformance.Frames+T(" frames"," fotogramas"):
                 scheduled?T("Scheduled · keep this window open","Programada · deja esta ventana abierta"):
                 AtlasPerformance.LastFailed?T("Recording interrupted","Grabación interrumpida"):
                 AtlasPerformance.LastFile!=null?System.IO.Path.GetFileName(AtlasPerformance.LastFile):T("Idle","En espera"));
-            using(new EditorGUI.DisabledScope(!AtlasPerformance.Running))
+            using(new EditorGUI.DisabledScope(!AtlasPerformance.Running || AtlasPerformance.Finishing))
             {
                 using(new EditorGUILayout.HorizontalScope())
                 {

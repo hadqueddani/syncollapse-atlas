@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unity.Profiling;
 
-public sealed class AdvancedPlayer : MonoBehaviour
+public sealed partial class AdvancedPlayer : MonoBehaviour
 {
     static readonly ProfilerMarker Work=new ProfilerMarker("AtlasLab.Render");
     RenderTexture target;
@@ -33,6 +33,9 @@ public sealed class AdvancedPlayer : MonoBehaviour
         SignalHarbor.MarkerRun.Loaded+=LoadAsset;
         SignalHarbor.MarkerRun.Stage+=Marker;
         preview=File.Exists(".route-preview");
+#if !UNITY_EDITOR
+        EnableCostRun();
+#endif
     }
     void Start(){voyage=SceneManager.GetActiveScene().name=="Marker Run";}
     void Capture()
@@ -86,6 +89,7 @@ public sealed class AdvancedPlayer : MonoBehaviour
             }
         }
 #if !UNITY_EDITOR
+        if(measuring){CostFrame();return;}
         double now=Time.realtimeSinceStartupAsDouble-begin;
         if(now>45){Application.Quit(14);return;}
         if(voyage && steps==0 && now>=3.5){AtlasPerformance.Inventory();steps=2;}

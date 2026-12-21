@@ -207,6 +207,12 @@ public static partial class AdvancedLab
         int state=SessionState.GetInt(Key+"State",0);
         if(Application.isPlaying)
         {
+            if(SessionState.GetBool(Key+"Pause",false))
+            {
+                try{TestPausedSave(state);}
+                catch(Exception e){Debug.LogError(e);End(12);}
+                return;
+            }
             bool voyage=SessionState.GetBool(Key+"Route",false);
             if(SessionState.GetBool(Key+"Preview",false))
             {
@@ -257,10 +263,12 @@ public static partial class AdvancedLab
         EditorApplication.update-=Tick;
         SessionState.EraseBool(Key+"Route");
         SessionState.EraseBool(Key+"Preview");
+        SessionState.EraseBool(Key+"Pause");
         SessionState.EraseBool(Key);
         EditorApplication.Exit(code);
     }
     public static void Development()=>Build(true);
+    public static void Overhead()=>Build(true);
     public static void Production()=>Build(false);
     public static void DevelopmentRoute()=>Build(true,true);
     static void Build(bool dev,bool route=false)

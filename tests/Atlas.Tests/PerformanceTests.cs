@@ -137,6 +137,37 @@ public class PerformanceTests
         Assert.Contains("quality",diff.Differences);
     }
 
+    [Theory]
+    [InlineData("Editor")]
+    [InlineData("DevelopmentPlayer")]
+    public async Task InstrumentationCostRemainsAnIndependentMeasuredChannel(string source)
+    {
+        using var lab=new Lab();
+        var service=new PerformanceSessions(lab.Store);
+        var saved=await service.ImportAsync(lab.Project,Path.Combine(SampleTests.Sample,"Atlas Reports",
+            $"MarkerRun.{source}.performance.json"),Ct);
+        var data=await service.LoadAsync(saved,Ct);
+        var observed=PerformanceStatistics.Measure(data,FrameSpan.All(data),new(),Ct);
+        var timings=Enumerable.Range(0,data.Count).Select(i=>data[i,SampleUs]!.Value).ToArray();
+        var cost=observed[SampleUs]!;
+        Assert.False(saved.Header.Synthetic);
+        Assert.Equal(data.Count,cost.Count);
+        Assert.True(cost.Maximum>0);
+        Assert.Equal(timings.Min(),cost.Minimum);
+        Assert.Equal(timings.Max(),cost.Maximum);
+        Assert.Equal(timings.Average(),cost.Mean,8);
+        // Keep the player's observed wall time including any instrumentation overhead.
+        Assert.Equal(data.Seconds*1000/data.Count,observed.MeanMs!.Value,8);
+        var control=Series(2000,_=>16000);
+        var probe=Series(2000,_=>16000,(_,v,j)=>v[j+(int)SampleUs]=120);
+        var a=PerformanceStatistics.Measure(control,FrameSpan.All(control),new(),Ct);
+        var b=PerformanceStatistics.Measure(probe,FrameSpan.All(probe),new(),Ct);
+        Assert.Null(a[SampleUs]);
+        Assert.Equal(120,b[SampleUs]!.Mean);
+        Assert.Equal(a.AverageFps,b.AverageFps);
+        Assert.Equal(a.Low1,b.Low1);
+    }
+
     [Fact]
     public async Task ImportsAreAtomicMissingValuesAreDistinctAndCorruptPacketsAreRejected()
     {

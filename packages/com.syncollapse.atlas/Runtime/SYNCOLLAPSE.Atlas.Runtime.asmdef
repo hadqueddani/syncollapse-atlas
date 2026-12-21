@@ -2,6 +2,7 @@
   "name": "SYNCOLLAPSE.Atlas.Runtime",
   "rootNamespace": "Syncollapse.Atlas",
   "references": [],
+  "defineConstraints": ["!ATLAS_DISABLE_COMPANION"],
   "versionDefines": [
     { "name": "com.unity.modules.audio", "expression": "1.0.0", "define": "ATLAS_AUDIO" },
     { "name": "com.unity.modules.animation", "expression": "1.0.0", "define": "ATLAS_ANIMATION" }

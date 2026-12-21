@@ -1,0 +1,20 @@
+{
+  "result": {
+    "Origin": "Editor",
+    "Unity": "6000.3.8f1",
+    "expected": 128,
+    "Count": 128,
+    "Issues": 0
+  },
+  "durationMs": 943.1144,
+  "processCpuMs": 203.125,
+  "logicalCpuCount": 12,
+  "normalizedCpuPercent": 1.7948070067993165,
+  "startWorkingSet": 29372416,
+  "lifetimePeakWorkingSet": 48865280,
+  "endWorkingSet": 49442816,
+  "managedAllocated": 4218000,
+  "managedBefore": 96696,
+  "managedAfterCollection": 3279320,
+  "gpuMeasured": false
+}
