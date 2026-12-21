@@ -261,11 +261,18 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
         if(!Here || p.Id!=ProjectId || await Ui.Folder(T("New build outside the project","Nueva compilación fuera del proyecto")) is not {} parent)
             return null;
         var service=Hub.Rebuild;
-        var request=await service.PrepareAsync(p,parent,Shell.Options,ct);
+        var modes=new[]{T("Incremental · may omit cached asset contributions","Incremental · puede omitir recursos en caché"),
+            T("Full rebuild · discards cached build results","Completa · descarta los resultados en caché")};
+        if(await Ui.Choose(WindowsBuildTitle,modes) is not int mode)return null;
+        var request=await service.PrepareAsync(p,parent,Shell.Options,ct,cleanBuildCache:mode==1);
         var message=T(
             "Only run trusted projects. Unity executes project and package scripts and can update generated files. Uses enabled scenes, the current development setting and detailed reports. Windows x64 must already be selected. Cancelling stops Atlas from waiting. An active Unity build may finish independently.",
             "Usa solo proyectos de confianza. Unity ejecuta scripts del proyecto y paquetes y puede actualizar archivos generados. Usa las escenas habilitadas, el ajuste de desarrollo actual e informes detallados. Selecciona Windows x64 de antemano. Al cancelar, Atlas deja de esperar y Unity puede terminar la compilación por su cuenta.");
-        if(!await Ui.Confirm(WindowsBuildTitle,message,T("Build","Compilar"),
+        if(request.CleanBuildCache)message+="\n\n"+T(
+            "Unity will clear cached build results, then rebuild all scripts and player data. Allow extra time and disk space.",
+            "Unity descartará los resultados de compilación en caché y recompilará todos los scripts y datos del juego. Reserva más tiempo y espacio en disco.");
+        string confirm=request.CleanBuildCache?T("Clear build cache and build","Borrar caché y compilar"):T("Build","Compilar");
+        if(!await Ui.Confirm(WindowsBuildTitle,message,confirm,
             [p.Root,"Unity "+p.Info.Version+"   ·   "+request.Editor,request.Output,"Player/AtlasPlayer.exe  ·  BuildReport.json  ·  Editor.log"]))return null;
         if(!Here || Active?.Id!=p.Id)throw new EngineeringException("stale");
         var build=await service.RunAsync(request,request.ApprovalId,Shell.Options,ct,Shell.Progress());

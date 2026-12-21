@@ -66,7 +66,18 @@ namespace Syncollapse.Atlas
             if(Path.GetFullPath(output).StartsWith(AtlasPaths.Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Select a destination outside the Unity project.");
             var options=BuildOptions.DetailedBuildReport | (EditorUserBuildSettings.development?BuildOptions.Development:BuildOptions.None);
-            if(!EditorUtility.DisplayDialog("SYNCOLLAPSE Atlas","Build the enabled scenes with "+(EditorUserBuildSettings.development?"development":"release")+" and detailed reporting?\n\n"+output,"Build","Cancel"))return;
+            int mode=EditorUtility.DisplayDialogComplex("SYNCOLLAPSE Atlas",
+                "Build the enabled scenes with "+(EditorUserBuildSettings.development?"development":"release")+
+                " and detailed reporting? An incremental build can omit cached asset contributions.\n\n"+output,
+                "Incremental","Cancel","Full rebuild...");
+            if(mode==1)return;
+            if(mode==2)
+            {
+                if(!EditorUtility.DisplayDialog("SYNCOLLAPSE Atlas",
+                    "Unity will discard the cached build results and rebuild all scripts and player data. This takes longer and uses extra disk space.",
+                    "Clear build cache and build","Cancel"))return;
+                options|=BuildOptions.CleanBuildCache;
+            }
             Run(new BuildPlayerOptions{ locationPathName=output, scenes=scenes, target=BuildTarget.StandaloneWindows64, options=options });
         }
 
@@ -100,6 +111,7 @@ namespace Syncollapse.Atlas
             Local(player);
             string exe=Path.Combine(player,"AtlasPlayer.exe");
             var options=BuildOptions.DetailedBuildReport | (EditorUserBuildSettings.development?BuildOptions.Development:BuildOptions.None);
+            if(Array.IndexOf(args,"-atlasCleanBuildCache")>=0)options|=BuildOptions.CleanBuildCache;
             var build=RunCore(new BuildPlayerOptions{locationPathName=exe, scenes=scenes, target=BuildTarget.StandaloneWindows64, options=options},out string report);
             if(!build || build.summary.result!=BuildResult.Succeeded || string.IsNullOrEmpty(report) || !File.Exists(exe))
                 throw new InvalidOperationException("Windows player build did not complete.");

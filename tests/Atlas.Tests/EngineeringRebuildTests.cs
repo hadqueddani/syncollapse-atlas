@@ -48,6 +48,10 @@ public class EngineeringRebuildTests
         Assert.Equal(["-batchmode","-quit","-executeMethod","Syncollapse.Atlas.AtlasBuilds.RunBatch",
             "-atlasBuildFolder",output,"-logFile",Path.Combine(output,"Editor.log")],start.ArgumentList.ToArray());
         Assert.Empty(start.Arguments);
+        var full=new ProcessStartInfo("unused");
+        UnityRebuild.Arguments(full,output,cleanBuildCache:true);
+        Assert.Equal(start.ArgumentList.Append("-atlasCleanBuildCache"),full.ArgumentList);
+        Assert.DoesNotContain("-atlasCleanBuildCache",start.ArgumentList);
     }
 
     [Fact]
@@ -62,6 +66,11 @@ public class EngineeringRebuildTests
             h with {Label="Wrong.exe"},h with {Unity="wrong"},h with {Platform="Android"}})
             await Assert.ThrowsAsync<EngineeringException>(()=>lab.Import.ImportPlayerAsync(p,Report(change),Ct,null));
         Assert.Empty(lab.Store.History(p.Id,EvidenceKind.Build));
-        Assert.Equal(h,(await lab.Import.ImportPlayerAsync(p,Report(h),Ct,null)).Header);
+        var imported=await lab.Import.ImportPlayerAsync(p,Report(h),Ct,null);
+        Assert.Equal(h,imported.Header);
+        var view=await new BuildAnalysis(lab.Store).LoadAsync(imported,Ct);
+        Assert.True(view.MissingPacked);
+        Assert.Equal(BuildScope.Partial,view.Scope);
+        Assert.Equal(BuildMetric.Output,view.Preferred);
     }
 }

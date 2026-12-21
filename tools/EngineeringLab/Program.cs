@@ -37,10 +37,11 @@ async Task Issue(string id,bool undo,string? only=null)
 
 switch(args[0])
 {
+    case "full":
     case "rebuild":
     {
         var service=new UnityRebuild(db,new(),new(),new(store));
-        var run=await service.PrepareAsync(project,state.Home,settings,token);
+        var run=await service.PrepareAsync(project,state.Home,settings,token,cleanBuildCache:args[0]=="full");
         Console.WriteLine($"Windows rebuild in {Path.GetFileName(run.Output)}");
         var capture=await service.RunAsync(run,run.ApprovalId,settings,token);
         var data=await new BuildAnalysis(store).LoadAsync(capture,token);
@@ -55,7 +56,9 @@ switch(args[0])
         project=db.Get(project.Id)!;
         var src=Directory.GetFiles(Path.Combine(lab,"Library/SyncollapseAtlas"),"inventory-*.json").Order().Last();
         var inventory=await importer.ImportAsync(project,src,EvidenceKind.Inventory,token);
-        var batch=await engine.RunAsync(project,settings,new(profile,device,new(),Inventory:inventory,Git:reviewed),token);
+        var before=store.History(project.Id,EvidenceKind.Build,100)
+            .FirstOrDefault(x=>x.Header.Origin=="Unity" && x.Header.Configuration=="Release" && x.Header.Options=="0x20000080");
+        var batch=await engine.RunAsync(project,settings,new(profile,device,new(),Inventory:inventory,Build:before,Git:reviewed),token);
         Console.WriteLine($"Inventory {inventory.Count} · rejected {batch.Memory.Stale} · Git {batch.Git.State} · findings {batch.Items.Length}");
         var items=batch.Items.Where(a=>a.Execution==Execution.EditorReview && a.Path.StartsWith("Assets/Harbor/Station/",StringComparison.Ordinal)).ToArray();
         foreach(var item in items) Console.WriteLine($"{item.Rule} {item.Path} {item.Suggestion}");

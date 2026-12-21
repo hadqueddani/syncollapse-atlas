@@ -14,6 +14,50 @@ public class EngineeringSignalHarborTests
     const string Chart="Assets/Harbor/Station/Tidal chart.png";
 
     [Fact]
+    public async Task CachedAndFullReleaseReportsRetainCoverageAndShowReversibility()
+    {
+        using var lab=new Lab();
+        var api=new BuildAnalysis(lab.Store);
+        async Task<BuildView> Read(string variant)
+        {
+            var path=Path.Combine(SampleTests.Root,"validation","engineering","reports",variant+".build.json");
+            var capture=await lab.Import.ImportAsync(lab.Project,path,Ct);
+            var data=await api.LoadAsync(capture,Ct);
+            Assert.True(data.Header.Detailed);
+            Assert.False(data.Header.Synthetic);
+            Assert.Equal("Release",data.Header.Configuration);
+            Assert.Equal(146,data.Files.Length);
+            Assert.Equal(data.Header.OutputBytes,data.Files.Sum(f=>f.Bytes));
+            Assert.Equal(2,data.Scenes.Length);
+            return data;
+        }
+        var cached=await Read("incremental");
+        var before=await Read("release");
+        var after=await Read("optimized");
+        var restored=await Read("restored");
+        Assert.True(cached.MissingPacked);
+        Assert.Equal(BuildScope.Partial,cached.Scope);
+        Assert.Equal(before.Header.OutputBytes,cached.Header.OutputBytes);
+        var partial=BuildComparison.Compare(cached,before,BuildMetric.Packed,Ct);
+        Assert.Contains("missingMetric",partial.Warnings);
+        Assert.Empty(partial.Changes);
+        Assert.All(new[]{before,after,restored},data=>
+        {
+            Assert.Equal(BuildScope.Detailed,data.Scope);
+            Assert.Equal(26,data.Packed.Length);
+        });
+        var diff=BuildComparison.Compare(before,after,BuildMetric.Packed,Ct);
+        Assert.Equal(-10644304,diff.OutputDelta);
+        Assert.Equal(-10485676,Assert.Single(diff.Changes,c=>c.Path==Chart).Delta);
+        Assert.Equal(-158136,Assert.Single(diff.Changes,c=>c.Path.EndsWith("Sounding grid.obj")).Delta);
+        Assert.Equal(-480,Assert.Single(diff.Changes,c=>c.Path.EndsWith("Depth bell.wav")).Delta);
+        Assert.Equal(-10644292,diff.Categories.Values.Sum()); // 12 bytes outside the packed contributions
+        Assert.Empty(diff.Links);
+        Assert.Equal(0,BuildComparison.Compare(before,restored,BuildMetric.Output,Ct).OutputDelta);
+        Assert.Equal(before.Packed.Sum(f=>f.Bytes),restored.Packed.Sum(f=>f.Bytes));
+    }
+
+    [Fact]
     public async Task LatestUnityDetailedReportsMatchPlayerOutputsAndActualDependencyPaths()
     {
         using var lab=new Lab();

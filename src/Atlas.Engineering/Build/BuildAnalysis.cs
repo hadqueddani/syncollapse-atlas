@@ -14,6 +14,7 @@ public sealed record BuildView(Capture Capture, Contribution[] Files, Contributi
             && Header.OutputBytes.HasValue => BuildScope.Detailed,
         _ => BuildScope.Partial
     };
+    public bool MissingPacked=>Header is {Origin:"Unity",Detailed:true,Result:"Succeeded"} && Packed.Length==0;
     public BuildMetric Preferred => Packed.Length>0 ? BuildMetric.Packed :
         Files.Length>0 ? BuildMetric.Output : BuildMetric.Bundles;
     public Contribution[] Items(BuildMetric metric) => metric switch

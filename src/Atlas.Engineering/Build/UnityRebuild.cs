@@ -12,11 +12,13 @@ public sealed class UnityBuildRequest
     public Project Project {get;}
     public string Output {get;}
     public string Editor {get;}
+    public bool CleanBuildCache {get;}
     public string ApprovalId {get;}=Guid.NewGuid().ToString("N");
-    internal UnityBuildRequest(Project project,string parent,string editor)
+    internal UnityBuildRequest(Project project,string parent,string editor,bool cleanBuildCache=false)
     {
         Project=project;
         Editor=editor;
+        CleanBuildCache=cleanBuildCache;
         Output=SafeFileSystem.NewDirectory(parent,"Atlas-build-"+ApprovalId);
         SafeFileSystem.Separate(project.Root,Output);
     }
@@ -25,13 +27,13 @@ public sealed class UnityBuildRequest
 /// <summary>One reviewed Windows rebuild. No target switch, extra packages or script supplied by a report.</summary>
 public sealed class UnityRebuild(AtlasDatabase db,EditorLocator editors,ProjectProbe probe,BuildImporter importer)
 {
-    public Task<UnityBuildRequest> PrepareAsync(Project project,string parent,Preferences settings,CancellationToken ct)=>
+    public Task<UnityBuildRequest> PrepareAsync(Project project,string parent,Preferences settings,CancellationToken ct,bool cleanBuildCache=false)=>
         Task.Run(()=>
         {
             ct.ThrowIfCancellationRequested();
             var info=Check(project);
             var exe=editors.Locate(info.Version,settings.EditorRoot)??throw new EngineeringException("buildEditor");
-            return new UnityBuildRequest(project,parent,exe);
+            return new UnityBuildRequest(project,parent,exe,cleanBuildCache);
         },ct);
 
     ProjectInfo Check(Project p)
@@ -66,12 +68,13 @@ public sealed class UnityRebuild(AtlasDatabase db,EditorLocator editors,ProjectP
         catch(Exception ex) when(ex is JsonException || SafeFileSystem.Recoverable(ex)){return false;}
     }
 
-    internal static void Arguments(ProcessStartInfo start,string folder)
+    internal static void Arguments(ProcessStartInfo start,string folder,bool cleanBuildCache=false)
     {
         start.CreateNoWindow=true;
         start.UseShellExecute=false;
         foreach(var arg in new[]{"-batchmode","-quit","-executeMethod","Syncollapse.Atlas.AtlasBuilds.RunBatch",
             "-atlasBuildFolder",folder,"-logFile",SafeFileSystem.Child(folder,"Editor.log")})start.ArgumentList.Add(arg);
+        if(cleanBuildCache)start.ArgumentList.Add("-atlasCleanBuildCache");
     }
 
     public Task<Capture> RunAsync(UnityBuildRequest request,string approval,Preferences settings,CancellationToken ct,
@@ -90,7 +93,7 @@ public sealed class UnityRebuild(AtlasDatabase db,EditorLocator editors,ProjectP
         Directory.CreateDirectory(folder);
         folder=SafeFileSystem.Root(folder);
         Guard.Require(!Directory.EnumerateFileSystemEntries(folder).Any(),"buildFolder");
-        Arguments(start,folder);
+        Arguments(start,folder,request.CleanBuildCache);
         ct.ThrowIfCancellationRequested();
         using var process=Process.Start(start)??throw new EngineeringException("buildFailed");
         progress?.Report(new("build",0,Item:"Unity "+info.Version+"  ·  "+Path.GetFileName(folder)));

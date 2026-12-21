@@ -51,7 +51,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
     public bool HasTree=>Overview && display==2;
     public bool CanAscend=>folder.Length>0;
     public string Breadcrumb=>folder.Length==0?L.EngAllFolders:folder;
-    public string ContextTitle=>view==null?"":string.Join("  ·  ",new[]{E.Name(view.Scope),E.Source(view.Header.Origin),
+    public string ContextTitle=>view==null?"":string.Join("  ·  ",new[]{E.Name(view.Scope),view.MissingPacked?T("Packed assets unavailable","Sin datos de empaquetado"):E.Source(view.Header.Origin),
         view.Header.Synthetic?T("Synthetic","Sintético"):"",E.Source(view.Header.Configuration)}.Where(x=>x is not ("" or "—")).Distinct());
     public string WarnText=>warnings.Length+" "+(warnings.Length==1?T("warning","advertencia"):L.EngWarnings.ToLower(E.Culture));
     public bool HasWarning=>warnings.Length>0;

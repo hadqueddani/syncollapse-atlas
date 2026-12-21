@@ -60,6 +60,7 @@ public sealed partial class EngineeringBook
         if(view.Scope==BuildScope.FolderOnly)Limits.Add(T("Folder inspection time is not build time. Contents have no inferred asset attribution.",
             "La fecha corresponde a la inspección de la carpeta. No se atribuyen archivos a recursos de origen."));
         if(view.Scope==BuildScope.Partial)Limits.Add(L.Message("coverageMismatch"));
+        if(view.MissingPacked)Limits.Add(L.Message("packedUnavailable"));
         if(view.Layout.Bundles.Length>0)
         {
             Detail("Local bundles","Paquetes locales",L.Size(view.Layout.KnownLocalBytes));

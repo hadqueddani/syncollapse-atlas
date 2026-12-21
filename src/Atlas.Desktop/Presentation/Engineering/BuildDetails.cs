@@ -88,6 +88,7 @@ public sealed partial class BuildModel
         var notes=new List<string>{L.EngBuildEmpty};
         if(data.Header.Synthetic)notes.Insert(0,E.Message("synthetic"));
         if(data.Scope==BuildScope.Partial)notes.Add(E.Message("coverageMismatch"));
+        if(data.MissingPacked)notes.Insert(0,E.Message("packedUnavailable"));
         Inspect(data.Header.Label,E.Name(data.Scope),"Builds",Title,Summary(data.Capture),notes,links);
     }
     async Task ShowSteps(BuildView data)
