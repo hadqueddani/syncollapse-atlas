@@ -106,6 +106,7 @@
               <DataTemplate DataType="vm:ProjectsModel"><v:ProjectsView/></DataTemplate>
               <DataTemplate DataType="vm:AssetsModel"><v:AssetsView/></DataTemplate>
               <DataTemplate DataType="vm:BuildModel"><v:BuildView/></DataTemplate>
+              <DataTemplate DataType="vm:MemoryModel"><v:MemoryView/></DataTemplate>
               <DataTemplate DataType="vm:StorageModel"><v:StorageView/></DataTemplate>
               <DataTemplate DataType="vm:DiagnosticsModel"><v:DiagnosticsView/></DataTemplate>
               <DataTemplate DataType="vm:DependenciesModel"><v:DependenciesView/></DataTemplate>

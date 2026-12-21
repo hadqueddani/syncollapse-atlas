@@ -35,6 +35,9 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
     public string InspectorIcon {get;private set;}="Info";
     public string InspectorType {get;private set;}="";
     public DetailField[] Fields {get;private set;}=[];
+    public DetailField[] HeadFields {get;private set;}=[];
+    public DetailField[] MoreFields {get;private set;}=[];
+    public bool HasMore=>MoreFields.Length>0;
     public string[] Notes {get;private set;}=[];
     public PageButton[] Links {get;private set;}=[];
     public bool HasNotes=>Notes.Length>0;
@@ -107,6 +110,23 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
         var prior=source;source=null;
         prior?.Cancel();prior?.Dispose();
     }
+    protected new Task Run(string name,Func<CancellationToken,Task> work)=>base.Run(name,ct=>
+    {
+        Stop(ref filter);
+        Filtering=false;
+        OnPropertyChanged(nameof(Filtering));
+        return work(ct);
+    });
+
+    protected async Task<Project> RefreshIndex(CancellationToken ct)
+    {
+        if(!Here || Active is not {} project)throw new EngineeringException("projectMismatch");
+        await Hub.Scanner.ScanAsync(project,ct,Shell.Progress());
+        await Shell.SelectAsync(project.Id);
+        ct.ThrowIfCancellationRequested();
+        if(!Here || Active?.Id!=project.Id)throw new EngineeringException("projectMismatch");
+        return Active;
+    }
     protected void Schedule(int delay=0)
     {
         if(Here && !Loading)_=RefreshRows(delay);
@@ -144,8 +164,10 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
         Fields=fields.ToArray();
         Notes=notes?.Where(n=>n.Length>0).Distinct().ToArray()??[];
         Links=links?.ToArray()??[];
+        int count=HasLinks?Math.Min(Fields.Length,3):Fields.Length;
+        HeadFields=Fields[..count];MoreFields=Fields[count..];
         foreach(string name in new[]{nameof(InspectorTitle),nameof(InspectorSubtitle),nameof(InspectorIcon),nameof(InspectorType),
-            nameof(Fields),nameof(Notes),nameof(Links),nameof(HasNotes),nameof(HasLinks),nameof(HasSubhead)}) OnPropertyChanged(name);
+            nameof(Fields),nameof(HeadFields),nameof(MoreFields),nameof(HasMore),nameof(Notes),nameof(Links),nameof(HasNotes),nameof(HasLinks),nameof(HasSubhead)}) OnPropertyChanged(name);
     }
     protected PageButton Link(string title,string icon,Func<Task> task,bool primary=false)=>
         new(title,icon,new AsyncRelayCommand(()=>Safe(task)),primary);

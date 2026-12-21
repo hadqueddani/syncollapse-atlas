@@ -26,6 +26,7 @@ public sealed class EvidenceRow : ObservableObject
     public double Fraction {get;}
     public bool Bar=>Fraction>0;
     public bool Secondary=>Subtitle.Length>0;
+    public bool ReserveCheck {get;internal set;}
     public bool Pickable=>mark!=null;
     public bool HasIcon=>Icon!="";
     public bool Group {get;}
@@ -107,6 +108,7 @@ public sealed partial class EvidenceTable : ObservableObject
             index=Math.Clamp(index,0,Math.Max(0,Total-1));
             start=index/PageSize*PageSize;
             Rows=Enumerable.Range(start,Math.Min(PageSize,Total-start)).Select(i=>factory!(i)).ToArray();
+            if(Rows.Any(r=>r.Pickable))foreach(var row in Rows)row.ReserveCheck=true;
             selection=Total==0?null:Rows[index-start];
             OnPropertyChanged(nameof(Rows));
             OnPropertyChanged("");

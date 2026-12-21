@@ -1,0 +1,167 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+             x:Class="Atlas.Desktop.Views.MemoryView" x:DataType="vm:MemoryModel">
+  <Grid>
+    <Panel IsVisible="{Binding Shell.NoProject}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" IsVisible="{Binding Shell.HasProject}" Margin="21,17,21,12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,11">
+        <TextBlock Classes="title" Text="{Binding Title}"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="icon" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding ExportTitle}" AutomationProperties.Name="{Binding ExportTitle}" IsVisible="{Binding CanExport}"><c:Glyph Kind="Export"/></Button>
+          <Button Classes="icon" Command="{Binding FolderCommand}" ToolTip.Tip="{Binding ShowReports}" AutomationProperties.Name="{Binding ShowReports}" ><c:Glyph Kind="Folder"/></Button>
+          <Button Classes="plain" Command="{Binding ImportMemoryCommand}" ToolTip.Tip="{Binding ImportLabel}" IsVisible="{Binding !Devices}">
+            <StackPanel Orientation="Horizontal" Spacing="7"><c:Glyph Kind="Import" Width="16" Height="16"/><TextBlock Text="{Binding ImportLabel}"/></StackPanel>
+          </Button>
+          <Button Classes="primary" Content="{Binding L.MemAnalyze}" Command="{Binding EstimateCommand}" IsVisible="{Binding Estimates}" ToolTip.Tip="{Binding L.MemCalculate}"/>
+          <Button Classes="primary" Content="{Binding L.MemSave}" Command="{Binding SaveDeviceCommand}" IsVisible="{Binding Devices}"/>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,10" IsEnabled="{Binding Ready}">
+        <StackPanel Orientation="Horizontal" Spacing="3" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="workTab" Classes.current="{Binding Estimates}" Command="{Binding ModeCommand}" CommandParameter="estimates" Content="{Binding L.MemEstimates}"/>
+          <Button Classes="workTab" Classes.current="{Binding Sessions}" Command="{Binding ModeCommand}" CommandParameter="sessions" Content="{Binding L.MemSessions}"/>
+          <Button Classes="workTab" Classes.current="{Binding Simulator}" Command="{Binding ModeCommand}" CommandParameter="simulator" Content="{Binding L.MemSimulation}"/>
+          <Button Classes="workTab" Classes.current="{Binding Devices}" Command="{Binding ModeCommand}" CommandParameter="devices" Content="{Binding L.MemProfiles}"/>
+        </StackPanel>
+        <Button Classes="icon" Command="{Binding RecommendCommand}" ToolTip.Tip="{Binding RecommendationsTitle}" AutomationProperties.Name="{Binding RecommendationsTitle}" Grid.Column="1" IsEnabled="{Binding Shell.Idle}"><c:Glyph Kind="Smart"/></Button>
+      </Grid>
+      <StackPanel Grid.Row="2" Spacing="8" Margin="0,0,0,9" IsEnabled="{Binding Shell.Idle}">
+        <Grid ColumnDefinitions="Auto,1.15*,2*,Auto" IsVisible="{Binding ShowDevice}" ColumnSpacing="9">
+          <TextBlock Classes="label" Text="{Binding L.MemPlatform}"/>
+          <c:ChoiceBox Grid.Column="1" ItemsSource="{Binding DevicesList}" Picked="{Binding Device,Mode=TwoWay}" ToolTip.Tip="{Binding Device.Label}"
+              AutomationProperties.Name="{Binding L.MemPlatform}"/>
+          <c:ChoiceBox Grid.Column="2" ItemsSource="{Binding Inventories}" Picked="{Binding Inventory,Mode=TwoWay}" ToolTip.Tip="{Binding Inventory.Label}"
+              IsEnabled="{Binding HasInventory}" IsVisible="{Binding !Devices}" AutomationProperties.Name="{Binding L.MemInventory}"/>
+          <TextBlock Grid.Column="2" Classes="note center" Text="{Binding L.MemConfigLabel}" IsVisible="{Binding Devices}"/>
+          <Button Classes="icon" Command="{Binding InspectProfileCommand}" ToolTip.Tip="{Binding L.MemAssumptions}" AutomationProperties.Name="{Binding L.MemAssumptions}" Grid.Column="3"><c:Glyph Kind="Info"/></Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,195" ColumnSpacing="9" IsVisible="{Binding HasSession}">
+          <c:ChoiceBox ItemsSource="{Binding SessionChoices}" Picked="{Binding CurrentSession,Mode=TwoWay}" ToolTip.Tip="{Binding CurrentSession.Label}"
+              AutomationProperties.Name="{Binding L.MemObserve}"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding SessionModes}" SelectedIndex="{Binding SessionMode,Mode=TwoWay}" AutomationProperties.Name="{Binding L.EngMode}"/>
+        </Grid>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9" IsVisible="{Binding HasComparison}">
+          <TextBlock Classes="label" Text="{Binding L.EngBaseline}"/>
+          <c:ChoiceBox Grid.Column="1" ItemsSource="{Binding PreviousChoices}" Picked="{Binding Earlier,Mode=TwoWay}" ToolTip.Tip="{Binding Earlier.Label}"
+              AutomationProperties.Name="{Binding L.EngBaseline}"/>
+        </Grid>
+        <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="7" IsVisible="{Binding SnapshotMode}" IsEnabled="{Binding !NeedObjects}">
+          <TextBlock Classes="label" Text="{Binding L.MemBefore}" IsVisible="{Binding Between}"/>
+          <c:ChoiceBox Grid.Column="1" ItemsSource="{Binding Snapshots}" Picked="{Binding From,Mode=TwoWay}" IsVisible="{Binding Between}"
+              AutomationProperties.Name="{Binding L.MemBefore}"/>
+          <TextBlock Grid.Column="2" Classes="label" Text="{Binding L.MemSnapshot}"/>
+          <c:ChoiceBox Grid.Column="3" ItemsSource="{Binding Snapshots}" Picked="{Binding To,Mode=TwoWay}"
+              AutomationProperties.Name="{Binding L.MemSnapshot}"/>
+        </Grid>
+      </StackPanel>
+      <StackPanel Grid.Row="3" MaxWidth="565" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2,33,10,0" Spacing="14" IsVisible="{Binding !HasData}">
+        <c:Glyph Kind="Memory" Width="32" Height="32" Ink="{DynamicResource Accent}" HorizontalAlignment="Left" IsVisible="{Binding !Devices}"/>
+        <TextBlock Text="{Binding L.MemOpen}" IsVisible="{Binding Missing}" FontSize="20" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding L.MemExplanation}" IsVisible="{Binding Missing}" Classes="wrap dim" FontSize="14" LineHeight="22"/>
+        <TextBlock Text="{Binding L.MemGame}" IsVisible="{Binding NoSession}" FontSize="20" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding L.MemGameHint}" IsVisible="{Binding NoSession}" Classes="wrap dim" FontSize="14" LineHeight="22"/>
+        <TextBlock Text="{Binding L.MemNoObject}" IsVisible="{Binding NeedObjects}" Classes="wrap dim" FontSize="14" LineHeight="22"/>
+        <TextBlock Text="{Binding L.MemCompareMissing}" IsVisible="{Binding NeedComparison}" Classes="wrap dim" FontSize="14" LineHeight="22"/>
+        <TextBlock Text="{Binding L.MemStart}" IsVisible="{Binding EmptySim}" FontSize="20" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding L.MemWhatIf}" IsVisible="{Binding EmptySim}" Classes="wrap dim" FontSize="14" LineHeight="22"/>
+        <StackPanel Orientation="Horizontal" Spacing="7" IsEnabled="{Binding Shell.Idle}" IsVisible="{Binding !Devices}">
+          <Button Content="{Binding L.MemEstimates}" Command="{Binding ModeCommand}" CommandParameter="estimates" IsVisible="{Binding EmptySim}"/>
+          <Button Content="{Binding DemoTitle}" Command="{Binding SampleCommand}" IsVisible="{Binding Demo}"/>
+          <Button Classes="link" Content="{Binding L.Documentation}" Command="{Binding Shell.DocumentationCommand}"/>
+        </StackPanel>
+      </StackPanel>
+      <ScrollViewer Grid.Row="3" IsVisible="{Binding Devices}">
+        <StackPanel Spacing="10">
+          <Border Classes="rule"/>
+          <TextBlock Classes="h2" Text="{Binding L.MemBudget}"/>
+          <TextBlock Classes="note" Text="{Binding L.MemProfileHelp}"/>
+          <ItemsControl ItemsSource="{Binding DeviceFields}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FormField"><v:SettingField/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          <ItemsControl ItemsSource="{Binding FormatFields}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FormField"><v:SettingField/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        </StackPanel>
+      </ScrollViewer>
+      <Grid Grid.Row="3" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" IsVisible="{Binding HasData}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,9" IsVisible="{Binding HasSession}">
+          <TextBlock Classes="small center dim ellipsis" Text="{Binding SessionSummary}" ToolTip.Tip="{Binding SessionSummary}"/>
+          <ComboBox Grid.Column="1" Width="210" ItemsSource="{Binding Counters}" SelectedIndex="{Binding Counter,Mode=TwoWay}" IsVisible="{Binding Timeline}"
+              AutomationProperties.Name="{Binding L.MemObserved}"/>
+        </Grid>
+        <v:AnalysisStats Grid.Row="1"/>
+        <Grid Grid.Row="2" RowDefinitions="Auto,*" RowSpacing="6" IsVisible="{Binding HasResult}" Margin="0,7,0,0">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Classes="h2 center" FontSize="13" Text="{Binding DistributionLabel}"/>
+            <Button Grid.Column="1" Classes="link compact" Content="{Binding BudgetLabel}" ToolTip.Tip="{Binding ProfileStatus}" Command="{Binding ModeCommand}" CommandParameter="devices" IsVisible="{Binding OverBudget}"/>
+            <ComboBox Grid.Column="2" ItemsSource="{Binding Charts}" SelectedIndex="{Binding Chart,Mode=TwoWay}" Width="95" AutomationProperties.Name="{Binding L.MemSplit}"/>
+          </Grid>
+          <ScrollViewer Grid.Row="1" MaxHeight="96" Padding="0,0,9,0" IsVisible="{Binding HasDistribution}">
+            <ItemsControl ItemsSource="{Binding Distribution}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MeterRow">
+                <Button Classes="row" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="2,3,16,3" MinHeight="28" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Title}" Command="{Binding $parent[UserControl].((vm:MemoryModel)DataContext).CategoryBarCommand}" CommandParameter="{Binding}">
+                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                    <TextBlock Classes="small ellipsis" Text="{Binding Title}"/><TextBlock Grid.Column="1" Classes="mono" Text="{Binding Value}"/>
+                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Height="3" Maximum="100" Value="{Binding Fraction}"/>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          </ScrollViewer>
+          <TextBlock Grid.Row="1" Text="{Binding L.EngNoMeasure}" Classes="note" IsVisible="{Binding !HasDistribution}"/>
+        </Grid>
+        <StackPanel Grid.Row="2" Margin="0,10,0,0" IsVisible="{Binding ShowPlot}" Spacing="5">
+          <TextBlock Classes="label" Text="{Binding PlotTitle}"/>
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Height="99">
+            <Grid RowDefinitions="*,*"><TextBlock Classes="mono muted" Text="{Binding Top}" VerticalAlignment="Top"/><TextBlock Grid.Row="1" Classes="mono muted" Text="{Binding Bottom}" VerticalAlignment="Bottom"/></Grid>
+            <c:EngineeringPlot Grid.Column="1" Items="{Binding Plot}" Selected="{Binding PlotIndex}" Choose="{Binding TimePointCommand}" Ink="{DynamicResource Accent}" Rule="{DynamicResource Line}" AutomationProperties.Name="{Binding L.MemChart}"/>
+          </Grid>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Spacing="7" IsVisible="{Binding SimReady}">
+          <Border Classes="rule"/>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="h2 center" Text="{Binding SelectionLabel}"/>
+            <Button Grid.Column="1" Classes="link compact" Content="{Binding L.MemRestart}" Command="{Binding ResetScenarioCommand}"/>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding SimFields}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FormField"><v:SettingField/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          <Grid ColumnDefinitions="0.65*,1.15*,1.15*,1.1*,0.87*,0.9*" ColumnSpacing="8">
+            <TextBlock Grid.Column="1" Classes="label" Text="{Binding L.MemBefore}"/>
+            <TextBlock Grid.Column="2" Classes="label" Text="{Binding L.MemAfter}"/>
+            <TextBlock Grid.Column="3" Classes="label" Text="{Binding L.MemSaved}"/>
+            <TextBlock Grid.Column="4" Classes="label" Text="%"/>
+            <TextBlock Grid.Column="5" Classes="label" Text="{Binding L.MemCount}"/>
+          </Grid>
+          <Border Classes="rule"/>
+          <ItemsControl ItemsSource="{Binding Savings}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MemoryModel+MemoryChange">
+                <Grid ColumnDefinitions="0.65*,1.15*,1.15*,1.1*,0.87*,0.9*" ColumnSpacing="8" Margin="0,2,0,4">
+                  <TextBlock Classes="small" FontWeight="SemiBold" Text="{Binding Kind}"/>
+                  <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Before}"/>
+                  <TextBlock Grid.Column="2" Classes="mono" Text="{Binding After}"/>
+                  <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Saving}" FontWeight="SemiBold"/>
+                  <TextBlock Grid.Column="4" Classes="mono" Text="{Binding Percent}"/>
+                  <TextBlock Grid.Column="5" Classes="mono" Text="{Binding Count}"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <TextBlock Grid.Row="3" Classes="note" Text="{Binding NoticeLine}" IsVisible="{Binding HasNote}" Margin="0,7,0,1" MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding NoticeLine}"/>
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="7" Margin="0,9,0,9">
+          <TextBox Text="{Binding Find,Mode=TwoWay}" PlaceholderText="{Binding L.EngSearch}" AutomationProperties.Name="{Binding L.EngSearch}"><TextBox.InnerLeftContent><c:Glyph Kind="Search" Width="15" Height="15" Margin="8,0,0,0" Ink="{DynamicResource Muted}"/></TextBox.InnerLeftContent></TextBox>
+          <c:ChoiceBox Grid.Column="1" Width="146" ItemsSource="{Binding Types}" Picked="{Binding Kind,Mode=TwoWay}"
+              IsVisible="{Binding HasResult}" AutomationProperties.Name="{Binding L.MemCategory}"/>
+          <ComboBox Grid.Column="2" Width="144" ItemsSource="{Binding Order}" SelectedIndex="{Binding Sort,Mode=TwoWay}" IsVisible="{Binding HasResult}" AutomationProperties.Name="{Binding L.MemSort}"/>
+          <Button Classes="icon" Command="{Binding ClearFiltersCommand}" ToolTip.Tip="{Binding L.EngClearFilter}" AutomationProperties.Name="{Binding L.EngClearFilter}" Grid.Column="3"><c:Glyph Kind="Close"/></Button>
+        </Grid>
+        <Grid Grid.Row="5" ColumnDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding HasResult}" ColumnSpacing="8" Margin="0,0,0,9" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="link compact" Content="{Binding L.MemAll}" Command="{Binding SelectFilteredCommand}"/>
+          <Button Grid.Column="1" Classes="link compact" Content="{Binding L.MemNone}" Command="{Binding ClearSelectionCommand}" IsEnabled="{Binding Picked}"/>
+          <Button Grid.Column="3" Classes="compact" Content="{Binding SelectionLabel}" Command="{Binding ModeCommand}" CommandParameter="simulator" IsEnabled="{Binding Picked}"/>
+        </Grid>
+        <Panel Grid.Row="6"><v:EvidenceList DataContext="{Binding Table}"/></Panel>
+      </Grid>
+      <ProgressBar Grid.Row="4" IsIndeterminate="True" IsVisible="{Binding Filtering}" Height="2"/>
+      <ProgressBar Grid.Row="4" IsIndeterminate="True" IsVisible="{Binding Loading}" Height="2"/>
+    </Grid>
+  </Grid>
+</UserControl>

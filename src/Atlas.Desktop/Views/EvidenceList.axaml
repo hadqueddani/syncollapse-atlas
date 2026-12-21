@@ -29,7 +29,7 @@
         <DataTemplate x:DataType="vm:EvidenceRow">
           <Grid ColumnDefinitions="2.7*,1.04*,1.04*,1.05*" ColumnSpacing="9" ToolTip.Tip="{Binding Description}" MinHeight="43" ClipToBounds="True">
             <Grid ColumnDefinitions="Auto,Auto,*">
-              <CheckBox Classes="pick" IsVisible="{Binding Pickable}" IsChecked="{Binding Picked,Mode=TwoWay}" AutomationProperties.Name="{Binding Name}"/>
+              <Panel Width="27" IsVisible="{Binding ReserveCheck}"><CheckBox Classes="pick" IsVisible="{Binding Pickable}" IsChecked="{Binding Picked,Mode=TwoWay}" AutomationProperties.Name="{Binding Name}"/></Panel>
               <c:Glyph Grid.Column="1" Width="16" Height="16" Margin="0,0,8,0" Kind="{Binding Icon}" IsVisible="{Binding HasIcon}" Ink="{DynamicResource Secondary}"/>
               <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center" Margin="0,4">
                 <TextBlock Text="{Binding Name}" Classes="ellipsis" Classes.groupName="{Binding Group}"/>

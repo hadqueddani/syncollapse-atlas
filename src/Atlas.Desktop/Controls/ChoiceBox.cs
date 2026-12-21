@@ -9,6 +9,15 @@ namespace Atlas.Desktop.Controls;
 public sealed class ChoiceBox : ComboBox
 {
     protected override Type StyleKeyOverride=>typeof(ComboBox);
+    public ChoiceBox()
+    {
+        HorizontalContentAlignment=Avalonia.Layout.HorizontalAlignment.Stretch;
+        ItemTemplate=new Avalonia.Controls.Templates.FuncDataTemplate<object>((value,_)=>new TextBlock
+        {
+            Text=value?.ToString(),TextTrimming=Avalonia.Media.TextTrimming.CharacterEllipsis,
+            VerticalAlignment=Avalonia.Layout.VerticalAlignment.Center
+        });
+    }
     public static readonly StyledProperty<object?> PickedProperty=AvaloniaProperty.Register<ChoiceBox,object?>(
         nameof(Picked),defaultBindingMode:BindingMode.TwoWay);
     public object? Picked {get=>GetValue(PickedProperty);set=>SetValue(PickedProperty,value);}

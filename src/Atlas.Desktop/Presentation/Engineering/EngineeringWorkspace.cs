@@ -37,7 +37,7 @@ public sealed record CaptureChoice(Capture? Value,string Label)
         string tag=(h.Synthetic?l.T("[Synthetic] ","[Sintético] "):"")+
             (h.Family==EvidenceKind.Session?l.E.Source(h.Origin)+"  ·  ":"");
         string data=h.Family==EvidenceKind.Build && h.OutputBytes.HasValue?"  ·  "+l.E.Size(h.OutputBytes):"";
-        return new(item,$"{tag}{name}  ·  {h.Platform}{data}  ·  {l.Date(h.Utc)}  #{item.Id}");
+        return new(item,$"#{item.Id}   {tag}{name}  ·  {h.Platform}{data}  ·  {l.Date(h.Utc)}");
     }
 }
 

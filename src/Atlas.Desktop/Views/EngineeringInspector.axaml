@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
              x:Class="Atlas.Desktop.Views.EngineeringInspector" x:DataType="vm:EngineeringPage">
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <ScrollViewer x:Name="DetailsScroll" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="18,20,18,24" Spacing="13">
       <TextBlock Text="{Binding InspectorType}" Classes="caption wrap"/>
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
@@ -11,7 +11,7 @@
       <SelectableTextBlock IsVisible="{Binding HasSubhead}" Text="{Binding InspectorSubtitle}" TextWrapping="Wrap"
                            FontSize="12" Foreground="{DynamicResource Secondary}"/>
       <Border Classes="rule"/>
-      <ItemsControl ItemsSource="{Binding Fields}">
+      <ItemsControl ItemsSource="{Binding HeadFields}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:DetailField">
             <StackPanel Spacing="3" Margin="0,0,0,11">
@@ -31,6 +31,16 @@
                 <TextBlock Grid.Column="1" Text="{Binding Title}" Classes="wrap center"/>
               </Grid>
             </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding MoreFields}" IsVisible="{Binding HasMore}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DetailField">
+            <StackPanel Spacing="3" Margin="0,0,0,11">
+              <TextBlock Classes="label" Text="{Binding Title}" TextWrapping="Wrap"/>
+              <SelectableTextBlock Text="{Binding Value}" Foreground="{DynamicResource Ink}" Classes.emphasis="{Binding Emphasis}" TextWrapping="Wrap"/>
+            </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
