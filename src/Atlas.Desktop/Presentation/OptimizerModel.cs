@@ -353,6 +353,19 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable,Controls.I
     }
     [RelayCommand] Task PreviousAsync()=>Safe(async()=>{offset=Math.Max(0,offset-PageSize);await HistoryAsync();FilterRows(true);});
     [RelayCommand] Task NextAsync()=>Safe(async()=>{if(hasNext){offset+=PageSize;await HistoryAsync();FilterRows(true);}});
+    internal async Task AutomationResultsAsync(CancellationToken ct)
+    {
+        if(!loaded || shutDown)return;
+        var pending=await Task.Run(work.Store.Pending,ct);
+        var known=session.Select(j=>j.Job.Id).ToHashSet();
+        session.AddRange(pending.Where(j=>known.Add(j.Id)).Select(j=>new MediaRow(this,j)));
+        Recount();
+        historyLoaded=false;
+        await StatisticsAsync();
+        if(History && Shell.Page==this)await HistoryAsync();
+        if(Shell.Page==this)FilterRows(true);
+    }
+
     async Task LoadAsync(CancellationToken ct)
     {
         if(!loaded)

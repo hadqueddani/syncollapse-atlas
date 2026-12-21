@@ -132,7 +132,7 @@ public sealed partial class EngineeringLanguage(bool spanish)
         LoadPolicy.DecompressOnLoad => T("Decompress on load", "Descomprimir al cargar"),
         LoadPolicy.Streaming => T("Streaming", "Streaming"),
         Rule r => RuleText(r).Title,
-        _=>value.ToString()
+        _=>AutomationName(value)
     };
 
     public string Category(string key)=>Enum.TryParse<ResourceType>(key,out var k)?Name(k):key switch

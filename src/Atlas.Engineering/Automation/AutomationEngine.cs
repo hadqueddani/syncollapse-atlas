@@ -8,7 +8,8 @@ using Atlas.VersionControl;
 namespace Atlas.Engineering;
 
 public sealed record AutomationTarget(Project Project,Preferences Options,GitSession? Git=null,PlatformProfile? Platform=null,
-    OptimizationProfile? Strategy=null,FrameBudget? Frames=null,BuildBudget? BuildBudget=null,SnapshotPolicy? Snapshots=null);
+    OptimizationProfile? Strategy=null,FrameBudget? Frames=null,BuildBudget? BuildBudget=null,SnapshotPolicy? Snapshots=null,
+    UsageOptions? Usage=null,AnalysisBatch? Recommendations=null,MemoryResult? Estimates=null,VersionEvidence? Selections=null);
 public sealed record ExecutionContextInfo(AutomationTarget Target,AutomationPolicy Policy,AutomationSignal Signal,
     string Run,string Rule,IProgress<WorkProgress>? Progress);
 public sealed record StepReceipt(string Result="",string Output="",AutomationSignal[]? Events=null,string Skip="");
@@ -66,7 +67,7 @@ public sealed class AutomationEngine(EngineeringStore store,LocalState home,IAut
             while(queue.TryDequeue(out var signal))
             {
                 ct.ThrowIfCancellationRequested();
-                if(!simulate && !ReferenceEquals(input,signal) && output.Count>0)book=store.Rules(signal.Project);
+                if(!simulate && output.Count>0)book=store.Rules(signal.Project);
                 var rules=book.Entries.Select(x=>x.Rule).Where(r=>signal.Target==r.Id && (r.Enabled || simulate) ||
                     (signal.Target==null || simulate) && signal.Event==r.When && r.Enabled).ToArray();
                 if(rules.Length==0)continue;

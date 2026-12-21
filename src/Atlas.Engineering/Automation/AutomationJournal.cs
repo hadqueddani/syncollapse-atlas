@@ -117,16 +117,25 @@ public sealed partial class EngineeringStore
     {
         var step=plan.Step;
         Guard.Require(step.Action is AutoAction.Review or AutoAction.OptimizeRequest or AutoAction.Queue,"invalidAction");
+        string[] paths=plan.Paths.Length==0?[""]:plan.Paths;
+        return SaveRequests(project,run,paths.Select(p=>(p,step.Action,step.Parameter)),policy,ct);
+    }
+
+    internal int Recommendations(long project,string run,Advice[] choices,AutomationPolicy policy,CancellationToken ct)=>
+        SaveRequests(project,run,choices.Select(a=>(a.Path,AutoAction.Recommend,a.Rule.ToString())),policy,ct);
+
+    int SaveRequests(long project,string run,IEnumerable<(string,AutoAction,string)> rows,AutomationPolicy policy,CancellationToken ct)
+    {
         using var db=Open();
         using var tx=db.BeginTransaction();
         int created=0;
-        foreach(var path in plan.Paths.Length==0?new[]{""}:plan.Paths)
+        foreach(var (path,action,note) in rows)
         {
             ct.ThrowIfCancellationRequested();
             if(path!="")Guard.Path(path);
-            var request=new AutomationRequest(AutomationRule.NewId(),run,project,Units.Now,path,step.Action,step.Parameter);
+            var request=new AutomationRequest(AutomationRule.NewId(),run,project,Units.Now,path,action,note);
             using var q=db.Query("INSERT OR IGNORE INTO requests VALUES($p,$k,$t,$path,$a,$v)",tx,
-                ("$p",project),("$k",request.Id),("$t",request.Utc),("$path",path),("$a",(int)step.Action),
+                ("$p",project),("$k",request.Id),("$t",request.Utc),("$path",path),("$a",(int)action),
                 ("$v",Exchange.Pack(request)));
             created+=q.ExecuteNonQuery();
         }

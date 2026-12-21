@@ -10,7 +10,8 @@ public static class RuleTemplates
     {
         string T(string en,string es)=>spanish?es:en;
         AutomationRule Template(string title,AutomationEvent trigger,RuleTest test,params RuleStep[] steps)=>
-            new(AutomationRule.NewId(),title,trigger,test,steps,Origin:RuleOrigin.Template);
+            new(AutomationRule.NewId(),title,trigger,test,steps,CooldownSeconds:trigger is
+                AutomationEvent.FileAdded or AutomationEvent.BrokenReferences or AutomationEvent.BuildFinished?0:30,Origin:RuleOrigin.Template);
         RuleTest Is(AssetKind kind)=>new(Kind,Value:kind.ToString());
         RuleTest And(params RuleTest[] tests)=>new(All,Children:tests);
         RuleTest Or(params RuleTest[] tests)=>new(Any,Children:tests);

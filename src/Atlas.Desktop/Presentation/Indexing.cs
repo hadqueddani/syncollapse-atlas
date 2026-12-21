@@ -14,6 +14,8 @@ public sealed partial class App
 {
     static partial void ConfigureServices(IServiceCollection services)
     {
+        services.AddSingleton<AutomationInputs>().AddSingleton<AutomationMedia>().AddSingleton<EventReports>()
+            .AddSingleton<IAutomationEffects,AutomationEffects>().AddSingleton<AutomationEngine>().AddSingleton<AutomationSchedule>();
         services.AddSingleton<ProjectVersions>().AddSingleton<ProjectDiff>().AddSingleton<DiffDetails>().AddSingleton<DiffEvidence>();
         services.AddSingleton<PerformanceSessions>().AddSingleton<AssetIntelligence>().AddSingleton<AssetSimilarity>();
         services.AddSingleton<EngineeringStore>().AddSingleton<BuildImporter>().AddSingleton<BuildAnalysis>().AddSingleton<UnityRebuild>()

@@ -83,3 +83,10 @@ La migración de Engineering a v5 introduce un contador por familia para impedir
 - `auto-rules-b.trx`, cuatro pruebas de árbol lógico, unidades, calendario e importación. Se normalizó el error de ruta insegura.
 - `auto-store-a.trx`, 16 pruebas de migración, catálogo, conflictos, ciclos y regresión de compilaciones.
 - `auto-runtime-a.trx`, seis de ejecución con un proveedor de prueba. Incluyen cancelación, plazo agotado, reintento, recuperación, concurrencia por proyecto y 10 000 avisos agrupados en 2000 archivos únicos y 32 lotes. Las acciones sobre carpetas y el enlace de la ventana se probarán aparte.
+
+### Rule effects and evidence
+
+- Bound all 16 typed actions to existing engineering, catalog, backup, indexing and AssetOptimizer services. Rules cannot request replacement. Conversion jobs receive separate IDs, preflight and persistent admission to the ordinary queue. External publication requires verification. Interrupted runs do not replay automatically.
+- Added masked history reports and a post-build summary combining a fresh scan with separate build and frame evidence. Project-only facts, live editor state, trusted Git, current Smart/Memory results and verified file facts feed simulation and execution. Geometry facts will be wired with Mesh.
+- First real-service tests caught missing job admission and a wrong directory assertion on the archive file. Registered automation-owned jobs before running the queue without changing user jobs and re-verified the actual archive. `auto-effects-b.trx` passed all 24 automation/planner/queue tests. Includes an external texture conversion, immutable hash check, dry run, missing destination, archived project, report redaction and recovery verification.
+- Still to connect the scheduler and event hooks, rule editor, 3D workflow, integration labs, release QA and commercial packaging.
