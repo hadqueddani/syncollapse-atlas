@@ -23,12 +23,20 @@ if (!$patterns.Count) {throw 'No private roots available for verification.'}
 # A prefix can straddle a block. Preserve its longest possible incomplete suffix.
 $overlap = ($patterns | ForEach-Object Length | Measure-Object -Maximum).Maximum - 1
 $block = [byte[]]::new(1MB)
+# Check identities as well as the count. A renamed or nested assembly must not escape review.
+$expectedAssemblies = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($module in @('Analytics','Backups','Core','Desktop','Engineering','Infrastructure','Optimizer','Storage','Unity','VersionControl')) {
+    [void]$expectedAssemblies.Add("Atlas.$module.dll")
+}
 $assemblies = 0
 $files = @(Get-ChildItem -LiteralPath $folder -Recurse -File -Force)
 $inventory = $files + @($Containers | ForEach-Object { Get-Item -LiteralPath $_ })
 $rejected = [Collections.Generic.List[string]]::new()
 foreach ($file in $inventory) {
-    if ($file.DirectoryName -eq $folder -and $file.Name -like 'Atlas.*.dll') {
+    if ($file.Name -like 'Atlas.*.dll') {
+        if ($file.DirectoryName -ne $folder -or !$expectedAssemblies.Remove($file.Name)) {
+            throw 'Review the first-party assembly inventory. Unexpected file, location or duplicate.'
+        }
         $stream = $file.OpenRead()
         try {
             $reader = [Reflection.PortableExecutable.PEReader]::new($stream)
@@ -62,5 +70,5 @@ foreach ($file in $inventory) {
     } finally { $stream.Dispose() }
 }
 if ($rejected.Count -gt 0) { throw ('Private build metadata in ' + ($rejected -join ', ')) }
-if ($assemblies -ne 9) {throw 'Review the first-party assembly inventory.'}
+if ($expectedAssemblies.Count) {throw "Missing application assemblies. $($expectedAssemblies -join ', ')"}
 [ordered]@{files=$files.Count; containers=$Containers.Count; assemblies=$assemblies; debugReferences=0; privatePathMatches=0}
