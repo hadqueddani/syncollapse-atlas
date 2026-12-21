@@ -47,15 +47,35 @@ public static class BuildComparison
         else
         {
             var remaining = left.ToDictionary(x=>x.Key);
-            var paths = new Dictionary<string,Contribution?>(StringComparer.Ordinal);
-            foreach(var asset in left)
-                if(!paths.TryAdd(asset.Path,asset))paths[asset.Path]=null;
-            foreach (var item in right)
+            List<Contribution> missing=[];
+            // Consume every stable identity before considering a fallback. A new anonymous item
+            // at the old name of a moved asset must not steal its GUID match.
+            foreach(var item in right)
             {
                 ct.ThrowIfCancellationRequested();
-                if (!remaining.Remove(item.Key,out var former) && paths.TryGetValue(item.Path,out var match) && match!=null &&
-                    (item.Guid.Length == 0 || match.Guid.Length == 0))
-                    remaining.Remove(match.Key,out former);
+                if(remaining.Remove(item.Key,out var prior))Classify(prior,item);
+                else missing.Add(item);
+            }
+            if(missing.Count!=0)
+            {
+                var paths=new Dictionary<string,Contribution?>(StringComparer.Ordinal);
+                foreach(var asset in remaining.Values)
+                    if(!paths.TryAdd(asset.Path,asset))paths[asset.Path]=null;
+                var seen=new HashSet<string>(StringComparer.Ordinal);
+                foreach(var asset in missing)
+                    if(!seen.Add(asset.Path))paths.Remove(asset.Path);
+                foreach(var item in missing)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    Contribution? former=null;
+                    if(paths.TryGetValue(item.Path,out var match) && match!=null &&
+                        (item.Key.StartsWith("path/",StringComparison.Ordinal) || match.Key.StartsWith("path/",StringComparison.Ordinal)))
+                        remaining.Remove(match.Key,out former);
+                    Classify(former,item);
+                }
+            }
+            void Classify(Contribution? former,Contribution item)
+            {
                 if (former == null) changes.Add(new(ChangeKind.Added,null,item));
                 else if (former.Bytes != item.Bytes || former.Category != item.Category || former.Role != item.Role ||
                          former.Location != item.Location || former.Group != item.Group || former.Variants != item.Variants ||
@@ -70,6 +90,8 @@ public static class BuildComparison
         }
         List<LinkChange> links = [];
         CompareEdges(before.Dependencies,after.Dependencies);
+        if(links.Count>1 && before.Packed.Length>0 && after.Packed.Length>0)
+            ReconcileMoves(links,before.Packed,after.Packed,ct);
         CompareEdges(before.Layout.Dependencies,after.Layout.Dependencies);
         CompareEdges(before.Layout.Members,after.Layout.Members);
         void CompareEdges(Dictionary<string,string[]> a,Dictionary<string,string[]> b)
@@ -91,5 +113,35 @@ public static class BuildComparison
         return new(before.Capture,after.Capture,metric,
             changes.OrderByDescending(c=>Math.Abs(c.Delta)).ThenBy(c=>c.Path,StringComparer.Ordinal).ToArray(),
             categories,[..links],[..warnings.Distinct()],[..settings]);
+    }
+
+    // Only reconcile changed asset links when both endpoints are provably the same.
+    // Bundle edges have a different namespace and cannot be inferred from project GUIDs.
+    static void ReconcileMoves(List<LinkChange> links,Contribution[] before,Contribution[] after,CancellationToken ct)
+    {
+        if(!links.Any(x=>x.Added) || !links.Any(x=>!x.Added))return;
+        var names=new HashSet<string>(StringComparer.Ordinal);
+        foreach(var link in links){names.Add(link.Path);names.Add(link.Target);}
+        Dictionary<string,string> Ids(Contribution[] entries)
+        {
+            var values=new Dictionary<string,string>(StringComparer.Ordinal);
+            foreach(var entry in entries)
+            {
+                ct.ThrowIfCancellationRequested();
+                if(names.Contains(entry.Path) && !values.TryAdd(entry.Path,entry.Guid))values[entry.Path]="";
+            }
+            return values;
+        }
+        var left=Ids(before);
+        var right=Ids(after);
+        string Identity(string path,bool added)
+        {
+            var own=(added?right:left).GetValueOrDefault(path);
+            return string.IsNullOrEmpty(own)?path:"\0"+own;
+        }
+        (string Owner,string Target) Pair(LinkChange item)=>(Identity(item.Path,item.Added),Identity(item.Target,item.Added));
+        var added=links.Where(l=>l.Added).Select(Pair).ToHashSet();
+        added.IntersectWith(links.Where(l=>!l.Added).Select(Pair));
+        links.RemoveAll(x=>added.Contains(Pair(x)));
     }
 }

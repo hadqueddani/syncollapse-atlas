@@ -146,6 +146,38 @@ public class EngineeringBuildTests
     }
 
     [Fact]
+    public async Task MovingAResourceAndReusingItsOldNameCannotStealItsIdentityOrInventLinkChurn()
+    {
+        using var lab=new Lab();
+        var chart=new BuildPart("asset","Assets/Chart.png",120,"11111111111111111111111111111111");
+        var matte=new BuildPart("asset","Assets/Water.mat",20,"22222222222222222222222222222222");
+        var link=new BuildPart("edge",matte.Path,Target:chart.Path);
+        var renamed=chart with {Path="Assets/Charts/Chart.png"};
+        var reuse=chart with {Guid="",Bytes=30};
+        var owner=matte with {Path="Assets/Water2.mat"};
+        var moved=link with {Path=owner.Path,Target=renamed.Path};
+        var analysis=new BuildAnalysis(lab.Store);
+        async Task<BuildView> View(params BuildPart[] items)=>await analysis.LoadAsync(await lab.Load(Json(Build,items)),Ct);
+        var a=await View(chart,matte,link);
+        foreach(var b in new[]{await View(reuse,renamed,owner,moved),await View(renamed,owner,moved,reuse)})
+        {
+            var result=BuildComparison.Compare(a,b,BuildMetric.Packed,Ct);
+            Assert.Equal(3,result.Changes.Length);
+            Assert.Equal(30,Assert.Single(result.Changes,x=>x.Kind==ChangeKind.Added).Delta);
+            Assert.Equal(2,result.Changes.Count(x=>x.Kind==ChangeKind.Moved));
+            Assert.Empty(result.Links);
+        }
+        var replacement=await View(chart with {Guid="33333333333333333333333333333333"},matte,link);
+        var changes=BuildComparison.Compare(a,replacement,BuildMetric.Packed,Ct).Changes;
+        Assert.Single(changes,x=>x.Kind==ChangeKind.Added);
+        Assert.Single(changes,x=>x.Kind==ChangeKind.Removed);
+        var anonymous=await View(reuse,matte,link);
+        Assert.Equal(ChangeKind.Modified,Assert.Single(BuildComparison.Compare(a,anonymous,BuildMetric.Packed,Ct).Changes).Kind);
+        var changed=await View(renamed,owner,moved with {Target="Assets/Blue.png"});
+        Assert.Equal(2,BuildComparison.Compare(a,changed,BuildMetric.Packed,Ct).Links.Length);
+    }
+
+    [Fact]
     public async Task MultiComparisonTracksMovesChangesRegressionAndCoverage()
     {
         using var lab=new Lab();
