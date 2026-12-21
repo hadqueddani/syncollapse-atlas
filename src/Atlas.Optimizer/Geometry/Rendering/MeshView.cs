@@ -76,6 +76,9 @@ public sealed class MeshPicture : IDisposable
         Colors.Fill(background);
     }
 
+    public float? DepthAt(int x, int y) =>
+        !disposed && (uint)x < (uint)Width && (uint)y < (uint)Height && Id[y*Width+x] != 0 ? Depth[y*Width+x] : null;
+
     public MeshHit? Pick(int x, int y)
     {
         if (disposed || (uint)x >= (uint)Width || (uint)y >= (uint)Height) return null;

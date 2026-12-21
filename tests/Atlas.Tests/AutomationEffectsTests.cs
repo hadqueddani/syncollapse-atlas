@@ -40,6 +40,23 @@ public sealed class AutomationEffectsTests
     }
 
     [Fact]
+    public async Task ModelThresholdUsesImportedTriangleCountAndEstimatedVertexBuffers()
+    {
+        var rule=Rule(AutomationEvent.FileAdded,new RuleStep(AutoAction.Log,"costly")) with
+            {If=new(RuleFact.Triangles,TestOp.Greater,"1")};
+        using var w=new Workspace(rule);
+        const string key="Assets/Pier.obj";
+        w.Files.Put(key,MeshImportTests.Quad);
+        var inputs=w.Services.GetRequiredService<AutomationInputs>();
+        var signal=AutomationSignal.For(w.Id,AutomationEvent.FileAdded,new AutomationFacts(key));
+        var evaluation=await inputs.InspectAsync(new(w.Project,new()),signal,[rule],Ct,null);
+        var facts=Assert.Single(evaluation.Items);
+        Assert.Equal(2,facts.Triangles);
+        Assert.Equal(140,facts.EstimatedBytes);
+        Assert.Single(await w.Signal(AutomationEvent.FileAdded,true,key));
+    }
+
+    [Fact]
     public async Task TypedMediaTriggerPreviewsQueuesAndConvertsOneVerifiedExternalCopy()
     {
         var rule=Rule(AutomationEvent.FileAdded,new(AutoAction.Queue),new(AutoAction.ConvertCopy,"Game Textures"),

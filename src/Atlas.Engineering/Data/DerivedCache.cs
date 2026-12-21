@@ -34,14 +34,14 @@ internal sealed class DerivedCache : IDisposable
         read.Prepare();
     }
 
-    public bool Get<T>(string path,string stamp,out T value)
+    public bool Get<T>(string path,string stamp,out T value,Func<T,bool>? current=null)
     {
         value=default!;
         if(force)return false;
         read.Parameters["$f"].Value=path;
         read.Parameters["$s"].Value=stamp;
         if(read.ExecuteScalar() is not string payload)return false;
-        try {value=Exchange.Read<T>(payload);Reused++;return true;}
+        try {value=Exchange.Read<T>(payload);if(current!=null && !current(value))return false;Reused++;return true;}
         catch(Exception e) when(e is JsonException or EngineeringException){return false;}
     }
 

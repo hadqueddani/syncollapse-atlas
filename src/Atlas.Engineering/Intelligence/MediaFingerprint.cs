@@ -1,10 +1,11 @@
 using System.Buffers.Binary;
 using Atlas.Optimizer;
+using Atlas.Optimizer.Geometry;
 
 namespace Atlas.Engineering;
 
 public enum SimilarityKind { Sha256,Pixels,Resampled,Sound,Shape }
-public sealed record Fingerprint(SimilarityKind Kind,int Width,int Height,double Duration,byte[] Samples,string Detail);
+public sealed record Fingerprint(SimilarityKind Kind,int Width,int Height,double Duration,byte[] Samples,string Detail,MeshFile[]? Buffers=null);
 public sealed record SimilarityHit(string A,string B,string GuidA,string GuidB,SimilarityKind Kind,double Score,
     string DetailA,string DetailB,string Hash="")
 {

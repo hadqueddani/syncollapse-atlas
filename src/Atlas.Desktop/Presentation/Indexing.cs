@@ -3,6 +3,7 @@ using Atlas.Engineering;
 using Atlas.Core;
 using Atlas.Infrastructure;
 using Atlas.Optimizer;
+using Atlas.Optimizer.Geometry;
 using Atlas.Unity;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.Input;
@@ -14,6 +15,9 @@ public sealed partial class App
 {
     static partial void ConfigureServices(IServiceCollection services)
     {
+        services.AddSingleton<GeometryEngine>().AddSingleton<MeshExporter>().AddSingleton<GeometryEvidence>()
+            .AddSingleton<ModelSignature>(s=>s.GetRequiredService<GeometryEvidence>().ShapeAsync)
+            .AddSingleton<GeometryFacts>(s=>s.GetRequiredService<GeometryEvidence>().InspectAsync);
         services.AddSingleton<AutomationInputs>().AddSingleton<AutomationMedia>().AddSingleton<EventReports>()
             .AddSingleton<IAutomationEffects,AutomationEffects>().AddSingleton<AutomationEngine>().AddSingleton<AutomationSchedule>()
             .AddSingleton<AutomationMonitor>();

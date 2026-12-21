@@ -49,7 +49,21 @@ public sealed class AssetSimilarity(AtlasDatabase db,EngineeringStore store,Diag
             try
             {
                 string key=f.Bytes+"/"+f.ModifiedUtc+"/"+capabilities.Version;
-                if(!cache.Get<Fingerprint>(f.Path,key,out var vector))
+                bool Current(Fingerprint hint)
+                {
+                    if(hint.Samples is not {Length:>0})return false;
+                    if(hint.Kind!=SimilarityKind.Shape)return true;
+                    if(hint.Buffers==null || shape==null)return false;
+                    var parent=Path.GetDirectoryName(SafeFileSystem.Child(project.Root,f.Path))!;
+                    foreach(var side in hint.Buffers)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        var entry=SafeFileSystem.Stat(parent,side.Relative);
+                        if(entry.Bytes!=side.Bytes || entry.Utc!=side.Modified)return false;
+                    }
+                    return true;
+                }
+                if(!cache.Get<Fingerprint>(f.Path,key,out var vector,Current))
                 {
                     SafeFileSystem.RequireUnchanged(project.Root,new(f.Path,f.Bytes,f.ModifiedUtc));
                     var full=SafeFileSystem.Child(project.Root,f.Path);

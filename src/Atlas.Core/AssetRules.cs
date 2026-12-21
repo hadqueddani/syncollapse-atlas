@@ -7,7 +7,7 @@ public static class AssetRules
         ".png" or ".jpeg" or ".jpg" or ".tga" or ".exr" or ".hdr" or ".psd" or ".tif" or ".tiff" or ".bmp" or ".gif" or ".webp" or ".dds" or ".svg" or ".ktx" => AssetKind.Texture,
         ".wav" or ".aiff" or ".aif" or ".mp3" or ".ogg" or ".flac" or ".m4a" or ".mod" or ".xm" or ".it" => AssetKind.Audio,
         ".mp4" or ".mov" or ".avi" or ".m4v" or ".webm" or ".mpg" or ".mkv" or ".ogv" => AssetKind.Video,
-        ".fbx" or ".obj" or ".blend" or ".dae" or ".3ds" or ".gltf" or ".glb" or ".stl" or ".ma" or ".mb" => AssetKind.Model,
+        ".fbx" or ".obj" or ".blend" or ".dae" or ".3ds" or ".gltf" or ".glb" or ".stl" or ".ply" or ".ma" or ".mb" => AssetKind.Model,
         ".unity" => AssetKind.Scene,
         ".prefab" => AssetKind.Prefab,
         ".mat" or ".physicmaterial" or ".physicsmaterial2d" => AssetKind.Material,
