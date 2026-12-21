@@ -15,7 +15,7 @@ internal static class FrameSurface
         using(var map=bitmap.Lock())
         {
             int stride=frame.Width*4;
-            if(stride==map.RowBytes)Marshal.Copy(frame.Bgra,0,map.Address,frame.Bgra.Length);
+            if(stride==map.RowBytes)Marshal.Copy(frame.Bgra,0,map.Address,checked(stride*frame.Height));
             else for(int y=0;y<frame.Height;y++)Marshal.Copy(frame.Bgra,y*stride,map.Address+y*map.RowBytes,stride);
         }
         return bitmap;

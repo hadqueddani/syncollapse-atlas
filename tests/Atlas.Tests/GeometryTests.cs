@@ -135,6 +135,25 @@ public class GeometryTests
     }
 
     [Fact]
+    public async Task BidirectionalSurfaceSamplesMeasureKnownTranslationAndLeaveUnsampledFacesUncolored()
+    {
+        var a = Grid(5);
+        var b = Grid(8);
+        for (int i = 0; i < b.Vertices.Length; i++) b.Vertices[i].Position.Z = .125f;
+        var engine = new GeometryEngine();
+        var result = await engine.MeasureAsync(Model(a), Model(b), Ct, 35);
+        Assert.Equal(.125, result.Peak, 5);
+        Assert.Equal(.125, result.Rms, 5);
+        Assert.Equal(.125, result.Normalized!.Value, 5);
+        Assert.True(result.Original.Partial);
+        Assert.Equal(280, result.Samples);
+        Assert.Equal(15, result.Original.FaceError[0].Count(x => x == -1));
+        var equal = await engine.MeasureAsync(Model(a), Model(Grid(9)), Ct);
+        Assert.InRange(equal.Peak, 0, .000001);
+        Assert.False(equal.Candidate.Partial);
+    }
+
+    [Fact]
     public async Task AnimatedAndUnexpectedAttributesNeverEnterSimplifier()
     {
         var engine = new GeometryEngine();

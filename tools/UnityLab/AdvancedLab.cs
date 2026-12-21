@@ -25,6 +25,29 @@ public static class AdvancedLab
     {
         if(!Lab)throw new InvalidOperationException("Isolated lab required.");
     }
+    public static void Models()
+    {
+        Check();
+        const string path="Assets/Harbor/Markers/";
+        foreach (var name in new[] {"Breakwater","Nearshore"})
+        {
+            var asset=AssetDatabase.LoadAssetAtPath<GameObject>(path+name+".obj");
+            if(!asset)throw new InvalidOperationException("Model import failed: "+name);
+            int parts=0, triangles=0, vertices=0;
+            foreach(var filter in asset.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh=filter.sharedMesh;
+                vertices+=mesh.vertexCount;
+                parts+=mesh.subMeshCount;
+                for(int i=0;i<mesh.subMeshCount;i++)triangles+=(int)mesh.GetIndexCount(i)/3;
+            }
+            Debug.Log($"[Atlas models] {name}: {triangles} triangles, {vertices} vertices, {parts} submeshes");
+            if(triangles!=(name=="Breakwater"?36248:3240) || parts<1)throw new InvalidOperationException("Unexpected mesh topology.");
+        }
+        if(!AssetDatabase.LoadAssetAtPath<Texture2D>(path+"Waterline.png"))throw new InvalidOperationException("Texture import failed.");
+        File.WriteAllText(".models-passed","Two static marker models");
+    }
+
     static void Watch()
     {
         started=EditorApplication.timeSinceStartup;

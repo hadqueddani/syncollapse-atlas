@@ -1,0 +1,21 @@
+newmtl Armour
+Kd 0.055 0.083 0.135
+
+newmtl Enamel
+Kd 0.78 0.8 0.79
+
+newmtl Cobalt
+Kd 0.027 0.21 0.61
+map_Kd Waterline.png
+
+newmtl Alloy
+Kd 0.31 0.4 0.49
+
+newmtl Solar
+Kd 0.032 0.082 0.16
+
+newmtl Lens
+Kd 1 0.46 0.088
+
+newmtl Signal
+Kd 0.92 0.22 0.033

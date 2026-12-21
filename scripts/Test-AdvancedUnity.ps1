@@ -54,6 +54,7 @@ Select-String -LiteralPath $log -Pattern 'error CS|error while resolving|Excepti
 if($result){throw "Unity lab failed ($result)"}
 if($Action -eq 'Play' -and !(Get-ChildItem -LiteralPath "$lab/Library/SyncollapseAtlas" -Filter 'performance-*.json')){throw 'Recording missing'}
 if($Action -eq 'Lease' -and !(Test-Path -LiteralPath "$lab/.lease-passed")){throw 'No editor lease results.'}
+if($Action -eq 'Models' -and !(Test-Path -LiteralPath "$lab/.models-passed")){throw 'No model results.'}
 if($Action -eq 'Development'){
     $app=Join-Path $lab 'Lab-Development/AtlasLab.exe'
     $p=Start-Process -FilePath $app -WindowStyle Hidden -WorkingDirectory $lab -ArgumentList @('-batchmode','-screen-width','1280','-screen-height','720','-screen-fullscreen','0','-logFile','player.log','-atlas-performance','12') -PassThru
