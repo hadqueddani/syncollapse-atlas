@@ -66,6 +66,56 @@ public sealed class ProjectDiffTests
     }
 
     [Fact]
+    public async Task DirectoryHintsStayIsolatedAndPreserveEveryFieldAcrossBatches()
+    {
+        using var lab=new Lab();
+        using var other=new Fixture().Unity();
+        const string scene="Assets/Plan.unity";
+        var versions=Versions(lab);
+        for(int i=0;i<205;i++)Asset(lab,$"Data/Tile{i}.asset",1000+i,Yaml(i+1));
+        Asset(lab,"Plan.unity",8,Yaml(11));
+        other.Put(scene,Yaml(13));
+        lab.F.Put("Assets/Player.bin","binary\0payload");
+        lab.F.Put("Assets/Remote.psd","version https://git-lfs.github.com/spec/v1\noid sha256:"+new string('0',64)+"\nsize 12\n");
+        lab.F.Put("Packages/manifest.json","""{"dependencies":{"com.unity.render-pipelines.universal":"17.3.0"}}""");
+        var a=new VersionSource(VersionOrigin.Directory,lab.Project.Root);
+        var b=new VersionSource(VersionOrigin.Directory,other.Project);
+        var original=await versions.ReadAsync(lab.Project,a,null,Ct);
+        var secondary=await versions.ReadAsync(lab.Project,b,null,Ct);
+        var cached=await versions.ReadAsync(lab.Project,a,null,Ct);
+        Assert.Equal(original.Stamp.Count,cached.Reused);
+        Assert.Equal(secondary.Stamp.Count,(await versions.ReadAsync(lab.Project,b,null,Ct)).Reused);
+        Assert.NotEqual(original.Find(scene)!.Hash,secondary.Find(scene)!.Hash);
+        foreach(var file in original.Files.Values)
+            Assert.Equal(Exchange.Pack(file),Exchange.Pack(cached.Find(file.Path)));
+        var location=Path.Combine(lab.Project.Root,scene);
+        var time=File.GetLastWriteTimeUtc(location);
+        lab.F.Put(scene,Yaml(88));
+        File.SetLastWriteTimeUtc(location,time);
+        var checkedAgain=await versions.ReadAsync(lab.Project,a,null,Ct,settings:new(VerifyAll:true));
+        Assert.Equal(0,checkedAgain.Reused);
+        Assert.Equal(88.ToString("x32"),checkedAgain.Find(scene)!.Links.Single());
+        var updated=await versions.ReadAsync(lab.Project,a,null,Ct);
+        Assert.Equal(checkedAgain.Find(scene)!.Hash,updated.Find(scene)!.Hash);
+    }
+
+    [Fact]
+    public async Task LockedSourceFailsSnapshotWithoutPartialPublicationOrLeakingWorkerHandles()
+    {
+        using var lab=new Lab();
+        var versions=Versions(lab);
+        var path=lab.F.Put("Assets/Locked.cs","class Locked {}");
+        for(int i=0;i<50;i++)lab.F.Put($"Assets/L{i}.cs",$"class L{i} {{}}");
+        using(var pending=File.Open(path,FileMode.Open,FileAccess.ReadWrite,FileShare.None))
+            await Assert.ThrowsAnyAsync<IOException>(()=>versions.CaptureAsync(lab.Project,"Incomplete",new(),null,Ct));
+        Assert.Empty(lab.Store.Snapshots(lab.Project.Id,Ct));
+        var complete=await versions.CaptureAsync(lab.Project,"Reopened",new(),null,Ct);
+        Assert.True(complete.AddedEntries>=51);
+        using var handle=File.Open(path,FileMode.Open,FileAccess.ReadWrite,FileShare.None);
+        Assert.True(handle.CanRead);
+    }
+
+    [Fact]
     public async Task TwoDirectoriesDetectMetadataAndVersionChangesAndValidateAtPreview()
     {
         using var lab=new Lab();

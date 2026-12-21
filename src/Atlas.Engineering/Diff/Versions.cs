@@ -97,28 +97,12 @@ public sealed partial class ProjectVersions(EngineeringStore store,BackupService
             case VersionOrigin.Directory:
             {
                 name=Path.GetFileName(folder);
-                string identity=GitPreflight.Digest(folder);
                 if(source.Kind==VersionOrigin.Project && session?.Root==project.Root)
                 {
                     try{commit=await session.ResolveAsync("HEAD",ct);}
                     catch(GitFailure){ /* A newly initialized repository has no commits. */ }
                 }
-                using var buffer=new VersionBuffer();
-                foreach(var entry in SafeFileSystem.Walk(folder,ct,skip:Skip))
-                {
-                    ct.ThrowIfCancellationRequested();
-                    var path=entry.Relative;
-                    string stamp=identity+"/"+entry.Bytes+"/"+entry.Utc;
-                    if(!cache.Get<VersionFile>(path,stamp,out var row))
-                    {
-                        using var input=Streams.Read(SafeFileSystem.Child(folder,path));
-                        Guard.Require(input.Length==entry.Bytes,"changed");
-                        row=buffer.Read(input,path,entry.Bytes,entry.Utc,ct);
-                        SafeFileSystem.RequireUnchanged(folder,entry);
-                        cache.Put(path,stamp,row);
-                    }
-                    Add(row);
-                }
+                ReadDirectory(folder,Skip,cache,Add,ct);
                 break;
             }
             case VersionOrigin.Git:
