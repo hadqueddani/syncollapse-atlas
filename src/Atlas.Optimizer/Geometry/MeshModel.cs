@@ -12,13 +12,18 @@ public enum MeshChannels
 public enum TransformState { Regular, Reflected, Singular }
 
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
-public struct MeshVertex
+public struct MeshVertex : IEquatable<MeshVertex>
 {
     public Vector3 Position;
     public Vector3 Normal;
     public Vector4 Tangent;
     public Vector2 Uv0, Uv1, Uv2, Uv3;
     public Vector4 Color;
+
+    public readonly bool Equals(MeshVertex other) => Position == other.Position && Normal == other.Normal &&
+        Tangent == other.Tangent && Uv0 == other.Uv0 && Uv1 == other.Uv1 && Uv2 == other.Uv2 && Uv3 == other.Uv3 && Color == other.Color;
+    public override readonly bool Equals(object? obj) => obj is MeshVertex other && Equals(other);
+    public override readonly int GetHashCode() => HashCode.Combine(Position, Normal, Tangent, Uv0, Uv1, Uv2, Uv3, Color);
 
     public readonly Vector2 Uv(int n) => n switch
     {

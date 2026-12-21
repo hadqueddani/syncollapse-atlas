@@ -18,7 +18,7 @@ public sealed partial class GeometryEngine
         finally { Work.Release(); }
     }
 
-    public static bool CanRead(string path) => Path.GetExtension(path).ToLowerInvariant() is ".obj" or ".fbx";
+    public static bool CanRead(string path) => Path.GetExtension(path).ToLowerInvariant() is ".obj" or ".fbx" or ".gltf" or ".glb" or ".ply" or ".stl" or ".dae";
 
     public Task<MeshAsset> ImportAsync(string file, CancellationToken ct)
         => RunAsync(() => Read(file, ct), ct);
@@ -35,6 +35,11 @@ public sealed partial class GeometryEngine
         {
             return Path.GetExtension(path).ToLowerInvariant() switch
             {
+                ".dae" => ColladaScene.Read(inputs, data),
+                ".stl" => StlScene.Read(inputs, data),
+                ".ply" => PlyScene.Read(inputs, data),
+                ".gltf" => GltfScene.Read(inputs, data, false),
+                ".glb" => GltfScene.Read(inputs, data, true),
                 ".fbx" => NativeScenes.Read(inputs, data, true),
                 ".obj" => NativeScenes.Read(inputs, data, false),
                 _ => throw new MediaException("mesh-format")
