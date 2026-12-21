@@ -12,3 +12,7 @@ Continues [geometry verification](GEOMETRY-WORKLOG.md) and the [advanced enginee
 - `VerifyCompanion.ps1` initially rejected the expanded sample because it asserted only the exact 1.2 total. Preserved the exact historical counts on the classic subset. The full asset graph must now additionally cover the new model, material, shader and script references. `Atlas130FreshB` loaded the new package via a local UPM reference. Unity reported 46 assets, 61 direct edges and zero failures. `fresh-a.trx` passed 5/5 including ingestion from the new lab.
 
 The desktop recognizes the example and offers its installed read-only rule definitions in the current language. `harbor-rules-a.trx` passed all three window tests. The new test declined and then accepted import, checked repeated import did not duplicate the four rules, and ran both OBJ files through the actual geometry reader. 36,248 matched and 3,240 did not. No rule, request or history event was activated by the dry run. Reviewed `Eng-Rules-harbor` and `Eng-Rules-model` at 1280 × 720 and 1366 × 768.
+
+## Integration review
+
+A preflight review found that an interactive batch originally considered only the first 128 files. The new path checks every approved change in bounded chunks under the same project gate, shares one protective snapshot across chunks and refuses unknown evidence when required for protection. `protect-a.trx` passed 18/18. `protect-b.trx` passed 24/24, including the only match at file 261, validation, interruption, cooldown, failed snapshots and imports. No public distribution.

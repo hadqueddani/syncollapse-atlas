@@ -158,6 +158,7 @@ public sealed partial class EngineeringLanguage
         "registrationRule"=>T("Registration rules apply to new projects. Choose actions without an output folder or individual input files.","El registro se aplica a proyectos nuevos. Elige acciones sin carpeta de salida ni archivos individuales."),
         "preflightRule"=>T("Before an approved change use only snapshots, logs or notifications.","Antes de un cambio aprobado usa solo instantáneas, registros o avisos."),
         "preflightFailed"=>T("The required snapshot did not complete. Review automation history before retrying.","La instantánea requerida no se completó. Revisa el historial de automatización antes de reintentar."),
+        "coveredInBatch"=>T("Already completed for this operation.","Ya se completó para esta operación."),
         ""=>"",
         _=>T("Review the local log for details.","Consulta los detalles en el registro local.")+" ("+code+")"
     };

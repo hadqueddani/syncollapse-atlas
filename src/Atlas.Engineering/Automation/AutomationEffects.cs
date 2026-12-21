@@ -57,7 +57,7 @@ public sealed class AutomationEffects(AtlasDatabase database,EngineeringStore st
             case AutoAction.Snapshot:
             {
                 var snap=await versions.CaptureAsync(project,context.Rule+"  ·  "+DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm"),
-                    target.Snapshots??new(),target.Git,ct,progress,settings:new(VerifyAll:true));
+                    target.Snapshots??new(),target.Git,ct,progress,settings:new(target.IncludeGenerated,VerifyAll:true));
                 return new("#"+snap.Id);
             }
             case AutoAction.Scan:

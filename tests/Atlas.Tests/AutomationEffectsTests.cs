@@ -40,6 +40,84 @@ public sealed class AutomationEffectsTests
     }
 
     [Fact]
+    public async Task PreflightExaminesTheLastPathAndReusesOnlyOneProjectSnapshotPerOperation()
+    {
+        var rule=Rule(AutomationEvent.BeforeOptimization,new(AutoAction.Snapshot),new(AutoAction.Notify,"saved"))
+            with {If=new(RuleFact.Extension,Value:"obj"),CooldownSeconds=120};
+        using var w=new Workspace(rule);
+        var target=new AutomationTarget(w.Project,new());
+        const string final="Assets/Final.obj";
+        var keys=Enumerable.Range(0,260).Select(i=>"Assets/Note-"+i+".txt").Append(final).ToArray();
+        foreach(var key in keys)w.Files.Put(key,key==final?MeshImportTests.Quad:"test");
+        var alerts=await w.Engine.BeforeChangesAsync(target,keys,Ct);
+        Assert.Equal("saved",Assert.Single(alerts));
+        var snap=Assert.Single(w.Store.Snapshots(w.Id,Ct));
+        var tree=await w.Services.GetRequiredService<ProjectVersions>().ReadAsync(w.Project,snap.Source,null,Ct);
+        Assert.All(keys,k=>Assert.NotNull(tree.Find(k)));
+        var history=w.Store.Runs(w.Id,Ct).Select(r=>w.Store.RunDetail(w.Id,r.Id)).ToArray();
+        Assert.Single(history.Select(h=>h.Batch).Distinct());
+        Assert.Equal(keys.Length,history.Sum(h=>h.Files));
+        Assert.Equal(final,Assert.Single(Assert.Single(history.SelectMany(r=>r.Actions),a=>a.Step.Action==AutoAction.Snapshot).Paths));
+
+        // A previous operation cannot satisfy this one. The matching rule is still cooling down.
+        Assert.Equal("preflightFailed",(await Assert.ThrowsAsync<EngineeringException>(()=>
+            w.Engine.BeforeChangesAsync(target,[final],Ct))).Code);
+        Assert.Single(w.Store.Snapshots(w.Id,Ct));
+
+        w.Store.SaveRules(w.Id,[rule with {If=RuleTest.Always,CooldownSeconds=0}],true,Ct);
+        Assert.Single(await w.Engine.BeforeChangesAsync(target,keys,Ct));
+        Assert.Equal(2,w.Store.Snapshots(w.Id,Ct).Length);
+        Assert.Contains(w.Store.Runs(w.Id,Ct),row=>row.Reason=="coveredInBatch");
+    }
+
+    [Fact]
+    public async Task PreflightFailsClosedOnUnavailableEvidenceInEitherBranchAndOnReadFailure()
+    {
+        var rule=Rule(AutomationEvent.BeforeOptimization,new RuleStep(AutoAction.Notify)) with
+        {
+            If=new(RuleFact.Triangles,TestOp.Greater,"1"),Else=[new(AutoAction.Snapshot)]
+        };
+        using var w=new Workspace(rule);
+        var target=new AutomationTarget(w.Project,new());
+        const string bad="Assets/Damaged.obj";
+        w.Files.Put(bad,"not a model");
+        async Task Deny(string file)
+        {
+            var error=await Assert.ThrowsAsync<EngineeringException>(()=>w.Engine.BeforeChangesAsync(target,[file],Ct));
+            Assert.Equal("preflightFailed",error.Code);
+            Assert.Empty(w.Store.Snapshots(w.Id,Ct));
+        }
+        await Deny(bad);
+        Assert.Equal("missingFact",Assert.Single(w.Store.Runs(w.Id,Ct)).Reason);
+        await Deny("Assets/Unknown.obj");
+        Assert.Contains(w.Store.Runs(w.Id,Ct),r=>r.Reason=="missing");
+        w.Store.SaveRules(w.Id,[rule with {Then=[new(AutoAction.Snapshot)],Else=null}],true,Ct);
+        await Deny(bad);
+        using var cancel=new CancellationTokenSource();
+        cancel.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>w.Engine.BeforeChangesAsync(target,[bad],cancel.Token));
+    }
+
+    [Fact]
+    public async Task PreflightUsesTheSelectedGeneratedScopeAndRejectsUnexpectedPaths()
+    {
+        using var w=new Workspace(Rule(AutomationEvent.BeforeOptimization,new RuleStep(AutoAction.Snapshot)));
+        var target=new AutomationTarget(w.Project,new(),IncludeGenerated:true);
+        const string key="Logs/Editor.log";
+        w.Files.Put(key,"synthetic");
+        foreach(var path in new[]{".git/config","Library/.git/HEAD"})
+            Assert.Equal("invalidSignal",(await Assert.ThrowsAsync<EngineeringException>(()=>
+                w.Engine.BeforeChangesAsync(target,[path],Ct))).Code);
+        await Assert.ThrowsAsync<InvalidDataException>(()=>
+            w.Engine.BeforeChangesAsync(target,["Assets/../../untrusted"],Ct));
+        Assert.Empty(w.Store.Snapshots(w.Id,Ct));
+        await w.Engine.BeforeChangesAsync(target,[key],Ct);
+        var snap=Assert.Single(w.Store.Snapshots(w.Id,Ct));
+        var tree=await w.Services.GetRequiredService<ProjectVersions>().ReadAsync(w.Project,snap.Source,null,Ct);
+        Assert.NotNull(tree.Find(key));
+    }
+
+    [Fact]
     public async Task ModelThresholdUsesImportedTriangleCountAndEstimatedVertexBuffers()
     {
         var rule=Rule(AutomationEvent.FileAdded,new RuleStep(AutoAction.Log,"costly")) with

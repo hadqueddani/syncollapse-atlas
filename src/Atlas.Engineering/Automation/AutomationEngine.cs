@@ -9,7 +9,8 @@ namespace Atlas.Engineering;
 
 public sealed record AutomationTarget(Project Project,Preferences Options,GitSession? Git=null,PlatformProfile? Platform=null,
     OptimizationProfile? Strategy=null,FrameBudget? Frames=null,BuildBudget? BuildBudget=null,SnapshotPolicy? Snapshots=null,
-    UsageOptions? Usage=null,AnalysisBatch? Recommendations=null,MemoryResult? Estimates=null,VersionEvidence? Selections=null);
+    UsageOptions? Usage=null,AnalysisBatch? Recommendations=null,MemoryResult? Estimates=null,VersionEvidence? Selections=null,
+    bool IncludeGenerated=false);
 public sealed record ExecutionContextInfo(AutomationTarget Target,AutomationPolicy Policy,AutomationSignal Signal,
     string Run,string Rule,IProgress<WorkProgress>? Progress);
 public sealed record StepReceipt(string Result="",string Output="",AutomationSignal[]? Events=null,string Skip="");
@@ -21,7 +22,7 @@ public interface IAutomationEffects
     Task<StepReceipt> ExecuteAsync(ExecutionContextInfo context,ActionPlan action,CancellationToken ct);
 }
 
-public sealed class AutomationEngine(EngineeringStore store,LocalState home,IAutomationEffects effects,TimeProvider? time=null)
+public sealed partial class AutomationEngine(EngineeringStore store,LocalState home,IAutomationEffects effects,TimeProvider? time=null)
 {
     readonly TimeProvider clock=time??TimeProvider.System;
     readonly SemaphoreSlim workers=new(2,2);
@@ -32,25 +33,32 @@ public sealed class AutomationEngine(EngineeringStore store,LocalState home,IAut
     // A bounded number of worker slots, serialized by project. The host holds the existing
     // per-installation session.lock. Automated work shares the desktop operation gate as well.
     public Task<AutomationRun[]> DispatchAsync(AutomationTarget target,AutomationSignal input,CancellationToken ct,
-        IProgress<WorkProgress>? progress=null,bool simulate=false,AutomationRule? draft=null)=>Task.Run(async()=>
+        IProgress<WorkProgress>? progress=null,bool simulate=false,AutomationRule? draft=null)=>
+        Locked(input.Project,ct,()=>
+        {
+            input.Validate();
+            Guard.Require(target.Project.Id==input.Project && (draft==null || simulate),"projectMismatch");
+            return Process(target,input,ct,progress,simulate,draft);
+        });
+
+    Task<T> Locked<T>(long project,CancellationToken ct,Func<Task<T>> work)=>Task.Run(async()=>
     {
-        input.Validate();
-        Guard.Require(target.Project.Id==input.Project && (draft==null || simulate),"projectMismatch");
-        var mutex=locks[input.Project%locks.Length];
+        Guard.Require(project>0,"invalidSignal");
+        var mutex=locks[project%locks.Length];
         await mutex.WaitAsync(ct);
         try
         {
             await workers.WaitAsync(ct);
-            try{return await Process(target,input,ct,progress,simulate,draft);}
+            try{return await work();}
             finally{workers.Release();}
         }
         finally{mutex.Release();}
     },ct);
 
     async Task<AutomationRun[]> Process(AutomationTarget target,AutomationSignal input,CancellationToken ct,
-        IProgress<WorkProgress>? progress,bool simulate,AutomationRule? draft)
+        IProgress<WorkProgress>? progress,bool simulate,AutomationRule? draft,Preflight? review=null)
     {
-        var book=store.Rules(input.Project);
+        var book=review?.Book??store.Rules(input.Project);
         if(draft!=null)
         {
             draft.Validate();
@@ -58,7 +66,7 @@ public sealed class AutomationEngine(EngineeringStore store,LocalState home,IAut
             input=input with {Target=draft.Id,Event=draft.When};
         }
         var queue=new Queue<AutomationSignal>();
-        string group=AutomationRule.NewId();
+        string group=review?.Batch??AutomationRule.NewId();
         queue.Enqueue(input with {Batch=group});
         List<AutomationRun> output=[];
         int submitted=1;
@@ -82,9 +90,10 @@ public sealed class AutomationEngine(EngineeringStore store,LocalState home,IAut
                     }
                 }
                 var plans=RulePlanner.Plan(book,signal,Now,simulate,ct);
-                foreach(var plan in plans)
+                foreach(var item in plans)
                 {
                     ct.ThrowIfCancellationRequested();
+                    var plan=review?.Prepare(item,signal.Block!=null)??item;
                     string block=plan.Block;
                     if(plan.Actions.Any(a=>a.Step.NeedsOutput && a.Problem==""))
                     {
@@ -102,6 +111,7 @@ public sealed class AutomationEngine(EngineeringStore store,LocalState home,IAut
                         });
                     output.Add(result);
                     ct.ThrowIfCancellationRequested();
+                    review?.Record(result);
                 }
             }
         }

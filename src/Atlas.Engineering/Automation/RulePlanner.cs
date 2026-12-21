@@ -19,8 +19,13 @@ public sealed record AutomationSignal(long Project,AutomationEvent Event,Automat
             if(item.Path!="")
             {
                 string path=Guard.Path(item.Path);
-                Guard.Require(path==item.Path && ProjectPaths.Classify(path) is Location.Assets or Location.ProjectSettings or
-                    Location.Packages or Location.ProjectRoot,"invalidSignal");
+                bool normal=ProjectPaths.Classify(path) is Location.Assets or Location.ProjectSettings or
+                    Location.Packages or Location.ProjectRoot;
+                // Approved cleanup plans can also include regenerable files. The pre-change
+                // event admits only project snapshots, local logs and notifications.
+                bool generated=Event==AutomationEvent.BeforeOptimization && AssetRules.Cache(path) &&
+                    !path.Split('/').Any(p=>p.StartsWith('.'));
+                Guard.Require(path==item.Path && (normal || generated),"invalidSignal");
             }
         }
     }

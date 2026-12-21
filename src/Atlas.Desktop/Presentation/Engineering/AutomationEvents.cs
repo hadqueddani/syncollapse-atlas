@@ -151,7 +151,7 @@ public sealed partial class ShellModel
             var selection=new VersionEvidence(Chosen(e.BuildId,EvidenceKind.Build),Chosen(e.SessionId,EvidenceKind.Session),
                 Chosen(frames.Id,EvidenceKind.Performance),Chosen(e.InventoryId,EvidenceKind.Inventory));
             return new AutomationTarget(p,options,vc.ReviewedSession(p),e.Device,e.Strategy,frames.Budget,e.Budget,
-                new SnapshotPolicy(diff.Count,diff.MiB),usage,smart,memory,selection);
+                new SnapshotPolicy(diff.Count,diff.MiB),usage,smart,memory,selection,diff.Generated);
         },ct);
     }
 
@@ -199,11 +199,13 @@ public sealed partial class ShellModel
         var keys=paths.Distinct(RelativePath.Comparer).ToArray();
         if(observer.Has(project.Id,BeforeOptimization))
         {
-            var items=keys.Where(AssetRules.IsAsset).Take(128).Select(x=>new AutomationFacts(x)).ToArray();
-            var results=await ExecuteRuleAsync(project,AutomationSignal.For(project.Id,BeforeOptimization,items),ct);
-            // An enabled protection must never silently become optional on a failed or blocked snapshot.
-            if(results.SelectMany(r=>r.Actions).Any(a=>a.Step.Action==AutoAction.Snapshot &&
-                a.State!=RuleState.Completed && a.Reason!="ruleConflict"))throw new EngineeringException("preflightFailed");
+            var target=await AutomationContextAsync(project,ct);
+            try
+            {
+                var alerts=await automation.BeforeChangesAsync(target,keys,ct,Progress(),SessionStatus.Read().OnPower);
+                if(alerts.Length>0)Notify(string.Join("   ·   ",alerts.Take(3))+(alerts.Length>3?"   +"+(alerts.Length-3):""));
+            }
+            finally { AutomationUpdated?.Invoke(project.Id); }
         }
         observer.Suppress(project.Id,keys,TimeSpan.FromSeconds(20));
     }
