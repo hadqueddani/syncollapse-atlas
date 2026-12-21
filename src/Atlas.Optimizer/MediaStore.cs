@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 namespace Atlas.Optimizer;
 
 /// <summary>Dedicated journal. Index transactions in atlas.sqlite3 cannot stall the independent queue.</summary>
-public sealed class MediaStore
+public sealed partial class MediaStore
 {
     readonly string connection;
     readonly object gate=new();
@@ -54,7 +54,7 @@ public sealed class MediaStore
         using var db=OpenSqlite();
         using var version=Command(db,"PRAGMA user_version");
         long schema=(long)version.ExecuteScalar()!;
-        if(schema>2)throw new MediaException("schema");
+        if(schema>3)throw new MediaException("schema");
         if(schema==0)
         {
             using var ddl=Command(db,"""
@@ -83,6 +83,7 @@ public sealed class MediaStore
                 """);
             migrate.ExecuteNonQuery();
         }
+        if(schema<3)AddGeometry(db);
     }
     SqliteConnection Open()
     {

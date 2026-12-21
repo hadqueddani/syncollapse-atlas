@@ -2,7 +2,7 @@ using Atlas.Core;
 
 namespace Atlas.Optimizer;
 
-public sealed class MediaQueue(MediaTransaction transaction,MediaStore store)
+public sealed partial class MediaQueue(MediaTransaction transaction,MediaStore store,Geometry.MeshExporter? geometry=null)
 {
     readonly object gate=new();
     readonly Dictionary<string,CancellationTokenSource> active=[];

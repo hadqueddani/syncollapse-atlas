@@ -5,7 +5,7 @@ using Atlas.Infrastructure;
 namespace Atlas.Optimizer;
 
 /// <summary>Write and decode a uniquely named staging file, then publish it in the same directory.</summary>
-public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPlanner planner,MediaEncoder encoder)
+public sealed partial class MediaTransaction(LocalState state,MediaStore store,OutputPlanner planner,MediaEncoder encoder)
 {
     internal FileStream Lease()
     {
@@ -232,7 +232,7 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
                 Error=matches?"published-check":"interrupted",Result=matches?job.Result:null});
             recovered++;
         }
-        return recovered;
+        return recovered + await RecoverModelsAsync(ct).ConfigureAwait(false);
     }
 
     public async Task<string> RecoverCopyAsync(string jobId,string destination,CancellationToken ct)
@@ -270,4 +270,3 @@ public sealed class MediaTransaction(LocalState state,MediaStore store,OutputPla
         }
     }
 }
-

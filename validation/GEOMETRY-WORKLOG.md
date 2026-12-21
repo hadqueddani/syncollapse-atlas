@@ -47,3 +47,7 @@ The renderer uses Numerics, a depth and ID buffer, perspective-correct interpola
 ## Cross-service facts
 
 Added a shared GeometryEvidence adapter to application DI. Rule predicates receive triangle counts and vertex/index buffer estimates from real imports. Model similarity compares four depth views of normalized geometry, separate from byte-identity matches. Referenced .bin metadata invalidates cached shapes. PLY is indexed as a model. `shape-link-a.trx` passed eight tests including real FFmpeg, a changed glTF buffer, an OBJ shape pair and a model-triangle rule using the desktop service graph.
+
+## AssetOptimizer queue and recovery
+
+MediaStore schema 3 adds queue rows and named recipes for models and reuses preferences. MediaQueue shares the same session gate, active IDs, pause, cancellation, file lease, SQLite WAL and batch writer across workloads. Geometry is processed serially, loaded on demand after validating source and companion digests. Original folder structure can be preserved. Priority changes invalidate a reviewed plan, paths are fixed before execution and the plan can be claimed once. Interrupted copy-only jobs are not automatically restarted. Files from a completed rename must all match journal digests before a recovered result is offered for review. The staging cleanup recognizes a specific file ID and birth time. History retention is adjustable. `mesh-queue-a.trx` passed all 14 filtered queue and resilience tests including existing media cases, schema migration, partial output interruption and altered published manifest.
