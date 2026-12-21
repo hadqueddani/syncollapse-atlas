@@ -37,6 +37,7 @@ public sealed partial class EngineeringLanguage
         "confirm" => T("Explicit confirmation of the current plan is required.", "Confirma explícitamente el plan actual."),
         "receipt" => T("Verification of the Unity receipt failed. Inspect the transaction and keep the backups.", "Falló la verificación del recibo de Unity. Revisa la transacción y conserva los respaldos."),
         "receiptPending" => T("Awaiting a receipt. In Unity, open Tools → SYNCOLLAPSE Atlas → Optimization → Review request… and select the saved JSON.", "Falta el recibo. En Unity, abre Tools → SYNCOLLAPSE Atlas → Optimization → Review request… y elige el JSON guardado."),
+        "requestWrite" => T("The request could not be saved. Check the destination and available space.", "No se pudo guardar la solicitud. Comprueba el destino y el espacio disponible."),
         "editorInterrupted" => T("An interrupted import needs review. Check the transaction in Unity and the backup before retrying.", "Una importación interrumpida requiere revisión. Comprueba la transacción en Unity y el respaldo antes de reintentar."),
         "editorRejected" => T("Unity declined or rolled back the request. Review the Editor log.", "Unity rechazó o revirtió la solicitud. Revisa el registro del editor."),
         "nothingSelected" => T("Select at least one entry.", "Selecciona al menos un elemento."),

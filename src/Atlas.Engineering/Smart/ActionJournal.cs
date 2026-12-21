@@ -1,4 +1,5 @@
 using Atlas.Core;
+using Microsoft.Data.Sqlite;
 
 namespace Atlas.Engineering;
 
@@ -47,6 +48,12 @@ public sealed partial class EngineeringStore
 
     internal ActionRecord Record(ActionRecord record,ActionState state,bool insert=false)
     {
+        using var db=Open();
+        return Persist(db,null,record,state,insert);
+    }
+
+    static ActionRecord Persist(SqliteConnection db,SqliteTransaction? tx,ActionRecord record,ActionState state,bool insert=false)
+    {
         long now=Units.Now;
         var next=record with
         {
@@ -54,22 +61,54 @@ public sealed partial class EngineeringStore
             AppliedResults=state is ActionState.Applied or ActionState.EditorApplied && record.AppliedResults==null && record.Results.Length>0
                 ?record.Results:record.AppliedResults
         };
-        using var db=Open();
         string sql=insert?"INSERT INTO actions(id,project,utc,state,payload) VALUES($k,$p,$u,$s,$v)":
             "UPDATE actions SET utc=$u,state=$s,payload=$v WHERE project=$p AND id=$k AND state=$prior";
-        using var command=db.Query(sql,null,("$k",next.Plan.Id),("$p",next.Plan.Project),("$u",next.Utc),
+        using var command=db.Query(sql,tx,("$k",next.Plan.Id),("$p",next.Plan.Project),("$u",next.Utc),
             ("$s",state.ToString()),("$v",Exchange.Pack(next)));
         if (!insert) command.Parameters.AddWithValue("$prior",record.State.ToString());
         Guard.Require(command.ExecuteNonQuery()==1,"journal");
         return next;
     }
 
+    // Called after acquiring the workspace lock. Reflect the restart in the event stream, the
+    // materialized status and its timestamp in one commit. Never abandon a live Editor request.
     public int MarkInterrupted()
     {
         using var db=Open();
-        using var q=db.Query("UPDATE actions SET state='Interrupted' WHERE state IN ('Applying','Restoring') ");
-        int interrupted=q.ExecuteNonQuery();
-        db.Execute("UPDATE actions SET state='Cancelled' WHERE state IN ('Preparing','Prepared')");
+        using var tx=db.BeginTransaction();
+        using var q=db.Query("""
+            SELECT project,id,state,payload FROM actions
+            WHERE state IN ('Applying','Restoring','Preparing','Prepared') LIMIT 1
+            """,tx);
+        int interrupted=0;
+        while(true)
+        {
+            long project;
+            string id,raw;
+            ActionState state;
+            using(var r=q.ExecuteReader())
+            {
+                if(!r.Read())break;
+                project=r.GetInt64(0); id=r.GetString(1);
+                state=Enum.Parse<ActionState>(r.GetString(2)); raw=r.GetString(3);
+            }
+            bool active=state is ActionState.Applying or ActionState.Restoring;
+            try
+            {
+                var job=Exchange.Read<ActionRecord>(raw);
+                Guard.Require(job.Plan?.Id==id && job.Plan.Project==project && job.State==state,"journal");
+                Persist(db,tx,job,active?ActionState.Interrupted:ActionState.Cancelled);
+                if(active)interrupted++;
+            }
+            catch(Exception e) when(e is System.Text.Json.JsonException or EngineeringException)
+            {
+                // Quarantine only the unreadable entry. Retain its exact original payload for recovery.
+                db.Execute("UPDATE actions SET state='NeedsReview' WHERE project=$p AND id=$k",tx,
+                    ("$p",project),("$k",id));
+                interrupted++;
+            }
+        }
+        tx.Commit();
         return interrupted;
     }
 }

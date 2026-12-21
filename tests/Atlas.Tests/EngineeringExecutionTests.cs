@@ -128,7 +128,11 @@ public class EngineeringExecutionTests
         File.Move(Path.Combine(p.Root,first.Path),partial);
         var reopened=new EngineeringStore(lab.Home);
         Assert.Equal(1,reopened.MarkInterrupted());
-        Assert.Equal(ActionState.Interrupted,reopened.Action(p.Id,plan.Id).State);
+        var interrupted=reopened.Action(p.Id,plan.Id);
+        Assert.Equal(ActionState.Interrupted,interrupted.State);
+        Assert.Equal(ActionState.Interrupted,interrupted.Events![^1].State);
+        Assert.Equal(interrupted.Utc,interrupted.Events![^1].Utc);
+        Assert.Equal(0,reopened.MarkInterrupted());
         var executor=Executor(lab);
         var result=await executor.RestoreAsync(p,plan.Id,true,Ct);
         Assert.Equal(ActionState.Restored,result.State);
@@ -139,6 +143,25 @@ public class EngineeringExecutionTests
         var newPath=lab.F.Put("Temp/uno.bin","belonging to the user");
         await Assert.ThrowsAsync<EngineeringException>(()=>executor.RestoreAsync(updated,newPlan.Id,true,Ct));
         Assert.Equal("belonging to the user",File.ReadAllText(newPath));
+    }
+
+    [Fact]
+    public async Task RestartCancelsUnapprovedBatchAndPreservesOtherJournalEntries()
+    {
+        using var lab=new Lab();
+        var (p,plan)=await Plan(lab);
+        var job=await Executor(lab).PrepareAsync(p,plan,null,Ct);
+        using(var db=lab.Store.Open())
+            db.Execute("INSERT INTO actions VALUES($id,$p,0,'Restoring','{')",null,
+                ("$id",Guid.NewGuid().ToString("N")),("$p",p.Id));
+        var reopened=new EngineeringStore(lab.Home);
+        Assert.Equal(1,reopened.MarkInterrupted());
+        Assert.Equal(0,reopened.MarkInterrupted());
+        var stopped=reopened.Action(p.Id,job.Plan.Id);
+        Assert.Equal(ActionState.Cancelled,stopped.State);
+        Assert.Equal(ActionState.Cancelled,stopped.Events![^1].State);
+        Assert.Contains(reopened.HistoryOfActions(p.Id),h=>h.State==ActionState.NeedsReview);
+        Assert.All(plan.Steps,s=>Assert.True(File.Exists(Path.Combine(p.Root,s.Path))));
     }
 
     [Fact]

@@ -58,9 +58,35 @@ public sealed partial class OptimizationExecutor
         var raw=JsonSerializer.SerializeToUtf8Bytes(packet,Exchange.Json);
         Guard.Require(raw.Length<=4*Units.MiB,"splitBatch");
         ct.ThrowIfCancellationRequested();
-        using(var f=new FileStream(output,FileMode.CreateNew,FileAccess.Write,FileShare.None)){ f.Write(raw); f.Flush(true); }
-        return store.Record(job with {Request=output,RequestKey=request,Expires=packet.Expires,UndoPaths=undo?items.Select(x=>x.Path).ToArray():null},
-            undo?ActionState.AwaitingUndo:ActionState.AwaitingEditor);
+        string pending=SafeFileSystem.Child(directory,".atlas-"+request+".pending");
+        SafeFileSystem.RequireVacant(output);
+        // Commit the receipt key before publishing anything Unity could open, even on a hard stop.
+        var waiting=store.Record(job with {Request=output,RequestKey=request,Expires=packet.Expires,Issue="",
+            UndoPaths=undo?items.Select(x=>x.Path).ToArray():null},undo?ActionState.AwaitingUndo:ActionState.AwaitingEditor);
+        bool created=false;
+        try
+        {
+            using(var f=new FileStream(pending,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            {
+                created=true;
+                f.Write(raw);
+                f.Flush(true);
+            }
+            ct.ThrowIfCancellationRequested();
+            File.Move(pending,output);
+            return waiting;
+        }
+        catch(Exception ex)
+        {
+            state.Log("smart-request",ex);
+            if(created)
+            {
+                try { File.Delete(SafeFileSystem.Child(directory,Path.GetFileName(pending))); }
+                catch(Exception cleanup) { state.Log("smart-request-staging",cleanup); }
+            }
+            store.Record(waiting with {Issue="requestWrite"},undo?job.State:ActionState.EditorFailed);
+            throw;
+        }
     },ct);
 
     public Task<ActionRecord> ReconcileEditorAsync(Project p,string id,CancellationToken ct,IProgress<WorkProgress>? progress=null) =>

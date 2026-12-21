@@ -83,10 +83,26 @@ public class EngineeringReceiptTests
     }
 
     [Fact]
+    public async Task NoEditorRequestIsPublishedIfTheJournalCannotCommit()
+    {
+        using var lab=new Lab();
+        using(var db=lab.Store.Open())
+            db.Execute("""
+                CREATE TRIGGER test_disk_full BEFORE UPDATE ON actions WHEN NEW.state='AwaitingEditor'
+                BEGIN SELECT RAISE(ABORT, 'injected failure'); END
+                """);
+        await Assert.ThrowsAsync<Microsoft.Data.Sqlite.SqliteException>(()=>Request(lab));
+        Assert.Empty(Directory.GetFiles(lab.F.Destination,"Atlas-apply-*.json"));
+        Assert.Empty(Directory.GetFiles(lab.F.Destination,"*.pending"));
+    }
+
+    [Fact]
     public async Task ExpiredPacketRequiresClosedEditorAndUnchangedOriginal()
     {
         using var lab=new Lab();
         var (p,service,job)=await Request(lab);
+        Assert.Equal(0,lab.Store.MarkInterrupted());
+        Assert.Equal(ActionState.AwaitingEditor,lab.Store.Action(p.Id,job.Plan.Id).State);
         lab.Store.Record(job with {Expires=1},ActionState.AwaitingEditor);
         lab.F.Put(Sprite.Path+".meta",NewSetting);
         await Assert.ThrowsAsync<EngineeringException>(()=>service.ReconcileEditorAsync(p,job.Plan.Id,Ct));
