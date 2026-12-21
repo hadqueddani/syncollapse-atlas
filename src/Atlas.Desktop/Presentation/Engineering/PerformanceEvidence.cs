@@ -74,7 +74,7 @@ public sealed partial class PerformanceModel
                     new(T("Samples","Muestras"),row.Subtitle), new(T("Minimum","Mínimo"),E.Counter(metric,m[metric]?.Minimum)),
                     new(T("Mean","Media"),row.First),new(T("Maximum","Máximo"),row.Second),
                     new(T("Limit","Límite"),E.Counter(metric,Budget.Limit(metric))),new(T("Over","Excesos"),row.Third)],
-                    [Accuracy],m[metric] is {} summary?[Jump(summary.PeakIndex)]:[]);
+                    [Accuracy],m[metric] is {} summary?[Jump(summary.PeakIndex),SceneLink(FrameVisit.At(data,summary.PeakIndex))]:[]);
                 break;
             case PerformanceFinding f:
                 var evidence=new List<DetailField>{new(T("Interval","Intervalo"),RangeText),new(T("Time","Instante"),row.Second),
@@ -82,7 +82,7 @@ public sealed partial class PerformanceModel
                     new(T("Cases","Casos"),row.First)};
                 evidence.AddRange(f.Related.Select(k=>new DetailField(E.FrameLabel(k),E.Counter(k,data[f.At,k]))));
                 Inspect(row.Name,row.Subtitle,"Diagnostics",Title,evidence,[E.Interpretation(f.Problem),Accuracy],
-                    [Jump(f.At),..ContextLinks()]);
+                    [Jump(f.At),SceneLink(FrameVisit.At(data,f.At)),..ContextLinks()]);
                 break;
             case PerformanceEvent e:
                 Inspect(e.Detail,e.Path,row.Icon,EventName(e.Type),[

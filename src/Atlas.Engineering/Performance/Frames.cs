@@ -106,6 +106,7 @@ public sealed class FrameSeries
     readonly List<int> lookup=[];
     readonly List<long> time=[];
     readonly List<PerformanceEvent> events=[];
+    PerformanceEvent[] transitions=[];
     public Capture Capture {get;}
     public PerformanceDevice Device=>Capture.Header.Device!;
     public int Count=>time.Count;
@@ -140,17 +141,21 @@ public sealed class FrameSeries
         return block.Data[(index-block.First)*FramePacket.Stride+(int)key];
     }
     public long? this[int index,FrameMetric key]=>Raw(index,key) is var v && v>=0?v:null;
-    public string SceneAt(int index)
+    public string SceneAt(int index)=>SceneRange(index).Name;
+
+    // Cursor movement can trigger this hundreds of times per second. Ignore the often
+    // much larger object inventories and preserve the last transition at a given index.
+    internal (int Start,int End,string Name) SceneRange(int index)
     {
-        int l=0,r=events.Count;
+        int l=0,r=transitions.Length;
         while(l<r)
         {
             int k=(l+r)/2;
-            if(events[k].Index<=index)l=k+1;else r=k;
+            if(transitions[k].Index<=index)l=k+1;else r=k;
         }
-        for(int i=l-1;i>=0;i--)
-            if(events[i].Type==PerformanceEventType.Scene)return events[i].Scene.Length>0?events[i].Scene:events[i].Detail;
-        return Device.Scene;
+        var prev=l==0?null:transitions[l-1];
+        return (prev?.Index??0,l==transitions.Length?Count:transitions[l].Index,
+            prev==null?Device.Scene:prev.Scene.Length>0?prev.Scene:prev.Detail);
     }
 
     internal void Seal()
@@ -160,6 +165,7 @@ public sealed class FrameSeries
         var ordered=events.OrderBy(e=>e.Index).ToArray();
         events.Clear();
         events.AddRange(ordered);
+        transitions=ordered.Where(e=>e.Type==PerformanceEventType.Scene).ToArray();
     }
 }
 

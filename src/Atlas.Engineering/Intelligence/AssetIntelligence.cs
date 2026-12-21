@@ -13,19 +13,19 @@ namespace Atlas.Engineering;
 public sealed partial class AssetIntelligence(AtlasDatabase catalog,EngineeringStore store)
 {
     public Task<UsageGraph> AnalyzeAsync(Project project,UsageOptions options,CancellationToken ct,
-        IProgress<WorkProgress>? progress=null,bool force=false)=>Task.Run(()=>
+        IProgress<WorkProgress>? progress=null,bool force=false,long? includePerformance=null)=>Task.Run(()=>
     {
         ct.ThrowIfCancellationRequested();
         options.Check();
         Guard.Require(catalog.Get(project.Id) is {ScannedUtc:>0} current && current.Root==SafeFileSystem.Root(project.Root),"stale");
         var snapshot=catalog.Get(project.Id)!.ScannedUtc;
-        var graph=new Resolver(catalog,store,project,options,ct,new ProgressGate(progress)).Build(force);
+        var graph=new Resolver(catalog,store,project,options,ct,new ProgressGate(progress),includePerformance).Build(force);
         Guard.Require(catalog.Get(project.Id)?.ScannedUtc==snapshot,"stale");
         return graph;
     },ct);
 
     sealed partial class Resolver(AtlasDatabase db,EngineeringStore store,Project project,UsageOptions options,
-        CancellationToken ct,ProgressGate gate)
+        CancellationToken ct,ProgressGate gate,long? includePerformance)
     {
         const int NodeLimit=1_000_000,EdgeLimit=3_000_000,ObservationLimit=500_000;
         readonly List<UsageNode> nodes=[];

@@ -21,7 +21,7 @@ public sealed record UsageLink(UsageNode Source,UsageNode Target,UsageProof Evid
 {
     public bool Dynamic=>Evidence.Signal is UsageSignal.Load or UsageSignal.Config;
 }
-public sealed record UsageObservation(UsageNode Asset,Capture Capture,string Scene,string Detail,int Index,long? FileId,bool Historical);
+public sealed record UsageObservation(UsageNode Asset,Capture Capture,string Scene,string Detail,int Index,long? FileId,bool Historical,bool Inferred=false);
 public sealed record UsageScope(long Session,string Scene,int Count,long Bytes,bool Historical);
 public sealed record UsageOverlap(UsageNode Asset,bool Left,bool Right);
 public sealed record UsageHop(UsageNode Node,int Depth,UsageLink Edge);

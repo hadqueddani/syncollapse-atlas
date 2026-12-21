@@ -78,16 +78,17 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
     public Choice<int>? Sort {get=>sort;set{if(value!=null && SetProperty(ref sort,value))Schedule();}}
     public Choice<UsageScope?>? Left {get=>left;set{if(value!=null && SetProperty(ref left,value))Schedule();}}
     public Choice<UsageScope?>? Right {get=>right;set{if(value!=null && SetProperty(ref right,value))Schedule();}}
-    public void Request(string path)=>request=path;
+    public void Request(string path){request=path;locate=null;}
 
     protected override void Reset()
     {
-        Graph=null;focus=null;MatchesFound=null;ModelCosts=null;picked.Clear();previous.Clear();left=right=null;
+        Graph=null;Related=null;focus=null;MatchesFound=null;ModelCosts=null;picked.Clear();previous.Clear();left=right=null;
         Metrics=[];Hint="";tab=0;FindValue="";
     }
     public override void Leave()
     {
         base.Leave();
+        request=null;locate=null;
         Reset();Table.Reset();
     }
     protected override async Task LoadAsync(bool switched,CancellationToken ct)
@@ -114,8 +115,8 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
         sort=Sorts.ElementAtOrDefault(sort?.Value??0)??Sorts[0];
         FillOptions();
         if(rebuilding)return;
-        if(request!=null && Active is {ScannedUtc:0}){await AnalyzeAsync();return;}
-        if(request!=null && Active is {ScannedUtc:>0} project)
+        if((request!=null || locate!=null) && Active is {ScannedUtc:0}){await AnalyzeAsync();return;}
+        if((request!=null || locate!=null) && Active is {ScannedUtc:>0} project)
         {
             await Populate(project,ct,null);
             return;
@@ -137,14 +138,22 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
 
     async Task Populate(Project p,CancellationToken ct,IProgress<WorkProgress>? progress)
     {
-        var graph=await analyzer.AnalyzeAsync(p,options,ct,progress);
+        var visit=locate;
+        locate=null;
+        if(visit!=null)await Task.Run(()=>visit.Resolve(Hub.Store,p.Id),ct);
+        var graph=await analyzer.AnalyzeAsync(p,options,ct,progress,includePerformance:visit?.Session);
+        var relatives=visit==null?null:await Task.Run(()=>FrameResources.Find(graph,visit,ct),ct);
         ct.ThrowIfCancellationRequested();
         if(!Here)return;
         var prior=request??focus?.Path;
-        Graph=graph;MatchesFound=null;ModelCosts=null;
+        Graph=graph;Related=relatives;MatchesFound=null;ModelCosts=null;
         previous.Clear();picked.Clear();
         focus=prior==null?null:graph.Find(prior);
-        if(request!=null)
+        if(visit!=null)
+        {
+            FindValue="";tab=2;request=null;
+        }
+        else if(request!=null)
         {
             FindValue="";tab=focus==null?0:1;
             if(focus==null)Shell.Notify(L.EngChanged);
@@ -167,7 +176,8 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
         if(Graph is not {} graph)return null;
         var matches=MatchesFound;
         var survey=ModelCosts;
-        return options=>EngineeringBook.Usage(graph,matches,options,survey);
+        var related=Related;
+        return options=>EngineeringBook.Usage(graph,matches,options,survey,related);
     }
     public override IEnumerable<ActionItem> Actions()
     {

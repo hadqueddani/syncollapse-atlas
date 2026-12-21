@@ -7,7 +7,7 @@ public sealed partial class IntelligenceModel
 {
     static UsageNode? NodeOf(object data)=>data switch
     {
-        UsageNode n=>n,ShapeRow s=>s.Node,TraceRow t=>t.Target,UsageObservation o=>o.Asset,UsageOverlap r=>r.Asset,_=>null
+        UsageNode n=>n,SceneAsset s=>s.Asset,ShapeRow s=>s.Node,TraceRow t=>t.Target,UsageObservation o=>o.Asset,UsageOverlap r=>r.Asset,_=>null
     };
     protected override Task Activate(EvidenceRow row)=>NodeOf(row.Data) is {} node && (!Relations || node!=focus)?
         Follow(node):base.Activate(row);
@@ -63,6 +63,23 @@ public sealed partial class IntelligenceModel
             new(T("In / out","Entra / sale"),LinkCount(n))];
         List<string> notes=[];
         List<PageButton> links=[];
+        if(context is SceneAsset asset && Related is {} related)
+        {
+            var witness=asset.Witness;
+            fields.InsertRange(0,[new(T("Scene","Escena"),related.Visit.Scene),new(TypeTitle,VisitEvidence(asset)),
+                new(T("Certainty","Certeza"),e.Usage(asset.Confidence))]);
+            fields.Add(new(T("Source event","Evento de origen"),witness.Asset.Path));
+            fields.Add(new(T("Event sample","Muestra del evento"),witness.Index.ToString("N0")));
+            if(asset.Via is {} via)
+            {
+                fields.Add(new(T("Linked from","Vínculo desde"),via.Source.Path));
+                fields.Add(new(T("Evidence type","Tipo de evidencia"),e.Usage(via.Evidence.Signal)));
+            }
+            notes.Add(VisitHint);
+            if(witness.Index>related.Visit.Index)
+                notes.Add(T("The source event occurred after the selected frame.","El evento de origen se registró después del fotograma seleccionado."));
+            links.Add(BackToFrame(related.Visit));
+        }
         if(context is ShapeRow shape)
         {
             if(shape.Model?.Shape is {} mesh)

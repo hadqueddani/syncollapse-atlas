@@ -8,9 +8,12 @@ public sealed partial class AssetIntelligence
     {
         void Sessions()
         {
-            if(options.SessionCount==0)return;
+            if(options.SessionCount==0 && includePerformance==null)return;
             var sessions=new PerformanceSessions(store);
-            foreach(var capture in store.History(project.Id,EvidenceKind.Performance,options.SessionCount))
+            var performances=options.SessionCount>0?store.History(project.Id,EvidenceKind.Performance,options.SessionCount).ToList():[];
+            if(includePerformance is {} wanted && performances.All(x=>x.Id!=wanted))
+                performances.Insert(0,store.FindCapture(project.Id,EvidenceKind.Performance,wanted)??throw new EngineeringException("stale"));
+            foreach(var capture in performances)
             {
                 foreach(var e in sessions.Events(capture,ct))
                 {
@@ -31,6 +34,7 @@ public sealed partial class AssetIntelligence
                     Observe(item,capture,e.Scene,e.Detail,e.Index,e.FileId,e.Type==PerformanceEventType.Resident,inferred);
                 }
             }
+            if(options.SessionCount==0)return;
             foreach(var capture in store.History(project.Id,EvidenceKind.Session,options.SessionCount))
             {
                 var scenes=new Dictionary<int,string>();
@@ -82,7 +86,7 @@ public sealed partial class AssetIntelligence
         {
             Guard.Require(observations.Count<ObservationLimit,"largeGraph");
             bool stale=Historical(item,capture);
-            observations.Add(new(item,capture,scene,detail,index,fileId,stale));
+            observations.Add(new(item,capture,scene,detail,index,fileId,stale,inferred));
             item.Note(new(stale?UsageSignal.Historical:resident?UsageSignal.Resident:UsageSignal.Observed,
                 detail,stale?Confidence.Uncertain:inferred?Confidence.Inferred:Confidence.Confirmed,
                 FileId:fileId,Session:capture.Id,Scene:scene));

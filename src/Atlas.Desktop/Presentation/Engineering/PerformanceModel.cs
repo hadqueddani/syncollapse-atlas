@@ -133,7 +133,21 @@ public sealed partial class PerformanceModel(ShellModel shell,PerformanceSession
         await Reload(ct);
         var pending=requested;
         requested=null;
-        var chosen=Captures.FirstOrDefault(x=>x.Id==(pending?.Item.Id??options.Id))??Captures.FirstOrDefault();
+        long desired=pending?.Item.Id??options.Id;
+        var chosen=Captures.FirstOrDefault(x=>x.Id==desired);
+        if(chosen==null && desired!=0)
+        {
+            var prior=await Task.Run(()=>Hub.Store.FindCapture(id,EvidenceKind.Performance,desired),ct);
+            ct.ThrowIfCancellationRequested();
+            if(prior!=null)
+            {
+                chosen=CaptureChoice.Of(prior,L);
+                Captures=[chosen,..Captures];
+            }
+        }
+        if(pending is {} requestedFrame && (requestedFrame.Item.Project!=id || chosen?.Value?.Digest!=requestedFrame.Item.Digest))
+            throw new EngineeringException("stale");
+        chosen??=Captures.FirstOrDefault();
         if(chosen?.Value is {} capture)
         {
             await Open(capture,ct);

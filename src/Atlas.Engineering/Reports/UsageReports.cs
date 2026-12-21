@@ -70,13 +70,31 @@ public sealed partial class EngineeringLanguage
 
 public sealed partial class EngineeringBook
 {
-    public static EngineeringBook Usage(UsageGraph graph,SimilarityResult? matches,ReportOptions options,ModelSurvey? survey=null)
+    public static EngineeringBook Usage(UsageGraph graph,SimilarityResult? matches,ReportOptions options,ModelSurvey? survey=null,FrameResources? visit=null)
     {
         var b=new EngineeringBook("usage",options,"Asset Intelligence","Uso de recursos");
         b.UsageTables(graph,matches);
         if(survey!=null)b.AddSurvey(survey);
+        if(visit!=null)b.AddVisit(visit);
         return b;
     }
+    void AddVisit(FrameResources resources)
+    {
+        var visit=resources.Visit;
+        Detail("Selected session","Sesión elegida",Alias("session-"+visit.Session));
+        Detail("Selected frame","Fotograma seleccionado",visit.Number);
+        Detail("Scene","Escena",Alias(visit.Scene));
+        Detail("Sample range (exclusive end)","Intervalo de muestras (fin excluido)",$"{visit.Start} – {visit.End}");
+        Detail("Limited scene results","Resultados de escena limitados",L.Yes(resources.Limited));
+        Limits.Add(T("Links and loads in one scene visit are context. They do not prove visibility, draw cost or the cause of a slow frame.",
+            "Las cargas y vínculos de una visita aportan contexto. No demuestran visibilidad, coste de dibujo ni la causa de un fotograma lento."));
+        Table("visit","Scene resources","Recursos de escena",[PathColumn,Conf,F("depth","Depth","Nivel"),
+            F("via","Via","Origen inmediato"),F("eventAsset","Source event","Evento de origen"),F("index","Event sample","Muestra"),
+            F("later","After frame","Posterior al fotograma"),F("historical","Historical","Histórico")],
+            resources.Assets.Select(x=>R(Alias(x.Asset.Path),L.Usage(x.Confidence),x.Depth,Alias(x.Via?.Source.Path),
+                Alias(x.Witness.Asset.Path),x.Witness.Index,x.Witness.Index>visit.Index,x.Historical)));
+    }
+
     void AddSurvey(ModelSurvey survey)
     {
         Limits.Add(L.BufferScope);

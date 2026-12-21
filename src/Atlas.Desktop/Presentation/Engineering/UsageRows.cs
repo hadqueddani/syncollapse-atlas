@@ -100,6 +100,7 @@ public sealed partial class IntelligenceModel
                     direction==0?"—":r.Depth.ToString(),r.Proof.FileId?.ToString()??"—",e.Usage(r.Proof.Confidence),FileIcon(r.Target.Path)));
             Hint=current.Path+"  ·  "+e.Usage(current.State)+"  ·  "+LinkCount(current);
         }
+        else if(Scenes && Related is {} related)ShowVisit(related,key);
         else if(Scenes)
         {
             var a=left?.Value;var b=right?.Value;

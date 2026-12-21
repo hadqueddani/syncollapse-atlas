@@ -190,7 +190,7 @@ public sealed partial class PerformanceModel
             new("VSync",d.Vsync?.ToString()??"—"),new(T("FPS limit","Límite FPS"),d.Target?.ToString()??"—")});
         Inspect(CursorText,E.Source(f.Capture.Header.Origin),"Performance",Title,fields,
             [Accuracy,T("Timing does not identify a responsible asset.","La coincidencia temporal no identifica un recurso responsable.")],
-            ContextLinks());
+            [SceneLink(FrameVisit.At(f,frame)),..ContextLinks()]);
     }
     PageButton[] ContextLinks()=>[
         Link(L.MemoryTool,"Memory",()=>Shell.NavigateAsync(Area.Memory)),Link(L.BuildTool,"Builds",()=>Shell.NavigateAsync(Area.Builds)),
