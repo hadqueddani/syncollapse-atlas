@@ -61,6 +61,7 @@ internal static partial class AdvancedVerification
         Console.WriteLine(output);
         switch(args[0])
         {
+            case "scale": await RunScale(args[1..]);break;
             case "recipes": await Measure("recipes",HarborRules);break;
             case "imports": await Measure("imports",()=>VerifyImports(args[1]));break;
             case "beacon": await Measure("beacon",Beacon);break;
