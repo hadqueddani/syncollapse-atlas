@@ -41,6 +41,10 @@ function Test-AtlasCleanPackage([string]$Folder,[string]$CatalogPath,[string]$Na
         $proof.engineering.plannedFiles -ne 1 -or !$proof.engineering.html){
         throw 'Engineering workflows unavailable in the guest.'
     }
+    Test-AtlasGuestWindow $Folder $CatalogPath $Name
+}
+function Test-AtlasGuestWindow([string]$Folder,[string]$CatalogPath,[string]$Name) {
+    $exe=Join-Path $Folder 'Atlas.Desktop.exe'
     Write-AtlasPhase "$Name-window"
     $start=[Diagnostics.ProcessStartInfo]::new($exe)
     $start.WorkingDirectory=$Folder
@@ -152,16 +156,27 @@ public static class AtlasGuestWindow {
     $commit=Invoke-AtlasCheck $git 'rev-parse HEAD' $repo
     if((Invoke-AtlasCheck $git 'rev-parse refs/heads/main' 'C:\AtlasLab\remote.git') -ne $commit){throw 'Local remote differs.'}
     $evidence.gitLocalCommitAndPush=$true
-    Write-AtlasPhase 'msi-install'
     $msiexec=Join-Path $env:SystemRoot 'System32\msiexec.exe'
     $local=[Environment]::GetFolderPath('LocalApplicationData')
     $installed=Join-Path $local 'Programs\SYNCOLLAPSE\Atlas'
     if(Test-Path $installed){throw 'An unexpected installation exists in the sandbox.'}
-    $null=Invoke-AtlasCheck $msiexec '/i C:\AtlasLab\Atlas.msi /qn /norestart /l*v C:\AtlasLab\install.log'
-    Test-AtlasCleanPackage $installed (Join-Path $local 'SYNCOLLAPSE\Atlas') 'installer'
+    $catalog=Join-Path $local 'SYNCOLLAPSE\Atlas'
+    $upgrade=Test-Path -LiteralPath 'C:\AtlasInput\Previous.msi'
+    if($upgrade){
+        . 'C:\AtlasInput\Upgrade.ps1'
+        Initialize-AtlasPrevious $installed $catalog
+    }
+    Write-AtlasPhase 'msi-install'
+    $null=Invoke-AtlasCheck $msiexec '/i C:\AtlasLab\Atlas.msi /qn /norestart /l*v C:\AtlasLab\install.log' 'C:\AtlasLab' 420
+    Test-AtlasCleanPackage $installed $catalog 'installer'
+    if($upgrade){Test-AtlasUpgrade $installed $catalog}
     Write-AtlasPhase 'msi-remove'
     $null=Invoke-AtlasCheck $msiexec '/x C:\AtlasLab\Atlas.msi /qn /norestart /l*v C:\AtlasLab\remove.log'
     if(Test-Path (Join-Path $installed 'Atlas.Desktop.exe')){throw 'Removal failed.'}
+    if($upgrade){
+        Test-AtlasPreviousData $catalog
+        $evidence.upgrade.preservedAfterRemoval=$true
+    }
     $evidence.removed=$true
     $evidence.finishedUtc=[DateTime]::UtcNow.ToString('o')
     Write-AtlasPhase 'completed'

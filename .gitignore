@@ -18,6 +18,7 @@ TestResults/
 *.pfx
 *.snk
 /Distribution/
+/.unslop-anything/visits/
 
 !vendor/GitKit/bin/
 !vendor/GitKit/bin/*.exe

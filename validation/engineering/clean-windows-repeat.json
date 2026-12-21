@@ -1,0 +1,95 @@
+{
+  "label": "1.2.0-rc.1",
+  "configuration": "<Configuration><vGPU>Disable</vGPU><Networking>Disable</Networking><AudioInput>Disable</AudioInput><VideoInput>Disable</VideoInput><PrinterRedirection>Disable</PrinterRedirection><ClipboardRedirection>Disable</ClipboardRedirection><MemoryInMB>3072</MemoryInMB></Configuration>",
+  "result": {
+    "startUtc": "2026-12-21T09:12:49.2437439Z",
+    "os": "Microsoft Windows NT 10.0.26100.0",
+    "system": true,
+    "online": false,
+    "phase": "completed",
+    "externalTools": [],
+    "globalDotnet": false,
+    "privateSystemTemp": true,
+    "Atlas.msi": "1FF4A8C112845F45B566F8E06125F4E2F09C5D02C267BD679250B2DDFB821204",
+    "Atlas.zip": "48BFA6165A8B68867531F55B905C0BF6587C9DFDF6E42861FF90950CB5F49F49",
+    "portable": {
+      "diagnostic": {
+        "ok": true,
+        "git": "git version 2.56.1.windows.2.atlas.1",
+        "engine": "FFmpeg 8.1.4",
+        "engineering": {
+          "captures": 9,
+          "outputDelta": -10644304,
+          "samples": 15,
+          "objects": 10,
+          "modeledGpuSaving": 10485676,
+          "findings": 11,
+          "plannedFiles": 1,
+          "html": true
+        },
+        "system": "Microsoft Windows NT 10.0.26100.0",
+        "runtime": "10.0.16",
+        "activeHardware": [],
+        "encoders": [
+          "webp",
+          "flac",
+          "libopenh264"
+        ],
+        "verified": 3,
+        "report": true
+      },
+      "responding": true,
+      "window": "SYNCOLLAPSE Atlas",
+      "privateModules": [
+        "coreclr.dll",
+        "hostpolicy.dll",
+        "libSkiaSharp.dll",
+        "libHarfBuzzSharp.dll",
+        "e_sqlite3.dll"
+      ],
+      "database": true,
+      "closed": true
+    },
+    "gitLocalCommitAndPush": true,
+    "installer": {
+      "diagnostic": {
+        "ok": true,
+        "git": "git version 2.56.1.windows.2.atlas.1",
+        "engine": "FFmpeg 8.1.4",
+        "engineering": {
+          "captures": 9,
+          "outputDelta": -10644304,
+          "samples": 15,
+          "objects": 10,
+          "modeledGpuSaving": 10485676,
+          "findings": 11,
+          "plannedFiles": 1,
+          "html": true
+        },
+        "system": "Microsoft Windows NT 10.0.26100.0",
+        "runtime": "10.0.16",
+        "activeHardware": [],
+        "encoders": [
+          "webp",
+          "flac",
+          "libopenh264"
+        ],
+        "verified": 3,
+        "report": true
+      },
+      "responding": true,
+      "window": "SYNCOLLAPSE Atlas",
+      "privateModules": [
+        "coreclr.dll",
+        "hostpolicy.dll",
+        "libSkiaSharp.dll",
+        "libHarfBuzzSharp.dll",
+        "e_sqlite3.dll"
+      ],
+      "database": true,
+      "closed": true
+    },
+    "removed": true,
+    "finishedUtc": "2026-12-21T09:15:14.3648957Z"
+  }
+}

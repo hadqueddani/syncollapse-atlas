@@ -1,17 +1,17 @@
 {
-  "source": "25c7f15266ae5cf7ac756592e43bdf62b57e5c09b67da88954bed8b3e6210aff",
-  "label": "1.1.0-rc.1",
-  "startedUtc": "2026-12-20T17:18:22.0199912Z",
+  "source": "16665db3cebd4299a47b5aba0f8e892b326e9a3bdcadb4b4359943e79ae861a1",
+  "label": "1.2.0-rc.1",
+  "startedUtc": "2026-12-21T08:59:19.8901664Z",
   "platform": "Microsoft Windows NT 10.0.26200.0",
-  "sourceZipSha256": "73376D220134A9D299B01D07D4F24F62BEC1EFF5043B45ECE920D38042BD15AE",
+  "sourceZipSha256": "0F6000F71B10ED4224AE8D35A9FA7F971A3C3C3E55F0DEC7248787EEA7FEA502",
   "tools": {
     "MediaKit": 10,
     "GitKit": 6
   },
   "sdk": "10.0.405",
   "tests": {
-    "total": 134,
-    "passed": 134,
+    "total": 240,
+    "passed": 240,
     "failed": 0,
     "skipped": 0,
     "unity": true,
@@ -88,6 +88,16 @@
       "ok": true,
       "git": "git version 2.56.1.windows.2.atlas.1",
       "engine": "FFmpeg 8.1.4",
+      "engineering": {
+        "captures": 9,
+        "outputDelta": -10644304,
+        "samples": 15,
+        "objects": 10,
+        "modeledGpuSaving": 10485676,
+        "findings": 11,
+        "plannedFiles": 1,
+        "html": true
+      },
       "system": "Microsoft Windows NT 10.0.26200.0",
       "runtime": "10.0.16",
       "activeHardware": [
@@ -105,16 +115,16 @@
   },
   "runtimePackages": 24,
   "privacy": {
-    "files": 375,
+    "files": 430,
     "containers": 2,
-    "assemblies": 9,
+    "assemblies": 10,
     "debugReferences": 0,
     "privatePathMatches": 0
   },
   "defaultLocation": {
     "platform": "Microsoft Windows NT 10.0.26200.0",
-    "release": "1.1.0-rc.1",
-    "startedUtc": "2026-12-20T17:20:23.1088151Z",
+    "release": "1.2.0-rc.1",
+    "startedUtc": "2026-12-21T09:01:27.5698751Z",
     "wizard": {
       "Cancel": [
         "Install Atlas",
@@ -138,20 +148,20 @@
     },
     "installer": {
       "defaultLocation": true,
-      "sha256": "4ED669AA94E1B6399C2D92B63A4D5712B7F6BFD77B97A1EBF4DF7903DAD5F26D",
+      "sha256": "1FF4A8C112845F45B566F8E06125F4E2F09C5D02C267BD679250B2DDFB821204",
       "productRegistered": true,
       "startShortcut": true,
-      "filesVerified": 375,
+      "filesVerified": 430,
       "repair": true,
       "uninstall": true,
       "cleanupDiagnostics": 2
     },
-    "finishedUtc": "2026-12-20T17:21:04.2430124Z"
+    "finishedUtc": "2026-12-21T09:01:59.7962265Z"
   },
   "isolatedLaunch": {
     "platform": "Microsoft Windows NT 10.0.26200.0",
-    "release": "1.1.0-rc.1",
-    "startedUtc": "2026-12-20T17:21:04.2726039Z",
+    "release": "1.2.0-rc.1",
+    "startedUtc": "2026-12-21T09:01:59.8169699Z",
     "wizard": {
       "Cancel": [
         "Install Atlas",
@@ -175,10 +185,10 @@
     },
     "installer": {
       "defaultLocation": false,
-      "sha256": "4ED669AA94E1B6399C2D92B63A4D5712B7F6BFD77B97A1EBF4DF7903DAD5F26D",
+      "sha256": "1FF4A8C112845F45B566F8E06125F4E2F09C5D02C267BD679250B2DDFB821204",
       "productRegistered": true,
       "startShortcut": true,
-      "filesVerified": 375,
+      "filesVerified": 430,
       "standalone": {
         "toolFiles": {
           "MediaKit": 10,
@@ -243,6 +253,16 @@
           "ok": true,
           "git": "git version 2.56.1.windows.2.atlas.1",
           "engine": "FFmpeg 8.1.4",
+          "engineering": {
+            "captures": 9,
+            "outputDelta": -10644304,
+            "samples": 15,
+            "objects": 10,
+            "modeledGpuSaving": 10485676,
+            "findings": 11,
+            "plannedFiles": 1,
+            "html": true
+          },
           "system": "Microsoft Windows NT 10.0.26200.0",
           "runtime": "10.0.16",
           "activeHardware": [
@@ -261,10 +281,10 @@
       "runs": [
         {
           "run": 1,
-          "windowReadyMs": 1651,
-          "workingSet": 168493056,
-          "cpuMs": 0.0,
-          "idleSampleMs": 2019,
+          "windowReadyMs": 1574,
+          "workingSet": 166445056,
+          "cpuMs": 15.62,
+          "idleSampleMs": 2021,
           "responding": true,
           "title": "SYNCOLLAPSE Atlas",
           "privateModules": [
@@ -277,10 +297,10 @@
         },
         {
           "run": 2,
-          "windowReadyMs": 1728,
-          "workingSet": 172605440,
-          "cpuMs": 0.0,
-          "idleSampleMs": 2013,
+          "windowReadyMs": 1501,
+          "workingSet": 169140224,
+          "cpuMs": 15.62,
+          "idleSampleMs": 2014,
           "responding": true,
           "title": "SYNCOLLAPSE Atlas",
           "privateModules": [
@@ -299,8 +319,8 @@
       "catalogPreserved": true
     },
     "portable": {
-      "sha256": "2F586F7C7D1CFE9B077C5DDAF967AC8C43CCCF7051C645043F5A86581F2D4AC3",
-      "filesVerified": 375,
+      "sha256": "48BFA6165A8B68867531F55B905C0BF6587C9DFDF6E42861FF90950CB5F49F49",
+      "filesVerified": 430,
       "standalone": {
         "toolFiles": {
           "MediaKit": 10,
@@ -365,6 +385,16 @@
           "ok": true,
           "git": "git version 2.56.1.windows.2.atlas.1",
           "engine": "FFmpeg 8.1.4",
+          "engineering": {
+            "captures": 9,
+            "outputDelta": -10644304,
+            "samples": 15,
+            "objects": 10,
+            "modeledGpuSaving": 10485676,
+            "findings": 11,
+            "plannedFiles": 1,
+            "html": true
+          },
           "system": "Microsoft Windows NT 10.0.26200.0",
           "runtime": "10.0.16",
           "activeHardware": [
@@ -383,10 +413,10 @@
       "runs": [
         {
           "run": 1,
-          "windowReadyMs": 1924,
-          "workingSet": 170844160,
+          "windowReadyMs": 1969,
+          "workingSet": 164892672,
           "cpuMs": 15.62,
-          "idleSampleMs": 2010,
+          "idleSampleMs": 2014,
           "responding": true,
           "title": "SYNCOLLAPSE Atlas",
           "privateModules": [
@@ -399,10 +429,10 @@
         },
         {
           "run": 2,
-          "windowReadyMs": 1733,
-          "workingSet": 172683264,
+          "windowReadyMs": 1432,
+          "workingSet": 168878080,
           "cpuMs": 0.0,
-          "idleSampleMs": 2014,
+          "idleSampleMs": 2018,
           "responding": true,
           "title": "SYNCOLLAPSE Atlas",
           "privateModules": [
@@ -415,7 +445,7 @@
         }
       ]
     },
-    "finishedUtc": "2026-12-20T17:22:13.74644Z"
+    "finishedUtc": "2026-12-21T09:03:01.8578858Z"
   },
-  "finishedUtc": "2026-12-20T17:22:19.8117244Z"
+  "finishedUtc": "2026-12-21T09:03:04.1413077Z"
 }

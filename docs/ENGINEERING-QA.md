@@ -72,3 +72,42 @@ No additional third-party package was introduced. The 38 external desktop lock e
 Use `./scripts/VerifyCompanion.ps1 -Label NewLab -Linked` with a new label and the supported local Unity installation. From a clean checkout use `./scripts/Release.ps1 -CompanionLab (Resolve-Path artifacts/UnityLab/NewLab).Path -VerifyAndDeliver` for an unused version. This builds an exported Git tree, restores locked dependencies, checks the guide, runs the suite, audits packages, checks runtime and privacy, and tests the installer and portable ZIP. Only run the installer exercise on a machine without another installed copy. Retain the [1.1 verification record](../validation/distribution-1.1.json).
 
 Windows 10, macOS, Linux, additional graphics backends, custom asset processors, localized operating systems and arbitrarily large third-party reports require further qualification. Atlas does not decode proprietary raw Memory Profiler snapshots or infer dynamic asset liveness. Unsupported schemas, unknown values and missing counters stay explicit. Never clear the companion transaction directory during recovery.
+
+## Verified Windows candidate
+
+The [release evidence](../validation/distribution.json) identifies source `16665db3cebd4299a47b5aba0f8e892b326e9a3bdcadb4b4359943e79ae861a1`. The subsequent validation commit holds reports and the optional upgrade test. No binaries changed after the release export. The Release solution compiled with zero warnings and zero errors. **All 240 cases passed** across 173 methods with the media tools and Unity fixture enabled. No failures or skips. The [grouped test report](../validation/engineering/tests.json) retains the raw TRX digest without local paths. Release testing used Git archive, a locked restore and a self-contained win-x64 publish.
+
+| Artifact in `Distribution/1.2.0-rc.1` | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64.msi` | 131,182,592 | `1ff4a8c112845f45b566f8e06125f4e2f09c5d02c267bd679250b2ddfb821204` |
+| `SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64-portable.zip` | 133,853,740 | `48bfa6165a8b68867531f55b905c0bf6587c9dfdf6e42861ff90950cb5f49f49` |
+
+Both packages are local. The executable and installer have no Authenticode signature. Verify `SHA256SUMS.txt` before using the package. The unpacked app is `Portable/SYNCOLLAPSE Atlas/Atlas.Desktop.exe`. Its product version includes the source revision. Code, tags, assets and packages were not published. The previous release's MSI, ZIP and checksum manifest still match the earlier records.
+
+The first attempt stopped because the old privacy gate expected nine application assemblies. We checked the ten product projects, added an explicit inventory by name and location and confirmed rejection of a missing library, a substituted name and a nested duplicate. The successful run checked 430 files and two containers, ten first-party debug directories and zero known private build-path matches. The runtime review matched 24 allowlisted packages, 16 bundled tools and libraries, and inspected 32 native files. NuGet reported no known vulnerabilities in the direct and transitive query at the time of testing.
+
+### Installation and upgrade
+
+- Two per-user Windows Installer wizard runs covered cancellation, installation, file verification, repair and removal. The default location and isolated location checks both found the expected 430 files. Each MSI sequence logged two 2911 cleanup diagnostics for the rollback directory. The verifier confirmed that directory was already absent. The isolated launch kept the user catalog after removal. The installed window appeared after 1,574 and 1,501 ms. Portable launches took 1,969 and 1,432 ms. These four observations are specific to the host.
+- The [clean Windows test](../validation/engineering/clean-windows.json) used Windows 11 Sandbox build 26100 with 3,072 MiB, networking and vGPU disabled. It detected no external developer tools or global .NET installation. Both packages loaded their own .NET, SQLite, SkiaSharp and HarfBuzzSharp, opened responsive windows, created catalogs, closed cleanly and processed nine demo captures. Both also performed verified software WebP, FLAC and H.264 conversions. Bundled Git committed and pushed to an isolated bare repository inside the guest. The MSI was removed and the guest discarded.
+- A [second fresh guest](../validation/engineering/upgrade-windows.json) installed and opened the hash-checked 1.1.0-rc.1 MSI. The harness populated a synthetic record for an independent sample copy after the app closed, then installed the new MSI and started Atlas again. The old registration was removed. The active project, favorite, tags, Spanish, light theme and 73/101 MiB limits survived. Both SQLite databases returned `ok` from `PRAGMA quick_check`. The engineering store was version 2. The project and settings remained after uninstall. All sandbox exercises run under the guest system account on a noninteractive desktop. They complement the ordinary-user wizard checks.
+- We [repeated the clean install](../validation/engineering/clean-windows-repeat.json) with the final harness and the upgrade switch disabled. The full result including hashes matched the first run after excluding timestamps.
+
+To reproduce in disposable Windows Sandbox guests with the original local packages available, run these commands from PowerShell 7. The upgrade mode requires the matching previous MSI in `Distribution/1.1.0-rc.1`.
+
+```powershell
+./scripts/Test-CleanWindows.ps1 -Packages Distribution/1.2.0-rc.1
+./scripts/Test-CleanWindows.ps1 -Packages Distribution/1.2.0-rc.1 -UpgradeFrom11
+```
+
+### Testing the files actually delivered
+
+Unity loaded the companion from two fresh copies of the distributed Extras folder. Both the [embedded](../validation/engineering/companion-embedded.json) and [UPM file reference](../validation/engineering/companion-linked.json) modes exported the expected 26 assets with 40 direct links, nine packages, and zero failed imports. The [AssetOptimizer round trip](../validation/engineering/unity-media.json) verified the shipped optimizer assembly by hash and compared 83 files. Only Tide.png changed in the Unity copy. Its size fell from 74,626 B to 33,255 B with identical decoded pixels. The recovery copy matched. Audio was exported separately with the source preserved. Reimport retained the sidecars and graph. These checks establish regression coverage of the earlier media workflow in addition to the importer tests above.
+
+```powershell
+$app = 'Distribution/1.2.0-rc.1/Portable/SYNCOLLAPSE Atlas'
+./scripts/VerifyCompanion.ps1 -Label EmbeddedCheck -DeployedExtras "$app/Extras"
+./scripts/Verify-UnityMedia.ps1 -Label MediaCheck -Application $app
+```
+
+Use a new test label each time. Only the project copies under `artifacts/UnityLab` are changed.
