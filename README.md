@@ -1,6 +1,8 @@
 # SYNCOLLAPSE Atlas
 
-**1.1.0 RC 1 · Windows x64**
+**[1.1.0 RC 1 · Windows x64](https://github.com/hadqueddani/syncollapse-atlas/releases/tag/v1.1.0-rc.1)** · Unsigned pre-release
+
+[Download MSI installer](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.1.0-rc.1/SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64.msi) · [Download portable ZIP](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.1.0-rc.1/SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64-portable.zip) · [SHA-256 checksums](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.1.0-rc.1/SHA256SUMS.txt)
 
 A local workspace for Unity projects, assets, storage analysis, dependency inspection, version control and verified recovery. **AssetOptimizer** also works on independent images, audio and video. English and Spanish, light and dark themes. The application works without Unity running and has no sign-in, telemetry client, subscription or remote activation.
 
@@ -10,7 +12,7 @@ A local workspace for Unity projects, assets, storage analysis, dependency inspe
 
 ## Run the application
 
-A verified local build appears in `Distribution/1.1.0-rc.1/`. Either open the MSI at its default per-user location, extract the complete portable ZIP or start `Portable/SYNCOLLAPSE Atlas/Atlas.Desktop.exe` in place. Keep the libraries and content directories with the executable. The package includes .NET, FFmpeg, FFprobe, CPU codecs, a Git fallback and source archives for the standalone tools. Checksums are in `SHA256SUMS.txt`. These builds are **unsigned**.
+Choose one Windows x64 download above. [Verify the checksum](docs/INSTALL.md#check-your-download), then run the MSI to install Atlas for your account or extract the entire portable ZIP and open `Atlas.Desktop.exe`. Keep the libraries and content directories with the executable. Both packages include .NET, FFmpeg, FFprobe, CPU codecs, a Git fallback and source archives for the standalone tools. We tested these packages on Windows 11 x64. Windows 10 validation is pending.
 
 Choose **Create demo copy** for an independent working copy of Signal Harbor. Inspect **North Light.prefab**, follow its audio and material dependencies and compare the two identical images in **Diagnostics → Duplicates**. Try a backup to a separate folder and restore it under a new name. The sample requires no account, Git service or Unity installation for these operations.
 

@@ -105,9 +105,17 @@ public sealed partial class OptimizerWindowTests
             Assert.Equal(2,media.Totals.Completed);
             media.Workers=3;
             media.Mode=2;
-            await Task.Delay(430,Ct);
-            Assert.Equal(3,lab.Db.Settings().Workers);
-            Assert.Equal(OutputMode.External,lab.Db.Settings().Mode);
+            // Debouncing, worker scheduling and the SQLite commit can span separate UI ticks.
+            // Observe the actual saved settings without forcing a flush or closing the window.
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            MediaSettings saved;
+            do
+            {
+                await Task.Delay(50,Ct);
+                saved=await Task.Run(()=>lab.Db.Settings(),Ct);
+            } while(saved.Workers!=3 && timer.Elapsed<TimeSpan.FromSeconds(5));
+            Assert.Equal(3,saved.Workers);
+            Assert.Equal(OutputMode.External,saved.Mode);
         }
         finally{window.Close();}
     }
