@@ -1,8 +1,12 @@
 {
   "name": "SYNCOLLAPSE.Atlas.Editor",
   "rootNamespace": "Syncollapse.Atlas",
-  "references": [],
+  "references": ["SYNCOLLAPSE.Atlas.Runtime"],
   "includePlatforms": ["Editor"],
+  "versionDefines": [
+    { "name": "com.unity.modules.audio", "expression": "1.0.0", "define": "ATLAS_AUDIO" },
+    { "name": "com.unity.modules.animation", "expression": "1.0.0", "define": "ATLAS_ANIMATION" }
+  ],
   "autoReferenced": true,
   "allowUnsafeCode": false
 }

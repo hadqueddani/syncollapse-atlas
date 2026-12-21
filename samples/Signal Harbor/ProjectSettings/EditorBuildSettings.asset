@@ -8,5 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Harbor/Scenes/Signal Harbor.unity
     guid: 812dd7d24d8d2fe489585f682aade4ff
+  - enabled: 1
+    path: Assets/Harbor/Scenes/Tidal Station.unity
+    guid: cbd03d570e78c2a49bd363a0c7e89e75
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

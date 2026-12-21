@@ -5,6 +5,16 @@
 *.png binary
 *.ico binary
 *.wav binary
+samples/**/Station/*.obj -text -whitespace
+samples/**/Station/*.meta -text -whitespace
+samples/**/Station/*.renderTexture -text
+samples/**/Audio/*.wav.meta -text -whitespace
+samples/**/Reference/*.png.meta -text -whitespace
+samples/**/Textures/*.png.meta -text -whitespace
+"samples/Signal Harbor/Atlas Reports/*.json" text eol=lf
+"samples/Signal Harbor/Assets/Harbor/Station.meta" -whitespace
+"samples/Signal Harbor/Assets/Harbor/Station/*.mat" -whitespace
+"samples/Signal Harbor/Assets/Harbor/Scenes/Tidal Station.unity*" -whitespace
 licenses/** -text
 *.unity text eol=lf
 *.mat text eol=lf

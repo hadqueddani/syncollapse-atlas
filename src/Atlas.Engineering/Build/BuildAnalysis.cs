@@ -69,7 +69,7 @@ public sealed class BuildAnalysis(EngineeringStore store)
         Dictionary<string,List<BuildPart>> assets = new(StringComparer.Ordinal);
         List<BuildPart> steps = [], links = [];
         HashSet<string> scenes = new(StringComparer.Ordinal);
-        Dictionary<string,HashSet<string>> edges = [];
+        Dictionary<string,HashSet<string>> edges = [], usage = [];
         int count=0;
         foreach (var row in rows)
         {
@@ -87,6 +87,7 @@ public sealed class BuildAnalysis(EngineeringStore store)
                     if (row.Container.Length>0) links.Add(row);
                     break;
                 case "scene": scenes.Add(row.Path); break;
+                case "usage": scenes.Add(row.Path); BundleAnalysis.Add(usage,row.Path,row.Target); break;
                 case "edge": BundleAnalysis.Add(edges,row.Path,row.Target); break;
                 default: links.Add(row); break;
             }
@@ -110,7 +111,7 @@ public sealed class BuildAnalysis(EngineeringStore store)
             };
         }
         var graph = BundleAnalysis.Freeze(edges);
-        return new(capture,[..files],packed,[..steps],graph,SceneAnalysis.Resolve([..scenes],graph,packed,ct),
+        return new(capture,[..files],packed,[..steps],graph,SceneAnalysis.Resolve([..scenes],graph,packed,ct,usage),
             BundleAnalysis.Analyze([..bundles],links,ct));
     }
 

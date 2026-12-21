@@ -35,16 +35,16 @@ public sealed record BuildPart(string Kind, string Path, long? Bytes = null, str
         }
         else
         {
-            Guard.Require(Kind is "file" or "asset" or "scene" or "edge" or "bundle" or "member" or "requires");
+            Guard.Require(Kind is "file" or "asset" or "scene" or "edge" or "bundle" or "member" or "requires" or "usage");
             Guard.Require(Kind is not ("asset" or "file" or "bundle") || Bytes.HasValue);
             Guard.Require(Kind != "scene" || Path?.EndsWith(".unity", StringComparison.OrdinalIgnoreCase) == true);
             Guard.Require(Kind != "member" || !string.IsNullOrEmpty(Container));
-            Guard.Require(Kind is not ("edge" or "requires") || !string.IsNullOrEmpty(Target));
+            Guard.Require(Kind is not ("edge" or "requires" or "usage") || !string.IsNullOrEmpty(Target));
         }
         return this with
         {
             Guid = Guid == "00000000000000000000000000000000" ? "" : Guid.ToLowerInvariant(),
-            Path = Kind == "step" ? Path! : Guard.Path(Path,Kind is "scene" or "edge" or "member"),
+            Path = Kind == "step" ? Path! : Guard.Path(Path,Kind is "scene" or "edge" or "member" or "usage"),
             Target = Target == "" ? "" : Guard.Path(Target,Kind == "edge"),
             Container = Container == "" ? "" : Guard.Path(Container)
         };

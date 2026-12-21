@@ -11,7 +11,7 @@ using Progress = UnityEditor.Progress;
 
 namespace Syncollapse.Atlas
 {
-    /// <summary>One-way snapshot export. This package has no startup hook, Player assembly or network service.</summary>
+    /// <summary>The original one-way asset snapshot stays independent of optional build and measurement exports.</summary>
     public static class AtlasExport
     {
         const string Command = "Tools/SYNCOLLAPSE Atlas/Export asset snapshot";
@@ -189,8 +189,10 @@ namespace Syncollapse.Atlas
                     }
                     else if (importer is TextureImporter texture)
                         row.detail = texture.textureType + ", max " + texture.maxTextureSize + " px, mipmaps " + texture.mipmapEnabled;
+#if ATLAS_AUDIO
                     else if (importer is AudioImporter audio)
                         row.detail = audio.defaultSampleSettings.compressionFormat + " / " + audio.defaultSampleSettings.loadType;
+#endif
                     else row.detail = type == null ? "No imported main object" : "Imported";
                 }
                 catch (Exception error)

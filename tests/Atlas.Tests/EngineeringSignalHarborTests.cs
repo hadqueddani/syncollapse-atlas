@@ -1,0 +1,89 @@
+using Atlas.Analytics;
+using Atlas.Core;
+using Atlas.Engineering;
+using Atlas.Optimizer;
+using Atlas.Unity;
+using static Atlas.Tests.EngineeringBuildTests;
+
+namespace Atlas.Tests;
+
+public class EngineeringSignalHarborTests
+{
+    static CancellationToken Ct=>TestContext.Current.CancellationToken;
+    internal static string Demo(string file)=>Path.Combine(SampleTests.Sample,"Atlas Reports",file+".json");
+    const string Chart="Assets/Harbor/Station/Tidal chart.png";
+
+    [Fact]
+    public async Task LatestUnityDetailedReportsMatchPlayerOutputsAndActualDependencyPaths()
+    {
+        using var lab=new Lab();
+        var api=new BuildAnalysis(lab.Store);
+        var a=await api.LoadAsync(await lab.Import.ImportAsync(lab.Project,Demo("Harbor.build"),Ct),Ct);
+        var b=await api.LoadAsync(await lab.Import.ImportAsync(lab.Project,Demo("Station.build"),Ct),Ct);
+        Assert.Equal(BuildScope.Detailed,a.Scope);
+        Assert.Equal(BuildScope.Detailed,b.Scope);
+        Assert.Equal(a.Header.OutputBytes,a.Files.Sum(f=>f.Bytes));
+        Assert.Equal(b.Header.OutputBytes,b.Files.Sum(f=>f.Bytes));
+        Assert.Single(a.Scenes);
+        Assert.Equal(2,b.Scenes.Length);
+        Assert.All(b.Scenes,s=>Assert.True(s.Shared>0));
+        var added=Assert.Single(b.Scenes,s=>s.Scene.EndsWith("Tidal Station.unity"));
+        Assert.Contains(Chart,added.Reported);
+        Assert.Contains("Assets/Harbor/Station/Sounding grid.mat",added.Chain(Chart));
+        var delta=BuildComparison.Compare(a,b,BuildMetric.Packed,Ct);
+        Assert.Equal(11716068,delta.OutputDelta);
+        Assert.Equal(11184952,Assert.Single(delta.Changes,c=>c.Path==Chart).Delta);
+        Assert.Equal(61740,Assert.Single(b.Packed,p=>p.Path==Chart).SourceBytes);
+        Assert.Contains(delta.Links,link=>link.Target==Chart && link.Added);
+        Assert.True(a.Header.Utc<b.Header.Utc);
+    }
+
+    [Theory]
+    [InlineData("Editor",13,276)]
+    [InlineData("Harbor",15,58)]
+    [InlineData("Station",15,58)]
+    public async Task RealPlayAndDevelopmentSessionsAreSeparate(string id,int samples,int objects)
+    {
+        using var lab=new Lab();
+        var api=new MemoryImporter(lab.Store);
+        var capture=await api.ImportAsync(lab.Project,Demo(id+".session"),EvidenceKind.Session,Ct);
+        var session=await api.LoadAsync(capture,Ct);
+        Assert.Equal(samples,session.Samples.Length);
+        Assert.Equal(objects,session.Objects.Values.Sum(x=>x.Length));
+        Assert.True(session.Used.Peak>0);
+        Assert.True(session.Between(0,samples-1).Comparable);
+        if(id=="Editor") Assert.Equal("Editor",capture.Header.Origin);
+        else
+        {
+            var build=await lab.Import.ImportAsync(lab.Project,Demo(id+".build"),Ct);
+            Assert.Equal("DevelopmentPlayer",capture.Header.Origin);
+            Assert.Equal(build.Header.BuildId,capture.Header.BuildId);
+            Assert.True(build.Header.Utc<capture.Header.Utc);
+        }
+    }
+
+    [Fact]
+    public async Task ShippedInventoryMatchesTheOriginalAssetsAndTheirSidecars()
+    {
+        using var lab=new Lab();
+        var p=lab.Catalog.Register(new ProjectProbe().Inspect(SampleTests.Sample));
+        var api=new MemoryImporter(lab.Store);
+        var inventory=await api.ImportAsync(p,Demo("Windows.inventory"),EvidenceKind.Inventory,Ct);
+        await new Scanner(lab.Catalog,new(),new()).ScanAsync(p,Ct);
+        p=lab.Catalog.Get(p.Id)!;
+        var b=await new BuildAnalysis(lab.Store).LoadAsync(await lab.Import.ImportAsync(p,Demo("Station.build"),Ct),Ct);
+        var engine=new MemoryAnalysis(lab.Catalog,lab.Store,api,new(new ToolProcess()),new(lab.Home));
+        var result=await engine.AnalyzeAsync(p,PlatformProfile.Defaults[0],Ct,inventory:inventory,build:b);
+        Assert.Equal(10,inventory.Count);
+        Assert.Equal(0,result.Stale);
+        Assert.Equal(10,result.Items.Count(x=>x.Resource.Origin==DataOrigin.Editor));
+        var chart=Assert.Single(result.Items,item=>item.Resource.Path==Chart);
+        Assert.Equal(11184952,chart.Packed);
+        Assert.Equal(4096,chart.Resource.Texture!.Width);
+        Assert.Equal("RGBA32",chart.Resource.Texture.Format);
+        Assert.True(chart.Gpu>8*Units.MiB);
+        Assert.Equal(chart.Gpu,chart.Cpu);
+        var sim=MemoryEstimator.Simulate(chart,result.Platform,new(Maximum:2048,Format:"BC7"));
+        Assert.True(sim.GpuSaving>0);
+    }
+}

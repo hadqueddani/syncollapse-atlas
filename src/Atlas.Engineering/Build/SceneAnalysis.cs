@@ -1,7 +1,7 @@
 namespace Atlas.Engineering;
 
 public sealed record SceneUsage(string Scene, int Direct, int Indirect, int Shared, int Exclusive,
-    long? ExclusiveBytes, long? InclusiveBytes, int Unattributed, IReadOnlyDictionary<string,string> Parents)
+    long? ExclusiveBytes, long? InclusiveBytes, int Unattributed, IReadOnlyDictionary<string,string> Parents,string[] Reported,string[] Untraced)
 {
     public string[] Chain(string path)
     {
@@ -60,7 +60,7 @@ public sealed record BundleAnalysis(Contribution[] Bundles, Dictionary<string,st
 internal static class SceneAnalysis
 {
     public static SceneUsage[] Resolve(string[] scenes, IReadOnlyDictionary<string,string[]> outgoing,
-        Contribution[] packed, CancellationToken ct)
+        Contribution[] packed, CancellationToken ct,Dictionary<string,HashSet<string>> usage)
     {
         var byPath = packed.GroupBy(c=>c.Path).ToDictionary(x=>x.Key,x=>x.Sum(c=>c.Bytes));
         Dictionary<string,int> counts = [];
@@ -84,6 +84,9 @@ internal static class SceneAnalysis
                     pending.Enqueue(path);
                 }
             }
+            if(usage.TryGetValue(scene,out var observed))
+                foreach(var path in observed)
+                    if(path!=scene && !parents.ContainsKey(path)) counts[path]=counts.GetValueOrDefault(path)+1;
             maps[scene] = parents;
         }
         return maps.Select(pair =>
@@ -92,22 +95,24 @@ internal static class SceneAnalysis
             var paths = pair.Value;
             int shared = 0, unknown = 0, direct = 0, attributed = 0, attributableExclusive = 0;
             long exclusive = 0, inclusive = 0;
-            foreach (var path in paths.Keys.Prepend(scene))
+            var reported=usage.GetValueOrDefault(scene)??[];
+            var extras=reported.Where(path=>path!=scene && !paths.ContainsKey(path)).ToArray();
+            foreach (var path in paths.Keys.Concat(extras).Prepend(scene))
             {
                 ct.ThrowIfCancellationRequested();
                 bool common = counts.GetValueOrDefault(path) + (maps.ContainsKey(path) ? 1 : 0) > 1;
                 if (path != scene)
                 {
                     if (common) shared++;
-                    if (paths[path] == scene) direct++;
+                    if (paths.GetValueOrDefault(path) == scene) direct++;
                 }
                 if (!byPath.TryGetValue(path,out var size)) { unknown++; continue; }
                 inclusive = checked(inclusive + size);
                 attributed++;
                 if (!common) { exclusive = checked(exclusive + size); attributableExclusive++; }
             }
-            return new SceneUsage(scene,direct,paths.Count-direct,shared,paths.Count-shared,
-                attributableExclusive>0 ? exclusive : null,attributed>0 ? inclusive : null,unknown,paths);
+            return new SceneUsage(scene,direct,paths.Count-direct,shared,paths.Count+extras.Length-shared,
+                attributableExclusive>0 ? exclusive : null,attributed>0 ? inclusive : null,unknown,paths,[..reported],extras);
         }).ToArray();
     }
 }
