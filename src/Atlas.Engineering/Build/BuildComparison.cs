@@ -69,6 +69,7 @@ public static class BuildComparison
         List<LinkChange> links = [];
         CompareEdges(before.Dependencies,after.Dependencies);
         CompareEdges(before.Layout.Dependencies,after.Layout.Dependencies);
+        CompareEdges(before.Layout.Members,after.Layout.Members);
         void CompareEdges(Dictionary<string,string[]> a,Dictionary<string,string[]> b)
         {
             if ((a.Count==0 || b.Count==0) && a.Count!=b.Count && (before.Scope==BuildScope.Partial || after.Scope==BuildScope.Partial))

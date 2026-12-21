@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+             x:Class="Atlas.Desktop.Views.EngineeringInspector" x:DataType="vm:EngineeringPage">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="18,20,18,24" Spacing="13">
+      <TextBlock Text="{Binding InspectorType}" Classes="caption wrap"/>
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+        <c:Glyph Width="20" Height="20" Kind="{Binding InspectorIcon}" Ink="{DynamicResource Accent}" VerticalAlignment="Top" Margin="0,2,0,0"/>
+        <SelectableTextBlock Grid.Column="1" FontSize="16" FontWeight="SemiBold" Text="{Binding InspectorTitle}" TextWrapping="Wrap"/>
+      </Grid>
+      <SelectableTextBlock IsVisible="{Binding HasSubhead}" Text="{Binding InspectorSubtitle}" TextWrapping="Wrap"
+                           FontSize="12" Foreground="{DynamicResource Secondary}"/>
+      <Border Classes="rule"/>
+      <ItemsControl ItemsSource="{Binding Fields}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DetailField">
+            <StackPanel Spacing="3" Margin="0,0,0,11">
+              <TextBlock Classes="label" Text="{Binding Title}" TextWrapping="Wrap"/>
+              <SelectableTextBlock Text="{Binding Value}" Foreground="{DynamicResource Ink}" Classes.emphasis="{Binding Emphasis}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding Links}" IsVisible="{Binding HasLinks}" IsEnabled="{Binding Shell.Idle}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PageButton">
+            <Button Command="{Binding Command}" Classes.primary="{Binding Primary}" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch" Margin="0,0,0,6" Padding="9,6" ToolTip.Tip="{Binding Title}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                <c:Glyph Kind="{Binding Icon}" Width="15" Height="15"/>
+                <TextBlock Grid.Column="1" Text="{Binding Title}" Classes="wrap center"/>
+              </Grid>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border Classes="rule" IsVisible="{Binding HasNotes}"/>
+      <TextBlock Text="{Binding LimitsTitle}" FontWeight="SemiBold" IsVisible="{Binding HasNotes}"/>
+      <ItemsControl ItemsSource="{Binding Notes}" IsVisible="{Binding HasNotes}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Classes="dim wrap small" LineHeight="18" Text="{Binding}" Margin="0,0,0,9"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button Classes="link" Command="{Binding Shell.DocumentationCommand}" Content="{Binding L.Documentation}" ToolTip.Tip="F1"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

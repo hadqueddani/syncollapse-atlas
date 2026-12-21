@@ -24,14 +24,17 @@
             </Button>
             <TextBlock Classes="caption" Text="{Binding L.Workspace}" Margin="11,0,0,0" IsVisible="{Binding Expanded}"/>
           </StackPanel>
-          <ListBox Grid.Row="2" Classes="nav" ItemsSource="{Binding Navigation}" SelectedItem="{Binding Current, Mode=TwoWay}"
+          <ListBox Grid.Row="2" Classes="nav" ItemsSource="{Binding RailNavigation}" SelectedItem="{Binding Current, Mode=TwoWay}"
                    SelectionMode="AlwaysSelected" x:Name="ModuleList" AutomationProperties.Name="{Binding L.Workspace}">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:Navigation">
-                <StackPanel Orientation="Horizontal" Spacing="11" ToolTip.Tip="{Binding Hint}">
+                <StackPanel ToolTip.Tip="{Binding Hint}">
+                  <Border Classes="rule" IsVisible="{Binding SectionStart}" Margin="0,1,0,7"/>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
                   <c:Glyph Kind="{Binding Icon}" Width="18" Height="18"/>
                   <TextBlock Text="{Binding Title}" VerticalAlignment="Center" FontSize="13"
                              IsVisible="{Binding $parent[Window].((vm:ShellModel)DataContext).Expanded}"/>
+                  </StackPanel>
                 </StackPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
@@ -102,6 +105,7 @@
               <DataTemplate DataType="vm:OverviewModel"><v:OverviewView/></DataTemplate>
               <DataTemplate DataType="vm:ProjectsModel"><v:ProjectsView/></DataTemplate>
               <DataTemplate DataType="vm:AssetsModel"><v:AssetsView/></DataTemplate>
+              <DataTemplate DataType="vm:BuildModel"><v:BuildView/></DataTemplate>
               <DataTemplate DataType="vm:StorageModel"><v:StorageView/></DataTemplate>
               <DataTemplate DataType="vm:DiagnosticsModel"><v:DiagnosticsView/></DataTemplate>
               <DataTemplate DataType="vm:DependenciesModel"><v:DependenciesView/></DataTemplate>
@@ -136,6 +140,7 @@
                 <DataTemplate DataType="vm:ShellModel"><v:ProjectInspector/></DataTemplate>
                 <DataTemplate DataType="vm:ProjectsModel"><v:CatalogInspector/></DataTemplate>
                 <DataTemplate DataType="vm:AssetsModel"><v:FileInspector/></DataTemplate>
+                <DataTemplate DataType="vm:EngineeringPage"><v:EngineeringInspector/></DataTemplate>
                 <DataTemplate DataType="vm:StorageModel"><v:StorageInspector/></DataTemplate>
                 <DataTemplate DataType="vm:DiagnosticsModel"><v:FindingInspector/></DataTemplate>
                 <DataTemplate DataType="vm:DependenciesModel"><v:DependencyInspector/></DataTemplate>

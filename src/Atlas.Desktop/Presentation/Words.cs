@@ -6,6 +6,10 @@ namespace Atlas.Desktop;
 public sealed partial class Words(bool spanish)
 {
     public bool Spanish { get; } = spanish;
+    public Engineering.EngineeringLanguage E {get;}=new(spanish);
+    public string BuildTool=>T("Build Analyzer","Compilaciones");
+    public string MemoryTool=>T("Memory Analyzer","Memoria");
+    public string SmartTool=>T("Smart Optimization","Optimización");
     public string T(string en, string es) => Spanish ? es : en;
     public string Date(long ticks) => ticks <= 0 || ticks > DateTime.MaxValue.Ticks ? "—" :
         new DateTime(ticks, DateTimeKind.Utc).ToLocalTime().ToString("dd MMM yyyy  HH:mm", CultureInfo.GetCultureInfo(Spanish ? "es-PE" : "en-US"));
@@ -14,6 +18,7 @@ public sealed partial class Words(bool spanish)
         .Replace("(default)", "(predeterminado)").Replace("(inferred)", "(inferido)").Replace("(package)", "(paquete)");
     public string Error(Exception error) => error switch
     {
+        Atlas.Engineering.EngineeringException eng=>E.Message(eng.Code),
         Atlas.Optimizer.MediaException issue => MediaError(issue.Code),
         OperationCanceledException => Cancelled,
         UnauthorizedAccessException => T("Access denied. Check folder permissions.", "Acceso denegado. Revisa los permisos de la carpeta."),

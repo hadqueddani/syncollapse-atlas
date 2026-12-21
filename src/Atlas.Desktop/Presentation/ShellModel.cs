@@ -26,7 +26,10 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     public bool AtlasStatus => !OptimizerMode;
     public Preferences Options { get; private set; }
     public Words L { get; private set; }
+    // The nine numbered shortcuts are stable in both workspaces. Engineering uses Ctrl+Shift+1..3.
     public IReadOnlyList<Navigation> Navigation { get; private set; } = [];
+    public IReadOnlyList<Navigation> RailNavigation { get; private set; } = [];
+    public EngineeringWorkspace Engineering {get;private set;}=null!;
     public IReadOnlyList<Project> Catalog { get; private set; } = [];
     public bool HasProject => Active != null;
     public bool NoProject => Active == null;
@@ -108,7 +111,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         Add(new SettingsModel(this));
         RegisterSections(services);
         RebuildNavigation();
-        current = Navigation[0];
+        current = RailNavigation[0];
         Page = sections[current.Area];
         LoadCatalog(Options.ActiveProject);
     }
@@ -127,6 +130,14 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
             [L.Overview,L.Projects,L.Assets,L.Storage,L.Dependencies,L.VersionControl,L.Backups,L.Diagnostics,L.Settings];
         Navigation=areas.Select((area,i)=>new Navigation(area,titles[i],area switch
             {Area.Optimizer=>"Overview",Area.Images=>"Texture",_=>area.ToString()},titles[i]+"    Ctrl+"+(i+1))).ToList();
+        Navigation Tool(Area area,string title,int n)=>new(area,title,area.ToString(),title+"    Ctrl+Shift+"+n);
+        RailNavigation=OptimizerMode?Navigation:
+        [
+            Navigation[0],Navigation[1],Navigation[2],
+            Navigation[3] with {SectionStart=true},Tool(Area.Builds,L.BuildTool,1),Tool(Area.Memory,L.MemoryTool,2),
+            Navigation[4],Navigation[7],Tool(Area.Smart,L.SmartTool,3),
+            Navigation[5] with {SectionStart=true},Navigation[6],Navigation[8]
+        ];
     }
 
     Task? initialization;
@@ -139,6 +150,8 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
             await TryAsync(Media.RestartAsync);
             int pending = await Task.Run(Manager.RecoverRenames);
             int interrupted = await Task.Run(Db.RecoverInterrupted);
+            int plans=await Task.Run(Engineering.Store.MarkInterrupted);
+            if(plans>0)Notify(L.E.Message("editorInterrupted"),true);
             if (interrupted > 0) Notify(L.T("An interrupted operation was recorded. Check Backups and Recovery.", "Se registró una operación interrumpida. Revisa Respaldos y Recuperación."), true);
             if (pending > 0) Notify(L.T("A folder rename needs review in local data.", "Hay un cambio de nombre pendiente en los datos locales."));
             LoadCatalog(active?.Id);
@@ -183,13 +196,13 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
                 {
                     OptimizerMode=mode;
                     RebuildNavigation();
-                    foreach(var key in new[]{nameof(OptimizerMode),nameof(AtlasStatus),nameof(SwitchLabel),nameof(SwitchIcon),nameof(Navigation)})
+                    foreach(var key in new[]{nameof(OptimizerMode),nameof(AtlasStatus),nameof(SwitchLabel),nameof(SwitchIcon),nameof(Navigation),nameof(RailNavigation)})
                         OnPropertyChanged(key);
                 }
                 if(Page!=target && (target==Media || Page==Media))SearchText="";
                 if(mediaArea)Media.Switch(area);
                 Page=target;
-                current=Navigation.Single(x=>x.Area==area);
+                current=RailNavigation.Single(x=>x.Area==area);
                 OnPropertyChanged(nameof(Current));
                 OnPropertyChanged(nameof(Page));
                 OnPropertyChanged(nameof(SearchHint));
@@ -215,8 +228,9 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
             {
                 L = new(Options.Language == "es");
                 RebuildNavigation();
-                current = Navigation.Single(item => item.Area == Page.Area);
+                current = RailNavigation.Single(item => item.Area == Page.Area);
                 OnPropertyChanged(nameof(Navigation));
+                OnPropertyChanged(nameof(RailNavigation));
                 OnPropertyChanged(nameof(Current));
                 OnPropertyChanged(string.Empty);
                 foreach (var section in sections.Values) section.Changed();
@@ -338,7 +352,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
     [RelayCommand] public Task PaletteAsync() => TryAsync(async () =>
     {
-        var list = Navigation.Select(n => new ActionItem(n.Hint, () => NavigateAsync(n.Area))).ToList();
+        var list = RailNavigation.Select(n => new ActionItem(n.Hint, () => NavigateAsync(n.Area))).ToList();
         if (!Busy)
         {
             list.Add(new(SwitchLabel+"    Ctrl+Shift+O",SwitchWorkspaceAsync));

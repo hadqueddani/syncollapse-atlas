@@ -187,5 +187,33 @@
       <Setter Property="CornerRadius" Value="0"/><Setter Property="Padding" Value="12,0"/><Setter Property="MinHeight" Value="35"/>
     </Style>
     <Style Selector="ProgressBar"><Setter Property="MinWidth" Value="0"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="Background" Value="{DynamicResource Line}"/></Style>
+    <Style Selector="SelectableTextBlock.emphasis">
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.pager">
+      <Setter Property="MinHeight" Value="20"/><Setter Property="MinWidth" Value="20"/>
+      <Setter Property="Height" Value="21"/><Setter Property="Width" Value="24"/><Setter Property="Padding" Value="2"/>
+    </Style>
+    <Style Selector="CheckBox.pick"><Setter Property="MinWidth" Value="27"/><Setter Property="MinHeight" Value="22"/><Setter Property="Padding" Value="0"/></Style>
+    <Style Selector="TextBlock.groupName"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Style>
+    <Style Selector="ListBox.evidence ListBoxItem"><Setter Property="Padding" Value="11,1"/></Style>
+    <Style Selector="Button.workTab">
+      <Setter Property="Padding" Value="9,7"/><Setter Property="MinHeight" Value="32"/>
+      <Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{DynamicResource Secondary}"/>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0,0,0,2"/>
+      <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="CornerRadius" Value="0"/>
+    </Style>
+    <Style Selector="Button.workTab.current">
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+    </Style>
+    <Style Selector="TextBlock.stat">
+      <Setter Property="FontSize" Value="19"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="LetterSpacing" Value="-0.25"/>
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{DynamicResource Secondary}"/><Setter Property="LineHeight" Value="18"/>
+    </Style>
   </Application.Styles>
 </Application>

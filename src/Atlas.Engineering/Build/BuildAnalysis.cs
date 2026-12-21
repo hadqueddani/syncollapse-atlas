@@ -54,8 +54,14 @@ public sealed class BuildAnalysis(EngineeringStore store)
     public Task<BuildView> LoadAsync(Capture capture, CancellationToken ct) =>
         Task.Run(()=>Analyze(capture, store.Rows(capture,ct).Select(Exchange.Read<BuildPart>),ct),ct);
 
+    // Unity's anonymous PackedAssetInfo offsets and ordinals change when the set of containers changes.
+    // Attribute those bytes to a type total, without inferring per-object identity across captures.
+    static bool AnonymousEngine(BuildPart p) => p.Kind=="asset" && p.Guid.Length==0 &&
+        p.Path.StartsWith("__Engine/",StringComparison.Ordinal) && p.Path.LastIndexOf('/')>9;
+
     internal static string Identity(BuildPart part) => part.Kind switch
     {
+        "asset" when AnonymousEngine(part) => "engine/" + RelativePath.Parent(part.Path),
         "asset" when part.Guid.Length>0 => "guid/" + part.Guid,
         "asset" when part.Role == "BuiltIn" && part.Id.Length>0 => "builtin/" + part.Id,
         _ => "path/" + part.Path
@@ -115,7 +121,7 @@ public sealed class BuildAnalysis(EngineeringStore store)
             BundleAnalysis.Analyze([..bundles],links,ct));
     }
 
-    static Contribution Entry(BuildPart p) => new(Identity(p),p.Path,p.Guid,p.Category,p.Bytes!.Value,p.SourceBytes,
+    static Contribution Entry(BuildPart p) => new(Identity(p),AnonymousEngine(p)?RelativePath.Parent(p.Path):p.Path,p.Guid,p.Category,p.Bytes!.Value,p.SourceBytes,
         p.ImportedBytes,p.RawBytes,p.Fingerprint,p.Container.Length>0 ? [p.Container] : [],p.Location,p.Group,p.Role,p.Variants);
     static long? Unique(IEnumerable<long?> numbers)
     {

@@ -1,4 +1,5 @@
 using Atlas.Analytics;
+using Atlas.Engineering;
 using Atlas.Core;
 using Atlas.Infrastructure;
 using Atlas.Optimizer;
@@ -13,6 +14,9 @@ public sealed partial class App
 {
     static partial void ConfigureServices(IServiceCollection services)
     {
+        services.AddSingleton<EngineeringStore>().AddSingleton<BuildImporter>().AddSingleton<BuildAnalysis>()
+            .AddSingleton<MemoryImporter>().AddSingleton<MemoryAnalysis>().AddSingleton<OptimizationAnalysis>()
+            .AddSingleton<OptimizationExecutor>().AddSingleton<EngineeringReports>().AddSingleton<EngineeringWorkspace>();
         services.AddSingleton<Atlas.Backups.BackupService>();
         services.AddSingleton<ToolProcess>().AddSingleton<MediaStore>().AddSingleton<EngineDiscovery>()
             .AddSingleton<MediaProbe>().AddSingleton<MediaCatalog>().AddSingleton<MediaViews>()
@@ -37,6 +41,8 @@ public sealed partial class ShellModel
         scanner = services.GetRequiredService<Scanner>();
         Media = new OptimizerModel(this,services.GetRequiredService<MediaWorkspace>());
         Add(Media);
+        Engineering=services.GetRequiredService<EngineeringWorkspace>();
+        Add(new BuildModel(this));
         Add(new BackupsModel(this,services.GetRequiredService<Atlas.Backups.BackupService>()));
         Add(new VersionControlModel(this));
         Add(new DependenciesModel(this, services.GetRequiredService<CompanionReader>()));

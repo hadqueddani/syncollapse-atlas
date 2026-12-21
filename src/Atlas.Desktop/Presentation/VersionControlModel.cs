@@ -24,6 +24,8 @@ public sealed partial class VersionControlModel(ShellModel shell) : SectionModel
     public string Repository { get; private set; } = "";
     public bool IsRepository => Repository.Length>0;
     public bool Connected => git!=null && State!=null;
+    internal bool Trusts(Project p)=>Connected && project==p.Id && settings==Shell.Options.GitExecutable &&
+        RelativePath.Comparer.Equals(git?.Root,p.Root) && RelativePath.Comparer.Equals(git?.Repository,ProjectProbe.RepositoryRoot(p.Root));
     public bool WriteAccess => Connected && git!.CanWrite;
     public bool ReadOnly => Connected && !WriteAccess;
     public bool CanCommit => WriteAccess && State is { StagedCount:>0, Attached:true, Conflict:false };

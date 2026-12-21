@@ -84,6 +84,25 @@ public class EngineeringBuildTests
     }
 
     [Fact]
+    public async Task EngineTypeTotalsDoNotInventAssetChurnWhenUnityRenumbersContainers()
+    {
+        using var lab=new Lab();
+        var a=new BuildPart("asset","__Engine/Texture2D/2-0-0",800,Role:"Texture2D");
+        var b=a with {Path="__Engine/Texture2D/3-0-0",Bytes=600};
+        var c=b with {Path="__Engine/Texture2D/4-0-0",Bytes=200};
+        var service=new BuildAnalysis(lab.Store);
+        var before=await service.LoadAsync(await lab.Load(Json(Build,a)),Ct);
+        var after=await service.LoadAsync(await lab.Load(Json(Build,b,c)),Ct);
+        Assert.Equal("__Engine/Texture2D",Assert.Single(after.Packed).Path);
+        Assert.Equal(800,Assert.Single(after.Packed).Bytes);
+        Assert.Empty(BuildComparison.Compare(before,after,BuildMetric.Packed,Ct).Changes);
+        var changed=await service.LoadAsync(await lab.Load(Json(Build,b)),Ct);
+        var item=Assert.Single(BuildComparison.Compare(before,changed,BuildMetric.Packed,Ct).Changes);
+        Assert.Equal(ChangeKind.Modified,item.Kind);
+        Assert.Equal(-200,item.Delta);
+    }
+
+    [Fact]
     public async Task InvalidReportsNeverReplaceGoodHistory()
     {
         using var lab=new Lab();

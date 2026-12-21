@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+             x:Class="Atlas.Desktop.Views.SettingField" x:DataType="vm:FormField">
+  <StackPanel Spacing="5" Margin="0,3,16,9">
+    <TextBlock Classes="label" Text="{Binding Title}" IsVisible="{Binding !Toggle}" ToolTip.Tip="{Binding Title}"/>
+    <TextBox Text="{Binding Text,Mode=TwoWay}" IsVisible="{Binding Entry}" AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding Hint}"/>
+    <ComboBox ItemsSource="{Binding Choices}" SelectedIndex="{Binding Index,Mode=TwoWay}" IsVisible="{Binding Picker}" MaxDropDownHeight="300"
+              AutomationProperties.Name="{Binding Title}" ToolTip.Tip="{Binding Hint}"/>
+    <CheckBox IsVisible="{Binding Toggle}" IsChecked="{Binding Enabled,Mode=TwoWay}" MinHeight="32" ToolTip.Tip="{Binding Hint}" HorizontalContentAlignment="Stretch">
+      <TextBlock Text="{Binding Title}" Classes="wrap"/>
+    </CheckBox>
+    <TextBlock Classes="small dim wrap" Text="{Binding Hint}" IsVisible="{Binding HasHint}"/>
+  </StackPanel>
+</UserControl>

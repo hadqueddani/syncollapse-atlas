@@ -3,8 +3,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Atlas.Desktop;
 
-public enum Area { Overview, Projects, Assets, Storage, Dependencies, VersionControl, Backups, Diagnostics, Settings, Optimizer, Images, Audio, Video, Queue, History, Presets }
-public sealed record Navigation(Area Area, string Title, string Icon, string Hint);
+public enum Area { Overview, Projects, Assets, Storage, Dependencies, VersionControl, Backups, Diagnostics, Settings, Optimizer, Images, Audio, Video, Queue, History, Presets, Builds, Memory, Smart }
+public sealed record Navigation(Area Area, string Title, string Icon, string Hint, bool SectionStart=false);
 public sealed record ActionItem(string Title, Func<Task> Execute);
 
 public abstract class SectionModel(ShellModel shell) : ObservableObject

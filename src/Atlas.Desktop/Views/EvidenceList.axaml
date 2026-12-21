@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+             x:Class="Atlas.Desktop.Views.EvidenceList" x:DataType="vm:EvidenceTable">
+  <Grid RowDefinitions="Auto,*">
+    <Border Classes="tableHead" Padding="11,6">
+      <Grid ColumnSpacing="9">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="2.7*"/><ColumnDefinition Width="1.04*"/><ColumnDefinition Width="1.04*"/><ColumnDefinition Width="1.05*"/>
+        </Grid.ColumnDefinitions>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="7">
+            <TextBlock Classes="label" FontWeight="SemiBold" Text="{Binding Title}" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}"/>
+            <TextBlock Grid.Column="1" Classes="mono muted center" FontSize="11" Text="{Binding Count}"/>
+          </Grid>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1" IsVisible="{Binding Many}">
+            <Button Classes="icon pager" Command="{Binding BackCommand}" IsEnabled="{Binding Prev}" ToolTip.Tip="{Binding L.Back}" AutomationProperties.Name="{Binding L.Back}"><c:Glyph Kind="Back" Width="14" Height="14"/></Button>
+            <Button Classes="icon pager" Command="{Binding ForwardCommand}" IsEnabled="{Binding Next}" ToolTip.Tip="{Binding L.Next}" AutomationProperties.Name="{Binding L.Next}"><c:Glyph Kind="Arrow" Width="14" Height="14"/></Button>
+          </StackPanel>
+        </Grid>
+        <TextBlock Grid.Column="1" Classes="label" HorizontalAlignment="Right" Text="{Binding First}" ToolTip.Tip="{Binding First}"/>
+        <TextBlock Grid.Column="2" Classes="label" HorizontalAlignment="Right" Text="{Binding Second}" ToolTip.Tip="{Binding Second}"/>
+        <TextBlock Grid.Column="3" Classes="label" HorizontalAlignment="Right" Text="{Binding Third}" ToolTip.Tip="{Binding Third}"/>
+      </Grid>
+    </Border>
+    <ListBox Grid.Row="1" x:Name="Results" Classes="table evidence" ItemsSource="{Binding Rows}"
+             SelectedItem="{Binding Selection,Mode=TwoWay}" AutoScrollToSelectedItem="True" KeyDown="Keys" DoubleTapped="OpenRow" AutomationProperties.Name="{Binding Title}">
+      <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:EvidenceRow">
+          <Grid ColumnDefinitions="2.7*,1.04*,1.04*,1.05*" ColumnSpacing="9" ToolTip.Tip="{Binding Description}" MinHeight="43" ClipToBounds="True">
+            <Grid ColumnDefinitions="Auto,Auto,*">
+              <CheckBox Classes="pick" IsVisible="{Binding Pickable}" IsChecked="{Binding Picked,Mode=TwoWay}" AutomationProperties.Name="{Binding Name}"/>
+              <c:Glyph Grid.Column="1" Width="16" Height="16" Margin="0,0,8,0" Kind="{Binding Icon}" IsVisible="{Binding HasIcon}" Ink="{DynamicResource Secondary}"/>
+              <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center" Margin="0,4">
+                <TextBlock Text="{Binding Name}" Classes="ellipsis" Classes.groupName="{Binding Group}"/>
+                <TextBlock Text="{Binding Subtitle}" Classes="ellipsis muted" FontSize="11" IsVisible="{Binding Secondary}"/>
+              </StackPanel>
+            </Grid>
+            <TextBlock Grid.Column="1" Text="{Binding First}" Classes="small center ellipsis" HorizontalAlignment="Right"/>
+            <TextBlock Grid.Column="2" Text="{Binding Second}" Classes="mono center ellipsis" HorizontalAlignment="Right"/>
+            <Grid Grid.Column="3" RowDefinitions="Auto,Auto" VerticalAlignment="Center" RowSpacing="4">
+              <TextBlock Text="{Binding Third}" Classes="mono center ellipsis" HorizontalAlignment="Right"/>
+              <ProgressBar Grid.Row="1" IsVisible="{Binding Bar}" Value="{Binding Fraction}" Height="3" Minimum="0" Maximum="100"/>
+            </Grid>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Grid.Row="1" Text="{Binding EmptyLabel}" Classes="dim wrap" VerticalAlignment="Center" HorizontalAlignment="Center"
+               IsVisible="{Binding Empty}" Margin="16" MaxWidth="420" TextAlignment="Center"/>
+  </Grid>
+</UserControl>

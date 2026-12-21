@@ -86,6 +86,7 @@ public sealed partial class MainWindow : Window
         {
             Area.Backups or Area.VersionControl or Area.Dependencies => 550,
             Area.Diagnostics => 425,
+            Area.Memory or Area.Smart or Area.Builds=>590,
             >=Area.Optimizer => 460,
             _ => 0
         };
@@ -178,6 +179,11 @@ public sealed partial class MainWindow : Window
                 _ = model.TryAsync(() => model.NavigateAsync(page));
             }
             else return;
+        }
+        else if(e.KeyModifiers==(KeyModifiers.Control|KeyModifiers.Shift) && e.Key>=Key.D1 && e.Key<=Key.D3)
+        {
+            var tool=e.Key switch {Key.D1=>Area.Builds,Key.D2=>Area.Memory,_=>Area.Smart};
+            _=model.TryAsync(()=>model.NavigateAsync(tool));
         }
         else if(e.KeyModifiers==(KeyModifiers.Control|KeyModifiers.Shift) && e.Key==Key.O)_=model.SwitchWorkspaceAsync();
         else if(e.Key==Key.Escape && model.Media.Comparing)model.Media.CloseComparison();
