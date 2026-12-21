@@ -4,6 +4,12 @@ public sealed partial class EngineeringLanguage
 {
     public string Message(string code)=>code switch
     {
+        "metadataOnly"=>T("Snapshots contain only metadata. For file content, use a folder, commit or backup.","Las instantáneas solo contienen metadatos. Para abrir el contenido, usa una carpeta, commit o respaldo."),
+        "snapshotFull"=>T("Snapshot quota reached. Review retention or remove a snapshot.","Cuota agotada. Revisa la retención o elimina una instantánea."),
+        "largeText"=>T("Text exceeds 8 MiB or 175,000 lines. Only file metadata is available.","El texto supera 8 MiB o 175 000 líneas. Solo hay metadatos."),
+        "ambiguousObject"=>T("Object identifiers are ambiguous.","Identificadores de objeto ambiguos."),
+        "unsupported"=>T("The selected files cannot be compared in this viewer.","El visor no admite esta combinación de archivos."),
+        "previewLimit"=>T("The archive entry exceeds the 4 GiB preview limit.","El archivo supera el límite de previsualización de 4 GiB."),
         "schema" => T("Unsupported report type or schema version. Select a compatible Atlas export.", "Tipo de informe o versión de esquema no compatible. Selecciona una exportación compatible de Atlas."),
         "invalid" => T("Invalid data. Check the selected report and export it again.", "Datos no válidos. Comprueba el informe y vuelve a exportarlo."),
         "repeated" => T("Duplicate identifier detected in this report.", "Este informe contiene un identificador repetido."),

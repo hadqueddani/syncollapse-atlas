@@ -22,7 +22,7 @@ public sealed record VersionFile(string Path,long Bytes,long Modified,string Has
     [JsonIgnore] public AssetKind Kind=>AssetRules.Classify(Path);
 }
 
-public sealed record VersionEvidence(long? Build=null,long? Memory=null,long? Performance=null);
+public sealed record VersionEvidence(long? Build=null,long? Memory=null,long? Performance=null,long? Inventory=null);
 public sealed record VersionStamp(string Name,long Utc,string Unity,string Pipeline,long Bytes,int Count,int Partial,
     int Skipped,int Pointers,string Commit="",string Backup="",VersionEvidence? Evidence=null,bool Generated=false);
 
