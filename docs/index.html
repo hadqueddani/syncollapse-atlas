@@ -50,7 +50,7 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <div class="shell">
 <nav aria-label="User guide">
 <div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M6 51L27 10H37L16 51Z M41 18L58 51H47L36 29Z M22 51L32 32L42 51Z"/></svg><div><span>SYNCOLLAPSE</span>Atlas</div></div>
-<div class="version">User guide · 1.2.0-rc.1</div>
+<div class="version">User guide · 1.3.0-preview.1</div>
 <a class="language" href="es.html">Leer en español</a>
 <a class="chapter" href="#work-with-atlas">Work with Atlas</a>
 <a class="child" href="#try-the-included-project">Try the included project</a>
@@ -66,6 +66,13 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <a class="child" href="#prepare-a-safe-optimization-plan">Prepare a safe optimization plan</a>
 <a class="child" href="#apply-verify-and-undo">Apply, verify and undo</a>
 <a class="child" href="#share-findings-offline">Share findings offline</a>
+<a class="chapter" href="#engineering-tools">Engineering tools</a>
+<a class="child" href="#follow-a-slow-frame-into-a-scene">Follow a slow frame into a scene</a>
+<a class="child" href="#record-performance">Record performance</a>
+<a class="child" href="#trace-asset-use">Trace asset use</a>
+<a class="child" href="#compare-project-versions">Compare project versions</a>
+<a class="child" href="#run-local-rules">Run local rules</a>
+<a class="child" href="#inspect-and-reduce-a-3d-model">Inspect and reduce a 3D model</a>
 <a class="chapter" href="#assetoptimizer">AssetOptimizer</a>
 <a class="child" href="#your-first-batch">Your first batch</a>
 <a class="child" href="#choose-an-output-policy">Choose an output policy</a>
@@ -94,6 +101,7 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <a class="child" href="#startup-and-data">Startup and data</a>
 <a class="child" href="#if-an-operation-stops">If an operation stops</a>
 <a class="child" href="#interrupted-optimizations-and-captures">Interrupted optimizations and captures</a>
+<a class="child" href="#if-an-engineering-tool-stops">If an engineering tool stops</a>
 <a class="child" href="#why-a-file-is-missing">Why a file is missing</a>
 <a class="child" href="#media-conversions-and-replacements">Media conversions and replacements</a>
 <a class="chapter" href="#privacy-and-local-data">Privacy and local data</a>
@@ -107,12 +115,22 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <a class="child" href="#sessions">Sessions</a>
 <a class="child" href="#rules-priority-and-plans">Rules, priority and plans</a>
 <a class="child" href="#exported-analyses">Exported analyses</a>
+<a class="chapter" href="#local-engineering-data-reference">Local engineering data reference</a>
+<a class="child" href="#frame-transport-and-trust">Frame transport and trust</a>
+<a class="child" href="#frame-calculations-and-interpretation">Frame calculations and interpretation</a>
+<a class="child" href="#disposable-analysis-data">Disposable analysis data</a>
+<a class="child" href="#asset-evidence-and-confidence">Asset evidence and confidence</a>
+<a class="child" href="#project-diff-inputs-and-limits">Project Diff inputs and limits</a>
+<a class="child" href="#automation-documents-and-execution">Automation documents and execution</a>
+<a class="child" href="#d-interchange">3D interchange</a>
 <a class="chapter" href="#release-notes">Release notes</a>
+<a class="child" href="#preview-1-21-december-2026">1.3.0 Preview 1 · 21 December 2026</a>
 <a class="child" href="#rc-1-21-december-2026">1.2.0 RC 1 · 21 December 2026</a>
 <a class="child" href="#rc-1-20-december-2026">1.1.0 RC 1 · 20 December 2026</a>
 <a class="child" href="#rc-1-20-december-2026-1">1.0.0 RC 1 · 20 December 2026</a>
 <a class="child" href="#scope-of-this-candidate">Scope of this candidate</a>
 <a class="chapter" href="#syncollapse-atlas-third-party-notices">SYNCOLLAPSE Atlas · Third-party notices</a>
+<a class="child" href="#static-geometry-and-code-analysis">Static geometry and code analysis</a>
 <a class="child" href="#ffmpeg-ffprobe-and-media-libraries">FFmpeg, FFprobe and media libraries</a>
 <a class="child" href="#independent-git-command-line-tools">Independent Git command-line tools</a>
 </nav>
@@ -176,12 +194,20 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <td>Build Analyzer, Memory Analyzer, Smart Optimization</td>
 </tr>
 <tr>
+<td>Ctrl+Shift+T</td>
+<td>Switch between Tools and Workspace</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+4 through Ctrl+Shift+8</td>
+<td>Performance, Asset Intelligence, Project Diff, Automation and 3D models</td>
+</tr>
+<tr>
 <td>Ctrl+K</td>
 <td>Search commands, then use arrows and Enter</td>
 </tr>
 <tr>
 <td>Ctrl+F</td>
-<td>Focus global search. Enter searches projects and indexed files of the active project</td>
+<td>Search tools, projects, files, recordings, snapshots and rules. Prefix with <code>&gt;</code> inside AssetOptimizer</td>
 </tr>
 <tr>
 <td>Ctrl+O</td>
@@ -219,7 +245,7 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <p>Use <strong>Ctrl+Shift+1</strong> for Build Analyzer, <strong>Ctrl+Shift+2</strong> for Memory Analyzer and <strong>Ctrl+Shift+3</strong> for Smart Optimization. The three share the active project and local evidence. <strong>Ctrl+I</strong> opens the inspector. <strong>Ctrl+K</strong> lists the commands for the current page. Use Tab and Shift+Tab between controls, arrows in a list, Space to mark a row and Enter to open it. Expand the inspector or hover a shortened value to read the full entry.</p>
 <h2 id="a-repeatable-signal-harbor-exercise">A repeatable Signal Harbor exercise</h2>
 <ol>
-<li>Use <strong>Create demo copy</strong> and select the copy. In <strong>Build Analyzer</strong>, choose <strong>Load Signal Harbor reports</strong>. Atlas checks the packaged files and asks before importing nine historical captures. These came from a purpose-built test project on Windows with Unity 6000.3.8f1. No editor is needed to explore them.</li>
+<li>Use <strong>Create demo copy</strong> and select the copy. In <strong>Build Analyzer</strong>, choose <strong>Load Signal Harbor reports</strong>. Atlas checks the packaged files and asks before importing nine historical captures of builds and memory plus four performance recordings. These came from a purpose-built test project on Windows with Unity 6000.3.8f1. No editor is needed to explore them.</li>
 <li>Open the Station development build at about <strong>149.57 MiB</strong>. Select <code>Tidal chart.png</code> in the treemap. The reported packed contribution is 11,184,952 bytes. Open <strong>Scenes</strong> to inspect consumers. A source file can be much smaller than its pixels in a player.</li>
 <li>Compare that build with the later Station build at about <strong>139.42 MiB</strong>. The chart falls to 699,276 packed bytes. The entire player loses 10,644,304 bytes. The change also included a mesh and an audio import override. The Harbor player uses a different scene set.</li>
 <li>In <strong>Memory Analyzer → Estimates</strong>, use the Windows inventory and select <strong>Estimate</strong>. Mark the chart, open <strong>Simulator</strong>, set the maximum edge to 2048 and format to BC3. Inspect the mip rows, then reset the scenario. Try <strong>Measurements</strong> and choose the Editor recording that switches from Signal Harbor to Tidal Station. Compare that session with the development player separately.</li>
@@ -269,8 +295,130 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <h2 id="share-findings-offline">Share findings offline</h2>
 <p>The export button offers HTML, CSV and JSON. A masked report replaces names, paths and identifiers with document-local aliases. Review timestamps, technical configuration and measured values before sharing. HTML opens locally and includes chart summaries, limits and keyboard-scrollable tables. <strong>Capture JSON</strong> retains identifiers for reimport. Keep it, full reports, Unity logs, requests and recovery files private. An analysis report cannot be executed or reimported as an original capture.</p>
 
+<h1 id="engineering-tools">Engineering tools</h1>
+<p>Start with a registered project or choose <strong>Create demo copy</strong> on Overview. Choose <strong>Tools</strong> above the workspace list or press <strong>Ctrl+Shift+T</strong>. The extra tools share the active project. <strong>3D models</strong> also works with files outside a project.</p>
+<table>
+<thead>
+<tr>
+<th>Press Ctrl+Shift and</th>
+<th>Open</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 2 or 3</td>
+<td>Builds, Memory or Smart Optimization</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Performance</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Asset Intelligence</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Project Diff</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Automation</td>
+</tr>
+<tr>
+<td>8</td>
+<td>AssetOptimizer → 3D models</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ctrl+K</strong> opens the command palette. <strong>Ctrl+F</strong> focuses search. Search for a tool, an asset, a project, a recording title or scene, a saved snapshot or a rule. Opening a rule from search selects it for review. Inside AssetOptimizer the field filters the current workspace. Prefix the query with <code>&gt;</code> to search all of Atlas. Use <strong>Ctrl+I</strong> for the inspector, <strong>Ctrl+B</strong> for a narrow rail and <strong>Esc</strong> to cancel the active operation. A name in a capture or a match in a search result never authorizes editing a project.</p>
+<h2 id="follow-a-slow-frame-into-a-scene">Follow a slow frame into a scene</h2>
+<ol>
+<li>In a demo copy, open <strong>Performance</strong>. Choose the development player recording for Marker Run. If the list is empty, load the Signal Harbor reports. Under <strong>Events</strong>, locate <code>Route0.json</code>. Open its frame and inspect the scene and draw counters.</li>
+<li>Choose <strong>Related scene assets</strong>. The recorder observed a load of the route. The material, textures and model reached through the marker prefab have a different kind of evidence. Follow the links to <code>Breakwater.obj</code>, then open the 3D tool. The timing alone cannot identify the source of a stall.</li>
+<li>Open <strong>Project Diff</strong> to compare the current demo against the included 1.2 reference. Inspect the scenes and <code>MarkerRun.cs</code>. A metadata snapshot describes a state, while a backup supplies restorable files.</li>
+<li>In <strong>Automation</strong>, start with an inactive template and simulate it. Check the event, inputs, proposed effects and permissions before enabling anything.</li>
+</ol>
+<p>Signal Harbor is an original test project. The bundled Editor and development player frame sessions are real recordings of short, instrumented runs. Hardware identifiers and some names were removed. Performance on your device can differ. A synthetic item is labeled. The sample rules start disabled.</p>
+<h2 id="record-performance">Record performance</h2>
+<p>In Unity, install the optional package from the local tarball or its <code>package.json</code>. Open <strong>Tools → SYNCOLLAPSE Atlas → Performance → Record frames</strong>. Enter 1–3,600 seconds. For a custom timing counter, enter the exact name of a marker already available to the recorder. Enter Play Mode and choose <strong>Record now</strong>. Alternatively, choose <strong>Schedule in Play Mode</strong>, set the delay before scheduling and keep the window open. An explicit object inventory can itself slow a frame.</p>
+<p>In Atlas, choose <strong>Connect → Editor</strong> for the selected project. Unity writes to <code>Library/SyncollapseAtlas</code>. Start listening before the recording ends. If the writer pauses, keep the connection open to resume. <strong>Disconnect</strong> ends observation in Atlas. Use <strong>Stop and save</strong> in Unity to end the recording. After normal completion Atlas validates the final JSON and opens it. For a previous recording, use <strong>Import JSON</strong> and select the correct project first. Keep the original file if the import is interrupted.</p>
+<p>For a compatible development player, launch a trusted build with <code>-atlas-performance 60</code>. In Atlas choose <strong>Connect → Development player</strong> and select <code>SyncollapseAtlas</code> beneath that player's <code>Application.persistentDataPath</code>. On Windows this is typically under <code>%USERPROFILE%\AppData\LocalLow\Company\Product</code>. A development session is separate from the slower, once-per-second Memory recorder. Ordinary release players omit the frame sampler. WebGL has no local file recorder.</p>
+<h3 id="read-the-timeline">Read the timeline</h3>
+<p>Click to inspect a frame. Drag to select a range. The wheel zooms under the pointer and a right drag pans. <strong>Fit selection</strong> magnifies the measured range. <strong>Full session</strong>, a double-click or <strong>0</strong> resets it. Use <strong>←/→</strong> to step, <strong>Shift+←/→</strong> to select, <strong>↑/↓</strong> to zoom, <strong>Page Up/Down</strong> to pan and <strong>Home/End</strong> to visit the visible edges. Click a channel name to toggle it. At least one channel stays visible.</p>
+<ul>
+<li>Scrub the common cursor across the traces. The selected interval controls the statistics. Zooming alone changes the view. <strong>Next peak</strong> visits up to 256 of the longest frames over budget. Blank counters indicate unavailable measurements. Timing from Unity may arrive several frames late.</li>
+<li>Under <strong>Targets</strong>, set the target frame rate and the allowed percentage over budget. Leave optional CPU, GPU, memory, GC, draw call or triangle ceilings empty to disable them. <strong>Counters</strong> shows the coverage of each measurement. <strong>Signals</strong> shows supporting evidence, confidence and follow-up checks. Verify suspected bottlenecks on the target device under matched conditions.</li>
+<li>For two ranges, select the first and choose <strong>Pin as A</strong>. Select the second and choose <strong>Compare to A</strong>. For different recordings use <strong>Compare → Add reference</strong> for an individual session or the eight most recent alternatives. A positive frame-time delta means slower frames. Check the hardware, scene, display, quality, frame limits and gaps before drawing a conclusion.</li>
+<li>The mean FPS is the sample count divided by measured time. Percentiles rank durations. The 1% and 0.1% lows use the total time of the slowest frames in each group. Atlas withholds them before 500 and 5,000 samples respectively. A stutter exceeds twice both the median duration and the frame budget. Missing numbers remain unavailable.</li>
+</ul>
+<p><strong>Review retention</strong> lists local imports exceeding the saved count or space allowance. Review the IDs and sizes before confirming. The open session and the original JSON files are preserved. SQLite can reuse the space. Changing a limit alone removes no recordings.</p>
+<h2 id="trace-asset-use">Trace asset use</h2>
+<p>Choose <strong>Asset Intelligence → Analyze</strong>. Start with the inspector for a scene, prefab or asset. Check the reason, GUID, incoming references and evidence. <strong>Follow links</strong> opens <strong>Links</strong>. Trace dependencies in either direction and distinguish a direct reference from a chain. Two or more reachable entry points make an asset shared. A cycle can be disconnected from every scene.</p>
+<h3 id="refine-the-analysis">Refine the analysis</h3>
+<ul>
+<li>In <strong>Rules</strong>, enter roots such as <code>Assets/Story/*.json</code> and exclusions such as <code>Assets/DLC/*</code>. Separate multiple values with <code>|</code>. Patterns accept <code>*</code> and <code>?</code>. Exclusions remove candidates from consideration while keeping their links.</li>
+<li>Map a loader with <code>Voice.Find=Assets/VO/{key}.wav</code>. Register <code>packs/config.json</code> as an external key to resolve a known name. Atlas never opens a path through this field.</li>
+<li>Enter compilation symbols such as <code>UNITY_STANDALONE_WIN | USE_AUDIO</code>, the assembly platform such as <code>WindowsStandalone64</code> and 0–100 recent captures per type. Choose <strong>Save and analyze</strong>. Repeat for other targets before acting on conditional code.</li>
+<li>Import recordings from Performance or Memory and reports from Builds. Under <strong>Sessions</strong>, choose two scenes or runs. Compare which assets were recorded in each. A synthetic capture or a file changed since the capture gives historical evidence. A resident object can outlive the scene that created it. An unobserved asset can still be required.</li>
+</ul>
+<h3 id="review-matches-and-model-costs">Review matches and model costs</h3>
+<p>Under <strong>Matches</strong>, <strong>Exact only</strong> compares file content with SHA-256. Two identical sources may have different GUIDs or importer settings. <strong>Find matches</strong> also looks for similar images, audio or model shapes. Open the pair and inspect both sources. Similarity can miss a crop or a time offset, and can group different materials or sounds. The search is bounded. Check skipped files and partial results before reporting. In <strong>3D</strong>, choose <strong>Measure models</strong> to rank source geometry by triangles, vertices, buffers or file size. Buffer sizes are estimates. Review references before optimizing a copy.</p>
+<h3 id="put-assets-in-quarantine">Put assets in quarantine</h3>
+<p>A potentially unused asset is a lead for review. Inspect unresolved loads, alternate builds, remote content, plugins and custom loaders first. Back up your project independently. Stop Play Mode and close Unity or coordinate with the companion.</p>
+<ol>
+<li>Select eligible candidates in the inspector. <strong>Review</strong> accepts up to 100 pairs. The first approval authorizes rechecking and backup. Atlas rereads dependencies and the working tree, verifies each asset and its <code>.meta</code> and lists related files it will keep.</li>
+<li>With Unity open, choose <strong>Tools → SYNCOLLAPSE Atlas → Optimization → Coordinate asset quarantine…</strong> and match the code within two minutes. Follow the prompt for a fresh code if needed.</li>
+<li>Review paths, unknown loads and risk. The final confirmation removes the listed pairs from the project. The local vault keeps their bytes. Test all supported targets. Do not discard the vault or move the project before verification.</li>
+<li>In <strong>History</strong>, choose the action and restore a pair or all pairs. Atlas checks original paths, signatures and GUIDs. A conflicting destination blocks recovery. Preserve both versions and resolve the conflict first. Check the project again after Unity finishes importing.</li>
+</ol>
+<h2 id="compare-project-versions">Compare project versions</h2>
+<ol>
+<li>Choose A as the earlier version and B as the later one. Each side can be the active folder, a second Unity project directory, a local Git revision, a verified backup or a metadata snapshot. Select two directories even if neither uses Git. For Git, review repository trust first. Select branches or enter a commit. Atlas reads committed blobs without changing the checked-out branch.</li>
+<li>Under <strong>Options</strong>, decide whether to include generated files and caches. For a release audit keep <strong>Read all files and recompute hashes</strong> enabled. For a faster repeat scan, cached hashes can miss edits that preserve path, length and time. Apply settings before <strong>Compare</strong>. Close tools that keep changing the source.</li>
+<li>In <strong>Changes</strong>, sort or filter the list. Positive growth means more bytes in B. The same GUID can connect a moved file even after edits. Duplicate GUIDs and inferred moves need review. Open <strong>Impact</strong> for scope, warnings, version changes and affected paths. A Git LFS pointer represents only the pointer stored in Git.</li>
+<li>Choose <strong>Inspect file</strong>. Switch between a split and a unified text view. <strong>F7</strong> and <strong>Shift+F7</strong> move between changes. Search and use <strong>F3</strong> to advance. Ignoring spaces can obscure meaningful indentation. <strong>Unity &amp; settings</strong> shows recognized object and property edits. Check the source lines for partial parses. Unsupported binary formats have no invented property list.</li>
+<li>For images and matching video times, use <strong>Wipe</strong>, <strong>Overlay</strong> or <strong>Pixel difference</strong> at equal resolutions. Check the scaled preview warning. Audio shows A above B on a shared time scale. For supported models, compare both views and the geometry figures. Missing external buffers, large files or snapshots can prevent a preview.</li>
+<li>In <strong>Evidence</strong>, choose captures from the correct builds, devices and scenes for each side. Select <strong>Compare evidence</strong>. Review differences in download, build duration, memory estimates or measurements and frame statistics. Metadata alone cannot prove which revision a session recorded. Rerun the same scenario before attributing a regression to an edit.</li>
+</ol>
+<h3 id="save-a-baseline">Save a baseline</h3>
+<p><strong>New snapshot</strong> records the active project's metadata. You can link a backup and the selected evidence for B when appropriate. Use <strong>Snapshots → Use as A</strong> for a later comparison. A snapshot has no source bytes. For code review or restoration, keep a verified backup or an appropriate Git revision as well. Snapshot retention defaults to 32 snapshots and 512 MiB per project. At either limit, creation stops until you adjust the limits or explicitly remove an older snapshot. Removing a snapshot leaves its backup intact.</p>
+<h2 id="run-local-rules">Run local rules</h2>
+<p>Open <strong>Automation</strong>. Rules and templates start disabled. For practice, choose <strong>Signal Harbor rules</strong> in a demo copy. For a real project, start with one notification and one sample file.</p>
+<ol>
+<li>Under <strong>Limits</strong>, choose a separate output folder outside every project for backups, converted copies and masked reports. Imported rules cannot specify a folder. Make sure the drive is available and has space.</li>
+<li>Choose <strong>New rule</strong> or duplicate an existing rule. For example, trigger on a new file. Require a texture and a longest side over 4,096 pixels. Mark the file for review. <strong>Validate</strong> checks the structure. Use groups to combine all or any conditions, and negate a condition if needed.</li>
+<li>Use <strong>Dry run</strong> with representative files or project facts. Review matches, missing data, proposed steps, permissions and conflicts with other rules. A missing value is unknown. It cannot satisfy a negated test or activate the alternative by itself. Some facts only exist when a real event arrives.</li>
+<li><strong>Save rule</strong>, review its scope, permissions and steps, then <strong>Enable rule</strong>. A registration rule can apply to newly registered projects. A manual rule needs <strong>Run now</strong>. Higher priorities run first. <strong>Pause rules</strong> stops automatic processing for this project. Cancel an active operation with <strong>Esc</strong>.</li>
+<li>In <strong>History</strong>, use <strong>Inspect execution</strong> to check conditions, attempts, time, errors and outputs. <strong>Review</strong> lists flagged files and optimization requests. Marking an item reviewed only updates the local record. After interruption check already completed steps before retrying.</li>
+</ol>
+<h3 id="schedule-a-daily-backup">Schedule a daily backup</h3>
+<p>Start with the daily backup template. Choose a zone and time, select the Unity-closed condition because automatic backup requires a closed editor, and decide whether to skip a missed time or run once. Choose a realistic timeout. Check <strong>Next run</strong> after enabling, then <strong>Last run</strong> and the verified backup in Backups after execution. Restore to a separate directory to test your recovery plan.</p>
+<p>Leave Atlas open. It observes enabled projects even when another project is selected. A closed app has no running scheduler or watcher. Calendar catch-up cannot reconstruct missed file events. Startup means starting Atlas. Idle and AC power depend on the operating system. Large bursts, sleep, file locks and full queues can cause missing or delayed observations. Rescan and verify manually after an overflow.</p>
+<h3 id="connect-unity-events">Connect Unity events</h3>
+<p>Atlas detects file changes in Assets and can watch Packages and ProjectSettings. These events describe the filesystem. To report actual imports in Unity, enable <strong>Tools → SYNCOLLAPSE Atlas → Automation → Report asset imports</strong>. For builds, use companion reports or import a supported report into Atlas. Import a real recording to test frame budgets and comparable regressions. A project selection in Atlas and a detected Unity close are separate events. A missing lock, unsupported build or absent recording can prevent a trigger.</p>
+<p>Rules use only built-in steps. A conversion writes a copy. A request for optimization creates review work. A before-optimization rule is limited to a snapshot, local record or notification and depends on a separately approved operation. Inspect exports before sharing them. Names, thresholds, conditions and notes may be private.</p>
+<h2 id="inspect-and-reduce-a-3d-model">Inspect and reduce a 3D model</h2>
+<p>Open <strong>AssetOptimizer → 3D models</strong> or press <strong>Ctrl+Shift+8</strong>. No project is required. Keep the model with its original material, buffer and texture files. In Signal Harbor, open <code>Assets/Harbor/Markers/Breakwater.obj</code> and try <strong>Mobile</strong>.</p>
+<h3 id="inspect-the-source">Inspect the source</h3>
+<p>Click a part. Orbit with left drag, pan with Shift and drag or the middle button, zoom with the wheel. Press <strong>F</strong> to frame the selection, <strong>Home</strong> to reset, <strong>1</strong>, <strong>3</strong> or <strong>7</strong> for front, right or top. In viewport options set projection, grid, axes, background, studio light, UV channel or texture visibility. The preview approximates materials under studio lighting. Check the actual shader and lighting in Unity.</p>
+<p>Use <strong>Inspect</strong> to review channels, dimensions, materials, referenced files and diagnostics. Choose a finding to locate available examples. Try wireframe, normals, UVs, vertex colors, material IDs or backfaces. An inspection-only message protects unsupported channels, rigs, animation or other structures. Keep the original for authoring. A preview of static geometry cannot reproduce a full scene.</p>
+<h3 id="reduce-and-compare">Reduce and compare</h3>
+<ol>
+<li>In <strong>Reduce</strong>, choose a preset. Set the percentage to remove, or enter a positive triangle target to override the slider. Set the relative error tolerance. Lower tolerances keep more detail. Preserve borders, creases, seams, normals, materials and attributes where needed. A target can be unattainable.</li>
+<li>Select a part to lock or pick a surface point and protect a radius. Masks stay with this model. Try <strong>Preview</strong>. Check the resulting triangle count, vertex count, estimated buffer bytes and protected regions. Compression and quantization are output settings. Check final file size after export.</li>
+<li>Compare synchronized panels, wireframes, silhouettes and overlay. Press <strong>Space</strong> over the viewer to switch A/B. Run <strong>Measure surface distance</strong> for the sampled deviation view. Inspect small features, texture seams and edges at the intended camera distance. A smaller model does not predict an FPS gain.</li>
+<li>Choose <strong>Export copy</strong> and a folder outside Unity. Review the paths and format. Atlas reopens outputs before publishing. Keep all files in the resulting folder together. <strong>3D history → Compare in Project Diff</strong> verifies the original and the selected output level before opening them. If the source changed, run the job again from a fresh inspection.</li>
+</ol>
+<h3 id="generate-levels-of-detail">Generate levels of detail</h3>
+<p>In <strong>LODs</strong> keep 2–8 levels. Set <strong>Keep %</strong> to 100 for the first, then use strictly decreasing percentages such as 65, 35 and 15. These are percentages retained from the source. Set descending <strong>Screen %</strong> thresholds, for example 60, 30, 15 and 2. Below the last threshold the preview can cull the model. Increase the reference distances for inspection. Try each level, then <strong>Follow camera</strong>. Tune error and screen thresholds until the transitions are acceptable.</p>
+<p>For Unity, enable <strong>Add Unity LODGroup</strong> before export. In a trusted test copy install the Atlas companion first. Manually copy the verified <code>Model.atlaslod</code> into a new location in Assets. Inspect the imported LODGroup and its renderers. The file carries static levels and approximate base materials. The individual model files are separate alternatives. The custom importer must stay available while the project depends on that format. Review material assignments, shader variants, LOD bias and culling in the target build.</p>
+<h3 id="process-a-batch">Process a batch</h3>
+<p>Drop multiple models or a folder. In <strong>3D queue</strong>, apply a preset to selected jobs, choose whether to keep folders and set priorities. Review every source and destination. Queue entries can be cancelled or retried. In <strong>3D history</strong>, check interrupted or failed jobs and verify output before retrying. Export a report for the selected workflow. History retention concerns the local record. Keep any generated files you need.</p>
+
 <h1 id="assetoptimizer">AssetOptimizer</h1>
 <p>Use <strong>Ctrl+Shift+O</strong> to switch between the project workspace and AssetOptimizer. The two workspaces share your projects, language and theme. Media files can come from any trusted local folder. A Unity project is optional.</p>
+<p>For 3D work choose <strong>3D models</strong> or press <strong>Ctrl+Shift+8</strong>. The Engineering tools chapter covers supported geometry, LODs, model comparison and exporting new copies. Media recipes and the 3D queue are separate.</p>
 <h2 id="your-first-batch">Your first batch</h2>
 <ol>
 <li>Open <strong>Overview</strong>. The inspector shows the processing engine, tested encoders and available formats. Leave the custom FFmpeg path empty to use the bundled engine. If a portable installation loses access to a custom pair, the workspace reports the fallback to its included engine.</li>
@@ -326,17 +474,18 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <p>Overview lets you limit simultaneous jobs (1–6), requested threads per job (1–8), decoding pixels and disk reserve. Start with one worker on low-memory machines. A codec may allocate extra helper threads. CPU and memory cover the Atlas process and tracked tools. GPU is a sampled Windows engine counter. A dash means no usable measurement. Recommendations come from observed sizes, resolutions, bitrates, audio formats and matching hashes. They never authorize cleanup. Reimporting an unchanged file can reuse cached data. Atlas rechecks content hashes during processing.</p>
 
 <h1 id="install-syncollapse-atlas">Install SYNCOLLAPSE Atlas</h1>
-<p>This guide covers <strong>1.2.0 RC 1 for Windows x64</strong>. The release targets Windows 11 and Windows 10 22H2. The operating system used for package validation was Windows 11 Pro build 26200. Windows 10 and other Windows configurations still need independent validation.</p>
-<p>The application includes the .NET runtime, SkiaSharp, SQLite, FFmpeg, FFprobe, software codecs and a compact Git CLI. AssetOptimizer works offline with no driver-specific encoder required. Hardware acceleration is optional. Use the entire installation folder, including the two tool directories. Local project browsing, analysis, backups and recovery work without installing an editor, SDK, command-line tools or an account. Allow room for the application, a growing index and any copies or backups you plan to make. Use local, writable storage.</p>
+<p>This guide covers <strong>1.3.0 Preview 1 for Windows x64</strong>. The release targets Windows 11 and Windows 10 22H2. The operating system used for package validation was Windows 11 Pro build 26200. Windows 10 and other Windows configurations still need independent validation.</p>
+<p>The application includes the .NET runtime, SkiaSharp, SQLite, FFmpeg, FFprobe, software codecs, a compact Git CLI and MeshKit for 3D files. AssetOptimizer works offline with no driver-specific encoder required. Hardware acceleration is optional. Use the entire installation folder, including MediaKit, MeshKit and GitKit. Local project browsing, analysis, backups and recovery work without installing an editor, SDK, command-line tools or an account. Allow room for the application, a growing index and any copies or backups you plan to make. Use local, writable storage.</p>
 <h2 id="check-your-download">Check your download</h2>
-<p>This release candidate is <strong>unsigned</strong>. Windows may show an unknown publisher. Use only a copy obtained from a trusted source. If you cannot establish its origin, stop. Compare the SHA-256 digest with a trusted copy of <code>SHA256SUMS.txt</code>. In PowerShell, inside the download directory, run</p>
-<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64.msi'
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64-portable.zip'
+<p>This preview is <strong>unsigned</strong>. Windows may show an unknown publisher. Use only a copy obtained from a trusted source. If you cannot establish its origin, stop. Compare the SHA-256 digest with a trusted copy of <code>SHA256SUMS.txt</code>. In PowerShell, inside the download directory, run</p>
+<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64.msi'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64-portable.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-Companion-1.3.0-preview.1.tgz'
 </code></pre>
 <p>A matching digest detects changed bytes. It cannot authenticate the publisher on its own.</p>
 <h2 id="windows-installer">Windows Installer</h2>
 <ol>
-<li>Close running copies of Atlas. If you previously installed a different build of this same RC, preserve local data and uninstall the older test build first.</li>
+<li>Close running copies of Atlas. If you previously installed a different build of this same preview, preserve local data and uninstall the older test build first.</li>
 <li>Open the <strong>.msi</strong> and choose <strong>Install</strong>. The installer creates a per-user installation at <code>%LOCALAPPDATA%\Programs\SYNCOLLAPSE\Atlas</code>. It adds a Start menu shortcut. It does not modify Unity Hub or project folders.</li>
 <li>Open <strong>SYNCOLLAPSE Atlas</strong> from Start. Choose <strong>Create demo copy</strong> to explore the included project in a separate directory. For Spanish, select <strong>Settings → Language → Español → Save</strong>.</li>
 <li>Open <strong>Settings → Local data</strong> to find the catalog. The default is <code>%LOCALAPPDATA%\SYNCOLLAPSE\Atlas</code>. Only one instance uses each catalog at a time.</li>
@@ -350,7 +499,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 <li>Before moving a portable installation, close Atlas. Preserve the complete Data directory if you want the catalog and recovery payloads. Absolute project, backup and tool paths may need updating on a different machine. Do not send a used portable folder to someone else.</li>
 </ol>
 <h2 id="check-a-local-installation">Check a local installation</h2>
-<p>Open AssetOptimizer and choose <strong>Check capabilities</strong>. The right panel lists the CPU encoders, working hardware encoders and available output formats. If files are missing, repair the MSI or extract a fresh portable copy. To run a diagnostic from PowerShell in the program folder, run <code>.\Atlas.Desktop.exe --verify-installation | Out-String</code>. A successful run returns JSON with <code>ok</code> set to true, three verified conversions and an <code>engineering</code> result. It imports nine bundled captures, compares the Station players, reads a session, estimates memory, builds a read-only preview and writes a masked HTML report. It uses an isolated temporary catalog and a copy of Signal Harbor. No personal project, existing catalog or Unity installation is needed.</p>
+<p>Open AssetOptimizer and choose <strong>Check capabilities</strong>. The right panel lists the CPU encoders, working hardware encoders and available output formats. If files are missing, repair the MSI or extract a fresh portable copy. To run a diagnostic from PowerShell in the program folder, run <code>.\Atlas.Desktop.exe --verify-installation | Out-String</code>. A successful run returns JSON with <code>ok</code> set to true, three verified conversions and an <code>engineering</code> result. It imports nine build and memory captures, compares the Station players, reads a session, estimates memory, builds a read-only preview and writes a masked HTML report. The nested <code>engineering.advanced</code> result verifies four performance recordings, a captured asset load, a scene property change, a simulation with disabled rules and the reduction and reimport of the marker model. It uses an isolated temporary catalog and a copy of Signal Harbor. No personal project, existing catalog or Unity installation is needed.</p>
 <h2 id="keep-your-workspace-when-upgrading">Keep your workspace when upgrading</h2>
 <p>Close Atlas and keep a private copy of the <strong>entire</strong> workspace, including recovery files, before changing versions. Resolve pending changes in Unity first. Launch the new version with your existing catalog to retain registered projects and settings. The engineering evidence store is created alongside the original database. Atlas does not require deleting old databases. For a portable upgrade, extract into a new folder, then copy your closed Data directory before first use. Avoid running two versions against the same state.</p>
 <p>Keep any package referenced by Unity outside the installed application directory. Update an existing companion through Unity on your own schedule. A previous build of the companion can continue to provide the legacy snapshot. Use the matching 1.2 companion for the new commands. Create a new demo copy to get the added scene, resources and reports.</p>
@@ -371,8 +520,8 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 </tr>
 <tr>
 <td>Unity companion</td>
-<td>AssetDatabase snapshots, builds, imported memory inventory, optional recording and importer review</td>
-<td>Copy Extras/com.syncollapse.atlas outside Atlas and install that copy from disk in Unity Package Manager.</td>
+<td>AssetDatabase snapshots, builds, imported memory inventory, optional recording, LOD groups and importer review</td>
+<td>Keep the separate TGZ in a stable location and install it from tarball in Unity Package Manager. You can also copy Extras/com.syncollapse.atlas outside Atlas and install that copy from disk.</td>
 </tr>
 <tr>
 <td>Full Git for Windows</td>
@@ -390,6 +539,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 
 <h1 id="optional-unity-companion">Optional Unity companion</h1>
 <p>Atlas scans and reads supported serialized files while Unity is closed. A snapshot adds direct links from the Unity Editor and importer details. The asset snapshot is a local transfer initiated by the user. Build, memory and importer review have separate data contracts.</p>
+<p>Choose either local source. Save <code>SYNCOLLAPSE-Atlas-Companion-1.3.0-preview.1.tgz</code> in a stable folder, use Package Manager's <a href="https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-tarball.html">Install package from tarball</a> and continue with step 3. If you use the folder shipped inside Atlas, follow all five steps. Keep the original source available to Unity.</p>
 <ol>
 <li>Copy <strong>Extras/com.syncollapse.atlas</strong> to a stable, user-owned directory. Keeping the package outside the installation avoids losing the local link on uninstall.</li>
 <li>In a trusted project use Unity Package Manager's <a href="https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-local.html">Install package from disk</a> and select that copy of package.json. Most tools run inside the editor. The optional recording component is compiled for the editor and development players. This step changes the project's package configuration in Unity. Atlas never edits it.</li>
@@ -398,11 +548,22 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 <li>For batch validation the editor entry point is <strong>Syncollapse.Atlas.AtlasExport.ExportBatch</strong>. Use only in a separate closed project, with the exact editor version.</li>
 </ol>
 <h2 id="engineering-companion-commands">Engineering companion commands</h2>
-<p>The build, memory and optimization chapter covers the workflow. The optional package declares Unity 2022.3 as its minimum. The actual validation target for this candidate is 6000.3.8f1 on Windows x64. A compatible Addressables extension can export layouts when already installed. No package is fetched to implement the basic features.</p>
+<p>The build, memory and optimization chapter covers the workflow. The optional package declares Unity 2022.3 as its minimum. The actual validation target for this preview is 6000.3.8f1 on Windows x64. A compatible Addressables extension can export layouts when already installed. No package is fetched to implement the basic features.</p>
 <ul>
-<li><strong>Build</strong> exports the latest report, offers opt-in post-build recording and can explicitly build an already selected Windows target. The full rebuild choice clears cached build results after confirmation.</li>
-<li><strong>Memory</strong> reads inventory, records Play Mode and saves optional object inventories. The player entry point requires a development build with an explicit duration. Release builds do not contain the recorder logic.</li>
-<li><strong>Optimization</strong> reads a reviewed local change or undo request with explicit approval. Changes to compatible importers can rewrite sidecars. Preserve both the desktop backup and Unity's transaction directory. The review window offers a Spanish setting.</li>
+<li><p><strong>Build</strong> exports the latest report, offers opt-in post-build recording and can explicitly build an already selected Windows target. The full rebuild choice clears cached build results after confirmation.</p>
+</li>
+<li><p><strong>Memory</strong> reads inventory, records Play Mode and saves optional object inventories. The player entry point requires a development build with an explicit duration. Release builds do not contain the recorder logic.</p>
+</li>
+<li><p><strong>Optimization</strong> reads a reviewed local change or undo request with explicit approval. Changes to compatible importers can rewrite sidecars. Preserve both the desktop backup and Unity's transaction directory. The review window offers a Spanish setting.</p>
+</li>
+<li><p><strong>Performance → Record frames</strong> supports immediate and scheduled Play Mode recording. The optional development-player arguments, events, supported counters and file protocol are in the Engineering tools chapter and <code>ADVANCED-FORMATS.md</code>. Preserve finished recordings separately from generated Unity folders.</p>
+</li>
+<li><p><strong>Automation → Report asset imports</strong> opts into a bounded local history. Rules live in Atlas. Importing a model in Unity cannot authorize a change to an original file.</p>
+</li>
+<li><p><strong>Optimization → Coordinate asset quarantine</strong> holds editor refresh during the reviewed move. Close Unity instead if a valid lease cannot be established. The LOD importer can read an explicitly copied <code>.atlaslod</code> file and produce a static LODGroup. Keep the package installed while using those files.</p>
+</li>
+<li><p><code>ATLAS_DISABLE_PERFORMANCE</code> removes the frame recorder. <code>ATLAS_DISABLE_COMPANION</code> excludes both assemblies. If a script calls the opt-in API, guard it with the same defines and editor or development build condition. See the package README for an example.</p>
+</li>
 </ul>
 <p>The desktop reads the individual JSON reports you select. Use the installed <code>ENGINEERING-FORMATS.md</code> for versioning, limitations, API references, scoring and the request protocol. A manual project rebuild runs trusted project code. Unity may contact its own services. Work only in projects you trust.</p>
 <h2 id="exchange-v1">Exchange v1</h2>
@@ -561,6 +722,14 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 <p>Close the other writers before recovery. Preserve the complete Atlas workspace, the project and <code>Library/SyncollapseAtlas</code>. A desktop restart marks in-flight local changes as interrupted and cancels unapproved preparations. It preserves pending Editor receipts. Select <strong>Smart Optimization → History</strong>. Inspect <strong>Journal</strong> and the recovery folder before restoring a path or the remaining files. Verified content wins over names. Move any newer conflicting file to a safe location yourself before deciding which copy to keep.</p>
 <p>Use <strong>Optimization → Recover interrupted request...</strong> inside Unity only for the corresponding interrupted transaction. The transaction copy of <code>request.json</code> belongs under <code>Library/SyncollapseAtlas/transactions</code>. Recovery checks transaction identity and available metadata. If it cannot determine a safe state, keep all evidence and restore a separate full backup. Never replace a sidecar from another project. Resolve the Unity receipt in Atlas and refresh the inventory before another plan.</p>
 <p>If no receipt exists after the two-hour window, close the Editor and recheck the result. Atlas can close an expired request only after confirming the prior file hashes and absence of a pending transaction. An interrupted import never implies success. A detached build can still be writing its output. Wait for Unity to finish before inspecting that directory. Export a fresh capture when a file is truncated or reports an unsupported version. A report that lacks packed data can still describe the output. Use an explicitly authorized full rebuild for more detail.</p>
+<h2 id="if-an-engineering-tool-stops">If an engineering tool stops</h2>
+<ul>
+<li><strong>Recording</strong>. The active writer uses <code>.live</code> until publication. Reconnect to a running producer or wait for the final JSON. A partial stream lacks a verified footer. Preserve it for troubleshooting and record a new session.</li>
+<li><strong>Usage and quarantine</strong>. Preserve the vault and the matching <code>.meta</code> records. Use the transaction history to undo the reviewed pairs. Close the editor and recheck paths after a coordination timeout. Never manufacture a replacement GUID.</li>
+<li><strong>Project Diff</strong>. Reopen the inputs after a cancelled comparison. A snapshot stores metadata. Use a verified backup for recovery, then restore into a new folder. Keep comparison files private, including temporary files left after a crash.</li>
+<li><strong>Automation</strong>. Pause the affected rules. Inspect each recorded step, outputs and pending reviews before retrying. A backup, notification or file copy can already have completed when a later step fails. Recheck the project after losing filesystem events.</li>
+<li><strong>3D queue</strong>. Check history and the source, sidecars and destination. Preserve partial output separately and retry to a fresh directory. Reopen the exported mesh and check texture paths, normals, dimensions, animation requirements and LOD transitions in the target viewer.</li>
+</ul>
 <h2 id="why-a-file-is-missing">Why a file is missing</h2>
 <p>Local scans reject symbolic links, junctions, unsupported names, network roots and inaccessible paths. Incomplete projects can be inspected when enough markers remain to identify them. An empty inspector may mean the file is binary, too large for preview, changed since indexing or unavailable. <strong>Rebuild index</strong> forces a new read when another tool has preserved both length and modification time. No dependency report can prove that it is safe to delete a source asset.</p>
 <h2 id="media-conversions-and-replacements">Media conversions and replacements</h2>
@@ -574,7 +743,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 <p>The queue records the identity of its temporary output. Cleanup can leave a file for manual review if it is locked or its identity changed. A pending file alone cannot prove success. In particular, do not remove another application's pending files based on a filename pattern.</p>
 
 <h1 id="privacy-and-local-data">Privacy and local data</h1>
-<p><strong>SYNCOLLAPSE Atlas 1.2.0 RC 1 · 21 December 2026</strong></p>
+<p><strong>SYNCOLLAPSE Atlas 1.3.0 Preview 1 · 21 December 2026</strong></p>
 <p>Atlas works on this computer without an account. SYNCOLLAPSE Atlas has no embedded analytics, advertising SDK, remote activation, update polling or automatic crash upload. Its catalog, scanner, reports, backup engine and optional Unity exporter use local files. There is no listening network service.</p>
 <h2 id="what-is-stored">What is stored</h2>
 <table>
@@ -618,12 +787,20 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 <td>Imported captures, file and object names, digests, identifiers, scene edges, budgets, selections, device profiles, exclusions, recommendations retained in plans, request paths and transaction evidence</td>
 </tr>
 <tr>
+<td>Engineering history and comparison cache</td>
+<td>Performance samples, hardware and scene details, observed resource loads, snapshot paths and hashes, timestamps, source references, analysis results, automation rules, decisions, authorizations and logs. Comparing media or geometry can stage private files and sidecars locally.</td>
+</tr>
+<tr>
+<td>3D jobs and outputs</td>
+<td>Input paths, related assets, geometry measurements, recipes and history. Output folders can include original textures, names, models and inspection reports.</td>
+</tr>
+<tr>
 <td><code>Recovery/Smart</code> under the workspace</td>
 <td>Verified source files, sidecars, generated files and plan data needed for undo. These can include private assets and code.</td>
 </tr>
 <tr>
 <td>Unity project, <code>Library/SyncollapseAtlas</code></td>
-<td>Asset snapshot, optional build and inventory reports, Play Mode observations, receipts, metadata backups and importer transactions. Enabling automatic build recording persists an Editor preference for this project.</td>
+<td>Asset snapshot, optional build and inventory reports, Play Mode observations, optional import events, coordination records, receipts, metadata backups and importer transactions. Enabling automatic build recording persists an Editor preference for this project.</td>
 </tr>
 <tr>
 <td>Development player, <code>Application.persistentDataPath/SyncollapseAtlas</code></td>
@@ -645,11 +822,12 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 <li>Choosing a link to vendor documentation or a source repository can contact that site through your browser. The offline manual loads without third-party scripts, external media or a remote font.</li>
 </ul>
 <h2 id="your-controls">Your controls</h2>
-<p>Open <strong>Settings → Local data → Show in Explorer</strong> to locate the active catalog. Archive hides a project while retaining its record and scan data. Rescanning refreshes the latest index and clears old check results. Summary history and operation records persist locally. Atlas has no automatic retention or cloud recovery service.</p>
+<p>Open <strong>Settings → Local data → Show in Explorer</strong> to locate the active catalog. Archive hides a project while retaining its record and scan data. Rescanning refreshes the latest index and clears old check results. Summary history and operation records persist locally. Analysis caches and temporary comparison files have size and age settings. Imports and snapshots have their own retention controls. Check them separately. Clearing a local record leaves external files, archives and recovery data in place. There is no cloud recovery service.</p>
+<p>Enabled rules can read files, create local reports or copies and start other permitted jobs while Atlas is running. Review the enabled projects and pause the rules before maintenance. Recording and import reporting in Unity have independent controls. Close or disable them there as well.</p>
 <p>Before retiring a workspace, restore any needed recovery files, verify backups independently, close the application and keep a private copy of the entire data directory. Removing that directory manually resets the catalog and preferences and permanently discards any remaining recovery copies there. Backups, exported media, editor snapshots, restored files, demo projects and other copies are separate. Manage those where you stored them. Windows Installer maintains its own registration and shortcut for the installed edition.</p>
 
 <h1 id="atlas-evidence-formats-and-analysis-methods">Atlas evidence formats and analysis methods</h1>
-<p>Applies to Atlas 1.2.0-rc.1 and its optional companion. The English and Spanish guides describe the workflows. Signal Harbor (<code>Extras/Signal Harbor/Atlas Reports</code> in the installation) contains real, importable examples. Paths to source files refer to the source tree. The test layout (<code>tests/Fixtures/Engineering/Synthetic-Addressables.json</code>) is synthetic.</p>
+<p>Covers the build, memory and optimization formats introduced in 1.2 and retained in Atlas 1.3.0-preview.1. The advanced formats chapter describes the newer recording, evidence, rule, snapshot and geometry contracts. The English and Spanish guides describe the workflows. Signal Harbor (<code>Extras/Signal Harbor/Atlas Reports</code> in the installation) contains real, importable examples. Paths to source files refer to the source tree. The test layout (<code>tests/Fixtures/Engineering/Synthetic-Addressables.json</code>) is synthetic.</p>
 <h2 id="capture-envelope-v1">Capture envelope v1</h2>
 <p>A capture is a UTF-8 JSON array. Write one object per element, using the exact lower camel case keys. Use string enum names. Emit the header first, at least one data record, then a completion record. One small synthetic build follows.</p>
 <pre><code class="language-json">[
@@ -832,7 +1010,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
   &quot;protectTiming&quot;:true, &quot;disabled&quot;:[&quot;NoReferences&quot;]
 }
 </code></pre>
-<p>OptimizationProfiles (<code>src/Atlas.Engineering/Smart/OptimizationProfiles.cs</code>) defines thresholds, 31 rule identifiers, 11 preset strategies and valid values. Use the built-in editor to change audio, geometry, video, shader and regression limits, restrictions or <code>priorities</code>. Each weight is in [0, 100] with a positive total. Device budgets are separate project preferences.</p>
+<p>OptimizationProfiles (<code>src/Atlas.Engineering/Smart/OptimizationProfiles.cs</code>) defines thresholds, 33 rule identifiers, 11 preset strategies and valid values. Use the built-in editor to change audio, geometry, video, shader and regression limits, restrictions or <code>priorities</code>. Each weight is in [0, 100] with a positive total. Device budgets are separate project preferences.</p>
 <p>A finding ID is the first 32 lowercase hex characters of SHA-256 over UTF-8 <code>rule + LF + platform + LF + key</code>. The key depends on the rule, for example GUID and local object ID for a known imported object. Ignoring a finding persists by ID within the project. A file exclusion applies to the path.</p>
 <h3 id="ranking">Ranking</h3>
 <p>The exact ranking implementation (<code>src/Atlas.Engineering/Smart/Advice.cs</code>) normalizes evidence before applying weights.</p>
@@ -855,7 +1033,244 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 <h2 id="exported-analyses">Exported analyses</h2>
 <p>JSON exports are <code>atlas.analysis</code> v1 with <code>atlas</code>, <code>topic</code>, <code>title</code>, ISO <code>createdUtc</code>, <code>masked</code>, <code>language</code>, <code>context</code>, <code>limitations</code>, <code>charts</code> and <code>tables</code>. Tables contain named columns and rows. CSV preserves the separate report sections and guards spreadsheet formula prefixes. HTML is self-contained, with encoded values, local styles and no scripts or remote assets. A masked export replaces identifying strings with aliases. Inspect before sharing. Metrics, timestamps and unusual configurations may remain recognizable. Portable captures, optimizer profiles, requests, receipts, recovery vaults and local test logs are separate artifacts. Do not distribute them as masked reports.</p>
 
+<h1 id="local-engineering-data-reference">Local engineering data reference</h1>
+<p>These contracts apply to the 1.3 preview. Keep the original files when exchanging evidence. The analysis exports in CSV, HTML or JSON are designed for reading. Only a <strong>Capture JSON</strong> export preserves the complete frame stream for reimport. It can reveal names, machine details, identifiers and paths. Share a masked analysis when full identity is unnecessary.</p>
+<h2 id="frame-transport-and-trust">Frame transport and trust</h2>
+<p>The producer writes a UTF-8 JSON array to <code>performance-&lt;id&gt;.live</code>, one complete line per record. The ID is a new 32-digit lowercase hexadecimal GUID. The reader matches it with <code>device.id</code> in the header. After finishing the writer flushes the file and renames it in the same folder to <code>.json</code>. A failed or interrupted stream stays distinguishable from a complete file. Import requires the completion record. A zero-frame stream cannot complete.</p>
+<p><strong>Scope.</strong> The Editor uses the selected project's <code>Library/SyncollapseAtlas</code>. A local development player uses its own persistent data folder. Atlas follows the selected directory with read-only polling every 250 ms. It can discover the newest live session and retry after three seconds without a complete line. On reconnect the cursor resumes from the last accepted line or starts over for a new ID or a truncated stream. Disconnecting Atlas does not stop Unity. No listening socket, command execution or return channel is involved. OS permissions on the local directory form the access boundary. The ID correlates a session and the digest detects repeated imports. Neither authenticates the author of an imported file. Keep recordings in a private local folder. Code running as the same user can alter them.</p>
+<p><strong>Limits.</strong> The producer accepts 1–3,600 seconds, up to 1,200,000 frames, 4,096 buffered samples, 128 frames per output batch and 2,048 pending markers. It counts dropped records. A background writer checks available space and rejects a network drive or a linked destination. It requires at least 32 MiB free at startup and aborts over 1,000 MiB while writing. Normal stop requests close the queue and defer publication. Unity teardown may wait up to three seconds. Atlas bounds a live read to 1 MiB and a line to 192 KiB, with 2,048 recent durations and 64 recent markers in memory. The live plot shows the latest 300 durations. The complete importer enforces 1 GiB, 2 MiB per record, JSON depth 24, at most 256 frames per packet and 50,000 events. A transaction commits the validated session. Cancelling an import leaves previously committed evidence intact.</p>
+<h3 id="performance-capture-v1">Performance capture v1</h3>
+<p>The header includes <code>schema=atlas.performance</code>, <code>kind=header</code>, <code>version=1</code>, <code>utc</code> in .NET ticks, <code>platform</code>, <code>origin</code> (Editor or DevelopmentPlayer), configuration, Unity version and a <code>device</code> object. The latter identifies the CPU, GPU, OS, graphics API, pipeline, quality level, resolution, and any known memory, refresh, VSync and frame cap values. <code>counters</code> contains the chosen Unity names by channel number. The source can mark the entire file <code>synthetic</code>.</p>
+<p>A <code>frames</code> record carries <code>first</code>, the zero-based index of the first stored sample, and <code>data</code>, a flat array of signed integers in groups of 31. Packet indexes continue without gaps. Unity frame numbers increase strictly and may skip, which produces a warning. Duration must be positive. Use −1 for missing optional readings. A zero counter is a valid observation. This is the wire order.</p>
+<table>
+<thead>
+<tr>
+<th>Positions</th>
+<th>Values</th>
+<th>Units</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0, 1</td>
+<td>Unity frame, unscaled duration</td>
+<td>index, µs</td>
+</tr>
+<tr>
+<td>2–9</td>
+<td>Main, render, scripts, physics, animation, UI, custom, wait</td>
+<td>µs</td>
+</tr>
+<tr>
+<td>10–11</td>
+<td>CPU frame, GPU frame</td>
+<td>µs</td>
+</tr>
+<tr>
+<td>12–19</td>
+<td>Draw calls, batches, SetPass, triangles, vertices, target changes, shadow casters, selected render operation</td>
+<td>counts</td>
+</tr>
+<tr>
+<td>20–24</td>
+<td>Used, reserved, managed, native, GC allocated</td>
+<td>bytes</td>
+</tr>
+<tr>
+<td>25, 26</td>
+<td>Generation-zero collection counter, graphics usage</td>
+<td>count, bytes</td>
+</tr>
+<tr>
+<td>27–30</td>
+<td>Loading, shader work, present wait, sampling</td>
+<td>µs</td>
+</tr>
+</tbody>
+</table>
+<p>An <code>event</code> record contains an index at a sample boundary, <code>type</code> and <code>detail</code>. It may carry <code>scene</code>, a validated relative asset <code>path</code>, <code>guid</code> and a signed <code>fileId</code>. Supported types are Scene, Marker, Asset, Resident, Loading, Shader, Gap, Quality and Unload. Equal indexes retain producer order. The last element, <code>kind=complete</code>, records the total number of packet and event objects and an optional <code>issues</code> count.</p>
+<p>The Unity sampler reads the last available <a href="https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Unity.Profiling.ProfilerRecorder.html">ProfilerRecorder</a> value for each supported unit. A particular marker can cover only part of a subsystem. For example, a UI canvas rebuild time does not cover all UI work. The selected name is available in the inspector. A missing counter remains unavailable. The graphics memory counter describes Unity's view of memory use. The hardware VRAM field describes capacity. Sample cost measures the counter-reading section and excludes the queue push, background I/O, discovery and finalization. Measure total impact with paired runs.</p>
+<p>The previous completed frame supplies the unscaled delta. Unity's <a href="https://docs.unity3d.com/6000.3/Documentation/Manual/frame-timing-manager.html">Frame Timing Manager</a> can deliver timings four frames later. Only newer timestamps are accepted. The built-in producer declares <code>Latest</code> or <code>Unavailable</code>. A producer should use <code>Aligned</code> only if it has verified sample alignment.</p>
+<h2 id="frame-calculations-and-interpretation">Frame calculations and interpretation</h2>
+<p>Selections use zero-based half-open ranges. A drag includes both endpoints. The chart groups samples into ordered low and high envelopes, preserving extrema. All calculations use the selected original durations, regardless of zoom or enabled traces. The displayed time axis accumulates measured durations. Discontinuities leave the unobserved time unknown.</p>
+<ul>
+<li>For n complete durations in microseconds, mean FPS equals <code>1,000,000 × n / sum(duration)</code>. The current rate inverts a single duration. Extremes invert the longest and shortest durations. Deviation uses the population variance, accumulated online. Mean, extremes and deviation require at least 20 frames.</li>
+<li>The p quantile uses nearest rank <code>ceil(p × n)</code> in ascending order with one-based ranks. It requires at least 20 frames and at least one frame in the remaining theoretical tail. P99 thus needs 100 frames and P99.9 needs 1,000. For low FPS take k = <code>ceil(n / 100)</code> or <code>ceil(n / 1000)</code> slowest frames and divide k by their combined seconds. For stability Atlas requires n ≥ 500 or 5,000 respectively.</li>
+<li>The budget is <code>1000 / target FPS</code> ms. Exceeding it counts a slow frame. A stutter is strictly longer than twice the larger of the median duration and the budget. Optional counter limits count only available readings. Growth uses the last available used-memory value minus the first.</li>
+<li>VSync or an FPS cap can explain stable pacing when deviation is below 8% of the median and the median is within 5% of the configured period. CPU/GPU balance requires known unrestricted settings, no reported gaps or prior settings transition, timing data and at least 80% coverage of main, GPU, wait and present. On slow frames, combined waits must be below 12% of duration. A dominant side must reach 80% while the other stays below 70%. The CPU test subtracts waits from main-thread time. A one-sided pattern must recur on at least five frames and 20% of the selection. Asynchronous timings lower confidence. Correlated events and counters remain hypotheses.</li>
+<li>Comparisons use current minus baseline. Atlas checks provenance, hardware, configuration, scenes, display, caps, timing, missing identity, gaps, quality changes and duration difference above 25% of the longer range. It withholds the classification for mismatches, synthetic sessions or ranges shorter than 20 frames. A regression requires a rise above 5% in mean time or 10% in P95. An improvement requires a fall greater than 5% in mean time with P95 rising at most 5%. These thresholds are screening rules. Repeat the same workload on the target hardware.</li>
+</ul>
+<h2 id="disposable-analysis-data">Disposable analysis data</h2>
+<p>In <strong>Settings → Analysis storage</strong>, the default allowance is 128 MiB per project and analysis domain for derived hints, with a 90-day lifetime. Size counts serialized values, paths and stamps. Hints are invalidated on input changes and are never authority for overwriting or recovering files. A file changed without altering size or modification time can evade a quick scan. Request full verification when that matters. The next completed pass trims the domain. On interruption, a pending marker forces another trim before new inserts. Zero disables reuse. SQLite may keep reusable pages and journal space.</p>
+<p>Working files are read in place. Comparing archived image, audio or video entries can require private copies. The default combined limit is 8 GiB per pair and each entry is limited to 4 GiB. Set the allowance to zero to disable those copies. An active preview holds an exclusive lease. Normal disposal removes owned temporary files after ongoing reads. On the next extraction Atlas can reclaim abandoned preview folders older than 24 hours, adjustable from 1 to 168 hours. It skips locked leases, unexpected names, links and nested directories. Retention for recordings, metadata snapshots, automatic runs and 3D history is separate from this setting.</p>
+<h2 id="asset-evidence-and-confidence">Asset evidence and confidence</h2>
+<p><code>UsageGraph</code> keeps one node per indexed source or external key. Limits are 1,000,000 nodes, 3,000,000 links and 500,000 observations. A breadth-first walk retains a shortest route and propagates whether a second distinct root reaches the node. Strongly connected components reveal cycles. A GUID can resolve a file, while a fileID identifies a subobject only in its source's context. A nonunique GUID, missing catalogue or partial read weakens a conclusion. The inspector preserves evidence even when another signal wins classification.</p>
+<ul>
+<li>Entry points include enabled scenes and project settings, package and importer hints, Resources, StreamingAssets, Addressables, bundle metadata, preloaded content, plugins, localization folders and user rules. These are conservative. Addressable keys and package data may differ in a deployed build.</li>
+<li>Roslyn parses source with the selected symbols. It reads conditional sections, assembly definitions and references and folds a restricted set of literals, aliases, unambiguous constants, local initializers, enum names, simple helper returns, interpolation and path operations. It does not compile the solution, run generators or load project assemblies. Resolution by syntax can conflate names. Reflection, external code, mutating data, generated identifiers, network catalogues or unsupported overloads can defeat it. Check unknown loads even when an asset has zero incoming links.</li>
+<li>Text clues include JSON, XML with DTDs disabled, Unity YAML and selected scalar/path patterns in configuration files. Controls include 1,048,576 characters for C# input, 24,000 expressions, 32,768 content hints per file and bounded depth. Up to 256 roots, 256 exclusions, 256 symbols, 256 external keys and 64 custom loaders. A loader pattern takes exactly one <code>{key}</code>. Rules are data. No callback is executed.</li>
+<li>Sessions default to the most recent five per type. Current direct observations can seed reachability. A unique name match is an inference. Synthetic or older evidence remains historical. A scene visit includes some events later than the selected frame. A scene association, an inventory sample and a proven load are distinct. An asset's presence in a build establishes inclusion only.</li>
+<li>Exact groups use SHA-256 on nonempty bytes. Perceptual matching scores a 12 × 12 alpha-aware image, 32 windows of 16 spectral bands from at most the first 90 seconds of 8 kHz mono audio, or four 16 × 16 orthographic depth views of source geometry. Minimum scores are 0.945, 0.955 and 0.985 respectively. Shape ignores materials and uniform scale. The score is a heuristic, never a probability. Above 300 perceptual candidates the index narrows comparisons by buckets. It returns the strongest prior neighbour per file and stops after 150,000 analysis attempts. Cached fingerprints may miss equal-length changes with restored timestamps.</li>
+<li>Pair quarantine excludes scripts, plugins, assembly definitions, untrusted or missing metadata and protected entries. It requires an unreachable eligible candidate with no incoming link and a scan without read gaps. Unknown runtime loads can still invalidate the assumption. Up to 2,000 related paths can be reviewed. An explicit high-risk plan uses the same Git checks, verified local copies, operation log, recovery checks and approval boundaries as Smart Optimization. Keep the separate backup until testing finishes.</li>
+</ul>
+<h2 id="project-diff-inputs-and-limits">Project Diff inputs and limits</h2>
+<p>Every comparison is ordered A → B. Directory, trusted Git, verified backup and snapshot readers expose the same relative path catalogue. The scope excludes <code>.git</code> and normally known caches. Excluded content cannot be recovered by enabling a setting after a backup or snapshot has been made. Skipped paths, different scopes and unsupported inputs reduce coverage. A scan is not an atomic filesystem snapshot. Files may change during a long comparison. Atlas checks content again when opening a preview. Refresh stale results.</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git</td>
+<td>Resolve the revision to one commit, read the local <a href="https://git-scm.com/docs/git-ls-tree">tree</a> and stream <a href="https://git-scm.com/docs/git-cat-file">blobs</a>. No checkout, smudge conversion or retrieval of LFS payloads. Repository line endings may differ from a checkout.</td>
+</tr>
+<tr>
+<td>Identity</td>
+<td>Pair unambiguous metadata GUIDs first, then exact paths. A unique nonempty matching hash infers a move. Optional same-name matches require no GUID, a unique candidate and a size delta within the larger of 16 bytes and one eighth of the larger file. These guesses carry low confidence.</td>
+</tr>
+<tr>
+<td>Impact</td>
+<td>Path totals are logical file sizes. Reverse traversal follows known serialized GUIDs on both sides and excludes directly changed files from the extra affected count. Dynamic users and unavailable packages may be missed. A maximum of 1,000,000 file entries per side and 4,000,000 indexed links per side bounds the graph.</td>
+</tr>
+<tr>
+<td>Text</td>
+<td>Strict UTF-8 or BOM-marked UTF-16, at most 8 MiB and 175,000 lines per side. Large unrelated blocks and long lines use coarser highlighting under a bounded comparison budget. Syntax colors are lexical.</td>
+</tr>
+<tr>
+<td>Semantics</td>
+<td>Compare supported <a href="https://docs.unity3d.com/6000.3/Documentation/Manual/FormatDescription.html">Unity text serialization</a>, importer fields and configuration structures. Object identity depends on class and local identifiers. Regeneration can produce add/remove pairs. Original order is checked independently. Unsupported syntax or limited data reduces coverage. Limits include 80,000 objects, 240,000 fields and 28 Mi characters of property data per tree.</td>
+</tr>
+<tr>
+<td>Media</td>
+<td>Compare decoded 8-bit BGRA previews up to 1,920 pixels, at a common time for video. Count pixel changes only at matching original and preview dimensions. ICC, transparency, tone mapping and scaling can affect results. Audio uses stereo peak envelopes at 8 kHz. Models resolve side files from the chosen revision, independent of similarly named working files.</td>
+</tr>
+<tr>
+<td>Metadata</td>
+<td>Snapshot rows reference shared immutable file facts. Limits count logical metadata, independent of SQLite file size. A saved Git ID describes the known commit, even if there were uncommitted edits. A backup link or capture association is chosen by the operator and may diverge. Retention for each data source is independent.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="automation-documents-and-execution">Automation documents and execution</h2>
+<p><code>atlas.automation</code> version 1 is a local JSON envelope. Import admits 1–128 definitions in at most 2 MiB, rejects unknown members, performs typed validation, assigns fresh IDs and saves disabled entries. Files contain no destination directory or run authorization. Rules do not accept process commands, scripting, network actions or destination templates. Exports may contain user-entered text. Only share reviewed files. Edit an example in the app and export it for a schema-compatible starting point.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Bounds and behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conditions</td>
+<td>At most 48 nodes, depth 0–5. All, any and negation use three-valued results. A conclusively false branch can select ELSE. Resolution is the longer dimension. Storage uses binary MiB and GiB.</td>
+</tr>
+<tr>
+<td>Steps</td>
+<td>1–12 in THEN and up to 12 in ELSE. Higher priority first, 0–100, then rule ID. Availability can depend on editor state, a reviewed clean Git working tree or AC power. Missing evidence can block a step.</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td>Intervals use 1–525,600 UTC minutes. Calendar schedules use a system time zone. Monthly days clamp to month end. A skipped local time advances to a valid minute. An ambiguous local time uses the earlier instant. A missed run can be collapsed to one or skipped when over a minute late. Idle thresholds are 1–1,440 minutes.</td>
+</tr>
+<tr>
+<td>Default limits</td>
+<td>Per project, 30 starts per minute, 64 items per group, 1,200 ms debounce, event depth 4, review capacity 2,000, polling 5 s. The journal defaults to 1,000 runs and 64 MiB. Lower limits can trim history on subsequent execution. External outputs persist independently.</td>
+</tr>
+<tr>
+<td>Delivery</td>
+<td>File callbacks feed an in-memory inbox. Events can coalesce or overflow. Atlas suppresses its own known paths temporarily. A depth bound, origin chain, static cycle checks, cooldown and a budget of 128 signals per execution constrain follow-up work. Watchers do not provide an audit log.</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Timeouts are cooperative, 1–86,400 s. Up to five retries apply to transient failures of repeatable analysis steps with exponential delays. Copies, backups and other side effects are not blindly replayed. Completed actions can survive an interrupted run. Review history, pending requests, snapshots and output directories before running again.</td>
+</tr>
+</tbody>
+</table>
+<p>Runs for a project are serialized and use the desktop operation gate. Keep one Atlas instance open with its data directory available. The session lock applies to that installation. Independent portable copies can have independent data and rules. Avoid monitoring the same project from two different installations. Simulation estimates plans using actual inputs without executing their steps. It cannot promise a future lock, free space, event or schedule.</p>
+<p>The companion's optional import feed uses <code>Library/SyncollapseAtlas/imports</code>, a ring of 16 files of at most 1 MiB and 4,096 paths each, with a separate text budget. Import observations can be lost if overwritten between polls. Build reports use <code>build-*.json</code> in the parent directory. Atlas checks project association and reserves a limited recent history of 256 build identities per project across restarts. Reimporting the same report within that history should not re-trigger its automation. Keep these generated directories private.</p>
+<p>The comparison action needs a saved snapshot. Pre-optimization actions can capture a fully hashed baseline or log a message. A failed mandatory preflight can stop the change. Independent backups still provide the recovery material.</p>
+<h2 id="d-interchange">3D interchange</h2>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Read</th>
+<th>Write</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OBJ + MTL</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Triangles after polygon triangulation. Basic materials, relative base texture and RGB colors. Output rejects unrepresentable channels. No animation or scene interchange.</td>
+</tr>
+<tr>
+<td>FBX</td>
+<td>Yes</td>
+<td>No</td>
+<td>ufbx parses compatible ASCII and binary files. Geometry and transforms are baked. Complex materials, layered textures and shader networks can differ or be unavailable.</td>
+</tr>
+<tr>
+<td>glTF 2.0 and GLB</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Static active-scene triangles, compatible PBR maps, indexed or unindexed inputs, triangle strips and fans, sparse or interleaved data. Draco and unsupported required extensions are rejected.</td>
+</tr>
+<tr>
+<td>STL</td>
+<td>Yes</td>
+<td>No</td>
+<td>ASCII and binary triangular surfaces. Treat units as unspecified.</td>
+</tr>
+<tr>
+<td>PLY</td>
+<td>Yes</td>
+<td>No</td>
+<td>ASCII and both binary byte orders. Recognized polygon mesh, normals, UV and color data.</td>
+</tr>
+<tr>
+<td>DAE</td>
+<td>Subset</td>
+<td>No</td>
+<td>Static COLLADA geometry with supported scene transforms, up axis, units and material bindings. Controllers are protected. DTDs and external XML resolution are disabled.</td>
+</tr>
+<tr>
+<td>.atlaslod</td>
+<td>Unity importer</td>
+<td>Optional</td>
+<td>Additional self-contained package for the companion. This is a separate static representation with UV0 base color maps and approximate materials.</td>
+</tr>
+</tbody>
+</table>
+<p>The working model is a set of triangulated parts in model space. Inspect source warnings before conversion. Rigging, bone weights, animations, morph targets, unsupported extra channels, mixed unsupported primitives and singular transforms can make a source inspection-only or cause rejection. There is no editing of bone weights or animation clips. Baked transforms, material approximations and reflected winding corrections can change the representation. Re-export cannot reconstruct the original hierarchy, authoring modifiers or custom shaders.</p>
+<p>The main input cap is 512 MiB, with a 768 MiB combined source read budget, 64 MiB per image and 192 MiB of texture data. Additional limits include 4,000,000 vertices, 4,000,000 triangles and 16,384 parts. The native parser has separate time and memory limits. Actual capacity depends on available memory and the representation after expansion. Side files must be accessible beneath their authorized root. Resolve missing dependencies in an isolated source copy first. Linked paths, upward traversal and remote resources are unsupported. Keep the distribution's <code>Atlas.Mesh.exe</code> intact. It reads a private stream and does not resolve external resources itself. Process isolation and validation reduce exposure but are not a security sandbox.</p>
+<h3 id="error-packing-and-output">Error, packing and output</h3>
+<ul>
+<li>meshoptimizer uses an attribute-aware quadric simplification cost. The relative tolerance controls simplification, with optional open borders, sharp edges, support points, seam splits and protected part or sphere locks. Parts stay separate. At most 64 masks per model. Identical-vertex merging compares the stored attributes. Cache and overdraw reordering skip alpha-blended parts.</li>
+<li>Surface distance samples both directions against triangles via a bounding volume hierarchy. It tests corners and face centroids on up to 100,000 faces per side by default. Sampled maximum and RMS are estimates. The viewport does not establish a global error bound. Compare equally scaled and aligned models.</li>
+<li>glTF and GLB support automatic, 16-bit or 32-bit indices where representable. Optional integer packing can require <code>KHR_mesh_quantization</code>. Compressed output needs a reader for <code>EXT_meshopt_compression</code>. Leave both options off for wider compatibility. OBJ requires automatic index mode. See the <a href="https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html">glTF 2.0 specification</a>.</li>
+<li>Each exported level is reopened and verified. <code>atlas-geometry.json</code> records the source digest, recipe, level metrics and artifact digests. The directory is published as a unit after verification. A manifest integrity check cannot authenticate the author of a file.</li>
+<li>The optional Unity importer limits the combined package to 384 MiB, 2,048 parts, 4,000,000 vertices and triangles each, 512 materials and 128 images. <a href="https://docs.unity3d.com/6000.3/Documentation/ScriptReference/LOD-screenRelativeTransitionHeight.html">Screen-relative transition heights</a> are converted from percentages to fractions for <a href="https://docs.unity3d.com/6000.3/Documentation/ScriptReference/LODGroup.SetLODs.html">LODGroup.SetLODs</a>. Review distances have no effect on the serialized switch heights. Stable local subobject identifiers help reimport. Structural edits can still invalidate bindings.</li>
+</ul>
+
 <h1 id="release-notes">Release notes</h1>
+<h2 id="preview-1-21-december-2026">1.3.0 Preview 1 · 21 December 2026</h2>
+<ul>
+<li>Record frame timings from Unity Play Mode and development players. Navigate ranges, slow frames and events, compare sessions and follow related scene assets. Unavailable counters remain visibly unavailable.</li>
+<li>Trace assets through serialized GUIDs, the editor, code, historical builds and observed loads. Inspect uncertain matches and protected assets. Quarantine requires reviewed paths and recoverable asset and metadata pairs.</li>
+<li>Compare projects, working files, local Git revisions, backups and saved snapshots. Inspect code, supported Unity properties, media and geometry. A metadata snapshot alone cannot restore a project.</li>
+<li>Simulate and schedule local automation with project-specific permissions and step history. Imported rules start disabled. Keep Atlas running for scheduled work.</li>
+<li>Added 3D inspection, software rendering, reduction, protected regions, LOD chains, visual comparison and batch export to AssetOptimizer. Exported levels are checked by reopening them. Unsupported rigs and animation stay protected.</li>
+<li>Expanded Signal Harbor with Marker Run, recordings, example rules and a reference revision. Added frame and geometry recommendations to Smart Optimization and opened evidence search across workspaces.</li>
+<li>Added the optional Unity package as a local tarball. Includes opt-in capture and import reporting, editor coordination and a static LODGroup importer.</li>
+<li>Added comparison storage settings, improved large-index writes and fixed a retained analysis when leaving the inspector. Updated the English and Spanish guides, recovery and privacy information.</li>
+<li>This local evaluation build is unsigned. Keep a private copy of the complete closed workspace before upgrading. Validate exported assets in your target engine before replacing anything.</li>
+</ul>
 <h2 id="rc-1-21-december-2026">1.2.0 RC 1 · 21 December 2026</h2>
 <ul>
 <li>Added Build Analyzer with local build history, comparison against one baseline, budget warnings, output and packed distributions, scene links and bundle groups. Register an existing folder for a structural analysis.</li>
@@ -891,7 +1306,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 <p>The index is a point-in-time observation. Rebuild after size-preserving edits with unchanged timestamps. Dynamic loads may have no discoverable edge. Backups are unencrypted and incremental packs need the packs they reference. Media support is bounded. Some stream inputs require a different external converter. Read the guide before performing any operation that changes files.</p>
 
 <h1 id="syncollapse-atlas-third-party-notices">SYNCOLLAPSE Atlas · Third-party notices</h1>
-<p>Inventory for SYNCOLLAPSE Atlas 1.1.0 RC 1 on Windows x64. Atlas includes open-source libraries and independent command-line programs. Each component remains subject to its own terms. Keep this file, the <strong>licenses</strong> directory and the dependency inventory with all copies. No endorsement or affiliation is implied.</p>
+<p>Inventory for SYNCOLLAPSE Atlas 1.3.0 Preview 1 on Windows x64. Atlas includes open-source libraries and independent command-line programs. Each component remains subject to its own terms. Keep this file, the <strong>licenses</strong> directory and the dependency inventory with all copies. No endorsement or affiliation is implied.</p>
 <table>
 <thead>
 <tr>
@@ -915,6 +1330,11 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 <td>Microsoft.Data.Sqlite and Core</td>
 <td>10.0.16</td>
 <td><a href="../licenses/Dotnet-MIT.txt">MIT</a>, <a href="https://github.com/dotnet/efcore">source</a></td>
+</tr>
+<tr>
+<td>Microsoft.CodeAnalysis.CSharp and Microsoft.CodeAnalysis.Common (Roslyn)</td>
+<td>5.13.0</td>
+<td><a href="../licenses/Roslyn/Roslyn-MIT.txt">MIT</a>, <a href="../licenses/Roslyn/ThirdPartyNotices.rtf">notices shipped by both packages</a>, <a href="https://github.com/dotnet/roslyn/tree/efce03834f5f09f0113627c85de5a2fab93c0950">source</a></td>
 </tr>
 <tr>
 <td>Avalonia, Avalonia.Win32, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Themes.Fluent and Avalonia.Remote.Protocol</td>
@@ -969,6 +1389,30 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 </tbody>
 </table>
 <p><strong>Dependency inventory.</strong> The published build also contains <strong>licenses/runtime-packages.json</strong> generated from the resolved Windows publish graph. The supplied native notices are retained intact. Some upstream notices cover optional tools or codecs outside this particular configuration. Refer to the <a href="https://github.com/mono/skia/blob/7dbfc07dd33181f84e0958afb7ee805c6c769f0b/BUILD.gn">Skia build rules</a> and <a href="https://github.com/dotnet/SkiaSharp/blob/f568ac94dd768ef9a2f593537cfde2dd0d348ef5/native/windows/build.cake">Windows build recipe</a> when reviewing an updated version.</p>
+<h2 id="static-geometry-and-code-analysis">Static geometry and code analysis</h2>
+<p>The supplied <code>MeshKit/Atlas.Mesh.exe</code> contains two statically linked open-source libraries. The worker reads geometry and indexed buffers. The viewport, glTF, PLY, STL and COLLADA support use the Atlas managed implementation. The glTF format is documented by <a href="https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html">Khronos</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Included in the worker</th>
+<th>Version</th>
+<th>License and accompanying material</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>meshoptimizer</td>
+<td>1.3</td>
+<td><a href="../licenses/MeshKit/meshoptimizer-1.3-MIT.md">MIT</a>, <a href="https://github.com/zeux/meshoptimizer/tree/9e1f07b159d3cb777f1c67ed31fc11fd117986f4">source</a></td>
+</tr>
+<tr>
+<td>ufbx</td>
+<td>0.25.0</td>
+<td><a href="../licenses/MeshKit/ufbx-0.25.0.txt">MIT, alternative A</a>, <a href="https://github.com/ufbx/ufbx/tree/29903ab594e6c569e41ec1bf683aff23a5356116">source</a></td>
+</tr>
+</tbody>
+</table>
+<p>Preserve the copyright, permission and warranty notices for the MIT components, including Roslyn and both geometry libraries, in copies and substantial portions. The native Windows worker was built with the MSVC release toolchain and static runtime. Redistribution of Microsoft runtime code is subject to the applicable <a href="https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution">Visual Studio terms</a>. No Visual Studio installer or SDK is bundled. The <a href="https://www.nuget.org/packages/Microsoft.CodeAnalysis.Analyzers/5.9.0">Microsoft.CodeAnalysis.Analyzers 5.9.0</a> package is a build input. Independent glTF validation tools run only in the QA environment. Neither is installed with Atlas.</p>
 <h2 id="ffmpeg-ffprobe-and-media-libraries">FFmpeg, FFprobe and media libraries</h2>
 <p>This software uses <a href="https://ffmpeg.org/">FFmpeg</a> 8.1.4 under the GNU Lesser General Public License version 2.1 or later. The FFmpeg executables, their replaceable DLLs and the codec inputs are distributed together as MediaKit. The desktop launches them as separate processes. This configuration omits GPL-only and nonfree components and uses only the file and pipe protocols. No source modifications were made to FFmpeg or LAME. See the <a href="../licenses/MediaKit/FFmpeg-LGPL-2.1.txt">license</a>, <a href="../licenses/MediaKit/FFmpeg-LICENSE.md">component notes</a> and <a href="https://ffmpeg.org/legal.html">upstream guidance</a>.</p>
 <table>

@@ -57,4 +57,11 @@ The deliverable is a standalone, local Windows x64 workstation for Unity develop
 - Keep deterministic recommendations independent of apply authority. Check exact affected files, evidence, available space, Git, verified recovery and explicit confirmation. Keep separate local and Unity authorization paths.
 - Exercise the complete workflow on copied Signal Harbor and isolated Windows test data. Record the [acceptance evidence](docs/ENGINEERING-QA.md) and [limits](docs/ENGINEERING-FORMATS.md).
 
+## 9 · Advanced engineering tools · 1.3.0 Preview 1
+
+- Integrate opt-in frame recording, range inspection, usage evidence, version comparison, local automation and static mesh optimization with the existing workspaces.
+- Exercise the tools on the expanded Signal Harbor and compare against the preserved 1.2 reference. Keep partial evidence, weak inferences and unsupported model channels visible.
+- Measure the native desktop, synthetic trees and timelines, recorder overhead and dense meshes. Verify recovery, package integrity and the offline manuals. See the [audit ledger](validation/AUDIT-WORKLOG.md) and [measurements](validation/SCALE-WORKLOG.md).
+- Keep this preview local. Preserve prior builds, catalogs and all publisher decisions.
+
 Before general availability, qualify Windows 10 and additional Unity versions, real Addressables package layouts and targets outside the tested Windows platform. Complete publisher signing, review licensing and test the signed installer again. Keep source projects and public releases under user control.

@@ -31,6 +31,14 @@ Use **Optimization → Recover interrupted request...** inside Unity only for th
 
 If no receipt exists after the two-hour window, close the Editor and recheck the result. Atlas can close an expired request only after confirming the prior file hashes and absence of a pending transaction. An interrupted import never implies success. A detached build can still be writing its output. Wait for Unity to finish before inspecting that directory. Export a fresh capture when a file is truncated or reports an unsupported version. A report that lacks packed data can still describe the output. Use an explicitly authorized full rebuild for more detail.
 
+## If an engineering tool stops
+
+- **Recording**. The active writer uses `.live` until publication. Reconnect to a running producer or wait for the final JSON. A partial stream lacks a verified footer. Preserve it for troubleshooting and record a new session.
+- **Usage and quarantine**. Preserve the vault and the matching `.meta` records. Use the transaction history to undo the reviewed pairs. Close the editor and recheck paths after a coordination timeout. Never manufacture a replacement GUID.
+- **Project Diff**. Reopen the inputs after a cancelled comparison. A snapshot stores metadata. Use a verified backup for recovery, then restore into a new folder. Keep comparison files private, including temporary files left after a crash.
+- **Automation**. Pause the affected rules. Inspect each recorded step, outputs and pending reviews before retrying. A backup, notification or file copy can already have completed when a later step fails. Recheck the project after losing filesystem events.
+- **3D queue**. Check history and the source, sidecars and destination. Preserve partial output separately and retry to a fresh directory. Reopen the exported mesh and check texture paths, normals, dimensions, animation requirements and LOD transitions in the target viewer.
+
 ## Why a file is missing
 
 Local scans reject symbolic links, junctions, unsupported names, network roots and inaccessible paths. Incomplete projects can be inspected when enough markers remain to identify them. An empty inspector may mean the file is binary, too large for preview, changed since indexing or unavailable. **Rebuild index** forces a new read when another tool has preserved both length and modification time. No dependency report can prove that it is safe to delete a source asset.

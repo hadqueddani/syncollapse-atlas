@@ -2,6 +2,8 @@
 
 Use **Ctrl+Shift+O** to switch between the project workspace and AssetOptimizer. The two workspaces share your projects, language and theme. Media files can come from any trusted local folder. A Unity project is optional.
 
+For 3D work choose **3D models** or press **Ctrl+Shift+8**. The Engineering tools chapter covers supported geometry, LODs, model comparison and exporting new copies. Media recipes and the 3D queue are separate.
+
 ## Your first batch
 
 1. Open **Overview**. The inspector shows the processing engine, tested encoders and available formats. Leave the custom FFmpeg path empty to use the bundled engine. If a portable installation loses access to a custom pair, the workspace reports the fallback to its included engine.

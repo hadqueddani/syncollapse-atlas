@@ -1,5 +1,17 @@
 # Release notes
 
+## 1.3.0 Preview 1 · 21 December 2026
+
+- Record frame timings from Unity Play Mode and development players. Navigate ranges, slow frames and events, compare sessions and follow related scene assets. Unavailable counters remain visibly unavailable.
+- Trace assets through serialized GUIDs, the editor, code, historical builds and observed loads. Inspect uncertain matches and protected assets. Quarantine requires reviewed paths and recoverable asset and metadata pairs.
+- Compare projects, working files, local Git revisions, backups and saved snapshots. Inspect code, supported Unity properties, media and geometry. A metadata snapshot alone cannot restore a project.
+- Simulate and schedule local automation with project-specific permissions and step history. Imported rules start disabled. Keep Atlas running for scheduled work.
+- Added 3D inspection, software rendering, reduction, protected regions, LOD chains, visual comparison and batch export to AssetOptimizer. Exported levels are checked by reopening them. Unsupported rigs and animation stay protected.
+- Expanded Signal Harbor with Marker Run, recordings, example rules and a reference revision. Added frame and geometry recommendations to Smart Optimization and opened evidence search across workspaces.
+- Added the optional Unity package as a local tarball. Includes opt-in capture and import reporting, editor coordination and a static LODGroup importer.
+- Added comparison storage settings, improved large-index writes and fixed a retained analysis when leaving the inspector. Updated the English and Spanish guides, recovery and privacy information.
+- This local evaluation build is unsigned. Keep a private copy of the complete closed workspace before upgrading. Validate exported assets in your target engine before replacing anything.
+
 ## 1.2.0 RC 1 · 21 December 2026
 
 - Added Build Analyzer with local build history, comparison against one baseline, budget warnings, output and packed distributions, scene links and bundle groups. Register an existing folder for a structural analysis.

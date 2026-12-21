@@ -4,13 +4,14 @@ Atlas permite gestionar proyectos de Unity desde Windows y funciona sin cuenta. 
 
 ## Instalación y primer inicio
 
-Esta versión candidata 1.2.0 RC 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluyen .NET, SQLite, SkiaSharp, FFmpeg, FFprobe, códecs por CPU y Git básico. Mantén las carpetas MediaKit y GitKit junto al ejecutable. Puedes procesar archivos locales sin instalar componentes adicionales.
+La versión preliminar 1.3.0 Preview 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluyen .NET, SQLite, SkiaSharp, FFmpeg, FFprobe, códecs por CPU, un motor 3D y Git básico. Mantén las carpetas MediaKit, MeshKit y GitKit junto al ejecutable. Puedes procesar archivos locales sin instalar componentes adicionales.
 
 **El instalador y el programa carecen de firma de editor en esta versión.** Usa una copia de procedencia conocida. Compara el SHA-256 con una copia de confianza del archivo `SHA256SUMS.txt`. La coincidencia ayuda a comprobar la integridad, pero por sí sola no identifica al editor. Desde PowerShell en la carpeta de descarga puedes ejecutar
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64.msi'
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64-portable.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64.msi'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64-portable.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-Companion-1.3.0-preview.1.tgz'
 ```
 
 - **Instalador**. Cierra Atlas, abre el MSI y elige **Install**. Se instala para tu usuario en `%LOCALAPPDATA%\Programs\SYNCOLLAPSE\Atlas`. Ábrelo desde Inicio. Puedes reparar la instalación con el mismo MSI o desinstalarla desde Aplicaciones de Windows. El catálogo se guarda por separado.
@@ -19,7 +20,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-
 
 Conserva la ruta predeterminada del instalador. Para usar otra unidad, elige el ZIP portable. En una prueba con otra unidad forzada por línea de comandos, Windows Installer avisó de problemas de permisos en sus archivos de reversión. Deja intactos los permisos de las carpetas del sistema.
 
-Para verificar la instalación en PowerShell, ejecuta `.\Atlas.Desktop.exe --verify-installation | Out-String` desde la carpeta del programa. El resultado JSON debe indicar `ok` igual a `true`, tres conversiones verificadas y nueve capturas en `engineering`. La prueba usa un catálogo temporal y una copia de Signal Harbor. Compara dos compilaciones, lee una sesión, simula un cambio, prepara un plan y genera un informe HTML sin aplicar cambios.
+Para verificar la instalación en PowerShell, ejecuta `.\Atlas.Desktop.exe --verify-installation | Out-String` desde la carpeta del programa. El resultado JSON debe indicar `ok` igual a `true`, tres conversiones verificadas y nueve capturas de compilación y memoria en `engineering`. En `engineering.advanced` verás cuatro grabaciones, una carga observada, el cambio de una luz, la simulación de una regla y la reducción y reimportación de un modelo. La prueba usa un catálogo temporal y una copia de Signal Harbor. Compara dos compilaciones, lee una sesión, simula un cambio, prepara un plan y genera un informe HTML sin aplicar cambios.
 
 ## Recorrido con Signal Harbor
 
@@ -70,6 +71,8 @@ Ejecuta cada comprobación sobre un índice actualizado. El análisis nuevo desc
 A la izquierda del grafo aparecen los recursos que hacen referencia al seleccionado. A la derecha se muestran sus dependencias directas. Pulsa un nodo para seguirlo y la flecha de regreso para volver. Filtra por tipo y avanza entre páginas si hay más de seis relaciones por lado.
 
 Las relaciones YAML se infieren de campos GUID de archivos serializados compatibles. Un GUID repetido es ambiguo. Una referencia sin resolver puede pertenecer a un paquete o un recurso ausente del índice. La carga dinámica desde código, Resources, Addressables u otros sistemas puede quedar fuera del grafo. La falta de referencias nunca demuestra que puedas eliminar un archivo.
+
+Si tienes el archivo `SYNCOLLAPSE-Atlas-Companion-1.3.0-preview.1.tgz`, guárdalo en una ubicación estable y elige **Install package from tarball** en Unity Package Manager. Continúa en el paso 3. También puedes instalar la carpeta incluida en Atlas.
 
 1. Desde **Dependencias → Carpeta del complemento**, copia `com.syncollapse.atlas` en una ubicación estable fuera de la instalación.
 2. En un proyecto de confianza, abre Unity Package Manager y usa la opción de instalar desde disco. Elige el `package.json` de la copia. Unity actualizará la configuración de paquetes del proyecto.
@@ -123,6 +126,8 @@ Atlas no exige cuenta ni envía telemetría, informes de fallos, proyectos, esta
 
 La edición instalada guarda los datos en `%LOCALAPPDATA%\SYNCOLLAPSE\Atlas`. La edición portable utiliza `Data` junto al ejecutable. Accede a ellos en **Ajustes → Datos locales → Ver en el Explorador**. El catálogo y los respaldos no están cifrados por Atlas. Protege estas ubicaciones y evita carpetas sincronizadas si quieres mantener todo en el equipo.
 
+Las grabaciones pueden incluir nombres de objetos y escenas, rutas, tiempos y datos del equipo. Las reglas, las comparaciones y el historial del optimizador conservan rutas y resultados locales. Los informes con nombres ocultos aún pueden revelar estadísticas y configuraciones. Revisa cualquier archivo antes de compartirlo. En Ajustes puedes limitar el almacenamiento temporal y su conservación. Las copias de seguridad y los datos para deshacer cambios se conservan por separado.
+
 Los comandos remotos de Git requieren confirmación. Git, sus hooks, el gestor de credenciales, FFmpeg, Unity, los visores externos, Windows y los programas de sincronización operan según su propia configuración. Pueden usar la red. Los datos que copies al portapapeles también pueden quedar en su historial.
 
 Desinstalar la aplicación conserva el catálogo, los proyectos y los respaldos. Archivar solo oculta una entrada. Si decides eliminar manualmente tus datos locales, restaura primero las copias que necesites, verifica los respaldos, cierra Atlas y conserva una copia privada de toda la carpeta. Los respaldos, las capturas de Unity y las exportaciones permanecen en sus ubicaciones respectivas.
@@ -133,8 +138,10 @@ Desinstalar la aplicación conserva el catálogo, los proyectos y los respaldos.
 | --- | --- |
 | Ctrl+1 a Ctrl+9 | Resumen, Proyectos, Recursos, Almacenamiento, Dependencias, Control de versiones, Respaldos, Diagnóstico y Ajustes |
 | Ctrl+Mayús+1 a Ctrl+Mayús+3 | Compilaciones, Memoria y Optimización |
+| Ctrl+Mayús+T | Alternar Herramientas y Espacio de trabajo |
+| Ctrl+Mayús+4 a Ctrl+Mayús+8 | Rendimiento, Uso de recursos, Comparar proyectos, Automatización y Modelos 3D |
 | Ctrl+K | Abrir la paleta de comandos |
-| Ctrl+F | Buscar proyectos y archivos indexados del proyecto activo. Pulsa Enter para consultar |
+| Ctrl+F | Buscar herramientas, archivos, proyectos, grabaciones, instantáneas y reglas. En AssetOptimizer empieza por `>` para buscar en todo Atlas |
 | Ctrl+O | Agregar un proyecto |
 | Ctrl+I | Mostrar u ocultar el inspector. En pantallas pequeñas se superpone a la página. También puedes cerrarlo con Esc cuando no haya operaciones activas. |
 | Flechas izquierda y derecha sobre el divisor | Cambiar el ancho del inspector. También puedes arrastrar el divisor. Atlas conserva el ancho elegido dentro del espacio disponible. |
@@ -145,4 +152,3 @@ Desinstalar la aplicación conserva el catálogo, los proyectos y los respaldos.
 | Tab, Mayús+Tab, flechas y Enter | Recorrer controles, elegir filas y activar una selección |
 
 La documentación técnica del formato de respaldo, Git, el complemento y las licencias de terceros está disponible en la guía en inglés y en los archivos instalados.
-

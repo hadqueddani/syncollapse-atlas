@@ -4,7 +4,7 @@ Use **Ctrl+Shift+1** for Build Analyzer, **Ctrl+Shift+2** for Memory Analyzer an
 
 ## A repeatable Signal Harbor exercise
 
-1. Use **Create demo copy** and select the copy. In **Build Analyzer**, choose **Load Signal Harbor reports**. Atlas checks the packaged files and asks before importing nine historical captures. These came from a purpose-built test project on Windows with Unity 6000.3.8f1. No editor is needed to explore them.
+1. Use **Create demo copy** and select the copy. In **Build Analyzer**, choose **Load Signal Harbor reports**. Atlas checks the packaged files and asks before importing nine historical captures of builds and memory plus four performance recordings. These came from a purpose-built test project on Windows with Unity 6000.3.8f1. No editor is needed to explore them.
 2. Open the Station development build at about **149.57 MiB**. Select `Tidal chart.png` in the treemap. The reported packed contribution is 11,184,952 bytes. Open **Scenes** to inspect consumers. A source file can be much smaller than its pixels in a player.
 3. Compare that build with the later Station build at about **139.42 MiB**. The chart falls to 699,276 packed bytes. The entire player loses 10,644,304 bytes. The change also included a mesh and an audio import override. The Harbor player uses a different scene set.
 4. In **Memory Analyzer → Estimates**, use the Windows inventory and select **Estimate**. Mark the chart, open **Simulator**, set the maximum edge to 2048 and format to BC3. Inspect the mip rows, then reset the scenario. Try **Measurements** and choose the Editor recording that switches from Signal Harbor to Tidal Station. Compare that session with the development player separately.

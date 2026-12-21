@@ -1,26 +1,28 @@
 # SYNCOLLAPSE Atlas
 
-**1.2.0 RC 1 · Windows x64 · local evaluation** adds Build Analyzer, Memory Analyzer and Smart Optimization. The MSI and portable builds are unsigned. See the [guided exercise](docs/ENGINEERING.md), [guía en español](docs/INGENIERIA.md) and [measurements](docs/ENGINEERING-QA.md).
+**1.3.0 Preview 1 · Windows x64 · local evaluation** adds Performance Analyzer, Asset Intelligence, Project Diff, Automation and Mesh Optimizer. The MSI and portable builds are unsigned. Start with the [guided exercise](docs/ADVANCED.md), [guía en español](docs/AVANZADO.md) and [technical reference](docs/ADVANCED-FORMATS.md).
 
 Previous public build · **[1.1.0 RC 1 · Windows x64](https://github.com/hadqueddani/syncollapse-atlas/releases/tag/v1.1.0-rc.1)** · Unsigned pre-release
 
 [Download MSI installer](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.1.0-rc.1/SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64.msi) · [Download portable ZIP](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.1.0-rc.1/SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64-portable.zip) · [SHA-256 checksums](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.1.0-rc.1/SHA256SUMS.txt)
 
-A local workspace for Unity projects, assets, storage analysis, dependency inspection, version control and verified recovery. **AssetOptimizer** also works on independent images, audio and video. English and Spanish, light and dark themes. The application works without Unity running and has no sign-in, telemetry client, subscription or remote activation.
+A local workspace for Unity projects, assets, storage analysis, dependency inspection, version control and verified recovery. **AssetOptimizer** also works on independent images, audio, video and 3D models. English and Spanish, light and dark themes. The application works without Unity running and has no sign-in, telemetry client, subscription or remote activation.
 
-[Install](docs/INSTALL.md) · [English manual](docs/index.html) · [Guía en español](docs/es.html) · [Privacy](docs/PRIVACY.md) · [Release notes](CHANGELOG.md) · [Verification](docs/ENGINEERING-QA.md)
+[Install](docs/INSTALL.md) · [English manual](docs/index.html) · [Guía en español](docs/es.html) · [Privacy](docs/PRIVACY.md) · [Release notes](CHANGELOG.md) · [Verification](validation/AUDIT-WORKLOG.md)
 
 ![Atlas first launch with the original Signal Harbor project](validation/first-use.png)
 
 ## Run the application
 
-For 1.2 use the local packages in `Distribution/1.2.0-rc.1` or build from source. The public links above provide 1.1. [Verify the checksum](docs/INSTALL.md#check-your-download), then run the MSI to install Atlas for your account or extract the entire portable ZIP and open `Atlas.Desktop.exe`. Keep the libraries and content directories with the executable. Both packages include .NET, FFmpeg, FFprobe, CPU codecs, a Git fallback and source archives for the standalone tools. We tested these packages on Windows 11 x64. Windows 10 validation is pending.
+For 1.3 use the local packages in `Distribution/1.3.0-preview.1` or build from source. The public links above provide 1.1. [Verify the checksum](docs/INSTALL.md#check-your-download), then run the MSI to install Atlas for your account or extract the entire portable ZIP and open `Atlas.Desktop.exe`. Keep the libraries and content directories with the executable. Both packages include .NET, FFmpeg, FFprobe, CPU codecs, MeshKit, a Git fallback and source archives for the standalone tools. We tested these packages on Windows 11 x64. Windows 10 validation is pending.
 
 Choose **Create demo copy** for an independent working copy of Signal Harbor. Inspect **North Light.prefab**, follow its audio and material dependencies and compare the two identical images in **Diagnostics → Duplicates**. Try a backup to a separate folder and restore it under a new name. The sample requires no account, Git service or Unity installation for these operations.
 
 Use **Add project** for an existing local folder, or **Find projects** to inspect a parent directory. Select **Scan** to populate file views. The active project selector, global search, inspector and status line follow the current context. **Ctrl+K** opens commands. **F1** opens the offline manual. To change languages choose **Settings → Language → Español → Save**.
 
 For an engineering walkthrough, open the demo copy and choose **Build Analyzer → Load Signal Harbor reports**. Select the Station development build and its optimized counterpart. Inspect `Tidal chart.png`, compare the packed and player changes, then estimate its GPU payload in **Memory Analyzer**. Try a virtual change. In **Smart Optimization**, run Balanced, mark a suggestion and review its impact before considering an action. Use Ctrl+Shift+1, 2 and 3 to jump between the three views.
+
+Press **Ctrl+Shift+T** to switch tool groups. Open the Marker Run development recording under **Performance**, inspect the Route0.json event and follow the marker prefab in **Asset Intelligence**. Compare the demo with the included 1.2 copy in **Project Diff**. Try the disabled examples under `Atlas Rules` in **Automation** using simulation. In **3D models** inspect `Breakwater.obj` and preview a reduction before exporting to a new folder. **Ctrl+Shift+4** through **8** open these workspaces directly. For new recordings use the separate companion tarball or the package folder included with Atlas.
 
 Select **AssetOptimizer** in the navigation rail to import a directory or scan the active project. Pick a recipe, review the output and compare verified results. Start with **External folder**. [Instructions](docs/ASSETOPTIMIZER.md) · [Instrucciones](docs/OPTIMIZADOR.md) · [Benchmarks](validation/QA.md#media-measurements) · [Workspace](validation/assetoptimizer.png)
 
@@ -30,10 +32,15 @@ Select **AssetOptimizer** in the navigation rail to import a directory or scan t
 | --- | --- |
 | Projects and Assets | Bounded discovery, exact editor matching, favorites, tags, reversible archive, reviewed rename, verified duplicate, tree and paged list/grid, media and text previews, paths, metadata and GUIDs |
 | AssetOptimizer | Local queue, media inspection, Unity-aware protections, image and waveform comparison, video playback, presets, CSV/JSON reports and recoverable replacement |
+| Performance | Opt-in frame recordings, ranges, percentiles, events, session comparison, measured and unavailable counters |
+| Asset Intelligence | GUID, scene, build, code and runtime evidence, reachability, candidate review, paired quarantine and recovery |
+| Project Diff | Working trees, folders, Git commits, verified backups, metadata snapshots, code, asset, media and 3D changes |
+| Automation | Typed project rules, simulation, triggers, opt-in scheduling while Atlas runs, limits, reviews and audit history |
+| Mesh Optimizer | 3D inspection, CPU rendering, constrained simplification, LODs, visual comparison, batch queue and verified exports |
 | Storage | Incremental SQLite index, category breakdown, navigable folder map, utilization bars, large files and growth comparisons |
 | Build Analyzer | Physical folders, Unity reports, bundle delivery, dependency paths, scene attribution, budgets and historical comparisons |
 | Memory Analyzer | Format-aware estimates, multi-object simulation, device budgets and separate Editor and development player sessions |
-| Smart Optimization | 31 local rules, 11 starting profiles, reviewable plans, verified recovery files, Unity requests and individual undo |
+| Smart Optimization | 33 local rules, 11 starting profiles, reviewable plans, verified recovery files, Unity requests and individual undo |
 | Dependencies | Offline serialized GUID links, two-way browsing, filtering, ambiguity and optional editor evidence from [the Unity companion](docs/COMPANION.md) |
 | Diagnostics | Findings with evidence and remedies, duplicate hashes, size rules, package and Git checks, explicit generated-file review and [recovery](docs/RECOVERY.md) |
 | Version Control | [Git CLI](docs/GIT.md) in a trusted repository, staged and working changes, history, LFS rules, configuration proposals, commit and confirmed remote operations |
@@ -43,7 +50,7 @@ Keep projects and backups on trusted local storage. Close Unity and other writer
 
 ## Build from source
 
-Use x64 PowerShell 7 on Windows with Git for Windows and the .NET SDK in `global.json`. In the checkout, the bootstrap script downloads the pinned SDK to `.tools` if needed, checks its SHA-512 and restores NuGet packages in locked mode. It changes no machine-wide SDK or PATH setting.
+Use x64 PowerShell 7.4 or newer on Windows with Git for Windows and the .NET SDK in `global.json`. In the checkout, the bootstrap script downloads the pinned SDK to `.tools` if needed, checks its SHA-512 and restores NuGet packages in locked mode. It changes no machine-wide SDK or PATH setting.
 
 ```powershell
 .\scripts\Bootstrap.ps1
@@ -55,10 +62,11 @@ Invoke-AtlasDotnet run --project src/Atlas.Desktop -c Release --no-build
 
 If the pinned SDK is already available, source `Environment.ps1` and use `Invoke-AtlasDotnet restore Atlas.slnx --locked-mode` instead of bootstrapping. Release builds treat warnings as errors. Central dependencies, per-project locks and the [runtime inventory check](scripts/Check-Runtime.ps1) support repeatable dependency resolution. Review [third-party notices](THIRD-PARTY-NOTICES.md) before changing published content.
 
-The integration tests create synthetic Unicode projects, Git repositories and backup archives under a unique local fixture. They include a native window on a separate Windows desktop. A graphical Windows session and permission to create local test directories, a junction and a temporary file ACL are required for full coverage. The editor integration tests need a separate laboratory project. Media tests use the bundled pair. The legacy quick-export test uses the same included engine. See [laboratory setup](validation/UNITY.md) and [packaging](packaging/README.md). Run `.\scripts\Measure-Optimizer.ps1 -PerFamily 500` to measure a synthetic 1,500-file workload. `.\scripts\Test-Standalone.ps1 -Application <published-folder>` checks tool digests and exercises real software encoding, SQLite and the Git executable with a reduced Windows search path. The installation diagnostic also processes the nine historical captures using a disposable catalog and a separate Signal Harbor copy. For the large engineering workload run `.\scripts\Benchmark-Engineering.ps1`.
+The integration tests create synthetic Unicode projects, Git repositories and backup archives under a unique local fixture. They include a native window on a separate Windows desktop. A graphical Windows session and permission to create local test directories, a junction and a temporary file ACL are required for full coverage. The editor integration tests need a separate laboratory project. Media tests use the bundled pair. The legacy quick-export test uses the same included engine. See [laboratory setup](validation/UNITY.md) and [packaging](packaging/README.md). Run `.\scripts\Measure-Optimizer.ps1 -PerFamily 500` to measure a synthetic 1,500-file workload. `.\scripts\Test-Standalone.ps1 -Application <published-folder>` checks tool digests and exercises real software encoding, SQLite and the Git executable with a reduced Windows search path. The installation diagnostic also processes the nine historical build and memory captures, four performance recordings and the five new workflows using a disposable catalog and a separate Signal Harbor copy. For the large engineering workload run `.\scripts\Benchmark-Engineering.ps1`.
 
 ## Engineering record
 
+- [Advanced implementation](validation/ADVANCED-WORKLOG.md), [geometry](validation/GEOMETRY-WORKLOG.md), [integration](validation/INTEGRATION-WORKLOG.md), [measurements](validation/SCALE-WORKLOG.md) and [release audit](validation/AUDIT-WORKLOG.md)
 - [Engineering evidence formats, ranking and limits](docs/ENGINEERING-FORMATS.md) and [lab record](docs/ENGINEERING-LOG.md)
 - [Architecture and module boundaries](ARCHITECTURE.md)
 - [Roadmap](ROADMAP.md), [milestones](PROGRESS.md) and [technical decisions](docs/DECISIONS.md)

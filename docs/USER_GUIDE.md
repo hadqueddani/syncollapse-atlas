@@ -56,8 +56,10 @@ Drag the divider to resize the inspector. With the divider focused, the left and
 | --- | --- |
 | Ctrl+1 through Ctrl+9 | Overview, Projects, Assets, Storage, Dependencies, Version Control, Backups, Diagnostics, Settings |
 | Ctrl+Shift+1 through Ctrl+Shift+3 | Build Analyzer, Memory Analyzer, Smart Optimization |
+| Ctrl+Shift+T | Switch between Tools and Workspace |
+| Ctrl+Shift+4 through Ctrl+Shift+8 | Performance, Asset Intelligence, Project Diff, Automation and 3D models |
 | Ctrl+K | Search commands, then use arrows and Enter |
-| Ctrl+F | Focus global search. Enter searches projects and indexed files of the active project |
+| Ctrl+F | Search tools, projects, files, recordings, snapshots and rules. Prefix with `>` inside AssetOptimizer |
 | Ctrl+O | Register a project |
 | Ctrl+I | Toggle the inspector, including when hidden automatically in a narrow window |
 | Ctrl+B | Toggle compact sidebar |

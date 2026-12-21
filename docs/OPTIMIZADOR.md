@@ -2,6 +2,8 @@
 
 Pulsa **Ctrl+Mayús+O** para alternar entre el espacio de proyectos y AssetOptimizer. Ambos comparten los proyectos, el idioma y el tema. Puedes optimizar archivos locales sin abrir Unity ni registrar un proyecto.
 
+Para trabajar con modelos elige **Modelos 3D** o pulsa **Ctrl+Mayús+8**. El capítulo Herramientas de ingeniería explica la geometría compatible, los niveles de detalle, la comparación y la exportación de copias. La cola 3D es independiente de las recetas multimedia.
+
 ## Primer lote de archivos
 
 1. En la vista general, abre el inspector con **Ctrl+I** si está oculto. **Comprobar compatibilidad** prueba los codificadores disponibles. Deja en blanco la ruta personalizada de FFmpeg para usar el motor incluido. Si tras mover la edición portable se pierde el acceso al par personalizado, el optimizador avisa y utiliza el motor incluido.

@@ -1,6 +1,6 @@
 # Privacy and local data
 
-**SYNCOLLAPSE Atlas 1.2.0 RC 1 · 21 December 2026**
+**SYNCOLLAPSE Atlas 1.3.0 Preview 1 · 21 December 2026**
 
 Atlas works on this computer without an account. SYNCOLLAPSE Atlas has no embedded analytics, advertising SDK, remote activation, update polling or automatic crash upload. Its catalog, scanner, reports, backup engine and optional Unity exporter use local files. There is no listening network service.
 
@@ -16,8 +16,10 @@ Atlas works on this computer without an account. SYNCOLLAPSE Atlas has no embedd
 | `operations.log` and `operations.previous.log` | Local diagnostic metadata such as UTC time, operation label, exception class and numeric error code. Application logging omits raw exception messages, file contents, command output, remote URLs and passwords. |
 | Chosen output locations | Duplicate projects, sample copies, conversions, .atlas archives and restores. A failed operation can leave temporary files or incomplete folders. |
 | `engineering.sqlite3` and SQLite side files | Imported captures, file and object names, digests, identifiers, scene edges, budgets, selections, device profiles, exclusions, recommendations retained in plans, request paths and transaction evidence |
+| Engineering history and comparison cache | Performance samples, hardware and scene details, observed resource loads, snapshot paths and hashes, timestamps, source references, analysis results, automation rules, decisions, authorizations and logs. Comparing media or geometry can stage private files and sidecars locally. |
+| 3D jobs and outputs | Input paths, related assets, geometry measurements, recipes and history. Output folders can include original textures, names, models and inspection reports. |
 | `Recovery/Smart` under the workspace | Verified source files, sidecars, generated files and plan data needed for undo. These can include private assets and code. |
-| Unity project, `Library/SyncollapseAtlas` | Asset snapshot, optional build and inventory reports, Play Mode observations, receipts, metadata backups and importer transactions. Enabling automatic build recording persists an Editor preference for this project. |
+| Unity project, `Library/SyncollapseAtlas` | Asset snapshot, optional build and inventory reports, Play Mode observations, optional import events, coordination records, receipts, metadata backups and importer transactions. Enabling automatic build recording persists an Editor preference for this project. |
 | Development player, `Application.persistentDataPath/SyncollapseAtlas` | Session JSON when started with the explicit recording argument. It may include object and scene names, counters and object identifiers. |
 | Selected output folders | Build outputs, Unity Editor logs, full or masked reports, profiles, raw captures and change or undo requests. Keep logs and requests private. |
 
@@ -35,6 +37,8 @@ Asset previews, text differences and command results are shown in memory. Files 
 
 ## Your controls
 
-Open **Settings → Local data → Show in Explorer** to locate the active catalog. Archive hides a project while retaining its record and scan data. Rescanning refreshes the latest index and clears old check results. Summary history and operation records persist locally. Atlas has no automatic retention or cloud recovery service.
+Open **Settings → Local data → Show in Explorer** to locate the active catalog. Archive hides a project while retaining its record and scan data. Rescanning refreshes the latest index and clears old check results. Summary history and operation records persist locally. Analysis caches and temporary comparison files have size and age settings. Imports and snapshots have their own retention controls. Check them separately. Clearing a local record leaves external files, archives and recovery data in place. There is no cloud recovery service.
+
+Enabled rules can read files, create local reports or copies and start other permitted jobs while Atlas is running. Review the enabled projects and pause the rules before maintenance. Recording and import reporting in Unity have independent controls. Close or disable them there as well.
 
 Before retiring a workspace, restore any needed recovery files, verify backups independently, close the application and keep a private copy of the entire data directory. Removing that directory manually resets the catalog and preferences and permanently discards any remaining recovery copies there. Backups, exported media, editor snapshots, restored files, demo projects and other copies are separate. Manage those where you stored them. Windows Installer maintains its own registration and shortcut for the installed edition.

@@ -1,6 +1,6 @@
 # Atlas evidence formats and analysis methods
 
-Applies to Atlas 1.2.0-rc.1 and its optional companion. The English and Spanish guides describe the workflows. Signal Harbor (`Extras/Signal Harbor/Atlas Reports` in the installation) contains real, importable examples. Paths to source files refer to the source tree. The test layout (`tests/Fixtures/Engineering/Synthetic-Addressables.json`) is synthetic.
+Covers the build, memory and optimization formats introduced in 1.2 and retained in Atlas 1.3.0-preview.1. The advanced formats chapter describes the newer recording, evidence, rule, snapshot and geometry contracts. The English and Spanish guides describe the workflows. Signal Harbor (`Extras/Signal Harbor/Atlas Reports` in the installation) contains real, importable examples. Paths to source files refer to the source tree. The test layout (`tests/Fixtures/Engineering/Synthetic-Addressables.json`) is synthetic.
 
 ## Capture envelope v1
 
@@ -115,7 +115,7 @@ Schema `atlas.session`, origin `Editor` or `DevelopmentPlayer`. The recorder (`p
 }
 ```
 
-OptimizationProfiles (`src/Atlas.Engineering/Smart/OptimizationProfiles.cs`) defines thresholds, 31 rule identifiers, 11 preset strategies and valid values. Use the built-in editor to change audio, geometry, video, shader and regression limits, restrictions or `priorities`. Each weight is in [0, 100] with a positive total. Device budgets are separate project preferences.
+OptimizationProfiles (`src/Atlas.Engineering/Smart/OptimizationProfiles.cs`) defines thresholds, 33 rule identifiers, 11 preset strategies and valid values. Use the built-in editor to change audio, geometry, video, shader and regression limits, restrictions or `priorities`. Each weight is in [0, 100] with a positive total. Device budgets are separate project preferences.
 
 A finding ID is the first 32 lowercase hex characters of SHA-256 over UTF-8 `rule + LF + platform + LF + key`. The key depends on the rule, for example GUID and local object ID for a known imported object. Ignoring a finding persists by ID within the project. A file exclusion applies to the path.
 

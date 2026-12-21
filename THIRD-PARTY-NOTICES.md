@@ -1,12 +1,13 @@
 # SYNCOLLAPSE Atlas · Third-party notices
 
-Inventory for SYNCOLLAPSE Atlas 1.1.0 RC 1 on Windows x64. Atlas includes open-source libraries and independent command-line programs. Each component remains subject to its own terms. Keep this file, the **licenses** directory and the dependency inventory with all copies. No endorsement or affiliation is implied.
+Inventory for SYNCOLLAPSE Atlas 1.3.0 Preview 1 on Windows x64. Atlas includes open-source libraries and independent command-line programs. Each component remains subject to its own terms. Keep this file, the **licenses** directory and the dependency inventory with all copies. No endorsement or affiliation is implied.
 
 | Included component | Version | License and accompanying material |
 | --- | --- | --- |
 | Microsoft.NETCore.App.Runtime.win-x64, app host and standard libraries | 10.0.16 | [MIT](licenses/Dotnet-MIT.txt), [runtime notices](licenses/Dotnet-NOTICES.txt), [source](https://github.com/dotnet/runtime) |
 | Microsoft.Extensions.DependencyInjection and Abstractions | 10.0.16 | [MIT](licenses/Dotnet-MIT.txt), [notices](licenses/Microsoft.Extensions-NOTICES.txt) |
 | Microsoft.Data.Sqlite and Core | 10.0.16 | [MIT](licenses/Dotnet-MIT.txt), [source](https://github.com/dotnet/efcore) |
+| Microsoft.CodeAnalysis.CSharp and Microsoft.CodeAnalysis.Common (Roslyn) | 5.13.0 | [MIT](licenses/Roslyn/Roslyn-MIT.txt), [notices shipped by both packages](licenses/Roslyn/ThirdPartyNotices.rtf), [source](https://github.com/dotnet/roslyn/tree/efce03834f5f09f0113627c85de5a2fab93c0950) |
 | Avalonia, Avalonia.Win32, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Themes.Fluent and Avalonia.Remote.Protocol | 12.2.2 | [MIT](licenses/Avalonia-MIT.txt), [notices](licenses/Avalonia-NOTICE.md), [source](https://github.com/AvaloniaUI/Avalonia/tree/544998eebf83ef4682b3201b40118a5554f9a69d) |
 | Avalonia.Angle.Windows.Natives | 2.1.27548.20260419 | [ANGLE BSD-style license](licenses/ANGLE-LICENSE.txt), [source](https://github.com/AvaloniaUI/angle/tree/1c89805903c1482166356d3b950d474973180e61) |
 | CommunityToolkit.Mvvm | 8.4.2 | [MIT](licenses/CommunityToolkit-MIT.md), [notices](licenses/CommunityToolkit-NOTICES.txt), [source](https://github.com/CommunityToolkit/dotnet) |
@@ -19,6 +20,17 @@ Inventory for SYNCOLLAPSE Atlas 1.1.0 RC 1 on Windows x64. Atlas includes open-s
 | SQLite database engine | embedded via e_sqlite3 | [SQLite public-domain dedication](https://www.sqlite.org/copyright.html) |
 
 **Dependency inventory.** The published build also contains **licenses/runtime-packages.json** generated from the resolved Windows publish graph. The supplied native notices are retained intact. Some upstream notices cover optional tools or codecs outside this particular configuration. Refer to the [Skia build rules](https://github.com/mono/skia/blob/7dbfc07dd33181f84e0958afb7ee805c6c769f0b/BUILD.gn) and [Windows build recipe](https://github.com/dotnet/SkiaSharp/blob/f568ac94dd768ef9a2f593537cfde2dd0d348ef5/native/windows/build.cake) when reviewing an updated version.
+
+## Static geometry and code analysis
+
+The supplied `MeshKit/Atlas.Mesh.exe` contains two statically linked open-source libraries. The worker reads geometry and indexed buffers. The viewport, glTF, PLY, STL and COLLADA support use the Atlas managed implementation. The glTF format is documented by [Khronos](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
+
+| Included in the worker | Version | License and accompanying material |
+| --- | --- | --- |
+| meshoptimizer | 1.3 | [MIT](licenses/MeshKit/meshoptimizer-1.3-MIT.md), [source](https://github.com/zeux/meshoptimizer/tree/9e1f07b159d3cb777f1c67ed31fc11fd117986f4) |
+| ufbx | 0.25.0 | [MIT, alternative A](licenses/MeshKit/ufbx-0.25.0.txt), [source](https://github.com/ufbx/ufbx/tree/29903ab594e6c569e41ec1bf683aff23a5356116) |
+
+Preserve the copyright, permission and warranty notices for the MIT components, including Roslyn and both geometry libraries, in copies and substantial portions. The native Windows worker was built with the MSVC release toolchain and static runtime. Redistribution of Microsoft runtime code is subject to the applicable [Visual Studio terms](https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution). No Visual Studio installer or SDK is bundled. The [Microsoft.CodeAnalysis.Analyzers 5.9.0](https://www.nuget.org/packages/Microsoft.CodeAnalysis.Analyzers/5.9.0) package is a build input. Independent glTF validation tools run only in the QA environment. Neither is installed with Atlas.
 
 ## FFmpeg, FFprobe and media libraries
 

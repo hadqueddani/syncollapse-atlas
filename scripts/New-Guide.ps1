@@ -7,10 +7,10 @@ $template=[IO.File]::ReadAllText((Join-Path $docs 'guide.template'))
 $profiles=@(
     @{Lang='en'; File='index.html'; Other='es.html'; Alt='Leer en español'; Title='User guide';
       Notice='Independent software for Unity developers.';
-      Pages=@('USER_GUIDE.md','ENGINEERING.md','ASSETOPTIMIZER.md','INSTALL.md','COMPANION.md','GIT.md','BACKUPS.md','RECOVERY.md','PRIVACY.md','ENGINEERING-FORMATS.md','..\CHANGELOG.md','..\THIRD-PARTY-NOTICES.md')},
+      Pages=@('USER_GUIDE.md','ENGINEERING.md','ADVANCED.md','ASSETOPTIMIZER.md','INSTALL.md','COMPANION.md','GIT.md','BACKUPS.md','RECOVERY.md','PRIVACY.md','ENGINEERING-FORMATS.md','ADVANCED-FORMATS.md','..\CHANGELOG.md','..\THIRD-PARTY-NOTICES.md')},
     @{Lang='es'; File='es.html'; Other='index.html'; Alt='Read in English'; Title='Guía de uso';
       Notice='Software independiente para desarrolladores de Unity.';
-      Pages=@('GUIA.md','INGENIERIA.md','OPTIMIZADOR.md')}
+      Pages=@('GUIA.md','INGENIERIA.md','AVANZADO.md','OPTIMIZADOR.md')}
 )
 function Get-NormalAtlasText([string]$Value) {
     return $Value.Replace("`r`n","`n").TrimEnd()+"`n"
