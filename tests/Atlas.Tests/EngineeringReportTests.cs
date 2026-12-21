@@ -107,6 +107,36 @@ public class EngineeringReportTests
         Assert.Equal(books.Length,Directory.GetFiles(lab.F.Destination).Length);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RepeatedExecutableNamesKeepDistinctReportKeys(bool masked)
+    {
+        using var lab=new Lab();
+        var api=new BuildAnalysis(lab.Store);
+        async Task<BuildView> Load(string name)
+        {
+            var file=Path.Combine(SampleTests.Root,"validation","engineering","reports",name+".build.json");
+            return await api.LoadAsync(await lab.Import.ImportAsync(lab.Project,file,Ct),Ct);
+        }
+        var first=await Load("release");
+        var second=await Load("optimized");
+        var last=await Load("restored");
+        var delta=BuildComparison.Compare(first,[second,last],BuildMetric.Packed,Ct).ToArray();
+        var path=await Publisher(lab).WriteAsync(lab.F.Destination,EngineeringFormat.Json,
+            ()=>EngineeringBook.Compare(new(Spanish:true,Private:masked),delta),Ct);
+        var json=await File.ReadAllTextAsync(path,Ct);
+        Assert.Equal(!masked,json.Contains("AtlasPlayer.exe"));
+        using var document=JsonDocument.Parse(json);
+        var tables=document.RootElement.GetProperty("tables").EnumerateArray().ToDictionary(
+            t=>t.GetProperty("name").GetString()!,t=>t.GetProperty("rows"));
+        string[] ids=tables["history"].EnumerateArray().Select(r=>r.GetProperty("capture").GetString()!).ToArray();
+        Assert.Equal(3,ids.Distinct().Count());
+        Assert.Equal(ids[0],tables["comparison"][0].GetProperty("baseline").GetString());
+        Assert.Equal(ids[1],tables["comparison"][0].GetProperty("current").GetString());
+        Assert.Equal(ids[2],tables["comparison"][1].GetProperty("current").GetString());
+    }
+
     [Fact]
     public async Task PreventsSpreadsheetFormulasAndMarkupInjectionEvenForFullReports()
     {

@@ -47,14 +47,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
     Capture? Layout=>Hub.BuildHistory.FirstOrDefault(c=>c.Header.Origin is "Addressables" or "Bundles" &&
         (Device.Matches(c.Header.Platform) || c.Header.Platform=="Unknown"));
     Capture? Recording=>Hub.Session is {} c && Device.Matches(c.Header.Platform)?c:null;
-    string GitLabel(GitEvidence git)=>git.State switch
-    {
-        "none"=>T("No Git repository","Sin repositorio Git"),
-        "clean"=>T("Git clean","Git limpio"),
-        "dirty"=>T("Git changes","Cambios Git")+"   ·   "+git.Count,
-        "conflict"=>T("Git conflicts","Conflictos Git"),
-        _=>T("Connect Git before applying","Conecta Git antes de aplicar")
-    };
+    string GitLabel(GitEvidence git)=>E.GitLabel(git);
     string Context()=>System.Text.Json.JsonSerializer.Serialize(new {Strategy,Device,Prefs.Budget,inv=Inventory?.Id,build=Player?.Id,
         previous=Baseline?.Id,layout=Layout?.Id,session=Recording?.Id,Shell.Options.GitExecutable,Shell.Options.GitLimitMiB,Shell.Options.LargeFileMiB});
     Task<Atlas.VersionControl.GitSession?> Trust(Project project,CancellationToken ct)=>Task.Run(()=>Shell.Section<VersionControlModel>().ReviewedSession(project),ct);

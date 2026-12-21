@@ -9,6 +9,10 @@ public sealed partial class EngineeringBook
         b.Detail("Analysis","Análisis",Date(batch.Utc));
         b.Detail("Verified backup in history","Respaldo verificado en el historial",b.L.Yes(batch.HasBackup));
         b.Detail("Build / session","Compilación / sesión",$"{batch.BuildId} / {batch.SessionId}");
+        b.Highlight("Findings","Hallazgos",batch.Items.Length);
+        b.Highlight("For review","Para revisar",batch.Items.Count(x=>x.Execution is Execution.LocalReview or Execution.EditorReview));
+        b.Highlight("High risk","Riesgo alto",batch.Items.Count(x=>x.Risk==Risk.High));
+        b.Highlight("Platform target","Destino",b.L.Name(batch.Device.Target));
         b.AdviceRows(batch.Items);
         return b;
     }
@@ -26,6 +30,7 @@ public sealed partial class EngineeringBook
         if(rebuild!=null)
         {
             b.Comparisons([rebuild]);
+            if(rebuild.To.Header.Utc<record.Utc)b.Limits.Insert(0,b.L.Message("predatesAction"));
             b.Limits.Add(b.T("The selected builds may contain other changes. Their difference alone does not establish a cause.",
                 "Las compilaciones elegidas pueden incluir otros cambios. Su diferencia por sí sola no demuestra causalidad."));
         }
@@ -36,7 +41,7 @@ public sealed partial class EngineeringBook
         Device(target);
         Detail("Index time","Fecha del índice",Date(scanned));
         Detail("Optimization profile","Perfil de optimización",OptimizationProfile.Defaults.Any(x=>x.Name==p.Name)?L.ProfileLabel(p.Name):Alias(p.Name));
-        Detail("Git","Git",git.State+" · "+git.Count);
+        Detail("Git","Git",L.GitLabel(git));
         Detail("Thresholds","Umbrales",$"{p.TextureLimit} px · {p.TextureFormat} · {p.AudioMiB} MiB · {p.MusicSeconds} s · {p.SampleRate} Hz · {p.VideoWidth} × {p.VideoHeight} · {p.VideoMbps} Mb/s · {p.Vertices} v · {p.Variants} "+T("variants","variantes")+$" · {p.RegressionKiB} KiB");
         Detail("Protect timing / quality","Proteger sincronización / calidad",L.Yes(p.ProtectTiming)+" / "+L.Yes(p.PreserveQuality));
         Detail("Disabled rules","Reglas desactivadas",string.Join(", ",Enum.GetValues<Rule>().Where(r=>!p.Includes(r)).Select(r=>L.Name(r))));
@@ -79,6 +84,13 @@ public sealed partial class EngineeringBook
     void AddPlan(OptimizationPlan plan)
     {
         Model(plan.Profile,plan.Platform,plan.Git,plan.Scanned);
+        if(Topic=="Plan")
+        {
+            Highlight("Selected","Seleccionadas",plan.Selected.Length);
+            Highlight("Executable files","Archivos aplicables",plan.Steps.Length);
+            Highlight("Conflicts","Conflictos",plan.Conflicts.Length);
+            Highlight("High risk","Riesgo alto",plan.Selected.Count(x=>x.Risk==Risk.High));
+        }
         Detail("Plan ID","ID del plan",Alias(plan.Id));
         Detail("Plan time","Fecha del plan",Date(plan.Created));
         Detail("Selected / executable files","Seleccionadas / archivos aplicables",plan.Selected.Length+" / "+plan.Steps.Length);
@@ -113,9 +125,10 @@ public sealed partial class EngineeringBook
 
     void AddResults(ActionRecord job)
     {
-        Detail("State","Estado",L.Name(job.State));
+        Highlight("State","Estado",L.Name(job.State));
+        Highlight("Files","Archivos",job.Plan.Steps.Length);
         Detail("Journal time","Fecha del registro",Date(job.Utc));
-        Detail("Backed up","Respaldado",L.Size(job.BackedUp));
+        Highlight("Backed up","Respaldado",L.Size(job.BackedUp));
         Detail("Removed from project","Retirado del proyecto",L.Size(job.ActualLocal));
         if(job.Issue.Length>0)Limits.Add(L.Message(job.Issue));
         Limits.Add(T("Native observations are main-object measurements in Unity Editor. Compare them only with the same type of measurement. Recovery copies occupy space outside the project.",

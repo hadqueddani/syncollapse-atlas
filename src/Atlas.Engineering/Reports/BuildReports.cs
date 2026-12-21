@@ -13,9 +13,10 @@ public sealed partial class EngineeringBook
     void Header(Capture item)
     {
         var h=item.Header;
-        Detail("Capture","Captura",Alias(h.Label));
+        Detail("Capture","Captura",Caption(item));
         Detail("Source","Origen",Origin(h.Origin));
-        Detail("Platform","Plataforma",Platform(h.Platform));
+        if(Topic=="Results")Detail("Build target","Destino de compilación",Platform(h.Platform));
+        else Detail("Platform","Plataforma",Platform(h.Platform));
         Detail("Unity","Unity",UnityVersion(h.Unity));
         Detail("Configuration","Configuración",Origin(h.Configuration));
         Detail("Recorded","Registro",Date(h.Utc));
@@ -39,11 +40,11 @@ public sealed partial class EngineeringBook
             F("platform","Target","Destino"),F("unity","Unity","Unity"),Config,F("outputBytes","Output (B)","Salida (B)"),
             F("installBytes","Installed (B)","Instalación (B)"),F("downloadBytes","Download (B)","Descarga (B)"),TimeTaken,
             F("synthetic","Synthetic","Sintético")],
-            history.Select(c=>R(Date(c.Header.Utc),Alias(c.Header.Label),Origin(c.Header.Origin),Platform(c.Header.Platform),
+            history.Select(c=>R(Date(c.Header.Utc),Caption(c),Origin(c.Header.Origin),Platform(c.Header.Platform),
                 UnityVersion(c.Header.Unity),Origin(c.Header.Configuration),c.Header.OutputBytes,c.Header.InstalledBytes,
                 c.Header.DownloadBytes,c.Header.DurationMs,c.Header.Synthetic)));
         Bars("Build output over time","Tamaño de salida en el tiempo",history.Where(c=>c.Header.OutputBytes.HasValue).TakeLast(32)
-            .Select(c=>Scale(Alias(c.Header.Label)+" · "+Date(c.Header.Utc)[..16],c.Header.OutputBytes!.Value)));
+            .Select(c=>Scale(Caption(c)+" · "+Date(c.Header.Utc)[..16],c.Header.OutputBytes!.Value)));
     }
 
     void AddBuild(BuildView view,BuildBudget? budget,BuildView? previous,IEnumerable<Capture>? history)
@@ -51,10 +52,15 @@ public sealed partial class EngineeringBook
         var h=view.Header;
         Header(view.Capture);
         BuildNotes();
-        Detail("Scope","Alcance",L.Name(view.Scope));
+        Highlight("Scope","Alcance",L.Name(view.Scope));
         Detail("Options","Opciones",!Private || h.Options.StartsWith("0x") && h.Options.Skip(2).All(char.IsAsciiHexDigit)?h.Options:Alias(h.Options));
-        Detail("Duration","Duración",L.Duration(h.DurationMs));
-        Detail("Build output","Salida",L.Size(h.OutputBytes));
+        if(view.Scope!=BuildScope.BundleLayout)
+        {
+            Highlight("Build output","Salida",L.Size(h.OutputBytes));
+            if(view.Packed.Length>0)Highlight("Packed contributions","Empaquetados",L.Size(view.Packed.Sum(x=>x.Bytes)));
+            if(h.DurationMs.HasValue)Highlight("Duration","Duración",L.Duration(h.DurationMs));
+            else Highlight("Files","Archivos",view.Files.Length);
+        }
         Detail("Installed","Instalado",L.Size(h.InstalledBytes));
         Detail("Download","Descarga",L.Size(h.DownloadBytes));
         if(view.Scope==BuildScope.FolderOnly)Limits.Add(T("Folder inspection time is not build time. Contents have no inferred asset attribution.",
@@ -63,9 +69,14 @@ public sealed partial class EngineeringBook
         if(view.MissingPacked)Limits.Add(L.Message("packedUnavailable"));
         if(view.Layout.Bundles.Length>0)
         {
-            Detail("Local bundles","Paquetes locales",L.Size(view.Layout.KnownLocalBytes));
-            Detail("Remote bundles","Paquetes remotos",L.Size(view.Layout.KnownRemoteBytes));
-            Detail("Unclassified","Sin clasificar",L.Size(view.Layout.UnclassifiedBytes));
+            void Amount(string en,string es,long bytes)
+            {
+                if(view.Scope==BuildScope.BundleLayout)Highlight(en,es,L.Size(bytes));
+                else Detail(en,es,L.Size(bytes));
+            }
+            Amount("Local bundles","Paquetes locales",view.Layout.KnownLocalBytes);
+            Amount("Remote bundles","Paquetes remotos",view.Layout.KnownRemoteBytes);
+            Amount("Unclassified","Sin clasificar",view.Layout.UnclassifiedBytes);
         }
         foreach(var metric in Enum.GetValues<BuildMetric>())
         {
@@ -148,23 +159,45 @@ public sealed partial class EngineeringBook
         BuildNotes();
         Detail("Metric","Métrica",L.Name(changes[0].Metric));
         Header(changes[0].From);
+        var first=changes[0];
+        if(Topic!="Results")
+        {
+            Highlight("Baseline output","Salida base",L.Size(first.From.Header.OutputBytes));
+            if(changes.Length==1)
+            {
+                Highlight("New output","Nueva salida",L.Size(first.To.Header.OutputBytes));
+                Highlight("Output change","Variación de salida",L.Delta(first.OutputDelta));
+                Highlight("Change (%)","Variación (%)",L.Percent(first.Percent));
+            }
+            else
+            {
+                Highlight("Comparisons","Comparaciones",changes.Length);
+                var measured=changes.Where(c=>c.OutputDelta.HasValue).Select(c=>c.OutputDelta!.Value).ToArray();
+                if(measured.Length>0)
+                {
+                    Highlight("Smallest output Δ","Menor Δ de salida",L.Delta(measured.Min()));
+                    Highlight("Largest output Δ","Mayor Δ de salida",L.Delta(measured.Max()));
+                }
+            }
+        }
+        else Highlight("Selected builds · output Δ","Compilaciones elegidas · Δ de salida",L.Delta(first.OutputDelta));
         BuildHistory(changes.Select(x=>x.To).Append(changes[0].From));
         Limits.AddRange(changes.SelectMany(d=>d.Warnings).Distinct().Select(L.Message));
         Bars("Output change","Cambio en la salida",changes.Where(x=>x.OutputDelta.HasValue)
-            .Select(d=>new Bar(Alias(d.To.Header.Label),d.OutputDelta!.Value,L.Delta(d.OutputDelta))));
+            .Select(d=>new Bar(Caption(d.To),d.OutputDelta!.Value,L.Delta(d.OutputDelta))));
         Table("comparison","Size and configuration","Tamaño y configuración",[Baseline,Current,SizeBefore,SizeAfter,Change,DeltaPercent,
             F("timeDelta","Duration Δ (ms)","Duración Δ (ms)"),F("settingsDelta","Changed settings","Cambios de ajustes"),
-            F("warnings","Warnings","Advertencias")],changes.Select(d=>R(Alias(d.From.Header.Label),Alias(d.To.Header.Label),
+            F("warnings","Warnings","Advertencias")],changes.Select(d=>R(Caption(d.From),Caption(d.To),
                 d.From.Header.OutputBytes,d.To.Header.OutputBytes,d.OutputDelta,d.Percent,d.DurationDelta,
                 string.Join(", ",d.Settings.Select(L.Message)),L.Choices(d.Warnings))));
         Table("categories","Change by category","Cambio por categoría",[Current,Category,Change],changes.SelectMany(d=>d.Categories
-            .Select(p=>R(Alias(d.To.Header.Label),L.Name(p.Key),p.Value))));
+            .Select(p=>R(Caption(d.To),L.Name(p.Key),p.Value))));
         Table("changes","Resource changes","Cambios en recursos",[Current,Kind,F("priorPath","Earlier path","Ruta previa"),PathColumn,
             SizeBefore,SizeAfter,Change,DeltaPercent,F("guid","GUID","GUID")],changes.SelectMany(d=>d.Changes.Select(c=>R(
-                Alias(d.To.Header.Label),L.Name(c.Kind),Alias(c.Before?.Path),Alias(c.Path),c.Before?.Bytes,c.After?.Bytes,c.Delta,
+                Caption(d.To),L.Name(c.Kind),Alias(c.Before?.Path),Alias(c.Path),c.Before?.Bytes,c.After?.Bytes,c.Delta,
                 c.Percent,Alias((c.After??c.Before!).Guid)))));
         Table("links","Dependency changes","Cambios en dependencias",[Current,Kind,PathColumn,F("target","Target","Destino")],
-            changes.SelectMany(d=>d.Links.Select(c=>R(Alias(d.To.Header.Label),L.Name(c.Added?ChangeKind.Added:ChangeKind.Removed),
+            changes.SelectMany(d=>d.Links.Select(c=>R(Caption(d.To),L.Name(c.Added?ChangeKind.Added:ChangeKind.Removed),
                 Alias(c.Path),Alias(c.Target)))));
     }
 }

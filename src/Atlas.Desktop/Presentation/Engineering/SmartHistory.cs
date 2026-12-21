@@ -105,6 +105,7 @@ public sealed partial class SmartModel
         {
             messages.Add($"{L.BuildTool} #{delta.From.Id} → #{delta.To.Id}  ·  {e.Delta(delta.OutputDelta)}");
             if(delta.From.Header.Synthetic || delta.To.Header.Synthetic)messages.Add(T("Synthetic","Sintético"));
+            if(delta.To.Header.Utc<action.Utc)messages.Add(e.Message("predatesAction"));
             if(delta.Warnings.Length>0)messages.Add(e.Choices(delta.Warnings));
         }
         Message=string.Join("  ·  ",messages);

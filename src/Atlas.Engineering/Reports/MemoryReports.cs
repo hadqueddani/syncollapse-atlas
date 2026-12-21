@@ -38,10 +38,10 @@ public sealed partial class EngineeringBook
         Device(result.Platform);
         Detail("Index time","Fecha del índice",Date(result.Scanned));
         if(result.Inventory!=null)Detail("Inventory","Inventario",Date(result.Inventory.Header.Utc)+" · "+UnityVersion(result.Inventory.Header.Unity));
-        if(result.Build!=null)Detail("Build","Compilación",Alias(result.Build.Header.Label)+" · "+Date(result.Build.Header.Utc));
-        Detail("RAM model","Modelo de RAM",L.Size(result.Totals.Cpu)+$" · {result.Totals.CpuKnown}/{result.Items.Length}");
-        Detail("GPU model","Modelo de GPU",L.Size(result.Totals.Gpu)+$" · {result.Totals.GpuKnown}/{result.Items.Length}");
-        Detail("Outdated / unavailable","Obsoletos / no disponibles",$"{result.Stale} / {result.Unavailable}");
+        if(result.Build!=null)Detail("Build","Compilación",Caption(result.Build)+" · "+Date(result.Build.Header.Utc));
+        Highlight("RAM model","Modelo de RAM",L.Size(result.Totals.Cpu)+$" · {result.Totals.CpuKnown}/{result.Items.Length}");
+        Highlight("GPU model","Modelo de GPU",L.Size(result.Totals.Gpu)+$" · {result.Totals.GpuKnown}/{result.Items.Length}");
+        Highlight("Outdated / unavailable","Obsoletos / no disponibles",$"{result.Stale} / {result.Unavailable}");
         Limits.Add(T("Estimates model resources loaded together, not observed allocation. RAM and GPU are independent. Missing data is excluded.",
             "Las estimaciones suponen recursos cargados simultáneamente. RAM y GPU se indican por separado. Se excluyen datos desconocidos."));
         Limits.Add(T("Native bytes are observed object sizes in the Editor. They cannot establish VRAM. Source and packed bytes are attributed once per path.",
@@ -98,9 +98,10 @@ public sealed partial class EngineeringBook
     void AddSession(SessionView s,SessionView? baseline,int? from,int? to)
     {
         Header(s.Capture);
-        Detail("Samples","Muestras",s.Samples.Length);
-        Detail("Duration","Duración",L.Duration(s.Samples[^1].ElapsedMs));
-        Detail("Garbage collections","Recolecciones de basura",s.Collections);
+        Highlight("Peak used","Pico de memoria usada",L.Size(s.Used.Peak));
+        Highlight("Samples","Muestras",s.Samples.Length);
+        Highlight("Duration","Duración",L.Duration(s.Samples[^1].ElapsedMs));
+        Highlight("Garbage collections","Recolecciones de basura",s.Collections);
         Limits.Add(T("The average uses recorded samples. Profiler counters can be absent. Per-frame allocations refer to sampled frames only. Editor sessions include Editor workloads.",
             "El promedio usa muestras registradas. Algunos contadores pueden faltar. Las asignaciones solo corresponden a los frames muestreados. El editor añade su propia carga."));
         Limits.Add(T("Object size is a native measurement. GPU usage and retained memory require their own evidence. Object inventories can be incomplete.",

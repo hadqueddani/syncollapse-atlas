@@ -7,6 +7,14 @@ namespace Atlas.Engineering;
 public sealed partial class EngineeringLanguage(bool spanish)
 {
     public bool Spanish { get; }=spanish;
+    public string GitLabel(GitEvidence git)=>git.State switch
+    {
+        "none"=>T("No Git repository","Sin repositorio Git"),
+        "clean"=>T("Git clean","Git limpio"),
+        "dirty"=>T("Git changes","Cambios Git")+"   ·   "+git.Count,
+        "conflict"=>T("Git conflicts","Conflictos Git"),
+        _=>T("Connect Git before applying","Conecta Git antes de aplicar")
+    };
     public CultureInfo Culture => CultureInfo.GetCultureInfo(Spanish?"es-PE":"en-US");
     public string T(string en,string es)=>Spanish?es:en;
     public string Time(long ticks)=>ticks>0 && ticks<=DateTime.MaxValue.Ticks ?

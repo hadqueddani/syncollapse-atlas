@@ -81,6 +81,67 @@ switch(args[0])
             throw new InvalidOperationException(result.Issue);
         break;
     }
+    case "reports":
+    {
+        if(previous?.State!=ActionState.Restored)throw new InvalidOperationException("Complete the apply and undo checks first.");
+        var record=store.Action(project.Id,previous.Id);
+        if(record.AppliedResults is not {Length:3} || record.AppliedResults.Any(r=>
+            r.GuidIntact!=true || r.SameReferences!=true || r.ImportErrors!=0))throw new InvalidDataException("Unverified result.");
+        await scanner.ScanAsync(project,token);
+        project=db.Get(project.Id)!;
+        string demo=Path.GetFullPath("samples/Signal Harbor/Atlas Reports");
+        var api=new BuildImporter(store);
+        var views=new BuildAnalysis(store);
+        async Task<BuildView> ReadView(string file)=>await views.LoadAsync(await api.ImportAsync(project,Path.GetFullPath(file),token),token);
+        async Task<Capture> ReadCapture(string name,EvidenceKind kind)=>
+            await importer.ImportAsync(project,Path.Combine(demo,name+".json"),kind,token);
+        var a=await ReadView("validation/engineering/reports/release.build.json");
+        var b=await ReadView("validation/engineering/reports/optimized.build.json");
+        var restored=await ReadView("validation/engineering/reports/restored.build.json");
+        var diff=BuildComparison.Compare(a,b,BuildMetric.Packed,token);
+        var reverted=BuildComparison.Compare(a,restored,BuildMetric.Packed,token);
+        var bundles=await ReadView(Path.Combine(demo,"Harbor.bundles.json"));
+        var play=await importer.LoadAsync(await ReadCapture("Transition.session",EvidenceKind.Session),token);
+        var player=await importer.LoadAsync(await ReadCapture("Station.session",EvidenceKind.Session),token);
+        var inventory=await ReadCapture("Windows.inventory",EvidenceKind.Inventory);
+        var analysis=await engine.RunAsync(project,settings,new(profile,device,new(),Inventory:inventory,Build:a.Capture,
+            Session:play.Capture,Layout:bundles.Capture,Git:reviewed),token);
+        if(analysis.Memory.Stale!=0 || analysis.Git.State!="clean")throw new InvalidDataException("Restore check failed.");
+        var scenarios=analysis.Memory.Items.Where(m=>m.Resource.Path.EndsWith("Tidal chart.png"))
+            .Select(m=>MemoryEstimator.Simulate(m,device,new(2048,"BC3"))).ToArray();
+        var writer=new EngineeringReports(store,new MediaExchange(state));
+        string reports=Directory.CreateDirectory("artifacts/EngineeringTests/reports-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")).FullName;
+        int count=0;
+        foreach(bool es in new[]{true,false})
+        {
+            var options=new ReportOptions(es,Private:true);
+            string directory=Directory.CreateDirectory(Path.Combine(reports,es?"es":"en")).FullName;
+            (string Label,Func<EngineeringBook> Book)[] examples=[
+                ("release",()=>EngineeringBook.Build(options,a,history:[a.Capture,b.Capture,restored.Capture])),
+                ("bundles",()=>EngineeringBook.Build(options,bundles)),
+                ("comparison",()=>EngineeringBook.Compare(options,[diff,reverted])),
+                ("estimates",()=>EngineeringBook.Estimates(options,analysis.Memory,scenarios)),
+                ("play-mode",()=>EngineeringBook.Session(options,play)),
+                ("development-player",()=>EngineeringBook.Session(options,player)),
+                ("recommendations",()=>EngineeringBook.Recommendations(options,analysis)),
+                ("plan",()=>EngineeringBook.Plan(options,record.Plan)),
+                ("results",()=>EngineeringBook.Results(options,record,diff))
+            ];
+            foreach(var example in examples)
+            foreach(var format in Enum.GetValues<EngineeringFormat>())
+            {
+                string path=await writer.WriteAsync(directory,format,example.Book,token);
+                string text=File.ReadAllText(path);
+                foreach(string value in new[]{state.Home,project.Root,"Engineering120","Station.exe","Assets/","Tidal chart","Signal Harbor",
+                    Environment.UserName+"\\", "file://","https://","<script","Atlas-build-"})
+                    if(text.Contains(value,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException($"Unexpected private field in {example.Label} ({format}).");
+                File.Move(path,Path.Combine(directory,example.Label+Path.GetExtension(path)));
+                count++;
+            }
+        }
+        Console.WriteLine($"{count} reports · {Path.GetFileName(reports)} · {analysis.Items.Length} recommendations · {scenarios.Length} simulation");
+        break;
+    }
     case "undoOne":
         await Issue(previous!.Id,true,"Assets/Harbor/Station/Depth bell.wav");
         break;

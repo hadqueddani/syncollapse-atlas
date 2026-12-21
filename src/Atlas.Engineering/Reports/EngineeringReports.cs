@@ -24,6 +24,12 @@ public sealed partial class EngineeringBook
     internal List<ReportSection> Sections {get;}=[];
     internal List<Diagram> Charts {get;}=[];
     internal List<string> Limits {get;}=[];
+    internal List<string> Highlights {get;}=[];
+    void Highlight(string en,string es,object? value)
+    {
+        Detail(en,es,value);
+        Highlights.Add(T(en,es));
+    }
     internal Dictionary<string,string> Details {get;}=[];
     internal EngineeringLanguage L {get;}
     internal bool Private {get;}
@@ -51,6 +57,9 @@ public sealed partial class EngineeringBook
         if(!aliases.TryGetValue(value,out var alias))aliases[value]=alias="#"+(aliases.Count+1).ToString("D4",CultureInfo.InvariantCulture);
         return alias;
     }
+    // The executable name often stays the same between builds. Use the capture identity
+    // for joins and a document-scoped surrogate when sharing, even with duplicate labels.
+    string Caption(Capture item)=>Private?Alias("\0capture-"+item.Id):item.Header.Label+" · #"+item.Id;
     string List(IEnumerable<string> paths)=>string.Join(" · ",paths.Select(Alias));
     string UnityVersion(string key)=>key.Length<64 && key.All(c=>char.IsAsciiDigit(c) || ".abfpc".Contains(c))?key:Alias(key);
     string Platform(string key)=>PlatformProfile.Defaults.Any(p=>p.Matches(key)) || key is "Unknown" or "" ? L.Source(key):Alias(key);
@@ -228,13 +237,18 @@ public sealed class EngineeringReports(EngineeringStore store,MediaExchange file
             <title>{H(b.Title)} · SYNCOLLAPSE Atlas</title>
             """);
         await w.WriteLineAsync(Style);
-        await w.WriteLineAsync($"</head><body><header><strong>SYNCOLLAPSE Atlas</strong> / {EngineeringBook.Version} · {new DateTime(b.Utc,DateTimeKind.Utc):yyyy-MM-dd HH:mm:ss} UTC</header><h1>{H(b.Title)}</h1><dl>");
-        foreach(var (name,value) in b.Details)await w.WriteLineAsync($"<dt>{H(name)}</dt><dd>{H(value)}</dd>");
-        await w.WriteLineAsync($"</dl><h2>{l.T("Scope and limits","Alcance y límites")}</h2><ul>");
-        foreach(string limit in b.Limits)await w.WriteLineAsync("<li>"+H(limit)+"</li>");
-        await w.WriteLineAsync("</ul><nav>");
+        await w.WriteLineAsync($"""
+            </head><body id="top"><header><strong>SYNCOLLAPSE Atlas</strong> {EngineeringBook.Version}
+            <time>{new DateTime(b.Utc,DateTimeKind.Utc):yyyy-MM-dd HH:mm:ss} UTC</time></header>
+            <h1>{H(b.Title)}</h1><dl class="highlights">
+            """);
+        foreach(string key in b.Highlights)
+            await w.WriteLineAsync($"<div><dt>{H(key)}</dt><dd>{H(b.Details[key])}</dd></div>");
+        await w.WriteLineAsync($"</dl><nav aria-label=\"{l.T("Contents","Contenido")}\"><a href=\"#technical\">{l.T("Technical details","Datos técnicos")}</a>");
         foreach(var table in b.Sections)await w.WriteAsync($"<a href=\"#{H(table.Name)}\">{H(table.Title)}</a>");
-        await w.WriteLineAsync("</nav>");
+        await w.WriteLineAsync($"</nav><h2>{l.T("Scope and limits","Alcance y límites")}</h2><ul>");
+        foreach(string limit in b.Limits.Distinct())await w.WriteLineAsync("<li>"+H(limit)+"</li>");
+        await w.WriteLineAsync("</ul><div class=\"charts\">");
         foreach(var graph in b.Charts)
         {
             await w.WriteLineAsync($"<figure><figcaption>{H(graph.Title)}</figcaption>");
@@ -246,9 +260,13 @@ public sealed class EngineeringReports(EngineeringStore store,MediaExchange file
             }
             await w.WriteLineAsync("</figure>");
         }
+        await w.WriteLineAsync($"</div><h2 id=\"technical\">{l.T("Technical details","Datos técnicos")}</h2><dl class=\"context\">");
+        foreach(var (name,value) in b.Details)
+            if(!b.Highlights.Contains(name))await w.WriteLineAsync($"<div><dt>{H(name)}</dt><dd>{H(value==""?"—":value)}</dd></div>");
+        await w.WriteLineAsync("</dl>");
         foreach(var table in b.Sections)
         {
-            await w.WriteLineAsync($"<h2 id=\"{H(table.Name)}\">{H(table.Title)}</h2><div class=\"scroll\" tabindex=\"0\"><table><thead><tr>");
+            await w.WriteLineAsync($"<h2 id=\"{H(table.Name)}\"><a class=\"back\" href=\"#top\">{l.T("Back to top","Volver arriba")} ↑</a>{H(table.Title)}</h2><div class=\"scroll\" role=\"region\" aria-labelledby=\"{H(table.Name)}\" tabindex=\"0\"><table><thead><tr>");
             foreach(var c in table.Columns)await w.WriteAsync($"<th scope=\"col\">{H(c.Title)}</th>");
             await w.WriteLineAsync("</tr></thead><tbody>");
             int count=0;
@@ -258,13 +276,15 @@ public sealed class EngineeringReports(EngineeringStore store,MediaExchange file
                 tick(table);
                 Guard.Require(row.Length==table.Columns.Length,"schema");
                 line.Clear().Append("<tr>");
-                foreach(object? cell in row)
+                for(int column=0;column<row.Length;column++)
                 {
+                    object? cell=row[column];
                     string value=cell switch
                     {
                         double d=>d.ToString("#,0.###",l.Culture),bool bit=>l.Yes(bit),null=>"—",_=>ToText(cell)
                     };
-                    line.Append(cell is string?"<td>":"<td class=\"n\">").Append(H(value)).Append("</td>");
+                    line.Append(cell is string text?text.Length>50?"<td class=\"wide\">":"<td>":"<td class=\"n\">")
+                        .Append(H(value)).Append("</td>");
                 }
                 line.Append("</tr>");
                 await w.WriteLineAsync(line,ct);
@@ -279,16 +299,31 @@ public sealed class EngineeringReports(EngineeringStore store,MediaExchange file
         <style>
         :root{color-scheme:light dark;--bg:#fff;--ink:#172434;--dim:#475b71;--edge:#ced6df;--alt:#f5f8fb;--blue:#2169b5}
         @media(prefers-color-scheme:dark){:root{--bg:#12171d;--ink:#e8edf5;--dim:#b1bdcb;--edge:#303b47;--alt:#19222d;--blue:#7cb7ff}}
-        *{box-sizing:border-box}body{font:14px/1.5 'Segoe UI',system-ui,sans-serif;max-width:1470px;margin:auto;padding:4vw;color:var(--ink);background:var(--bg)}
-        header,small,dt{color:var(--dim)}strong{letter-spacing:1px}h1{font-size:28px;font-weight:600}h2,figcaption{font-weight:600;font-size:17px;margin:2em 0 .7em}
-        a{color:var(--blue);text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:16px;padding:15px 0;border-block:1px solid var(--edge)}
-        dl{display:grid;grid-template-columns:minmax(110px,24%) 1fr}dt,dd{padding:4px 0;margin:0;overflow-wrap:anywhere}
-        .scroll{overflow:auto;max-height:70vh;border:1px solid var(--edge)}table{width:100%;font-size:13px;border-spacing:0;text-align:left}
-        th,td{padding:7px 12px;vertical-align:top;border-bottom:1px solid var(--edge)}th{position:sticky;top:0;white-space:nowrap;background:var(--alt);font-weight:600}
-        td{min-width:105px;max-width:36em;overflow-wrap:anywhere}tr:hover{background:var(--alt)}.n{text-align:right;white-space:nowrap}
-        figure{margin:0}.bar{display:grid;grid-template-columns:minmax(70px,27%) 1fr minmax(100px,18%);gap:13px;align-items:center;padding:4px 0}
-        .bar span{overflow-wrap:anywhere}.bar i{height:8px;background:var(--blue)}.bar b,.n{font-variant-numeric:tabular-nums;font-weight:400}.bar b{text-align:right}
-        @media print{body{padding:0;font-size:10pt}nav{display:none}.scroll{overflow:visible;max-height:none}th,td{position:static;min-width:0;white-space:normal;padding:2px;font-size:7pt}table{table-layout:fixed}tr{break-inside:avoid}}
+        *{box-sizing:border-box}html{scroll-padding-top:1em}
+        body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;max-width:1510px;margin:auto;padding:clamp(16px,3vw,48px);color:var(--ink);background:var(--bg)}
+        header,small,dt{color:var(--dim)}header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:13px}
+        strong{letter-spacing:.4px;color:var(--ink)}time{margin-left:auto;font-variant-numeric:tabular-nums}
+        h1{font-size:clamp(24px,3vw,30px);font-weight:600;letter-spacing:-.02em;margin:.7em 0}
+        h2,figcaption{font-weight:600;font-size:17px;margin:1.7em 0 .65em}
+        a{color:var(--blue);text-underline-offset:4px}a:focus-visible,.scroll:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+        nav{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:13px;padding-bottom:14px;border-bottom:1px solid var(--edge)}
+        ul{margin:.5em 0 0;padding-left:1.2em;color:var(--dim);font-size:13px}li+li{margin-top:2px}
+        .highlights,.context,.charts{display:grid;gap:0 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}
+        .highlights{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));background:var(--alt);padding:0 16px;border-block:1px solid var(--edge)}
+        dt,dd{margin:0;overflow-wrap:anywhere}.highlights div{padding:13px 0}
+        .highlights dt{font-size:13px}.highlights dd{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+        .context div{display:grid;grid-template-columns:minmax(106px,35%) 1fr;gap:12px;padding:6px 0;border-bottom:1px solid var(--edge);font-size:13px}
+        .back{float:right;font-size:13px;font-weight:400}.scroll{overflow:auto;max-height:72vh;border:1px solid var(--edge)}
+        table{width:100%;font-size:13px;border-spacing:0;text-align:left}th,td{padding:8px 12px;vertical-align:top;border-bottom:1px solid var(--edge)}
+        th{position:sticky;top:0;z-index:2;white-space:nowrap;background:var(--alt);font-weight:600}
+        td{min-width:100px;max-width:36em;overflow-wrap:anywhere}tr:hover td{background:var(--alt)}.n{text-align:right;white-space:nowrap}
+        td.wide{min-width:23em}figure{margin:0;min-width:0}figure:only-child{grid-column:1/-1}
+        .bar{display:grid;grid-template-columns:minmax(75px,30%) 1fr minmax(90px,19%);gap:12px;align-items:center;padding:5px 0;font-size:13px}
+        .bar span{overflow-wrap:anywhere}.bar i{display:block;height:7px;background:var(--blue)}
+        .bar b,.n{font-variant-numeric:tabular-nums;font-weight:400}.bar b{text-align:right;overflow-wrap:anywhere}
+        @media(min-width:900px){td:first-child{position:sticky;left:0;background:var(--bg);z-index:1}th:first-child{left:0;z-index:3}}
+        @media(max-width:500px){time{margin-left:0;width:100%}.highlights{grid-template-columns:repeat(2,1fr);gap:0 12px}.highlights dd{font-size:17px}}
+        @media print{body{padding:0;font-size:10pt}nav,.back{display:none}.scroll{overflow:visible;max-height:none}th,td,td.wide,td:first-child{position:static;min-width:0;white-space:normal;padding:2px;font-size:7pt}table{table-layout:fixed}tr,figure{break-inside:avoid}}
         </style>
         """;
 }
