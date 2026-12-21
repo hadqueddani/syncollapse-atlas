@@ -255,6 +255,25 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
         Shell.Notify(T("Reports imported","Informes importados")+"   ·   "+paths.Length);
         return last;
     }
+    public string WindowsBuildTitle=>T("Build Windows x64 with Unity","Compilar para Windows x64 con Unity");
+    protected async Task<Capture?> RequestBuild(Project p,CancellationToken ct)
+    {
+        if(!Here || p.Id!=ProjectId || await Ui.Folder(T("New build outside the project","Nueva compilación fuera del proyecto")) is not {} parent)
+            return null;
+        var service=Hub.Rebuild;
+        var request=await service.PrepareAsync(p,parent,Shell.Options,ct);
+        var message=T(
+            "Only run trusted projects. Unity executes project and package scripts and can update generated files. Uses enabled scenes, the current development setting and detailed reports. Windows x64 must already be selected. Cancelling stops Atlas from waiting. An active Unity build may finish independently.",
+            "Usa solo proyectos de confianza. Unity ejecuta scripts del proyecto y paquetes y puede actualizar archivos generados. Usa las escenas habilitadas, el ajuste de desarrollo actual e informes detallados. Selecciona Windows x64 de antemano. Al cancelar, Atlas deja de esperar y Unity puede terminar la compilación por su cuenta.");
+        if(!await Ui.Confirm(WindowsBuildTitle,message,T("Build","Compilar"),
+            [p.Root,"Unity "+p.Info.Version+"   ·   "+request.Editor,request.Output,"Player/AtlasPlayer.exe  ·  BuildReport.json  ·  Editor.log"]))return null;
+        if(!Here || Active?.Id!=p.Id)throw new EngineeringException("stale");
+        var build=await service.RunAsync(request,request.ApprovalId,Shell.Options,ct,Shell.Progress());
+        Hub.Estimates=null;
+        await Hub.LoadAsync(p,ct);
+        Shell.Notify(L.EngOutput+"   ·   "+E.Size(build.Header.OutputBytes)+"   ·   "+request.Output,true);
+        return build;
+    }
     protected abstract Func<ReportOptions,EngineeringBook>? Book();
     protected virtual Capture? Raw=>null;
     [RelayCommand] public Task ReportAsync()=>Run(ExportTitle,async ct=>

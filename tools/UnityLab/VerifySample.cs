@@ -14,7 +14,13 @@ namespace Syncollapse.Validation
             if (!Application.isBatchMode || !File.Exists(".atlas-sample-validation")) throw new InvalidOperationException();
             if (UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Any(p => p.name == "com.syncollapse.atlas"))
                 throw new InvalidOperationException("Companion must be absent in the clean demo.");
-            var scene = EditorSceneManager.OpenScene("Assets/Harbor/Scenes/Signal Harbor.unity");
+            VerifyScene("Signal Harbor","Harbor.png");
+            VerifyScene("Tidal Station","Station.png");
+        }
+
+        static void VerifyScene(string name,string file)
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/Harbor/Scenes/"+name+".unity");
             var beacon = UnityEngine.Object.FindFirstObjectByType<HarborBeacon>();
             var camera = Camera.main;
             if (!scene.IsValid() || beacon == null || beacon.lantern == null || beacon.beam == null ||
@@ -27,7 +33,16 @@ namespace Syncollapse.Validation
                 foreach (var t in root.GetComponentsInChildren<Transform>(true))
                     broken += GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject);
             if (broken > 0) throw new InvalidOperationException("Missing scripts");
-            Debug.Log("[Atlas] Sample verified without companion. Renderers " + renderers.Length + ", missing scripts " + broken);
+            if(name=="Tidal Station")
+            {
+                var station=AssetDatabase.GetDependencies(scene.path,true);
+                if(!station.Contains("Assets/Harbor/Station/Tidal chart.png") ||
+                    !station.Contains("Assets/Harbor/Station/Depth bell.wav") ||
+                    !station.Contains("Assets/Harbor/Station/Sounding grid.obj") ||
+                    !station.Contains("Assets/Harbor/Station/Watch monitor.renderTexture"))
+                    throw new InvalidOperationException("Station dependencies incomplete.");
+            }
+            Debug.Log("[Atlas] Sample verified without companion. "+name+" renderers " + renderers.Length + ", missing scripts " + broken);
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
             var output = new RenderTexture(1600,1000,24,RenderTextureFormat.ARGB32);
             output.antiAliasing=4;
@@ -40,7 +55,7 @@ namespace Syncollapse.Validation
                 RenderTexture.active=output;
                 bitmap.ReadPixels(new Rect(0,0,output.width,output.height),0,0);
                 bitmap.Apply();
-                File.WriteAllBytes("Harbor.png",bitmap.EncodeToPNG());
+                File.WriteAllBytes(file,bitmap.EncodeToPNG());
             }
             finally
             {

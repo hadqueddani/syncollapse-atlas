@@ -14,7 +14,7 @@ public sealed partial class App
 {
     static partial void ConfigureServices(IServiceCollection services)
     {
-        services.AddSingleton<EngineeringStore>().AddSingleton<BuildImporter>().AddSingleton<BuildAnalysis>()
+        services.AddSingleton<EngineeringStore>().AddSingleton<BuildImporter>().AddSingleton<BuildAnalysis>().AddSingleton<UnityRebuild>()
             .AddSingleton<MemoryImporter>().AddSingleton<MemoryAnalysis>().AddSingleton<OptimizationAnalysis>()
             .AddSingleton<OptimizationExecutor>().AddSingleton<EngineeringReports>().AddSingleton<EngineeringWorkspace>();
         services.AddSingleton<Atlas.Backups.BackupService>();

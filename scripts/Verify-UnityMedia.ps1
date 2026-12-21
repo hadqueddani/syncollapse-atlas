@@ -69,14 +69,14 @@ $info=$new[0] | ConvertFrom-Json
 $previous=$old[0] | ConvertFrom-Json
 $finished=$new[-1] | ConvertFrom-Json
 if($info.utc -le $previous.utc -or $info.editor -ne '6000.3.8f1' -or $info.root -ne $lab -or
-    $info.importing -or $info.diagnostics.Count -or $finished.failed -or $finished.count -ne 16 -or
+    $info.importing -or $info.diagnostics.Count -or $finished.failed -or $finished.count -ne 26 -or
     (Compare-Object ($old | Select-Object -Skip 1) ($new | Select-Object -Skip 1))){
     throw 'Unity import changed the asset description or dependency graph, or failed to publish.'
 }
 $rows=$new | ForEach-Object {$_ | ConvertFrom-Json} | Where-Object kind -eq 'asset'
 $links=@($rows | ForEach-Object {$_.dependencies})
 $material=$rows | Where-Object path -eq 'Assets/Harbor/Materials/Sound.mat'
-if($links.Count -ne 21 -or $material.dependencies -notcontains $asset -or
+if($links.Count -ne 40 -or $material.dependencies -notcontains $asset -or
     !(Select-String -LiteralPath $editorLog -SimpleMatch ("Start importing "+$asset+" using Guid("+$media.texture.guid+")") -Quiet)){
     throw 'Texture import or material relationship missing.'
 }

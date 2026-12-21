@@ -45,7 +45,7 @@ public sealed record CaptureChoice(Capture? Value,string Label)
 
 public sealed class EngineeringWorkspace(EngineeringStore store,BuildImporter builds,BuildAnalysis buildViews,
     MemoryImporter captures,MemoryAnalysis memory,OptimizationAnalysis advice,OptimizationExecutor executor,EngineeringReports reports,
-    MediaExchange exchange,Scanner scanner)
+    MediaExchange exchange,Scanner scanner,UnityRebuild rebuild)
 {
     public EngineeringStore Store=>store;
     public BuildImporter Builds=>builds;
@@ -57,6 +57,7 @@ public sealed class EngineeringWorkspace(EngineeringStore store,BuildImporter bu
     public EngineeringReports Reports=>reports;
     public MediaExchange Exchange=>exchange;
     public Scanner Scanner=>scanner;
+    public UnityRebuild Rebuild=>rebuild;
     public long ProjectId {get;private set;}
     public EngineeringPreferences Settings {get;private set;}=new();
     public Capture[] BuildHistory {get;private set;}=[];
@@ -136,7 +137,7 @@ public sealed class EngineeringWorkspace(EngineeringStore store,BuildImporter bu
 
     public static string Library(Project project)=>SafeFileSystem.Child(project.Root,"Library/SyncollapseAtlas");
     static readonly string[] DemoFiles=["Harbor.build","Station.build","Station-optimized.build","Harbor.bundles",
-        "Windows.inventory","Editor.session","Harbor.session","Station.session"];
+        "Windows.inventory","Editor.session","Harbor.session","Station.session","Transition.session"];
     static string DemoFile(string root,string key)=>SafeFileSystem.Child(root,"Atlas Reports/"+key+".json");
     static bool IsExample(Project p)
     {

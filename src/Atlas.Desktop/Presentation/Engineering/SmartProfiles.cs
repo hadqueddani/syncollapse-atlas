@@ -7,6 +7,14 @@ namespace Atlas.Desktop;
 public sealed partial class SmartModel
 {
     int profilePanel;
+    bool profileDirty;
+    IEnumerable<FormField> ProfileFields()=>ThresholdFields.Concat(LimitFields).Concat(WeightFields).Concat(RuleFields);
+    void ChangedDraft(object? sender,System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if(!Profiles || Loading || !Here)return;
+        profileDirty=true;
+        InspectProfile();
+    }
     public FormField[] ThresholdFields {get;private set;}=[];
     public FormField[] LimitFields {get;private set;}=[];
     public FormField[] RuleFields {get;private set;}=[];
@@ -32,6 +40,8 @@ public sealed partial class SmartModel
 
     void InitProfiles()
     {
+        foreach(var f in ProfileFields())f.PropertyChanged-=ChangedDraft;
+        profileDirty=false;
         var p=Strategy;
         ProfileOptions=OptimizationProfile.Defaults.Concat(Prefs.Strategies)
             .Select(x=>new Choice<OptimizationProfile>(x,E.ProfileLabel(x.Name))).ToArray();
@@ -67,10 +77,15 @@ public sealed partial class SmartModel
         int[] weights=[w.Source,w.Local,w.Build,w.Cpu,w.Gpu,w.Cost,w.Quality,w.Risk,w.Confidence];
         WeightFields=weights.Select((value,i)=>new FormField(((OrderMetric)(i+1)).ToString(),E.Name((OrderMetric)(i+1)),value)).ToArray();
         RuleFields=Enum.GetValues<Rule>().Select(r=>new FormField(r.ToString(),E.Name(r),p.Disabled?.Contains(r)!=true)).ToArray();
+        foreach(var field in ProfileFields())field.PropertyChanged+=ChangedDraft;
     }
     static bool IsPreset(OptimizationProfile profile)=>OptimizationProfile.Defaults.Any(x=>x.Name.Equals(profile.Name,StringComparison.OrdinalIgnoreCase));
     public Task ChooseProfileAsync(OptimizationProfile selected)=>Run(L.SmartProfile,async ct=>
     {
+        if(profileDirty && Profiles && !await Ui.Confirm(L.SmartProfile,T("Discard unsaved profile edits?","¿Descartar los cambios del perfil sin guardar?"),L.Continue))
+        {
+            OnPropertyChanged(nameof(Profile));return;
+        }
         var item=ProfileOptions.Single(p=>p.Value.Name==selected.Name).Value;
         await Hub.SaveAsync(Prefs with {Strategy=item});
         ClearBatch();ClearFiltersCore();InitProfiles();
@@ -122,10 +137,17 @@ public sealed partial class SmartModel
 
     void InspectProfile()
     {
-        var p=Strategy;
-        Inspect(E.ProfileLabel(p.Name),E.Name(p.Platform),"Settings",L.SmartProfile,[
-            new(L.SmartActiveRules,Enum.GetValues<Rule>().Count(p.Includes)+" / "+Enum.GetValues<Rule>().Length,true),
-            new(L.MemPlatform,Device.Name),new(L.SmartThresholds,p.TextureLimit+" px  ·  "+p.TextureFormat+"  ·  "+p.SampleRate+" Hz"),
+        if(ThresholdFields.Length<7 || LimitFields.Length<4)return;
+        var f=ThresholdFields;
+        var platform=f[1].Index>=0 && f[1].Index<PlatformProfile.Defaults.Length?(DeviceFamily)f[1].Index:Strategy.Platform;
+        var device=Prefs.Device.Target==platform?Prefs.Device:PlatformProfile.Defaults.Single(p=>p.Target==platform);
+        var draft=Strategy with {CleanupOnly=LimitFields[2].Enabled,IncludeOrphans=LimitFields[1].Enabled,
+            Disabled=RuleFields.Where(r=>!r.Enabled).Select(r=>Enum.Parse<Rule>(r.Key)).ToArray()};
+        string name=profileDirty?f[0].Value:E.ProfileLabel(Strategy.Name);
+        string title=profileDirty?T("Unsaved profile","Perfil sin guardar"):L.SmartProfile;
+        Inspect(name,E.Name(platform),"Settings",title,[
+            new(L.SmartActiveRules,Enum.GetValues<Rule>().Count(draft.Includes)+" / "+RuleFields.Length,true),
+            new(L.MemPlatform,device.Name),new(L.SmartThresholds,f[2].Value+" px  ·  "+f[3].Value+"  ·  "+f[6].Value+" Hz"),
             new(L.SmartLimits,string.Join("\n",LimitFields.Where(f=>f.Enabled).Select(f=>f.Title)))],
             [L.SmartScoreHint,L.SmartSaveHint],[Go(L.MemBudget,Area.Memory),Go(L.EngBudget,Area.Builds)]);
     }

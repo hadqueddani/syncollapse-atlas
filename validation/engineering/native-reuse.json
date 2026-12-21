@@ -1,0 +1,120 @@
+{
+  "utc": "2026-12-21T07:23:32.1509044Z",
+  "os": "Microsoft Windows NT 10.0.26200.0",
+  "runtime": "10.0.16",
+  "cpuCount": 12,
+  "Width": 1420,
+  "Height": 900,
+  "RenderScaling": 1,
+  "synthetic": true,
+  "files": 201118,
+  "objects": 1010,
+  "packedPerReport": 100000,
+  "reportBytes": 46078557,
+  "changes": 5883,
+  "recommendations": 16933,
+  "realized": 9,
+  "measurements": [
+    {
+      "operation": "scan-rebuild",
+      "wallMs": 39216,
+      "cpuMs": 139671.9,
+      "peakWorkingSet": 242950144,
+      "currentWorkingSet": 225812480,
+      "probes": 830,
+      "timeouts": 0,
+      "p95ResponseMs": 0.41,
+      "maxResponseMs": 17.61
+    },
+    {
+      "operation": "scan-incremental",
+      "wallMs": 1368.7,
+      "cpuMs": 2000,
+      "peakWorkingSet": 245260288,
+      "currentWorkingSet": 236478464,
+      "probes": 30,
+      "timeouts": 0,
+      "p95ResponseMs": 1.84,
+      "maxResponseMs": 10.71
+    },
+    {
+      "operation": "import-and-display-A",
+      "wallMs": 4092.4,
+      "cpuMs": 3671.9,
+      "peakWorkingSet": 333508608,
+      "currentWorkingSet": 323276800,
+      "probes": 87,
+      "timeouts": 0,
+      "p95ResponseMs": 0.32,
+      "maxResponseMs": 14.89
+    },
+    {
+      "operation": "import-and-display-B",
+      "wallMs": 1967,
+      "cpuMs": 2015.6,
+      "peakWorkingSet": 425091072,
+      "currentWorkingSet": 418054144,
+      "probes": 42,
+      "timeouts": 0,
+      "p95ResponseMs": 0.56,
+      "maxResponseMs": 31.79
+    },
+    {
+      "operation": "compare-including-baseline-resolution",
+      "wallMs": 78.4,
+      "cpuMs": 93.8,
+      "peakWorkingSet": 425091072,
+      "currentWorkingSet": 425078784,
+      "probes": 2,
+      "timeouts": 0,
+      "p95ResponseMs": 32.51,
+      "maxResponseMs": 32.51
+    },
+    {
+      "operation": "estimates-including-scan",
+      "wallMs": 3521.9,
+      "cpuMs": 8218.8,
+      "peakWorkingSet": 468140032,
+      "currentWorkingSet": 455012352,
+      "probes": 75,
+      "timeouts": 0,
+      "p95ResponseMs": 0.59,
+      "maxResponseMs": 32.95
+    },
+    {
+      "operation": "recommendations-including-scan-and-diagnostics",
+      "wallMs": 5383.1,
+      "cpuMs": 5906.2,
+      "peakWorkingSet": 513945600,
+      "currentWorkingSet": 504782848,
+      "probes": 114,
+      "timeouts": 0,
+      "p95ResponseMs": 0.38,
+      "maxResponseMs": 4.94
+    },
+    {
+      "operation": "filter-and-display",
+      "wallMs": 216.7,
+      "cpuMs": 15.6,
+      "peakWorkingSet": 513945600,
+      "currentWorkingSet": 505499648,
+      "probes": 5,
+      "timeouts": 0,
+      "p95ResponseMs": 5.37,
+      "maxResponseMs": 5.37
+    },
+    {
+      "operation": "repeat-recommendations",
+      "wallMs": 3459.6,
+      "cpuMs": 4015.6,
+      "peakWorkingSet": 519639040,
+      "currentWorkingSet": 507924480,
+      "probes": 74,
+      "timeouts": 0,
+      "p95ResponseMs": 0.43,
+      "maxResponseMs": 15.03
+    }
+  ],
+  "errors": 0,
+  "verified": true
+}

@@ -180,7 +180,7 @@ public sealed partial class SmartModel
     }
     void InspectHidden(Hidden item)
     {
-        Inspect(item.Display,item.Path,item.File?"File":"Smart",L.SmartHidden,[new(item.File?L.EngSource:"ID",item.Key)],
+        Inspect(item.Display,item.Path,item.File?"File":"Smart",L.SmartHidden,[new(item.File?L.Path:"ID",item.Key)],
             [L.SmartExcludeHint],[Link(L.SmartInclude,"Refresh",()=>IncludeAsync(item.Key,item.File),true)]);
     }
     public Task IncludeAsync(string key,bool file)=>Run(L.SmartInclude,async ct=>

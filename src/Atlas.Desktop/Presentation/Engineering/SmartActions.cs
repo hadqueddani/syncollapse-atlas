@@ -141,6 +141,11 @@ public sealed partial class SmartModel
         var next=choices.Where(c=>c.Id!=earlier.Id).ToArray();
         if(await Ui.Choose(L.MemAfter,next.Select(c=>c.Label).ToArray()) is not int right)return;
         var newer=next[right].Value!;
+        await LinkBuilds(record,earlier,newer,ct);
+    });
+
+    async Task LinkBuilds(ActionRecord record,Capture earlier,Capture newer,CancellationToken ct)
+    {
         var a=await Hub.BuildViews.LoadAsync(earlier,ct);
         var b=await Hub.BuildViews.LoadAsync(newer,ct);
         var metric=a.Packed.Length>0 && b.Packed.Length>0?BuildMetric.Packed:BuildMetric.Output;
@@ -151,10 +156,26 @@ public sealed partial class SmartModel
         await HistoryRows(ct);
         InspectAction();
         Changed();
-    });
+    }
     [RelayCommand] public Task RebuildAsync()=>Safe(async()=>
     {
-        if(!EditorResult || Active==null)return;
+        if(!EditorResult || Active is not {} project || job is not {} record)return;
+        if(OperatingSystem.IsWindows())
+        {
+            string open=T("Open Unity and use the project’s build process","Abrir Unity y usar el proceso de compilación del proyecto");
+            if(await Ui.Choose(L.SmartRebuild,[WindowsBuildTitle,open]) is not int choice)return;
+            if(choice==0)
+            {
+                await Run(WindowsBuildTitle,async ct=>
+                {
+                    var before=Hub.BuildHistory.FirstOrDefault(c=>c.Id==record.Plan.BuildId && EngineeringWorkspace.IsPlayer(c));
+                    if(await RequestBuild(project,ct) is not {} created)return;
+                    if(before!=null)await LinkBuilds(record,before,created,ct);
+                    else {await HistoryRows(ct);InspectAction();Changed();}
+                });
+                return;
+            }
+        }
         string path="Tools → SYNCOLLAPSE Atlas → Build → Build Windows x64 with details…";
         if(!await Ui.Confirm(L.SmartRebuild,T("In the matching Unity Editor use ","En la versión correspondiente del editor usa ")+path+
             "\n\n"+T("Use the same scenes, settings and target. Import the new JSON in Build Analyzer, then compare outputs here.",

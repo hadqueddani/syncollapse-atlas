@@ -82,6 +82,26 @@ public class EngineeringSignalHarborTests
     }
 
     [Fact]
+    public async Task RealEditorSceneTransitionExplainsGrowthAndObjectMembership()
+    {
+        using var lab=new Lab();
+        var reader=new MemoryImporter(lab.Store);
+        var session=await reader.LoadAsync(await reader.ImportAsync(lab.Project,Demo("Transition.session"),EvidenceKind.Session,Ct),Ct);
+        Assert.False(session.Capture.Header.Synthetic);
+        Assert.Equal("Editor",session.Capture.Header.Origin);
+        Assert.Equal(14,session.Samples.Length);
+        Assert.Equal(7,session.Scenes["Signal Harbor"].Count);
+        Assert.Equal(7,session.Scenes["Tidal Station"].Count);
+        Assert.Equal(106340738,session.Scenes["Tidal Station"].Peak);
+        Assert.Equal(400,session.Objects.Values.Sum(x=>x.Length));
+        Assert.False(session.SustainedGrowth);
+        var diff=session.Between(6,13);
+        Assert.True(diff.Comparable);
+        Assert.Equal(13115913,diff.UsedChange);
+        Assert.Contains(diff.Loaded,x=>x.Path==Chart);
+    }
+
+    [Fact]
     public async Task ActualBundleManifestAndSyntheticAddressablesProjectionImportSeparately()
     {
         using var lab=new Lab();

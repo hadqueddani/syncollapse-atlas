@@ -29,6 +29,9 @@ function Resolve-AtlasExampleSource([string]$Expected) {
 }
 $sample=Resolve-AtlasExampleSource 'samples\Signal Harbor'
 $package=Resolve-AtlasExampleSource 'packages\com.syncollapse.atlas'
+$companionVersion=(Get-Content -LiteralPath (Join-Path $package 'package.json') -Raw | ConvertFrom-Json).version
+$expected=(Get-Content -LiteralPath (Join-Path $root 'packaging/release.json') -Raw | ConvertFrom-Json).label
+if ($companionVersion -ne $expected) {throw 'Companion and application versions differ.'}
 $linkedPath=$lab+'.package'
 if ($Linked -and (Test-Path -LiteralPath $linkedPath)){throw 'Choose a new lab package path.'}
 Copy-Item -LiteralPath $sample -Destination $lab -Recurse
@@ -52,8 +55,13 @@ if($exit -ne 0 -or -not (Test-Path -LiteralPath $export)){throw "Unity companion
 $rows=Get-Content -LiteralPath $export -Encoding utf8 | ForEach-Object { $_ | ConvertFrom-Json }
 $head=$rows[0]
 $footer=$rows[-1]
-if($head.kind -ne 'header' -or $head.version -ne 1 -or $head.editor -ne '6000.3.8f1' -or ($head.packages -notcontains 'com.syncollapse.atlas@1.0.0') -or
+if($head.kind -ne 'header' -or $head.version -ne 1 -or $head.editor -ne '6000.3.8f1' -or ($head.packages -notcontains "com.syncollapse.atlas@$companionVersion") -or
     $footer.kind -ne 'complete' -or $footer.count -ne ($rows.Count-2) -or $footer.failed -ne 0){ throw 'Invalid companion snapshot' }
+$station=$rows | Where-Object path -eq 'Assets/Harbor/Scenes/Tidal Station.unity'
+$material=$rows | Where-Object path -eq 'Assets/Harbor/Station/Sounding grid.mat'
+if($footer.count -ne 26 -or ($rows | Where-Object kind -eq 'asset' | ForEach-Object {$_.dependencies}).Count -ne 40 -or
+    !$station -or !$material -or $station.dependencies -notcontains $material.path -or
+    $material.dependencies -notcontains 'Assets/Harbor/Station/Tidal chart.png'){throw 'Station references differ from the verified sample.'}
 $scene = $rows | Where-Object path -eq 'Assets/Harbor/Scenes/Signal Harbor.unity'
 $prefab = $rows | Where-Object path -eq 'Assets/Harbor/Prefabs/North Light.prefab'
 if(!$scene -or !$prefab -or $scene.dependencies -notcontains $prefab.path -or $prefab.dependencies -notcontains 'Assets/Harbor/Scripts/HarborBeacon.cs'){throw 'Sample links missing'}
@@ -62,4 +70,4 @@ if ($Linked) {
     $resolved=(Get-Content -LiteralPath (Join-Path $lab 'Packages\packages-lock.json') -Raw | ConvertFrom-Json).dependencies.'com.syncollapse.atlas'
     if ($resolved.source -ne 'local') {throw 'UPM did not resolve the external local package.'}
 }
-[ordered]@{ fromDistribution=[bool]$DeployedExtras; packageMode=$(if($Linked){'local'}else{'embedded'}); editor=$head.editor; pipeline=$head.pipeline; assets=$footer.count; failures=$footer.failed; packages=$head.packages.Count; edges=($rows | Where-Object kind -eq 'asset' | ForEach-Object {$_.dependencies}).Count; scene=$scene.detail; prefab=$prefab.detail } | ConvertTo-Json | Tee-Object -FilePath "$lab.validation.json"
+[ordered]@{ companion=$companionVersion; fromDistribution=[bool]$DeployedExtras; packageMode=$(if($Linked){'local'}else{'embedded'}); editor=$head.editor; pipeline=$head.pipeline; assets=$footer.count; failures=$footer.failed; packages=$head.packages.Count; edges=($rows | Where-Object kind -eq 'asset' | ForEach-Object {$_.dependencies}).Count; scene=$scene.detail; prefab=$prefab.detail } | ConvertTo-Json | Tee-Object -FilePath "$lab.validation.json"

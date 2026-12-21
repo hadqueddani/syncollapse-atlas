@@ -26,7 +26,10 @@ public static class EditorCapture
         EditorApplication.update+=Tick;
     }
 
-    public static void Play()
+    public static void Play()=>Start(false);
+    public static void ChangeScenes()=>Start(true);
+
+    static void Start(bool transition)
     {
         if(!IsLab) throw new InvalidOperationException();
         var report=BuildReport.GetLatestReport();
@@ -40,7 +43,8 @@ public static class EditorCapture
         }
         SessionState.SetBool(Flag,true);
         SessionState.SetInt("Atlas.CaptureStatus",0);
-        EditorSceneManager.OpenScene("Assets/Harbor/Scenes/Tidal Station.unity");
+        SessionState.SetBool("Atlas.TransitionDemo",transition);
+        EditorSceneManager.OpenScene(transition?"Assets/Harbor/Scenes/Signal Harbor.unity":"Assets/Harbor/Scenes/Tidal Station.unity");
         Watch();
         EditorApplication.delayCall+=()=>EditorApplication.delayCall+=EditorApplication.EnterPlaymode;
     }
@@ -58,8 +62,17 @@ public static class EditorCapture
             if(state==0 && Time.frameCount>2)
             {
                 Debug.Log("[AtlasLab] Start at frame "+Time.frameCount);
+                started=EditorApplication.timeSinceStartup;
                 AtlasRecorder.Begin(Path.GetFullPath("Library/SyncollapseAtlas"),12,true);
                 SessionState.SetInt("Atlas.CaptureStatus",1);
+            }
+            else if(state==1 && SessionState.GetBool("Atlas.TransitionDemo",false) &&
+                EditorApplication.timeSinceStartup-started>=5.3)
+            {
+                AtlasRecorder.Snapshot();
+                SessionState.SetBool("Atlas.TransitionDemo",false);
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Tidal Station");
+                Debug.Log("[AtlasLab] Switching to Tidal Station");
             }
             else if(state==1 && !AtlasRecorder.Running)
             {

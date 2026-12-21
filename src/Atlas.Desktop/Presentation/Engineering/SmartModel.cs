@@ -110,7 +110,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
         if(name=="plan" && plan==null && batch!=null && picked.Count>0){await PreviewAsync();return;}
         tab=name switch{"plan"=>1,"profiles"=>2,"history"=>3,"exclusions"=>4,_=>0};
         FindValue="";Message="";Table.Reset();
-        if(Profiles)InitProfiles();
+        if(Profiles && !profileDirty)InitProfiles();
         if(History)
         {
             await Run(L.SmartHistory,async ct=>{await LoadJournal(ct);await Refilter(ct);});

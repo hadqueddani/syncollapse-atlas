@@ -36,6 +36,18 @@ async Task Issue(string id,bool undo,string? only=null)
 
 switch(args[0])
 {
+    case "rebuild":
+    {
+        var service=new UnityRebuild(db,new(),new(),new(store));
+        var run=await service.PrepareAsync(project,state.Home,settings,token);
+        Console.WriteLine($"Windows rebuild in {Path.GetFileName(run.Output)}");
+        var capture=await service.RunAsync(run,run.ApprovalId,settings,token);
+        var data=await new BuildAnalysis(store).LoadAsync(capture,token);
+        if(data.Scope!=BuildScope.Detailed || data.Scenes.Length!=2 || !data.Packed.Any(x=>x.Path.EndsWith("Tidal chart.png")))
+            throw new InvalidDataException("Incomplete detailed build.");
+        Console.WriteLine($"{data.Header.Result} · {data.Header.Configuration} · {data.Header.OutputBytes} bytes · {data.Files.Length} files · {data.Packed.Length} assets · {data.Scenes.Length} scenes");
+        break;
+    }
     case "plan":
     {
         await scanner.ScanAsync(project,token);

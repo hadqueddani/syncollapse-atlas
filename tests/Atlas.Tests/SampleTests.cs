@@ -54,10 +54,25 @@ public sealed class SampleTests
         await scanner.ScanAsync(project,ct);
         var reader = new CompanionReader();
         var summary = db.ImportSnapshot(project.Id,reader.Read(project,ct),ct);
-        Assert.Equal(16,summary.Assets);
-        Assert.Equal(21,summary.Edges);
         Assert.Equal(0,summary.Failures);
-        Assert.Contains("com.syncollapse.atlas@1.0.0",summary.Packages);
+        if(File.Exists(Path.Combine(lab,"Assets/Harbor/Scenes/Tidal Station.unity")))
+        {
+            Assert.Equal(26,summary.Assets);
+            Assert.Equal(40,summary.Edges);
+            Assert.Contains("com.syncollapse.atlas@1.2.0-rc.1",summary.Packages);
+            const string material="Assets/Harbor/Station/Sounding grid.mat";
+            var station=db.Graph(project.Id,"Assets/Harbor/Scenes/Tidal Station.unity",ct);
+            Assert.Contains(station.Dependencies,x=>x.Target==material && x.Confidence==Confidence.Confirmed);
+            var grid=db.Graph(project.Id,material,ct);
+            Assert.Contains(grid.Dependencies,x=>x.Target=="Assets/Harbor/Station/Tidal chart.png" && x.Confidence==Confidence.Confirmed);
+        }
+        else
+        {
+            // Keep the complete compatibility check for the unexpanded legacy fixture.
+            Assert.Equal(16,summary.Assets);
+            Assert.Equal(21,summary.Edges);
+            Assert.Contains("com.syncollapse.atlas@1.0.0",summary.Packages);
+        }
         var graph = db.Graph(project.Id,"Assets/Harbor/Scenes/Signal Harbor.unity",ct);
         Assert.Contains(graph.Dependencies,x => x.Target=="Assets/Harbor/Prefabs/North Light.prefab" && x.Confidence==Confidence.Confirmed);
     }

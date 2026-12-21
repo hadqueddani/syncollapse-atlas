@@ -87,7 +87,17 @@ public sealed partial class WindowTests
             Assert.Equal(8,page.PlotIndex);
             EngineeringCapture(window,shell,"Memory-session");
             page.SessionMode=1;await Until(()=>!page.Filtering);
+            var player=page.Recording.Capture;
+            var transition=page.SessionChoices.Single(c=>c.Value!.Header.Origin=="Editor" && c.Value.Count==414).Value!;
+            await page.SelectSessionAsync(transition);
+            Assert.Equal(2,page.Table.Total);
+            Assert.Equal(3,page.Snapshots.Length);
             EngineeringCapture(window,shell,"Memory-scenes",1366,768);
+            page.SessionMode=3;await Until(()=>!page.Filtering);
+            Assert.True(page.Table.Total>0);
+            EngineeringCapture(window,shell,"Memory-transition",1440,900);
+            await page.SelectSessionAsync(player);
+            await page.SelectEarlierAsync(page.PreviousChoices.Single(c=>c.Value!.Header.Origin=="DevelopmentPlayer").Value!);
             page.SessionMode=2;await Until(()=>!page.Filtering);
             Assert.Equal(29,page.Table.Total);
             EngineeringCapture(window,shell,"Memory-snapshot",1280,720);
@@ -97,7 +107,7 @@ public sealed partial class WindowTests
             page.SessionMode=4;await Until(()=>!page.Filtering);
             Assert.True(page.HasComparison);
             Assert.Equal(5,page.Table.Total);
-            await page.SelectEarlierAsync(page.PreviousChoices.Single(c=>c.Value!.Header.Origin=="Editor").Value!);
+            await page.SelectEarlierAsync(page.PreviousChoices.Single(c=>c.Value!.Header.Origin=="Editor" && c.Value.Count==289).Value!);
             Assert.Contains(page.E.Message("originMismatch"),page.NoticeLine);
             EngineeringCapture(window,shell,"Memory-compare");
             ui.Result=1;

@@ -70,16 +70,59 @@ namespace Syncollapse.Atlas
             Run(new BuildPlayerOptions{ locationPathName=output, scenes=scenes, target=BuildTarget.StandaloneWindows64, options=options });
         }
 
-        // Explicit entry point. For a normal build pipeline, pass its result to Export instead.
-        public static BuildReport Run(BuildPlayerOptions build)
+        // Invoked only by the explicit desktop command for a closed, trusted project.
+        // The editor keeps its target, scene list, development preference and custom processors.
+        public static void RunBatch()
         {
+            if(!Application.isBatchMode || !CanBuild())throw new InvalidOperationException("Windows x64 must already be the active build target.");
+            var args=Environment.GetCommandLineArgs();
+            int index=Array.IndexOf(args,"-atlasBuildFolder");
+            if(index<0 || index+1>=args.Length || !Path.IsPathRooted(args[index+1]))
+                throw new ArgumentException("The dedicated local output folder is missing.");
+            var directory=Path.GetFullPath(args[index+1]).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar);
+            string name=Path.GetFileName(directory);
+            const string prefix="Atlas-build-";
+            Local(directory);
+            if(!Directory.Exists(directory) || !name.StartsWith(prefix,StringComparison.Ordinal) ||
+                !Guid.TryParseExact(name.Substring(prefix.Length),"N",out _) ||
+                (directory+Path.DirectorySeparatorChar).StartsWith(AtlasPaths.Root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("A new Atlas output folder outside this project is required.");
+            var scenes=EditorBuildSettings.scenes.Where(x=>x.enabled).Select(x=>x.path).ToArray();
+            if(scenes.Length==0)throw new InvalidOperationException("Enable at least one scene.");
+            var player=Path.Combine(directory,"Player");
+            var result=Path.Combine(directory,"BuildReport.json");
+            Local(player);
+            Local(result);
+            if(Directory.Exists(player) || File.Exists(player) || File.Exists(result))
+                throw new IOException("The destination is occupied.");
+            if(File.Exists(Path.Combine(directory,"cancel.request")))return;
+            Directory.CreateDirectory(player);
+            Local(player);
+            string exe=Path.Combine(player,"AtlasPlayer.exe");
+            var options=BuildOptions.DetailedBuildReport | (EditorUserBuildSettings.development?BuildOptions.Development:BuildOptions.None);
+            var build=RunCore(new BuildPlayerOptions{locationPathName=exe, scenes=scenes, target=BuildTarget.StandaloneWindows64, options=options},out string report);
+            if(!build || build.summary.result!=BuildResult.Succeeded || string.IsNullOrEmpty(report) || !File.Exists(exe))
+                throw new InvalidOperationException("Windows player build did not complete.");
+            Local(report);
+            Local(result);
+            var pending=result+".pending";
+            Local(pending);
+            File.Copy(report,pending,false);
+            File.Move(pending,result);
+        }
+
+        // Explicit entry point. For a normal build pipeline, pass its result to Export instead.
+        public static BuildReport Run(BuildPlayerOptions build)=>RunCore(build,out _);
+        static BuildReport RunCore(BuildPlayerOptions build,out string capture)
+        {
+            capture=null;
             if(build.target!=EditorUserBuildSettings.activeBuildTarget)
                 throw new InvalidOperationException("Select the matching target first.");
             explicitBuild=true;
             try
             {
                 var report=BuildPipeline.BuildPlayer(build);
-                if(report && report.summary.result==BuildResult.Succeeded) Export(report,build.scenes);
+                if(report && report.summary.result==BuildResult.Succeeded)capture=Export(report,build.scenes);
                 return report;
             }
             finally { explicitBuild=false; }

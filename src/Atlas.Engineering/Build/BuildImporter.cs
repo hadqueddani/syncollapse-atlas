@@ -67,7 +67,10 @@ public sealed class BuildImporter(EngineeringStore store)
     public Task<Capture> ImportAsync(Project project,string file, CancellationToken ct,IProgress<WorkProgress>? progress=null) =>
         ReportImport.LoadAsync(store,project,file,EvidenceKind.Build,new BuildCheck(),ct,progress);
 
-    sealed class BuildCheck : IRecordCheck
+    internal Task<Capture> ImportPlayerAsync(Project project,string path,CancellationToken ct,IProgress<WorkProgress>? progress)=>
+        ReportImport.LoadAsync(store,project,path,EvidenceKind.Build,new BuildCheck(project),ct,progress);
+
+    sealed class BuildCheck(Project? expected=null) : IRecordCheck
     {
         readonly HashSet<(string Kind,string Path,string Container,string Id)> unique = [];
         readonly HashSet<string> bundles = [];
@@ -77,6 +80,10 @@ public sealed class BuildImporter(EngineeringStore store)
         int entries;
         public string Check(string kind, System.Text.Json.JsonElement json, CaptureHeader header)
         {
+            if(expected!=null && entries==0)
+                Guard.Require(header.Origin=="Unity" && header.Platform=="StandaloneWindows64" && header.Detailed && !header.Synthetic &&
+                    header.Result=="Succeeded" && header.Project==expected.Name && header.Unity==expected.Info.Version &&
+                    header.Label=="AtlasPlayer.exe" && header.OutputBytes>0,"buildFailed");
             var item = Exchange.Decode<BuildPart>(json).Checked();
             // A folder observation has no asset map or project settings, even if someone
             // injects synthetic records in an otherwise well-formed report.

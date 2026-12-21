@@ -218,6 +218,11 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
         await Switch(item,ct,true);
     });
 
+    [RelayCommand] public Task BuildWindowsAsync()=>Run(WindowsBuildTitle,async ct=>
+    {
+        if(Active is {} p && await RequestBuild(p,ct) is {} build)await Switch(build,ct,true);
+    });
+
     public Task SelectBuildAsync(Capture item)=>Run(Title,ct=>Switch(item,ct,false));
     async Task Switch(Capture item,CancellationToken ct,bool home)
     {
@@ -315,6 +320,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
     {
         foreach(var a in base.Actions())yield return a;
         if(Active==null)yield break;
+        if(OperatingSystem.IsWindows())yield return new(WindowsBuildTitle,BuildWindowsAsync);
         yield return new(L.EngImportBuild,ImportBuildAsync);
         yield return new(L.EngInspectFolder,RegisterFolderAsync);
         yield return new(L.EngBudget,()=>ModeAsync("budget"));

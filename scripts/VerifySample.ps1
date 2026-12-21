@@ -14,4 +14,4 @@ if(Test-Path -LiteralPath "$lab\Temp\UnityLockfile"){throw 'Workspace is open'}
 unity run $lab --editor-version 6000.3.8f1 --non-interactive --no-accelerator --log-file $log --no-tail --format json -- -executeMethod $method
 $exit=$LASTEXITCODE
 Select-String -Path $log -Pattern 'error CS|error [A-Z]{2,5}[0-9]+|error while resolving|Exception:|\[Atlas\]|Aborting batchmode|Compilation failed|Failed to resolve' | Select-Object -Last 20 | ForEach-Object {$_.Line}
-if($exit -ne 0 -or -not (Select-String -Path $log -Pattern 'Sample verified without companion' -Quiet)){throw "Unity sample validation failed, exit $exit"}
+if($exit -ne 0 -or -not (Select-String -Path $log -Pattern 'Sample verified without companion. Tidal Station' -Quiet)){throw "Unity sample validation failed, exit $exit"}

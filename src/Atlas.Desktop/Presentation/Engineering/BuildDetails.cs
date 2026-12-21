@@ -81,6 +81,7 @@ public sealed partial class BuildModel
     void InspectData(BuildView data)
     {
         List<PageButton> links=[Smart()];
+        if(OperatingSystem.IsWindows())links.Add(Link(WindowsBuildTitle,"Builds",BuildWindowsAsync));
         if(data.Steps.Length>0)
             links.Add(Link(L.EngSteps,"List",()=>ShowSteps(data)));
         links.Add(Link(L.EngCheckLimit,"Settings",()=>ModeAsync("budget")));

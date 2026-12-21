@@ -35,7 +35,7 @@
     <Content Include="../../samples/Signal Harbor/**/*" Link="Extras/Signal Harbor/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="../../docs/*.md;../../docs/*.html" Exclude="../../docs/ACCEPTANCE.md;../../docs/DECISIONS.md;../../docs/OPTIMIZER-ENGINEERING.md" Link="Documentation/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../docs/*.md;../../docs/*.html" Exclude="../../docs/ACCEPTANCE.md;../../docs/DECISIONS.md;../../docs/OPTIMIZER-ENGINEERING.md;../../docs/ENGINEERING-LOG.md;../../docs/ENGINEERING-QA.md" Link="Documentation/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(AtlasMediaKit)/*.exe;$(AtlasMediaKit)/*.dll;$(AtlasMediaKit)/*.tar" Link="MediaKit/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../.atlasignore" Link=".atlasignore" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../CHANGELOG.md" Link="Documentation/CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />

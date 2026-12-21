@@ -43,10 +43,16 @@ if (!$FFmpeg) { $FFmpeg=Join-Path $source 'vendor\MediaKit\ffmpeg.exe' }
 $FFmpeg=(Resolve-Path -LiteralPath $FFmpeg).Path
 if ($CompanionLab) {
     $CompanionLab=(Resolve-Path -LiteralPath $CompanionLab).Path
-    if (!(Test-Path -LiteralPath (Join-Path $CompanionLab 'Library\SyncollapseAtlas\export-v1.ndjson'))) { throw 'Companion fixture missing.' }
+    $fixture=Join-Path $CompanionLab 'Library\SyncollapseAtlas\export-v1.ndjson'
+    if (!(Test-Path -LiteralPath $fixture)) { throw 'Companion fixture missing.' }
+    $info=Get-Content -LiteralPath $fixture -First 1 | ConvertFrom-Json
+    if ($info.packages -notcontains ('com.syncollapse.atlas@'+$release.label) -or
+        !(Test-Path -LiteralPath (Join-Path $CompanionLab 'Assets\Harbor\Scenes\Tidal Station.unity'))) {
+        throw 'Regenerate the companion lab for this version with VerifyCompanion.ps1.'
+    }
 }
 $previous=@{}
-foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT','ATLAS_OPTIMIZER_COUNT','ATLAS_MEASUREMENTS','ATLAS_MONITOR_REPORT','ATLAS_NATIVE_CHILD','ATLAS_TEST_CHILD_ROOT')) {
+foreach ($name in @('ATLAS_TEST_FFMPEG','ATLAS_COMPANION_LAB','ATLAS_CAPTURE','ATLAS_SCALE','ATLAS_REPORT','ATLAS_BACKUP_SCALE','ATLAS_BACKUP_REPORT','ATLAS_NATIVE_SCALE','ATLAS_NATIVE_REPORT','ATLAS_OPTIMIZER_COUNT','ATLAS_MEASUREMENTS','ATLAS_MONITOR_REPORT','ATLAS_NATIVE_CHILD','ATLAS_TEST_CHILD_ROOT','ATLAS_ENGINEERING_SCALE','ATLAS_ENGINEERING_REPORT')) {
     $previous[$name]=[Environment]::GetEnvironmentVariable($name)
     Set-AtlasProcessVariable $name $null
 }
