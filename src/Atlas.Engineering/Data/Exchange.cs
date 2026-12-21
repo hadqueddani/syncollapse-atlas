@@ -10,17 +10,17 @@ public sealed class EngineeringException(string code, Exception? inner = null) :
     public string Code { get; } = code;
 }
 
-public enum EvidenceKind { Build, Inventory, Session }
+public enum EvidenceKind { Build, Inventory, Session, Performance }
 public sealed record CaptureHeader(
     string Schema, int Version, string Kind, long Utc, string Platform, string Origin,
     string Unity = "", string Label = "", string Configuration = "", string Options = "",
     long? OutputBytes = null, long? InstalledBytes = null, long? DownloadBytes = null, long? DurationMs = null,
-    bool Detailed = false, string Result = "", bool Synthetic = false, string Project = "", string BuildId = "")
+    bool Detailed = false, string Result = "", bool Synthetic = false, string Project = "", string BuildId = "", PerformanceDevice? Device = null)
 {
     [JsonIgnore] public EvidenceKind Family => Schema switch
     {
         "atlas.build" => EvidenceKind.Build, "atlas.inventory" => EvidenceKind.Inventory,
-        "atlas.session" => EvidenceKind.Session, _ => throw new EngineeringException("schema")
+        "atlas.session" => EvidenceKind.Session, "atlas.performance" => EvidenceKind.Performance, _ => throw new EngineeringException("schema")
     };
 
     internal void Check()
@@ -37,6 +37,8 @@ public sealed record CaptureHeader(
         Guard.Text(Project, 255);
         Guard.Text(BuildId, 96);
         Guard.Bytes(OutputBytes, InstalledBytes, DownloadBytes, DurationMs);
+        Guard.Require((Family==EvidenceKind.Performance)==(Device!=null),"schema");
+        Device?.Validate();
         Guard.Require(Family switch
         {
             EvidenceKind.Build => Origin is "Unity" or "Folder" or "Bundles" or "Addressables",

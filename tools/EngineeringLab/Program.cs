@@ -7,6 +7,7 @@ using Atlas.Storage;
 using Atlas.Unity;
 
 if(!File.Exists("Atlas.slnx") || args.Length==0) throw new InvalidOperationException("Run in the Atlas repository.");
+if(args[0]=="advanced"){await AdvancedVerification.Run(args[1..]);return;}
 var lab=SafeFileSystem.Root(Path.GetFullPath("artifacts/UnityLab/Engineering120"));
 if(!File.Exists(Path.Combine(lab,".atlas-lab-only")) || !Directory.Exists(Path.Combine(lab,".git")) ||
     SafeFileSystem.EditorActive(lab) || !File.Exists(Path.Combine(lab,"Assets/Harbor/Scenes/Tidal Station.unity")))

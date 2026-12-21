@@ -1,0 +1,29 @@
+# Atlas 1.3 · Advanced Engineering Tools
+
+## Punto de partida y verificaciones
+
+Trabajo local en `feature/advanced-engineering-tools`. La referencia previa intacta es `666adf3` en `feature/advanced-project-optimization`. Se puede consultar o volver a abrir esa rama sin tocar el catálogo. Ningún ensayo usará proyectos del usuario, servicios en segundo plano permanentes ni despliegue público. Los paquetes de 1.1 y 1.2 conservan sus propias carpetas. Versión prevista para evaluación, 1.3.0-preview.1.
+
+El repositorio contiene administración, explorador, almacenamiento, grafo, diagnóstico, Git, respaldos, AssetOptimizer, los tres módulos de ingeniería, localización, exportadores, el paquete Editor/Runtime y Signal Harbor. La vista lateral ya tiene pruebas que protegen los atajos, la separación de filas y la entrada en cuatro escalas. Se mantienen. Entorno disponible en esta revisión inicial, SDK 10.0.405, Avalonia 12.2.2, Unity CLI 1.4.0 y Unity 6000.3.8f1 para Windows, compilador MSVC x64 y CMake.
+
+## Decisiones de integración
+
+- Reutilizar EngineeringStore, ReportImport, EngineeringBook, SQLite, SafeFileSystem y el patrón de cancelación de la ventana. Los datos de rendimiento no se pueden derivar del muestreo de memoria de 1 Hz. Registrar por separado los fotogramas, inventarios y eventos reales. No asignar un tiempo de GPU a la fuerza si la API no da evidencia suficiente.
+- El análisis de uso parte del índice, las capturas verificadas del compañero y los resultados de compilación. Las referencias de código se inspeccionarán sin cargar los ensamblados del usuario. Antes de retirar un par de asset y meta, mostrar evidencia y crear una copia recuperable.
+- Separar las fuentes de comparación de sus visores. No usar checkout ni cargar contenido inexistente de una instantánea. El programador vive solo en Atlas y las reglas importadas carecen de autoridad para ejecutar programas.
+- Situar modelos 3D en AssetOptimizer. Examinar formatos y licencias antes de seleccionar el motor. Nunca perder silenciosamente atributos o animación. Probar reimportación de las salidas.
+
+## Registro
+
+Se guardarán aquí los hallazgos, entregas parciales, pruebas reproducibles y pendientes. Criterios 1 a 20 del encargo en evaluación. Los resultados finales se documentarán con las condiciones de las pruebas.
+
+### Rendimiento · contrato y ejecución
+
+- Incorporados `atlas.performance` v1, almacenamiento por bloques sobre EngineeringStore, validación atómica del flujo local, cálculos por intervalo, envolventes con extremos, detección prudente de límites y exportaciones. Las llamadas opcionales `AtlasUsage` se omiten en compilaciones sin desarrollo. Las capturas usan archivos .live que pasan a .json al cerrar. Se mantienen los registros de memoria independientes.
+- Pruebas de servicio en `tests/Atlas.Tests/PerformanceTests.cs`. Las seis pasaron, incluido el caso de 100.000 fotogramas. Una diferencia de redondeo en FPS medios se resolvió sumando microsegundos enteros y usando la media incremental solo para varianza.
+- `unity run` inyecta -quit. Para Play Mode se usa `unity open --batchmode` y se espera por el PID del laboratorio en Windows. La opción --wait se rechazó en esta plataforma. Se comprobaron los archivos de consola privados de cada copia.
+- El primer registro de Editor y de Development detectó que Reset detenía la recogida de contadores. Se corrigió con capacidad uno, suma por frame y rotación. Las capturas A–C se excluyen de los resultados del producto. En `Atlas130CaptureD`, 1.719 fotogramas en Play Mode con render dirigido a una textura, 48 lecturas crecientes en vivo, evidencia de llamadas de dibujo y asignaciones GC en todos los fotogramas. No hubo tiempos fiables de GPU y quedaron sin dato. Se verificó la reimportación y salida JSON, HTML y CSV en `artifacts/Advanced/capture-68fd2de806`.
+- Reproducir con `scripts/Test-AdvancedUnity.ps1 -Label Atlas130Nuevo -Action Play` y `dotnet run -c Release --project tools/EngineeringLab -- advanced capture Atlas130Nuevo watch` en paralelo después de crear la copia. El tiempo de muestreo interno excluye escritura y efectos externos. La prueba por lotes no representa una sesión interactiva en pantalla.
+- Pendientes de evaluación, interfaces, uniones entre evidencias y comprobación final del producto completo.
+
+`Atlas130DevB` generó un reproductor de desarrollo y registró 1.722 fotogramas (sin saltos, sin descarte, 12 s, textura de 960 × 540). Las 1.722 muestras incluyen Draw Calls y GC, con entre 44 y 60 llamadas. Coste medio medido dentro del muestreo, 7,22 µs. GPU sin datos válidos. Resultados y exportaciones en `artifacts/Advanced/capture-00c9121ad4`. La compilación de producción `Atlas130ShipA` también finalizó. La lectura estática de la tabla de tipos de la DLL Runtime confirma la ausencia de AtlasPerformance, AtlasFrameStream, AtlasDocument y AtlasRecorder en producción. Solo se conserva la API condicional AtlasUsage.
