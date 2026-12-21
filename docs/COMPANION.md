@@ -1,12 +1,22 @@
 # Optional Unity companion
 
-Atlas scans and reads supported serialized files while Unity is closed. A snapshot adds direct links from the Unity Editor and importer details. This is a one-way, local, manually initiated transfer.
+Atlas scans and reads supported serialized files while Unity is closed. A snapshot adds direct links from the Unity Editor and importer details. The asset snapshot is a local transfer initiated by the user. Build, memory and importer review have separate data contracts.
 
 1. Copy **Extras/com.syncollapse.atlas** to a stable, user-owned directory. Keeping the package outside the installation avoids losing the local link on uninstall.
-2. In a trusted project use Unity Package Manager's [Install package from disk](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-local.html) and select that copy of package.json. The package is editor-only. This step changes the project's package configuration in Unity. Atlas never edits it.
+2. In a trusted project use Unity Package Manager's [Install package from disk](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-local.html) and select that copy of package.json. Most tools run inside the editor. The optional recording component is compiled for the editor and development players. This step changes the project's package configuration in Unity. Atlas never edits it.
 3. After importing finishes, choose **Tools → SYNCOLLAPSE Atlas → Export asset snapshot**. Use Unity's Progress window to cancel. Export reads AssetDatabase, build-scene status, the active render pipeline, package names and versions, asset types and selected importer/prefab properties. It does not open scenes or save assets.
 4. Run a scan in Atlas, open **Dependencies → Import snapshot** and inspect the date. Toggle **Use editor data** for comparison with the offline graph. Re-export after migrating the project, changing Unity versions or editing assets.
 5. For batch validation the editor entry point is **Syncollapse.Atlas.AtlasExport.ExportBatch**. Use only in a separate closed project, with the exact editor version.
+
+## Engineering companion commands
+
+The build, memory and optimization chapter covers the workflow. The optional package declares Unity 2022.3 as its minimum. The actual validation target for this candidate is 6000.3.8f1 on Windows x64. A compatible Addressables extension can export layouts when already installed. No package is fetched to implement the basic features.
+
+- **Build** exports the latest report, offers opt-in post-build recording and can explicitly build an already selected Windows target. The full rebuild choice clears cached build results after confirmation.
+- **Memory** reads inventory, records Play Mode and saves optional object inventories. The player entry point requires a development build with an explicit duration. Release builds do not contain the recorder logic.
+- **Optimization** reads a reviewed local change or undo request with explicit approval. Changes to compatible importers can rewrite sidecars. Preserve both the desktop backup and Unity's transaction directory. The review window offers a Spanish setting.
+
+The desktop reads the individual JSON reports you select. Use the installed `ENGINEERING-FORMATS.md` for versioning, limitations, API references, scoring and the request protocol. A manual project rebuild runs trusted project code. Unity may contact its own services. Work only in projects you trust.
 
 ## Exchange v1
 

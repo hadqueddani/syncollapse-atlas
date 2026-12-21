@@ -36,6 +36,11 @@ function Test-AtlasCleanPackage([string]$Folder,[string]$CatalogPath,[string]$Na
     if(!$proof.ok -or $proof.verified -ne 3 -or !$proof.git -or !$proof.report -or @($proof.activeHardware).Count -gt 0) {
         throw 'Unexpected software conversion result.'
     }
+    if($proof.engineering.captures -ne 9 -or $proof.engineering.outputDelta -ne -10644304 -or
+        $proof.engineering.samples -ne 15 -or $proof.engineering.modeledGpuSaving -le 0 -or
+        $proof.engineering.plannedFiles -ne 1 -or !$proof.engineering.html){
+        throw 'Engineering workflows unavailable in the guest.'
+    }
     Write-AtlasPhase "$Name-window"
     $start=[Diagnostics.ProcessStartInfo]::new($exe)
     $start.WorkingDirectory=$Folder

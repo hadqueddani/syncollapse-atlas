@@ -1,4 +1,8 @@
+using Atlas.Engineering;
 using Atlas.Infrastructure;
+using Atlas.Storage;
+using Atlas.Unity;
+using Microsoft.Extensions.DependencyInjection;
 using Atlas.Optimizer;
 using Atlas.VersionControl;
 using System.Text.Json;
@@ -61,7 +65,8 @@ internal static class InstallationCheck
             var report=await new MediaExchange(state).ReportAsync(records,output,false,ct);
             using var json=JsonDocument.Parse(await File.ReadAllBytesAsync(report,ct));
             if(json.RootElement.GetProperty("completed").GetInt32()!=3)throw new MediaException("report");
-            Console.WriteLine(MediaJson.Pack(new {ok=true,git=git.Text.Trim(),engine=engine.Version,
+            var engineering=await VerifyEngineeringAsync(state,home,output,ct);
+            Console.WriteLine(MediaJson.Pack(new {ok=true,git=git.Text.Trim(),engine=engine.Version,engineering,
                 system=Environment.OSVersion.VersionString,runtime=Environment.Version.ToString(),engine.ActiveHardware,
                 encoders=records.Select(r=>r.Result!.Encoder),verified=summary.Processed,report=true}));
             return 0;
@@ -76,6 +81,43 @@ internal static class InstallationCheck
             if(home!=null)CleanLab(home);
         }
     }
+    // Exercise the actual shipped sample, project manager, DI setup, importers and report writer.
+    // This uses only the disposable state, never a registered user project or the persistent catalog.
+    static async Task<object> VerifyEngineeringAsync(LocalState state,string parent,string output,CancellationToken ct)
+    {
+        using var services=App.BuildServices(state,new Interaction());
+        var hub=services.GetRequiredService<EngineeringWorkspace>();
+        var project=await services.GetRequiredService<ProjectManager>().CopySampleAsync(parent,"Signal Harbor",ct);
+        await hub.Scanner.ScanAsync(project,ct);
+        project=services.GetRequiredService<AtlasDatabase>().Get(project.Id)??throw new MediaException("sample");
+        await hub.LoadAsync(project,ct);
+        await hub.ImportDemoAsync(project,ct,null);
+        int captures=hub.BuildHistory.Length+hub.Inventories.Length+hub.Sessions.Length;
+        if(captures!=9 || hub.CurrentBuild==null || hub.Session==null)throw new MediaException("sample");
+        var before=await hub.BuildViews.LoadAsync(hub.CurrentBuild,ct);
+        var after=await hub.BuildViews.LoadAsync(hub.BuildHistory.Single(c=>c.Header.Label==before.Header.Label &&
+            c.Id!=before.Capture.Id),ct);
+        var delta=BuildComparison.Compare(before,after,BuildMetric.Packed,ct);
+        if(before.Scenes.Length!=2 || delta.OutputDelta!=-10644304 || delta.Links.Length!=0)throw new MediaException("buildEvidence");
+        var session=await hub.Captures.LoadAsync(hub.Session,ct);
+        if(session.Samples.Length!=15 || session.Used.Peak is not >0)throw new MediaException("sessionEvidence");
+        var settings=hub.Settings;
+        var input=new AnalysisRequest(settings.Strategy,settings.Device,settings.Budget,hub.Inventory(settings.Device),
+            hub.CurrentBuild,hub.Baseline,hub.Session,Layout:hub.BuildHistory.Single(c=>c.Header.Origin=="Bundles"));
+        var audit=await hub.Advice.RunAsync(project,new(),input,ct);
+        var texture=audit.Memory.Items.Single(m=>m.Resource.Path=="Assets/Harbor/Station/Tidal chart.png");
+        var model=MemoryEstimator.Simulate(texture,settings.Device,new(Maximum:2048,Format:"BC3"));
+        if(audit.Synthetic || audit.Memory.Stale!=0 || texture.Resource.Origin!=DataOrigin.Editor ||
+            model.GpuSaving is not >0)throw new MediaException("inventoryEvidence");
+        var size=audit.Items.Single(a=>a.Rule==Rule.TextureSize && a.Path==texture.Resource.Path);
+        var plan=OptimizationPlanner.Make(audit,[size.Id],ct);
+        if(plan.Steps.Length!=1 || !plan.Editor)throw new MediaException("plan");
+        var file=await hub.Reports.WriteAsync(output,EngineeringFormat.Html,()=>EngineeringBook.Plan(new(),plan),ct);
+        if(new FileInfo(file).Length<1)throw new MediaException("report");
+        return new {captures,outputDelta=delta.OutputDelta,samples=session.Samples.Length,objects=audit.Memory.Items.Length,
+            modeledGpuSaving=model.GpuSaving,findings=audit.Items.Length,plannedFiles=plan.Steps.Length,html=true};
+    }
+
     static void CleanLab(string root)
     {
         try

@@ -7,10 +7,10 @@ $template=[IO.File]::ReadAllText((Join-Path $docs 'guide.template'))
 $profiles=@(
     @{Lang='en'; File='index.html'; Other='es.html'; Alt='Leer en español'; Title='User guide';
       Notice='Independent software for Unity developers.';
-      Pages=@('USER_GUIDE.md','ASSETOPTIMIZER.md','INSTALL.md','COMPANION.md','GIT.md','BACKUPS.md','RECOVERY.md','PRIVACY.md','..\CHANGELOG.md','..\THIRD-PARTY-NOTICES.md')},
+      Pages=@('USER_GUIDE.md','ENGINEERING.md','ASSETOPTIMIZER.md','INSTALL.md','COMPANION.md','GIT.md','BACKUPS.md','RECOVERY.md','PRIVACY.md','ENGINEERING-FORMATS.md','..\CHANGELOG.md','..\THIRD-PARTY-NOTICES.md')},
     @{Lang='es'; File='es.html'; Other='index.html'; Alt='Read in English'; Title='Guía de uso';
       Notice='Software independiente para desarrolladores de Unity.';
-      Pages=@('GUIA.md','OPTIMIZADOR.md')}
+      Pages=@('GUIA.md','INGENIERIA.md','OPTIMIZADOR.md')}
 )
 function Get-NormalAtlasText([string]$Value) {
     return $Value.Replace("`r`n","`n").TrimEnd()+"`n"
@@ -25,7 +25,7 @@ foreach ($profile in $profiles) {
         foreach($heading in [regex]::Matches($fragment,'<h([12]) id="([^"]+)">([^<]+)</h[12]>')) {
             $id=$heading.Groups[2].Value
             if (!$seen.Add($id)) {throw "Duplicate documentation anchor $id"}
-            $css=if($heading.Groups[1].Value -eq '1' -or $profile.Lang -eq 'es'){'chapter'}else{'child'}
+            $css=if($heading.Groups[1].Value -eq '1'){'chapter'}else{'child'}
             $links.Add('<a class="'+$css+'" href="#'+$id+'">'+$heading.Groups[3].Value+'</a>')
         }
         $body.Add($fragment)

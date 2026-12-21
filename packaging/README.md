@@ -23,7 +23,7 @@ Review [the media notices](../THIRD-PARTY-NOTICES.md), codec royalties and distr
 
 ## Exercise and deliver
 
-Use an interactive Windows test account with no existing Atlas installation or matching shortcut. This command performs actual per-user installation, repair and removal. It refuses an existing delivery and any related registered installation it detects. Both toolkits are pinned in the release tree. The private SDK and developer Git installation are build tools. The example assumes the [linked Unity test](../validation/UNITY.md) has already run.
+Use an interactive Windows test account with no existing Atlas installation or matching shortcut. This command performs actual per-user installation, repair and removal. It refuses an existing delivery and any related registered installation it detects. Both toolkits are pinned in the release tree. The standalone and guest checks require a successful `--verify-installation` result, including three actual CPU conversions and the nine-capture engineering exercise on a temporary demo copy. The private SDK and developer Git installation are build tools. The example assumes the [linked Unity test](../validation/UNITY.md) has already run.
 
 ```powershell
 .\scripts\Release.ps1 -VerifyAndDeliver -CompanionLab 'artifacts\UnityLab\LinkedCheck01'

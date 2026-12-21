@@ -208,10 +208,32 @@
       <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
     </Style>
+    <Style Selector="Grid.engineeringPage"><Setter Property="Margin" Value="21,17,21,12"/></Style>
+    <Style Selector="Grid.engineeringHeading"><Setter Property="Margin" Value="0,0,0,11"/></Style>
+    <Style Selector="Grid.engineeringTabs"><Setter Property="Margin" Value="0,0,0,10"/></Style>
+    <Style Selector="Border.analysisStats"><Setter Property="Padding" Value="0,11"/></Style>
+    <Style Selector="ScrollViewer.memoryBars"><Setter Property="MaxHeight" Value="96"/></Style>
+    <Style Selector="UniformGrid.memorySeries"><Setter Property="Columns" Value="2"/></Style>
+    <Style Selector="ContentControl.shortViewport Grid.engineeringPage"><Setter Property="Margin" Value="21,7,21,8"/></Style>
+    <Style Selector="ContentControl.shortViewport Grid.engineeringHeading"><Setter Property="Margin" Value="0,0,0,4"/></Style>
+    <Style Selector="ContentControl.shortViewport Grid.engineeringTabs"><Setter Property="Margin" Value="0,0,0,5"/></Style>
+    <Style Selector="ContentControl.shortViewport Border.analysisStats"><Setter Property="Padding" Value="0,3"/></Style>
+    <Style Selector="ContentControl.shortViewport Grid.outputDistribution"><Setter Property="MaxHeight" Value="86"/></Style>
+    <Style Selector="ContentControl.shortViewport ScrollViewer.memoryBars"><Setter Property="MaxHeight" Value="34"/></Style>
+    <Style Selector="ContentControl.shortViewport UniformGrid.memorySeries"><Setter Property="Columns" Value="3"/></Style>
     <Style Selector="TextBlock.stat">
       <Setter Property="FontSize" Value="19"/><Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="LetterSpacing" Value="-0.25"/>
     </Style>
+    <Style Selector="ContentControl.shortViewport Border.analysisStats TextBlock.stat"><Setter Property="FontSize" Value="16"/></Style>
+    <Style Selector="Grid.memoryFilter"><Setter Property="Margin" Value="0,9,0,9"/></Style>
+    <Style Selector="ContentControl.shortViewport Grid.memoryFilter"><Setter Property="Margin" Value="0,4,0,4"/></Style>
+    <Style Selector="Grid.memoryDistribution"><Setter Property="Margin" Value="0,7,0,0"/></Style>
+    <Style Selector="ContentControl.shortViewport Grid.memoryDistribution"><Setter Property="Margin" Value="0,3,0,0"/></Style>
+    <Style Selector="TextBlock.memoryContext"><Setter Property="Margin" Value="0,7,0,1"/></Style>
+    <Style Selector="ContentControl.shortViewport TextBlock.memoryContext"><Setter Property="Margin" Value="0,2,0,0"/></Style>
+    <Style Selector="Grid.buildFilter"><Setter Property="Margin" Value="0,12,0,10"/></Style>
+    <Style Selector="ContentControl.shortViewport Grid.buildFilter"><Setter Property="Margin" Value="0,6,0,6"/></Style>
     <Style Selector="TextBlock.note">
       <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="12"/>
       <Setter Property="Foreground" Value="{DynamicResource Secondary}"/><Setter Property="LineHeight" Value="18"/>

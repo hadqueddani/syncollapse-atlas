@@ -90,6 +90,8 @@ public sealed partial class MainWindow : Window
             >=Area.Optimizer => 460,
             _ => 0
         };
+        // Use the actual viewport, not the minimum height of the scrollable content.
+        PageView.Classes.Set("shortViewport",height<555);
         bool limited = height < minimum;
         PageView.Height = limited ? minimum : double.NaN;
         PageViewport.VerticalScrollBarVisibility = limited ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;

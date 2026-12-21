@@ -20,9 +20,10 @@ nav { position:sticky; top:0; height:100vh; padding:28px 18px; overflow:auto; ba
 .brand svg { width:42px; fill:var(--link) }
 .version { color:var(--soft); font:12px/1.4 Consolas,monospace; margin:15px 9px 20px; }
 nav a { display:block; font-size:14px; padding:7px 10px; color:var(--ink); line-height:1.35; text-decoration:none; border-radius:3px; }
+nav a.chapter { font-weight:600; margin-top:5px; }
 nav a.child { font-size:13px; padding-left:22px; color:var(--soft); }
 nav a:hover, nav a:focus-visible { color:var(--link); background:var(--bg); }
-nav .language { border-top:1px solid var(--line); margin-top:22px; padding-top:16px; color:var(--link) }
+nav .language { border-top:1px solid var(--line); margin:0 0 14px; padding-top:12px; color:var(--link) }
 main { min-width:0; width:min(970px,100%); padding:32px clamp(24px,6vw,90px) 100px; margin-inline:auto; overflow-wrap:anywhere; }
 h1,h2,h3 { line-height:1.24; font-weight:600; scroll-margin-top:1em; }
 h1 { margin:2.5em 0 .8em; font-size:2em; letter-spacing:-.025em; }
@@ -50,8 +51,8 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <nav aria-label="@@TITLE@@">
 <div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M6 51L27 10H37L16 51Z M41 18L58 51H47L36 29Z M22 51L32 32L42 51Z"/></svg><div><span>SYNCOLLAPSE</span>Atlas</div></div>
 <div class="version">@@TITLE@@ · @@VERSION@@</div>
-@@LINKS@@
 <a class="language" href="@@OTHER@@">@@ALT@@</a>
+@@LINKS@@
 </nav>
 <main id="start">
 @@BODY@@

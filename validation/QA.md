@@ -2,11 +2,13 @@
 
 **1.1.0 RC 1 · Windows x64 · 20 December 2026**
 
+For the 1.2 project engineering candidate see the [new QA record](../docs/ENGINEERING-QA.md). This page retains the 1.1 measurements.
+
 Evidence uses Windows 11 Pro build 26200, .NET SDK 10.0.405, runtime 10.0.16 and 12 logical processors. All work involving file changes used the Atlas checkout, generated fixtures, demo copies or isolated test installations. No production Unity project's assets were converted. The [1.0 report](QA-1.0.md) and [previous package record](distribution-1.0.json) remain available.
 
 ## Distribution verification
 
-The [Windows release evidence](distribution.json) identifies source `25c7f15266ae5cf7ac756592e43bdf62b57e5c09b67da88954bed8b3e6210aff`. The clean Release build produced zero warnings and errors. **134 tests passed, zero failed and zero skipped** with the included media tools and a real Unity snapshot. NuGet reported no known vulnerable packages in its direct and transitive query at build time. The release checked 24 NuGet runtime packages, 16 MediaKit and GitKit files and the native import tables. The private-path check found zero matches across 375 published files and both containers. All nine first-party assemblies passed the debug metadata check.
+The [Windows release evidence](distribution-1.1.json) identifies source `25c7f15266ae5cf7ac756592e43bdf62b57e5c09b67da88954bed8b3e6210aff`. The clean Release build produced zero warnings and errors. **134 tests passed, zero failed and zero skipped** with the included media tools and a real Unity snapshot. NuGet reported no known vulnerable packages in its direct and transitive query at build time. The release checked 24 NuGet runtime packages, 16 MediaKit and GitKit files and the native import tables. The private-path check found zero matches across 375 published files and both containers. All nine first-party assemblies passed the debug metadata check.
 
 | Windows x64 | Bytes | SHA-256 |
 | --- | ---: | --- |

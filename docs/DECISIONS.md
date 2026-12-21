@@ -64,3 +64,11 @@ Keep external tools as independent processes. Ship corresponding source and comp
 Record a job in a separate WAL journal. Use an immutable plan, a second approval for replacement and a full verified recovery copy. Store identifiers for owned temporary files. Check content and importer hashes again after encoding. A crash during publication requires review. Historical reduction is signed input size minus verified output size. A separate exported copy can increase total disk usage.
 
 See [the optimizer engineering record](OPTIMIZER-ENGINEERING.md) for codec, performance and validation decisions.
+
+## 21 December 2026 · Build, memory and optimization
+
+- Add Atlas.Engineering behind the existing desktop composition root. Reuse the catalog, scanner, guard functions, discovery, media records, diagnostics, Git reviews and backup history. A separate SQLite file allows an additive migration, streaming transactions and local history without invalidating existing projects.
+- Store original, imported, packed, file, installed and download sizes as separate nullable dimensions. Keep estimated CPU and GPU data independent of actual counters. Preserve scope, platform, origin and limitations. No universal quality or device budget.
+- Use typed local JSON contracts. Avoid network listeners, automatic package changes or mandatory Memory Profiler or Addressables dependencies. An unknown or partially supported layout remains partial. Preserve the Editor-versus-Player distinction and mark synthetic evidence.
+- Plan before writing. Use content digests, stable GUIDs, companion evidence, current repository trust, independent user approval and a journal. A current backup is required for the selected files even if an earlier backup exists. Split Editor requests from reversible local cleanup. Recovery files must be retained for undo.
+- Prefer source-level evidence over estimates of player size. An incremental Unity build requested with detail may return no packed records. Expose a separate clean-cache option with an explicit warning and preserve project build settings. The [format and algorithm reference](ENGINEERING-FORMATS.md) documents priorities, confidence and comparison limits.

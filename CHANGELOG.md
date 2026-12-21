@@ -1,5 +1,15 @@
 # Release notes
 
+## 1.2.0 RC 1 · 21 December 2026
+
+- Added Build Analyzer with local build history, comparison against one baseline, budget warnings, output and packed distributions, scene links and bundle groups. Register an existing folder for a structural analysis.
+- Added Memory Analyzer with texture, geometry, audio and render surface models, six platform families, editable budgets, multi-selection simulation, measured timelines and snapshot comparisons. Editor and development-player observations remain separate from projections.
+- Added Smart Optimization with 31 deterministic rules, 11 editable starting profiles, configurable ranking, exclusions, conflict checks and reviewable recovery. Synthetic inputs are excluded by default. A plan that uses them is read-only.
+- Extended the optional companion with user-enabled build reports, inventory export, development recordings and a reviewed importer workflow. Apply and undo require a trusted project and separate consent inside Unity. A clean build cache is an explicit option.
+- Added local HTML, CSV and JSON reports with masked export, bilingual help and a second original Signal Harbor scene with nine real captures. Use Ctrl+Shift+1, Ctrl+Shift+2 and Ctrl+Shift+3 for the new workspaces.
+- Reused indexed hashes and media metadata. Added an independent SQLite evidence store and migration tests. Existing project and media catalogs stay in place.
+- Windows x64 evaluation build, unsigned. Validation used Windows 11 and Unity 6000.3.8f1. Windows 10, other Editor versions, physical mobile devices and a live Addressables package require further qualification.
+
 ## 1.1.0 RC 1 · 20 December 2026
 
 - Added AssetOptimizer to Atlas with a shared project selector, drag and drop, recommendations, searchable queue, editable presets, comparison and history. Switch with Ctrl+Shift+O.

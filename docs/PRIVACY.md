@@ -1,6 +1,6 @@
 # Privacy and local data
 
-**SYNCOLLAPSE Atlas 1.1.0 RC 1 · 20 December 2026**
+**SYNCOLLAPSE Atlas 1.2.0 RC 1 · 21 December 2026**
 
 Atlas works on this computer without an account. SYNCOLLAPSE Atlas has no embedded analytics, advertising SDK, remote activation, update polling or automatic crash upload. Its catalog, scanner, reports, backup engine and optional Unity exporter use local files. There is no listening network service.
 
@@ -15,7 +15,13 @@ Atlas works on this computer without an account. SYNCOLLAPSE Atlas has no embedd
 | Local `Recovery` folder | Review manifests and the actual verified copies of generated files moved out of a project. Incomplete operations can leave partial copies. |
 | `operations.log` and `operations.previous.log` | Local diagnostic metadata such as UTC time, operation label, exception class and numeric error code. Application logging omits raw exception messages, file contents, command output, remote URLs and passwords. |
 | Chosen output locations | Duplicate projects, sample copies, conversions, .atlas archives and restores. A failed operation can leave temporary files or incomplete folders. |
-| Unity project, `Library/SyncollapseAtlas` | A manually generated export with local root, editor information, packages, import details and dependencies. Importing it persists a copy of the records in the Atlas catalog. |
+| `engineering.sqlite3` and SQLite side files | Imported captures, file and object names, digests, identifiers, scene edges, budgets, selections, device profiles, exclusions, recommendations retained in plans, request paths and transaction evidence |
+| `Recovery/Smart` under the workspace | Verified source files, sidecars, generated files and plan data needed for undo. These can include private assets and code. |
+| Unity project, `Library/SyncollapseAtlas` | Asset snapshot, optional build and inventory reports, Play Mode observations, receipts, metadata backups and importer transactions. Enabling automatic build recording persists an Editor preference for this project. |
+| Development player, `Application.persistentDataPath/SyncollapseAtlas` | Session JSON when started with the explicit recording argument. It may include object and scene names, counters and object identifiers. |
+| Selected output folders | Build outputs, Unity Editor logs, full or masked reports, profiles, raw captures and change or undo requests. Keep logs and requests private. |
+
+Atlas does not upload these files. Masked engineering reports replace sensitive labels, identifiers and paths with aliases valid inside one report. They still contain technical configuration, statistics, dates and sizes. Review the actual output before sharing. Raw capture JSON, request files, profiles, archives and logs do not receive that masking. Other applications, sync folders and recipients have their own privacy rules.
 
 AssetOptimizer reports can include full source, destination and backup paths, hashes, metadata and recipe details. Inspect these files before sharing. Media files can retain identifying metadata. The strip option only removes supported tags. CPU, working-set and GPU counters are sampled locally. The bundled FFmpeg build has networking disabled and accepts file and pipe protocols. Custom tool overrides run under the signed-in Windows user.
 

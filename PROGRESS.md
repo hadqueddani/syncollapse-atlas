@@ -67,3 +67,9 @@ The first clean build passed 133 of 134 tests. All six media jobs in the failed 
 - Published [v1.1.0-rc.1](https://github.com/hadqueddani/syncollapse-atlas/releases/tag/v1.1.0-rc.1) as an unsigned pre-release. The tag points to the packaged source `25c7f15`. Later commits on `main` add verification, documentation and a test timing fix. The application binaries are unchanged.
 - Downloaded the MSI, portable ZIP and `SHA256SUMS.txt` without authentication. Their SHA-256 hashes matched the local files and GitHub digests. Both package hashes also matched the clean Windows validation.
 - A fresh checkout passed 133 of 134 tests on the first run. The playback test read the previous worker count after a fixed 430 ms delay and passed on immediate retry. It now waits up to five seconds for SQLite to return the saved worker count and checks both persisted values. All 134 tests passed after this change with no skips.
+
+## 21 December 2026 · Project engineering
+
+- The [development log](docs/ENGINEERING-LOG.md) records each verification cycle, errors, fixes and real Unity runs. The three new pages share project context, bilingual reporting, the evidence store and the original index. The companion can export build evidence, record sessions and accept strictly reviewed import changes.
+- Signal Harbor has two scenes and nine real portable captures. Explicit clean builds in an isolated copy measured 100,401,214 bytes before, 89,756,910 after and 100,401,214 after undo. The [raw reports](validation/engineering/reports) distinguish a partial incremental export from equivalent full runs.
+- The [large test](validation/engineering/native-final.json) contains actual measurements from a Windows desktop using synthetic input. The [manual](docs/ENGINEERING.md), [guía](docs/INGENIERIA.md), [formats](docs/ENGINEERING-FORMATS.md), [acceptance matrix](docs/ACCEPTANCE.md) and [QA record](docs/ENGINEERING-QA.md) cover reproduction and open checks.

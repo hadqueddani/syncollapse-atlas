@@ -29,3 +29,27 @@ Use only synthetic projects for writes. The demonstration project must be copied
 | M06 | Operate the desktop in both languages and themes | Review paths, edit profiles, import/export recipes, compare outputs, page history and keep the dispatcher responsive |
 
 A successful test on Windows 11 alone does not verify Windows 10. A synthetic benchmark does not guarantee performance on every disk or project.
+
+## Project engineering acceptance matrix
+
+See the [reproduction and QA report](ENGINEERING-QA.md) for measured results and coverage boundaries. Use new isolated folders for all writes.
+
+| ID | Exercise | Evidence required |
+| --- | --- | --- |
+| E01 | Open a copied Unity project | Version and scan resolve with the Editor closed |
+| E02 | Import good, incomplete and corrupt files | Valid history survives cancellation and validation failure |
+| E03 | Select a build tile and category | Inspector matches a real contribution and identifies its scope |
+| E04 | Compare a baseline and targets | Adds, removals, moves, changes and warnings are observable, with separate output and packed totals |
+| E05 | Inspect scene consumers | Shared paths, direct and indirect edges, cycles and untraced usage are distinguished |
+| E06 | Estimate known objects | Pixel block sizes, mesh strides, audio load and source attribution match reference calculations |
+| E07 | Import sessions | Editor and development player are labeled, unknown counters remain unknown |
+| E08 | Simulate selected changes | Recomputed GPU and RAM projections leave source bytes and sidecars unchanged |
+| E09 | Analyze evidence | Rules use the current platform, settings, diagnostics, graph, Git and backup context |
+| E10 | Review multiple selections | Exclusions and conflicts are honored and duplicate savings are suppressed |
+| E11 | Inspect evidence | Priority, uncertainty, quality risks and reversal are visible |
+| E12 | Approve a change on a lab copy | All affected originals are backed up and verified before application. Untrusted, stale and synthetic inputs cannot authorize writes |
+| E13 | Restore one action and remaining files | Verify contents, GUIDs and direct references. Refuse independent changes to the destination |
+| E14 | Rebuild and recapture | Distinguish observed results from projections. Warn on unrelated, incomparable and stale pairs |
+| E15 | Export analyses | JSON, CSV and local HTML preserve technical information and obey the masking choice |
+
+Cross-check EN and ES, keyboard navigation, both themes, resized windows, DPI, virtualized tables, cancellation, protected paths, fault injection, migration, isolated package installation and the large native benchmark.

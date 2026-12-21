@@ -3,8 +3,8 @@
              x:Class="Atlas.Desktop.Views.BuildView" x:DataType="vm:BuildModel">
   <Grid>
     <Panel IsVisible="{Binding Shell.NoProject}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
-    <Grid RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding Shell.HasProject}" Margin="21,17,21,12">
-      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,11">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding Shell.HasProject}" Classes="engineeringPage">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Classes="engineeringHeading">
         <TextBlock Classes="title" Text="{Binding Title}"/>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding Shell.Idle}">
           <Button Classes="icon" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding ExportTitle}" AutomationProperties.Name="{Binding ExportTitle}" IsVisible="{Binding HasView}"><c:Glyph Kind="Export"/></Button>
@@ -15,7 +15,7 @@
           </Button>
         </StackPanel>
       </Grid>
-      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" IsVisible="{Binding HasContent}" Margin="0,0,0,10" IsEnabled="{Binding Ready}">
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" IsVisible="{Binding HasContent}" Classes="engineeringTabs" IsEnabled="{Binding Ready}">
         <StackPanel Orientation="Horizontal" Spacing="3" IsEnabled="{Binding Shell.Idle}">
           <Button Classes="workTab" Classes.current="{Binding Overview}" Command="{Binding ModeCommand}" CommandParameter="overview" Content="{Binding L.EngSummary}"/>
           <Button Classes="workTab" Classes.current="{Binding Scenes}" Command="{Binding ModeCommand}" CommandParameter="scenes" Content="{Binding L.EngScenes}"/>
@@ -76,7 +76,7 @@
             <c:EngineeringPlot Grid.Column="1" Items="{Binding Plot}" Selected="{Binding PlotIndex}" Choose="{Binding TimePointCommand}" Ink="{DynamicResource Accent}" Rule="{DynamicResource Line}" AutomationProperties.Name="{Binding L.EngPlot}"/>
           </Grid></Panel>
         </StackPanel>
-        <Grid Grid.Row="3" x:Name="DistributionCharts" Height="180" ColumnDefinitions="1.58*,1*" ColumnSpacing="18" IsVisible="{Binding HasDerivedChart}" Margin="0,12,0,2">
+        <Grid Grid.Row="3" x:Name="DistributionCharts" Classes="outputDistribution" Height="180" ColumnDefinitions="1.58*,1*" ColumnSpacing="18" IsVisible="{Binding HasDerivedChart}" Margin="0,12,0,2">
           <Grid RowDefinitions="Auto,*" RowSpacing="7">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
               <TextBlock Classes="h2" FontSize="13" Text="{Binding MapTitle}"/>
@@ -154,7 +154,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
-        <Grid Grid.Row="5" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="7" Margin="0,12,0,10" IsVisible="{Binding TableVisible}">
+        <Grid Grid.Row="5" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="7" Classes="buildFilter" IsVisible="{Binding TableVisible}">
           <TextBox Text="{Binding Find,Mode=TwoWay}" PlaceholderText="{Binding L.EngSearch}" AutomationProperties.Name="{Binding L.EngSearch}"><TextBox.InnerLeftContent><c:Glyph Kind="Search" Width="15" Height="15" Margin="8,0,0,0" Ink="{DynamicResource Muted}"/></TextBox.InnerLeftContent></TextBox>
           <c:ChoiceBox Grid.Column="1" Width="151" ItemsSource="{Binding Categories}" Picked="{Binding Category,Mode=TwoWay}" IsVisible="{Binding ByCategory}" AutomationProperties.Name="{Binding L.EngCategory}"/>
           <c:ChoiceBox Grid.Column="1" Width="190" ItemsSource="{Binding Groups}" Picked="{Binding Group,Mode=TwoWay}" IsVisible="{Binding ByGroup}" AutomationProperties.Name="{Binding L.EngGroup}"/>

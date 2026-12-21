@@ -4,13 +4,13 @@ Atlas permite gestionar proyectos de Unity desde Windows y funciona sin cuenta. 
 
 ## Instalación y primer inicio
 
-Esta versión candidata 1.1.0 RC 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluyen .NET, SQLite, SkiaSharp, FFmpeg, FFprobe, códecs por CPU y Git básico. Mantén las carpetas MediaKit y GitKit junto al ejecutable. Puedes procesar archivos locales sin instalar componentes adicionales.
+Esta versión candidata 1.2.0 RC 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluyen .NET, SQLite, SkiaSharp, FFmpeg, FFprobe, códecs por CPU y Git básico. Mantén las carpetas MediaKit y GitKit junto al ejecutable. Puedes procesar archivos locales sin instalar componentes adicionales.
 
 **El instalador y el programa carecen de firma de editor en esta versión.** Usa una copia de procedencia conocida. Compara el SHA-256 con una copia de confianza del archivo `SHA256SUMS.txt`. La coincidencia ayuda a comprobar la integridad, pero por sí sola no identifica al editor. Desde PowerShell en la carpeta de descarga puedes ejecutar
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64.msi'
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64-portable.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64.msi'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64-portable.zip'
 ```
 
 - **Instalador**. Cierra Atlas, abre el MSI y elige **Install**. Se instala para tu usuario en `%LOCALAPPDATA%\Programs\SYNCOLLAPSE\Atlas`. Ábrelo desde Inicio. Puedes reparar la instalación con el mismo MSI o desinstalarla desde Aplicaciones de Windows. El catálogo se guarda por separado.
@@ -18,6 +18,8 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-
 - **Idioma**. La interfaz empieza en inglés. Entra en **Settings → Language → Español → Save**. En Ajustes puedes seleccionar el tema claro, configurar herramientas y definir límites de tamaño para archivos y Git.
 
 Conserva la ruta predeterminada del instalador. Para usar otra unidad, elige el ZIP portable. En una prueba con otra unidad forzada por línea de comandos, Windows Installer avisó de problemas de permisos en sus archivos de reversión. Deja intactos los permisos de las carpetas del sistema.
+
+Para verificar la instalación en PowerShell, ejecuta `.\Atlas.Desktop.exe --verify-installation | Out-String` desde la carpeta del programa. El resultado JSON debe indicar `ok` igual a `true`, tres conversiones verificadas y nueve capturas en `engineering`. La prueba usa un catálogo temporal y una copia de Signal Harbor. Compara dos compilaciones, lee una sesión, simula un cambio, prepara un plan y genera un informe HTML sin aplicar cambios.
 
 ## Recorrido con Signal Harbor
 
@@ -74,7 +76,7 @@ Las relaciones YAML se infieren de campos GUID de archivos serializados compatib
 3. Una vez finalizada la importación, ejecuta **Tools → SYNCOLLAPSE Atlas → Export asset snapshot**. El complemento lee AssetDatabase y publica datos en `Library/SyncollapseAtlas/export-v1.ndjson`. Puedes cancelar en la ventana de progreso del Editor.
 4. Reanaliza en Atlas y pulsa **Dependencias → Importar captura**. Compara las fuentes con **Usar datos del editor**. Repite la exportación tras cambiar los archivos, la ruta o la versión. AssetDatabase confirma lo que observó Unity en aquel momento.
 
-El complemento es exclusivo del Editor. Declara compatibilidad desde Unity 2022.3 y se probó con 6000.3.8f1. No abre puertos, no modifica escenas ni instala servicios.
+La versión 1.2 del complemento declara Unity 2022.3 como mínimo. La versión probada es 6000.3.8f1. Exporta informes locales, admite mediciones opcionales en juegos de desarrollo y permite revisar cambios de importación. Funciona sin puertos ni servicios. Para probar las tres herramientas crea una copia nueva del ejemplo y abre **Compilaciones → Cargar informes de Signal Harbor**. Las copias anteriores se conservan.
 
 ## Control de versiones
 
@@ -129,7 +131,8 @@ Desinstalar la aplicación conserva el catálogo, los proyectos y los respaldos.
 
 | Teclas | Función |
 | --- | --- |
-| Ctrl+1 a Ctrl+9 | Navegar por los módulos en el orden de la barra lateral |
+| Ctrl+1 a Ctrl+9 | Resumen, Proyectos, Recursos, Almacenamiento, Dependencias, Control de versiones, Respaldos, Diagnóstico y Ajustes |
+| Ctrl+Mayús+1 a Ctrl+Mayús+3 | Compilaciones, Memoria y Optimización |
 | Ctrl+K | Abrir la paleta de comandos |
 | Ctrl+F | Buscar proyectos y archivos indexados del proyecto activo. Pulsa Enter para consultar |
 | Ctrl+O | Agregar un proyecto |

@@ -20,9 +20,10 @@ nav { position:sticky; top:0; height:100vh; padding:28px 18px; overflow:auto; ba
 .brand svg { width:42px; fill:var(--link) }
 .version { color:var(--soft); font:12px/1.4 Consolas,monospace; margin:15px 9px 20px; }
 nav a { display:block; font-size:14px; padding:7px 10px; color:var(--ink); line-height:1.35; text-decoration:none; border-radius:3px; }
+nav a.chapter { font-weight:600; margin-top:5px; }
 nav a.child { font-size:13px; padding-left:22px; color:var(--soft); }
 nav a:hover, nav a:focus-visible { color:var(--link); background:var(--bg); }
-nav .language { border-top:1px solid var(--line); margin-top:22px; padding-top:16px; color:var(--link) }
+nav .language { border-top:1px solid var(--line); margin:0 0 14px; padding-top:12px; color:var(--link) }
 main { min-width:0; width:min(970px,100%); padding:32px clamp(24px,6vw,90px) 100px; margin-inline:auto; overflow-wrap:anywhere; }
 h1,h2,h3 { line-height:1.24; font-weight:600; scroll-margin-top:1em; }
 h1 { margin:2.5em 0 .8em; font-size:2em; letter-spacing:-.025em; }
@@ -49,37 +50,45 @@ footer { color:var(--soft); border-top:1px solid var(--line); margin-top:60px; p
 <div class="shell">
 <nav aria-label="Guía de uso">
 <div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M6 51L27 10H37L16 51Z M41 18L58 51H47L36 29Z M22 51L32 32L42 51Z"/></svg><div><span>SYNCOLLAPSE</span>Atlas</div></div>
-<div class="version">Guía de uso · 1.1.0-rc.1</div>
-<a class="chapter" href="#guia-de-syncollapse-atlas">Guía de SYNCOLLAPSE Atlas</a>
-<a class="chapter" href="#instalacion-y-primer-inicio">Instalación y primer inicio</a>
-<a class="chapter" href="#recorrido-con-signal-harbor">Recorrido con Signal Harbor</a>
-<a class="chapter" href="#gestionar-proyectos">Gestionar proyectos</a>
-<a class="chapter" href="#recursos-y-almacenamiento">Recursos y almacenamiento</a>
-<a class="chapter" href="#diagnostico-duplicados-y-recuperacion">Diagnóstico, duplicados y recuperación</a>
-<a class="chapter" href="#dependencias-y-paquete-opcional">Dependencias y paquete opcional</a>
-<a class="chapter" href="#control-de-versiones">Control de versiones</a>
-<a class="chapter" href="#respaldos-y-restauracion">Respaldos y restauración</a>
-<a class="chapter" href="#si-se-interrumpe-una-operacion">Si se interrumpe una operación</a>
-<a class="chapter" href="#privacidad-y-conservacion">Privacidad y conservación</a>
-<a class="chapter" href="#atajos-de-teclado">Atajos de teclado</a>
-<a class="chapter" href="#assetoptimizer">AssetOptimizer</a>
-<a class="chapter" href="#primer-lote-de-archivos">Primer lote de archivos</a>
-<a class="chapter" href="#destinos-y-proteccion-del-proyecto">Destinos y protección del proyecto</a>
-<a class="chapter" href="#imagenes-y-texturas-para-juegos">Imágenes y texturas para juegos</a>
-<a class="chapter" href="#audio-y-sincronizacion">Audio y sincronización</a>
-<a class="chapter" href="#video-y-comparacion">Video y comparación</a>
-<a class="chapter" href="#perfiles-informes-y-rendimiento">Perfiles, informes y rendimiento</a>
-<a class="chapter" href="#motor-y-privacidad-de-los-archivos">Motor y privacidad de los archivos</a>
+<div class="version">Guía de uso · 1.2.0-rc.1</div>
 <a class="language" href="index.html">Read in English</a>
+<a class="chapter" href="#guia-de-syncollapse-atlas">Guía de SYNCOLLAPSE Atlas</a>
+<a class="child" href="#instalacion-y-primer-inicio">Instalación y primer inicio</a>
+<a class="child" href="#recorrido-con-signal-harbor">Recorrido con Signal Harbor</a>
+<a class="child" href="#gestionar-proyectos">Gestionar proyectos</a>
+<a class="child" href="#recursos-y-almacenamiento">Recursos y almacenamiento</a>
+<a class="child" href="#diagnostico-duplicados-y-recuperacion">Diagnóstico, duplicados y recuperación</a>
+<a class="child" href="#dependencias-y-paquete-opcional">Dependencias y paquete opcional</a>
+<a class="child" href="#control-de-versiones">Control de versiones</a>
+<a class="child" href="#respaldos-y-restauracion">Respaldos y restauración</a>
+<a class="child" href="#si-se-interrumpe-una-operacion">Si se interrumpe una operación</a>
+<a class="child" href="#privacidad-y-conservacion">Privacidad y conservación</a>
+<a class="child" href="#atajos-de-teclado">Atajos de teclado</a>
+<a class="chapter" href="#compilaciones-memoria-y-optimizacion">Compilaciones, memoria y optimización</a>
+<a class="child" href="#prueba-guiada-con-signal-harbor">Prueba guiada con Signal Harbor</a>
+<a class="child" href="#registrar-y-comparar-compilaciones">Registrar y comparar compilaciones</a>
+<a class="child" href="#capturar-resultados-desde-unity">Capturar resultados desde Unity</a>
+<a class="child" href="#estimar-medir-y-simular">Estimar, medir y simular</a>
+<a class="child" href="#preparar-un-plan-seguro">Preparar un plan seguro</a>
+<a class="child" href="#aplicar-verificar-y-revertir">Aplicar, verificar y revertir</a>
+<a class="child" href="#compartir-informes-sin-conexion">Compartir informes sin conexión</a>
+<a class="chapter" href="#assetoptimizer">AssetOptimizer</a>
+<a class="child" href="#primer-lote-de-archivos">Primer lote de archivos</a>
+<a class="child" href="#destinos-y-proteccion-del-proyecto">Destinos y protección del proyecto</a>
+<a class="child" href="#imagenes-y-texturas-para-juegos">Imágenes y texturas para juegos</a>
+<a class="child" href="#audio-y-sincronizacion">Audio y sincronización</a>
+<a class="child" href="#video-y-comparacion">Video y comparación</a>
+<a class="child" href="#perfiles-informes-y-rendimiento">Perfiles, informes y rendimiento</a>
+<a class="child" href="#motor-y-privacidad-de-los-archivos">Motor y privacidad de los archivos</a>
 </nav>
 <main id="start">
 <h1 id="guia-de-syncollapse-atlas">Guía de SYNCOLLAPSE Atlas</h1>
 <p>Atlas permite gestionar proyectos de Unity desde Windows y funciona sin cuenta. Puedes explorar archivos, ver las dependencias disponibles, detectar problemas y crear o restaurar respaldos con el Editor cerrado. La aplicación es independiente de Unity Technologies.</p>
 <h2 id="instalacion-y-primer-inicio">Instalación y primer inicio</h2>
-<p>Esta versión candidata 1.1.0 RC 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluyen .NET, SQLite, SkiaSharp, FFmpeg, FFprobe, códecs por CPU y Git básico. Mantén las carpetas MediaKit y GitKit junto al ejecutable. Puedes procesar archivos locales sin instalar componentes adicionales.</p>
+<p>Esta versión candidata 1.2.0 RC 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluyen .NET, SQLite, SkiaSharp, FFmpeg, FFprobe, códecs por CPU y Git básico. Mantén las carpetas MediaKit y GitKit junto al ejecutable. Puedes procesar archivos locales sin instalar componentes adicionales.</p>
 <p><strong>El instalador y el programa carecen de firma de editor en esta versión.</strong> Usa una copia de procedencia conocida. Compara el SHA-256 con una copia de confianza del archivo <code>SHA256SUMS.txt</code>. La coincidencia ayuda a comprobar la integridad, pero por sí sola no identifica al editor. Desde PowerShell en la carpeta de descarga puedes ejecutar</p>
-<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64.msi'
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64-portable.zip'
+<pre><code class="language-powershell">Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64.msi'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64-portable.zip'
 </code></pre>
 <ul>
 <li><strong>Instalador</strong>. Cierra Atlas, abre el MSI y elige <strong>Install</strong>. Se instala para tu usuario en <code>%LOCALAPPDATA%\Programs\SYNCOLLAPSE\Atlas</code>. Ábrelo desde Inicio. Puedes reparar la instalación con el mismo MSI o desinstalarla desde Aplicaciones de Windows. El catálogo se guarda por separado.</li>
@@ -87,6 +96,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-
 <li><strong>Idioma</strong>. La interfaz empieza en inglés. Entra en <strong>Settings → Language → Español → Save</strong>. En Ajustes puedes seleccionar el tema claro, configurar herramientas y definir límites de tamaño para archivos y Git.</li>
 </ul>
 <p>Conserva la ruta predeterminada del instalador. Para usar otra unidad, elige el ZIP portable. En una prueba con otra unidad forzada por línea de comandos, Windows Installer avisó de problemas de permisos en sus archivos de reversión. Deja intactos los permisos de las carpetas del sistema.</p>
+<p>Para verificar la instalación en PowerShell, ejecuta <code>.\Atlas.Desktop.exe --verify-installation | Out-String</code> desde la carpeta del programa. El resultado JSON debe indicar <code>ok</code> igual a <code>true</code>, tres conversiones verificadas y nueve capturas en <code>engineering</code>. La prueba usa un catálogo temporal y una copia de Signal Harbor. Compara dos compilaciones, lee una sesión, simula un cambio, prepara un plan y genera un informe HTML sin aplicar cambios.</p>
 <h2 id="recorrido-con-signal-harbor">Recorrido con Signal Harbor</h2>
 <ol>
 <li>En <strong>Resumen</strong> o <strong>Proyectos</strong>, pulsa <strong>Crear copia de ejemplo</strong>. Elige una carpeta fuera de tus proyectos y un nombre nuevo. Atlas verifica la copia y la analiza sin abrir Unity.</li>
@@ -133,7 +143,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-
 <li>Una vez finalizada la importación, ejecuta <strong>Tools → SYNCOLLAPSE Atlas → Export asset snapshot</strong>. El complemento lee AssetDatabase y publica datos en <code>Library/SyncollapseAtlas/export-v1.ndjson</code>. Puedes cancelar en la ventana de progreso del Editor.</li>
 <li>Reanaliza en Atlas y pulsa <strong>Dependencias → Importar captura</strong>. Compara las fuentes con <strong>Usar datos del editor</strong>. Repite la exportación tras cambiar los archivos, la ruta o la versión. AssetDatabase confirma lo que observó Unity en aquel momento.</li>
 </ol>
-<p>El complemento es exclusivo del Editor. Declara compatibilidad desde Unity 2022.3 y se probó con 6000.3.8f1. No abre puertos, no modifica escenas ni instala servicios.</p>
+<p>La versión 1.2 del complemento declara Unity 2022.3 como mínimo. La versión probada es 6000.3.8f1. Exporta informes locales, admite mediciones opcionales en juegos de desarrollo y permite revisar cambios de importación. Funciona sin puertos ni servicios. Para probar las tres herramientas crea una copia nueva del ejemplo y abre <strong>Compilaciones → Cargar informes de Signal Harbor</strong>. Las copias anteriores se conservan.</p>
 <h2 id="control-de-versiones">Control de versiones</h2>
 <p>Atlas detecta Git en ubicaciones habituales y usa el Git incluido cuando falta. En Ajustes puedes indicar un git.exe de confianza. Para Git LFS, hooks con intérprete, firmas y gestores de credenciales usa una instalación completa con esas herramientas. Revisa la raíz y el ejecutable antes de elegir <strong>Inspeccionar repositorio</strong>. Las configuraciones, los filtros y los hooks pueden ejecutar programas. Finaliza la sesión de Git al terminar. La autorización no se guarda para sesiones futuras.</p>
 <p>Selecciona un cambio para ver diferencias de texto y el filtro LFS de la ruta. El primer símbolo indica el índice y el segundo, el directorio de trabajo. El historial ofrece páginas de 100 commits. <strong>Preparar archivo</strong> incluye el contenido actual o la eliminación. Revisa el .meta por separado. <strong>Crear commit</strong> incluye todo lo preparado, también desde otras herramientas. Comprueba la lista. Los repositorios superiores y los árboles vinculados se abren en modo de solo lectura para Git.</p>
@@ -210,7 +220,11 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-
 <tbody>
 <tr>
 <td>Ctrl+1 a Ctrl+9</td>
-<td>Navegar por los módulos en el orden de la barra lateral</td>
+<td>Resumen, Proyectos, Recursos, Almacenamiento, Dependencias, Control de versiones, Respaldos, Diagnóstico y Ajustes</td>
+</tr>
+<tr>
+<td>Ctrl+Mayús+1 a Ctrl+Mayús+3</td>
+<td>Compilaciones, Memoria y Optimización</td>
 </tr>
 <tr>
 <td>Ctrl+K</td>
@@ -255,6 +269,60 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-
 </tbody>
 </table>
 <p>La documentación técnica del formato de respaldo, Git, el complemento y las licencias de terceros está disponible en la guía en inglés y en los archivos instalados.</p>
+
+<h1 id="compilaciones-memoria-y-optimizacion">Compilaciones, memoria y optimización</h1>
+<p>Usa <strong>Ctrl+Mayús+1</strong> para Compilaciones, <strong>Ctrl+Mayús+2</strong> para Memoria y <strong>Ctrl+Mayús+3</strong> para Optimización. Las tres herramientas comparten el proyecto activo y los informes guardados localmente. Abre el inspector con <strong>Ctrl+I</strong> y los comandos del módulo con <strong>Ctrl+K</strong>. Usa Tab y Mayús+Tab entre controles, las flechas en la lista, Espacio para marcar una fila y Enter para abrirla. Amplía el inspector o pasa el puntero sobre los valores abreviados.</p>
+<h2 id="prueba-guiada-con-signal-harbor">Prueba guiada con Signal Harbor</h2>
+<ol>
+<li>Usa <strong>Crear copia de ejemplo</strong>. Con esa copia activa, abre <strong>Compilaciones → Cargar informes de Signal Harbor</strong>. Atlas comprueba los archivos del paquete y solicita confirmación para importar nueve capturas históricas de un proyecto de prueba. Se generaron en Windows con Unity 6000.3.8f1. Para explorarlas puedes mantener Unity cerrado.</li>
+<li>Elige la compilación de desarrollo Station de unos <strong>149,57 MiB</strong>. En el mapa selecciona <code>Tidal chart.png</code>. La contribución empaquetada es de 11.184.952 bytes. Consulta <strong>Escenas</strong> para ver sus relaciones. Un archivo fuente pequeño puede representar muchos píxeles en el juego.</li>
+<li>Compárala con la versión posterior de Station de unos <strong>139,42 MiB</strong>. La textura ocupa 699.276 bytes empaquetados. La salida completa disminuyó en 10.644.304 bytes. También se modificaron los importadores de una malla y un audio. La compilación Harbor utiliza otras escenas.</li>
+<li>Abre <strong>Memoria → Estimaciones</strong>, selecciona el inventario de Windows y pulsa <strong>Estimar</strong>. Marca la textura y abre <strong>Simulador</strong>. Prueba un tamaño máximo de 2048 y formato BC3. Revisa los niveles mip y restablece el escenario. En <strong>Mediciones</strong>, busca la grabación del Editor que pasa de Signal Harbor a Tidal Station. Examina aparte la del juego de desarrollo.</li>
+<li>En <strong>Optimización</strong>, usa el perfil equilibrado. Revisa la textura de gran tamaño, márcala y pulsa <strong>Revisar plan</strong>. Compara <strong>Toda la selección</strong> con <strong>Aplicable</strong>. Exporta un HTML con las rutas ocultas. Puedes terminar aquí sin modificar ningún importador.</li>
+</ol>
+<h2 id="registrar-y-comparar-compilaciones">Registrar y comparar compilaciones</h2>
+<p>Elige el proyecto correcto antes de importar. <strong>Importar JSON</strong> admite uno o varios informes de compilación o de paquetes de Atlas v1. Comprueba la plataforma, la versión de Unity, las escenas, la configuración, el origen y la fecha. La asociación manual permite usar capturas históricas tomadas en otra carpeta. Importa solo datos que correspondan al proyecto elegido.</p>
+<p><strong>Analizar carpeta</strong> registra una salida existente fuera del proyecto. La opción SHA-256 lee su contenido para detectar cambios del mismo tamaño y duplicados exactos. La carpeta aporta rutas y tamaños en la fecha de inspección. Por sí sola no indica los assets de origen, el tamaño instalado, el de descarga ni la duración de compilación. Un informe parcial de Unity puede incluir archivos y relaciones útiles.</p>
+<ul>
+<li>En <strong>Composición</strong> alterna entre la salida, los recursos empaquetados y los bundles disponibles. Elige mapa, clasificación por tamaño o navegación por carpetas. El mapa muestra hasta 14 contribuciones principales. La proporción usa el total de la métrica elegida. Pulsa una categoría o un grupo para filtrar y otra vez para quitar el filtro. Selecciona un bloque para inspeccionarlo. Abre el recurso o el grafo actual cuando exista una ruta de origen.</li>
+<li><strong>Escenas</strong> recorre las relaciones directas disponibles. El total acumulado cuenta cada ruta alcanzada una vez por escena. El exclusivo incluye solo las rutas propias de esa escena en el grafo disponible. Varias escenas pueden compartir bytes. Investiga por separado el uso sin cadena conocida y las cargas dinámicas.</li>
+<li>En <strong>Historial</strong> elige una base y marca varias compilaciones. Pulsa <strong>Comparar selección</strong>, elige la comparación y alterna entre recursos, categorías y relaciones. Revisa las advertencias de cobertura, versión, plataforma y configuración. Si falta una métrica, no se puede confirmar que se haya eliminado un recurso.</li>
+<li>En <strong>Presupuestos</strong> fija límites opcionales en MiB para la salida, cada archivo, los AssetBundles y las categorías. El crecimiento se mide en porcentaje respecto a la base. Vacía un campo para quitar el límite. Las categorías utilizan primero el contenido empaquetado y, si falta, los datos de salida o de paquetes. Guardar no modifica la compilación.</li>
+<li>En la vista de <strong>Bundles</strong> se separan los bytes locales, remotos y sin clasificar. Filtra por grupo y distribución. Inspecciona miembros, contenidos compartidos y dependencias externas. Dos conjuntos de miembros iguales pueden tener ajustes diferentes. Para verificar duplicados binarios hacen falta huellas compatibles. Confirma el modelo de distribución antes de estimar el espacio instalado.</li>
+</ul>
+<h2 id="capturar-resultados-desde-unity">Capturar resultados desde Unity</h2>
+<p>Instala desde disco una copia de <strong>Extras/com.syncollapse.atlas</strong> en un proyecto de confianza. Los comandos están en <strong>Tools → SYNCOLLAPSE Atlas</strong>. <strong>Show local reports</strong> revela <code>Library/SyncollapseAtlas</code>. Preserva los informes importantes fuera de Library. Una nueva exportación no reemplaza el historial de Atlas.</p>
+<ul>
+<li><strong>Build → Export latest build</strong> usa el último informe disponible. Activa <strong>Record future builds</strong> para registrar automáticamente las compilaciones posteriores de ese proyecto en ese equipo. Desmárcalo para detener el registro. Esta opción conserva la configuración de compilación.</li>
+<li><strong>Build → Build Windows x64 with details...</strong> utiliza las escenas habilitadas y el ajuste actual de desarrollo. Selecciona antes Windows x64 en Unity y elige una nueva salida externa. <strong>Incremental</strong> puede omitir datos de recursos que Unity reutilice de la caché. <strong>Full rebuild</strong> pide confirmación antes de descartar resultados de compilación en caché. Necesita tiempo y espacio adicionales. Ambas opciones solicitan información detallada. Comprueba la cobertura real al importar.</li>
+<li>Desde Atlas, cierra Unity y usa <strong>Ctrl+K → Compilar para Windows x64 con Unity</strong>. Requiere la versión correspondiente del editor, el complemento actual y Windows x64 ya activo. Revisa las rutas, el modo y la advertencia de caché. Pueden ejecutarse scripts del proyecto y procesadores de importación. La nueva carpeta contiene el juego, el JSON y un registro privado del editor. Cancelar solicita detener la operación antes del inicio. Si Unity ya está compilando, puede terminar aunque Atlas deje de esperar.</li>
+<li>Si Addressables ya está instalado y ofrece una API BuildLayout compatible, usa <strong>Build → Export Addressables layout...</strong> con un informe existente. Los sistemas propios pueden llamar a <code>AtlasBundles.Export</code> con el manifiesto y sus miembros conocidos. Importa el JSON convertido. Atlas no instala paquetes adicionales de Unity.</li>
+</ul>
+<h2 id="estimar-medir-y-simular">Estimar, medir y simular</h2>
+<p><strong>Estimaciones</strong> combina el índice con los datos de archivos e importadores. Para mejorar la precisión, usa <strong>Memory → Export imported resources</strong> en Unity y después <strong>Importar inventario</strong> en Atlas. Repite la exportación tras cambiar archivos, importadores o plataforma. Revisa método, formato, confianza, totales conocidos y recuento sin datos. Un inventario obsoleto no autoriza cambios.</p>
+<p><strong>Dispositivos</strong> parte de Windows, Linux, macOS, Android, iOS y Web. Elige un perfil, configura un nombre y límites para tu dispositivo y guárdalo. Los presupuestos de RAM y GPU son independientes incluso con memoria unificada. La estimación de todos los objetos cargados a la vez puede diferir de una escena en ejecución.</p>
+<p>En <strong>Simulador</strong> marca varios recursos y cambia resolución máxima, formato, mipmaps y lectura por CPU, o los canales, frecuencia, profundidad PCM y modo de carga del audio. <strong>Conservar</strong> mantiene el ajuste actual. Consulta las diferencias, riesgos de calidad y compatibilidad. La simulación no escribe en el proyecto. El audio comprimido requiere evidencia sobre los datos importados. Los búferes y el decodificador pueden tener un coste desconocido.</p>
+<p><strong>Mediciones</strong> lee sesiones JSON de Atlas. Separa los datos del Editor y los de un juego de desarrollo. El Editor incluye su propia actividad.</p>
+<ol>
+<li>Entra en Play Mode y elige <strong>Memory → Start Play Mode recording</strong>. Registra contadores o incluye inventarios inicial y final. <strong>Record object inventory</strong> agrega una captura intermedia. <strong>Stop and save session</strong> guarda la sesión. El límite en el Editor es de diez minutos.</li>
+<li>En un juego de desarrollo compilado con el complemento, inicia el ejecutable con <code>-atlas-record-seconds 60</code>. Añade <code>-atlas-inventory</code> para incluir objetos. Se admiten de 1 a 3600 segundos. Copia el JSON de <code>Application.persistentDataPath/SyncollapseAtlas</code> a una carpeta local. Una compilación de producción no inicia esta grabación.</li>
+<li>Pulsa <strong>Importar sesión</strong>. Examina evolución, máximos, medias, cambios por escena, recolección de basura e inventarios. Una captura de objetos puede detener un fotograma. Los bytes nativos de un objeto no determinan por sí solos su VRAM ni su memoria retenida. Una aparición o desaparición describe el intervalo observado. Antes de diagnosticar una fuga, repite la misma carga y contrasta el crecimiento con otras herramientas de perfilado.</li>
+</ol>
+<h2 id="preparar-un-plan-seguro">Preparar un plan seguro</h2>
+<p><strong>Perfiles</strong> incluye once estrategias. Ajusta umbrales, restricciones, reglas y pesos de prioridad. Pulsa <strong>Guardar perfil</strong>. <strong>Exportar perfil</strong> e <strong>Importar perfil</strong> usan <code>atlas.profile</code> v1. Un perfil no autoriza modificaciones. Mantén la protección de sincronización en proyectos musicales o de ritmo. Comprueba la plataforma y los datos seleccionados antes de analizar.</p>
+<p><strong>Revisar fuentes</strong> muestra los datos de entrada. Por defecto se excluyen las capturas de prueba. <strong>Incluir pruebas · solo lectura</strong> permite hacer un ejercicio de comparación. Los planes que usan datos sintéticos quedan bloqueados incluso para archivos reales. Pulsa <strong>Excluir datos de prueba</strong> y analiza otra vez antes de aplicar cambios. Al cambiar las fuentes se borra la selección actual.</p>
+<p><strong>Hallazgos</strong> agrupa las propuestas. Filtra por riesgo, beneficio, método o texto. Ordena por una métrica o por prioridad. La puntuación premia el ahorro modelado y la confianza y descuenta esfuerzo, impacto de calidad y riesgo de incompatibilidad. <strong>Ignorar hallazgo</strong> silencia una recomendación. <strong>Excluir archivo</strong> aparta una ruta. Puedes revertir ambas decisiones en <strong>Exclusiones → Volver a incluir</strong>.</p>
+<p>Pulsa <strong>Revisar plan</strong>. Los ahorros en fuentes, disco local, salida, RAM y GPU son independientes. Atlas simula por orden los cambios compatibles que afectan al mismo objeto. Revisa los valores sin cuantificar y resuelve los conflictos. Separa la recuperación local de los cambios de Unity. Usa lotes de hasta 2.000 archivos aplicables. Las propuestas manuales e informativas quedan fuera. Una referencia ausente no autoriza eliminar un recurso. Revisa el código antes de desactivar Read/Write.</p>
+<h2 id="aplicar-verificar-y-revertir">Aplicar, verificar y revertir</h2>
+<ol>
+<li>Crea un respaldo completo antes de trabajos importantes. Detén otros programas que escriban en el proyecto. Si hay Git, revisa y conecta el repositorio en <strong>Control de versiones</strong>. Resuelve conflictos y cambios pendientes en las rutas afectadas y vuelve a analizar. Pulsa <strong>Revisar y respaldar</strong>. Comprueba la lista y sus riesgos. Atlas valida proyecto, espacio, acceso, revisión del índice y hashes, y verifica las copias antes de pedir la confirmación final.</li>
+<li><strong>Mover a recuperación</strong> se restringe a archivos generados admitidos. Cierra el editor. Unity puede regenerar las cachés. Las copias de recuperación siguen ocupando espacio fuera del proyecto.</li>
+<li>Para importadores, pulsa <strong>Crear solicitud</strong> y guarda el JSON fuera del proyecto. Mantén intactos originales, metadatos, ruta del proyecto y plataforma. En Unity usa <strong>Optimization → Review request...</strong>. Puedes activar <strong>Optimization → Español</strong>. Examina cada ajuste anterior y posterior. Los ajustes Standalone pueden afectar a varias plataformas de escritorio y los globales de malla a todos los destinos. Revisa Git de nuevo antes de aprobar en Unity. La solicitud caduca a las dos horas. Rechaza archivos de origen desconocido.</li>
+<li>En <strong>Historial</strong>, pulsa <strong>Comprobar resultado de Unity</strong>. Atlas contrasta el recibo con los hashes, GUID, comprobaciones de referencias y errores de importación. Después actualiza el índice. Revisa <strong>Registro</strong> y <strong>Observado</strong>. Prueba la calidad en el juego. Usa <strong>Volver a compilar</strong> o <strong>Comparar compilaciones</strong> para asociar salidas comparables. Repite la medición de memoria para conocer el efecto en ejecución.</li>
+<li>Usa <strong>Restaurar este archivo</strong> o <strong>Restaurar pendientes</strong>. La recuperación local se detiene si encuentra contenido nuevo en el destino. Los importadores requieren otra solicitud y aprobación en Unity. Verifica el nuevo recibo en Atlas. Si hay una interrupción, conserva ambas ubicaciones de recuperación. En Unity usa <strong>Optimization → Recover interrupted request...</strong> con el <code>request.json</code> correspondiente dentro de <code>Library/SyncollapseAtlas/transactions</code>. Resuelve cualquier discrepancia antes de reintentar. Conserva Library mientras haya operaciones pendientes.</li>
+</ol>
+<h2 id="compartir-informes-sin-conexion">Compartir informes sin conexión</h2>
+<p>El botón de exportación ofrece HTML, CSV y JSON. La opción de ocultar sustituye nombres, rutas e identificadores por alias propios del documento. Revisa fechas, configuración técnica y mediciones antes de compartir. El HTML se abre localmente e incluye gráficos, límites y tablas desplazables con el teclado. <strong>JSON de captura</strong> conserva identificadores para reimportar. Mantén en privado estos archivos, informes completos, registros, solicitudes y copias de recuperación. Un informe de análisis no se puede ejecutar ni reimportar como captura original.</p>
 
 <h1 id="assetoptimizer">AssetOptimizer</h1>
 <p>Pulsa <strong>Ctrl+Mayús+O</strong> para alternar entre el espacio de proyectos y AssetOptimizer. Ambos comparten los proyectos, el idioma y el tema. Puedes optimizar archivos locales sin abrir Unity ni registrar un proyecto.</p>

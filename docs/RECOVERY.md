@@ -23,6 +23,14 @@
 
 If a project folder moved outside Atlas, add the correct current folder and archive an obsolete listing after checking the new one. Existing backup records remain associated with the earlier catalog entry. A trusted pack can also be opened from disk.
 
+## Interrupted optimizations and captures
+
+Close the other writers before recovery. Preserve the complete Atlas workspace, the project and `Library/SyncollapseAtlas`. A desktop restart marks in-flight local changes as interrupted and cancels unapproved preparations. It preserves pending Editor receipts. Select **Smart Optimization → History**. Inspect **Journal** and the recovery folder before restoring a path or the remaining files. Verified content wins over names. Move any newer conflicting file to a safe location yourself before deciding which copy to keep.
+
+Use **Optimization → Recover interrupted request...** inside Unity only for the corresponding interrupted transaction. The transaction copy of `request.json` belongs under `Library/SyncollapseAtlas/transactions`. Recovery checks transaction identity and available metadata. If it cannot determine a safe state, keep all evidence and restore a separate full backup. Never replace a sidecar from another project. Resolve the Unity receipt in Atlas and refresh the inventory before another plan.
+
+If no receipt exists after the two-hour window, close the Editor and recheck the result. Atlas can close an expired request only after confirming the prior file hashes and absence of a pending transaction. An interrupted import never implies success. A detached build can still be writing its output. Wait for Unity to finish before inspecting that directory. Export a fresh capture when a file is truncated or reports an unsupported version. A report that lacks packed data can still describe the output. Use an explicitly authorized full rebuild for more detail.
+
 ## Why a file is missing
 
 Local scans reject symbolic links, junctions, unsupported names, network roots and inaccessible paths. Incomplete projects can be inspected when enough markers remain to identify them. An empty inspector may mean the file is binary, too large for preview, changed since indexing or unavailable. **Rebuild index** forces a new read when another tool has preserved both length and modification time. No dependency report can prove that it is safe to delete a source asset.

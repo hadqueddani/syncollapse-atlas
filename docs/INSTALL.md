@@ -1,6 +1,6 @@
 # Install SYNCOLLAPSE Atlas
 
-This guide covers **1.1.0 RC 1 for Windows x64**. The release targets Windows 11 and Windows 10 22H2. The operating system used for package validation was Windows 11 Pro build 26200. Windows 10 and other Windows configurations still need independent validation.
+This guide covers **1.2.0 RC 1 for Windows x64**. The release targets Windows 11 and Windows 10 22H2. The operating system used for package validation was Windows 11 Pro build 26200. Windows 10 and other Windows configurations still need independent validation.
 
 The application includes the .NET runtime, SkiaSharp, SQLite, FFmpeg, FFprobe, software codecs and a compact Git CLI. AssetOptimizer works offline with no driver-specific encoder required. Hardware acceleration is optional. Use the entire installation folder, including the two tool directories. Local project browsing, analysis, backups and recovery work without installing an editor, SDK, command-line tools or an account. Allow room for the application, a growing index and any copies or backups you plan to make. Use local, writable storage.
 
@@ -9,8 +9,8 @@ The application includes the .NET runtime, SkiaSharp, SQLite, FFmpeg, FFprobe, s
 This release candidate is **unsigned**. Windows may show an unknown publisher. Use only a copy obtained from a trusted source. If you cannot establish its origin, stop. Compare the SHA-256 digest with a trusted copy of `SHA256SUMS.txt`. In PowerShell, inside the download directory, run
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64.msi'
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64-portable.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64.msi'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.2.0-rc.1-win-x64-portable.zip'
 ```
 
 A matching digest detects changed bytes. It cannot authenticate the publisher on its own.
@@ -34,14 +34,20 @@ Keep the default Windows Installer location. For a different drive, use the port
 
 ## Check a local installation
 
-Open AssetOptimizer and choose **Check capabilities**. The right panel lists the CPU encoders, working hardware encoders and available output formats. If files are missing, repair the MSI or extract a fresh portable copy. To run a diagnostic from PowerShell in the program folder, run `.\Atlas.Desktop.exe --verify-installation | Out-String`. A successful run returns JSON with `ok` set to true and three verified conversions. The diagnostic uses a temporary folder and generated content. It does not open your catalog or Unity projects.
+Open AssetOptimizer and choose **Check capabilities**. The right panel lists the CPU encoders, working hardware encoders and available output formats. If files are missing, repair the MSI or extract a fresh portable copy. To run a diagnostic from PowerShell in the program folder, run `.\Atlas.Desktop.exe --verify-installation | Out-String`. A successful run returns JSON with `ok` set to true, three verified conversions and an `engineering` result. It imports nine bundled captures, compares the Station players, reads a session, estimates memory, builds a read-only preview and writes a masked HTML report. It uses an isolated temporary catalog and a copy of Signal Harbor. No personal project, existing catalog or Unity installation is needed.
+
+## Keep your workspace when upgrading
+
+Close Atlas and keep a private copy of the **entire** workspace, including recovery files, before changing versions. Resolve pending changes in Unity first. Launch the new version with your existing catalog to retain registered projects and settings. The engineering evidence store is created alongside the original database. Atlas does not require deleting old databases. For a portable upgrade, extract into a new folder, then copy your closed Data directory before first use. Avoid running two versions against the same state.
+
+Keep any package referenced by Unity outside the installed application directory. Update an existing companion through Unity on your own schedule. A previous build of the companion can continue to provide the legacy snapshot. Use the matching 1.2 companion for the new commands. Create a new demo copy to get the added scene, resources and reports.
 
 ## Optional tools
 
 | Tool | Used for | Setup |
 | --- | --- | --- |
-| Matching Unity Editor | Opening a trusted project | Atlas checks the version recorded in ProjectSettings. Select the parent of version directories or a single installation folder in Settings. |
-| Unity companion | Editor observations and direct dependencies | Copy Extras/com.syncollapse.atlas outside Atlas and install that copy from disk in Unity Package Manager. |
+| Matching Unity Editor | Opening or explicitly rebuilding a trusted project | Atlas checks the version recorded in ProjectSettings. Select the parent of version directories or a single installation folder in Settings. |
+| Unity companion | AssetDatabase snapshots, builds, imported memory inventory, optional recording and importer review | Copy Extras/com.syncollapse.atlas outside Atlas and install that copy from disk in Unity Package Manager. |
 | Full Git for Windows | LFS, user credential managers, shell hooks and custom repository workflows | Atlas checks standard Git locations and falls back to its own Git CLI. Select a trusted executable in Settings if necessary. |
 | Custom FFmpeg | Optional alternative codecs | Leave the path blank for the included engine. A custom trusted directory must contain both ffmpeg.exe and ffprobe.exe. |
 

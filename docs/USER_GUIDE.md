@@ -9,6 +9,7 @@ Atlas manages local Unity projects. Choose the active project at the top, select
 3. On **Dependencies** select `Signal Harbor.unity` and follow `North Light.prefab`. Filter the links to **Scripts** to locate `HarborBeacon.cs`. The opposite column shows who references the current file.
 4. In **Diagnostics → Duplicates**, run **Find duplicates**. Select the result and choose **Show matching files**. The two PNGs intentionally have identical contents and distinct Unity GUIDs. Leave both intact.
 5. Close Unity if open. Choose **Backups → Full backup** to a separate local folder. Select the verified row, choose **Restore project**, pick a parent and enter a fresh name. **Register restored project** lets you inspect the copy.
+6. Open **Build Analyzer → Load Signal Harbor reports**. Try the build comparison, Play Mode transition and texture simulator in the next chapter. Existing demo copies from older releases do not contain this material. Create a new copy alongside yours.
 
 ## Projects
 
@@ -54,6 +55,7 @@ Drag the divider to resize the inspector. With the divider focused, the left and
 | Key | Action |
 | --- | --- |
 | Ctrl+1 through Ctrl+9 | Overview, Projects, Assets, Storage, Dependencies, Version Control, Backups, Diagnostics, Settings |
+| Ctrl+Shift+1 through Ctrl+Shift+3 | Build Analyzer, Memory Analyzer, Smart Optimization |
 | Ctrl+K | Search commands, then use arrows and Enter |
 | Ctrl+F | Focus global search. Enter searches projects and indexed files of the active project |
 | Ctrl+O | Register a project |

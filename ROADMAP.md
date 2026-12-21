@@ -4,6 +4,8 @@ The deliverable is a standalone, local Windows x64 workstation for Unity develop
 
 **20 December 2026** · The initial six phases shipped locally as 1.0.0 RC 1. The 1.1.0 RC 1 milestone adds the integrated AssetOptimizer and self-contained tool distributions. [QA results and remaining release checks](validation/QA.md) cover the acceptance matrix. [Build and distribution evidence](validation/distribution.json) identifies the exact source revision behind the installer and portable edition. Public release is separate and requires publisher review.
 
+**21 December 2026** · 1.2.0 RC 1 adds the three connected engineering workspaces for local evaluation. [Trace](docs/ENGINEERING-LOG.md) and [technical evidence](docs/ENGINEERING-QA.md). Public distribution is a separate publisher action.
+
 ## 1 · Foundations
 
 - Create an isolated repository and pin a supported SDK, dependency versions and a repeatable build.
@@ -24,7 +26,7 @@ The deliverable is a standalone, local Windows x64 workstation for Unity develop
 ## 4 · Integrations
 
 - Resolve GUIDs, distinguish ambiguous, unresolved and observed references. Build navigable dependency graphs with provenance.
-- Offer an optional read-only Unity Editor UPM exporter and a validated, local, versioned data exchange.
+- Offer an optional Unity Editor UPM exporter with read-only snapshots and a versioned local exchange. Importer requests in 1.2 require separate approval.
 - Implement Git CLI inspection and explicit commit, fetch, fast-forward pull and push. Test against isolated local repositories.
 
 ## 5 · Protection
@@ -47,3 +49,12 @@ The deliverable is a standalone, local Windows x64 workstation for Unity develop
 - Add image, audio, video, project analysis, typed presets, controlled parallelism, verification, A/B comparison, measurable results and report export.
 - Ship built-in software codecs, optional GPU detection and a Git CLI fallback. Carry notices, matching source inputs and build recipes with all Windows packages.
 - Validate installed and portable behavior under a reduced Windows environment. Keep testing on additional OS, driver, audio device and hardware combinations on the release checklist.
+
+## 8 · Project engineering
+
+- Integrate build reports, structural folder analysis, scene and bundle attribution, local history, limits and multi-build comparison.
+- Separate memory models, device settings, historical counter sessions, texture and audio simulation and conditional object inventory.
+- Keep deterministic recommendations independent of apply authority. Check exact affected files, evidence, available space, Git, verified recovery and explicit confirmation. Keep separate local and Unity authorization paths.
+- Exercise the complete workflow on copied Signal Harbor and isolated Windows test data. Record the [acceptance evidence](docs/ENGINEERING-QA.md) and [limits](docs/ENGINEERING-FORMATS.md).
+
+Before general availability, qualify Windows 10 and additional Unity versions, real Addressables package layouts and targets outside the tested Windows platform. Complete publisher signing, review licensing and test the signed installer again. Keep source projects and public releases under user control.

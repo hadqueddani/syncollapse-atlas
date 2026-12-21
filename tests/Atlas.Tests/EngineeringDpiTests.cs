@@ -135,6 +135,10 @@ public sealed partial class WindowTests
                         var list=Assert.Single(visible.OfType<ListBox>(),x=>x.Classes.Contains("evidence"));
                         Assert.InRange(list.GetRealizedContainers().Count(),1,69);
                         Assert.True(list.Bounds.Height>=65,$"{id} {list.Bounds}");
+                        var viewport=window.FindControl<ScrollViewer>("PageViewport")!;
+                        var listStart=list.TranslatePoint(default,viewport)!.Value.Y;
+                        var usable=Math.Min(list.Bounds.Height,viewport.Bounds.Height-listStart);
+                        Assert.True(usable>=65,$"{id} list starts at {listStart} in {viewport.Bounds.Height}, only {usable} visible.");
                         foreach(var control in visible.Where(x=>x is ComboBox or TextBox or Button or CheckBox))
                         {
                             if(!control.Focusable || control.Bounds.Width==0 || control.Bounds.Height==0)continue;
