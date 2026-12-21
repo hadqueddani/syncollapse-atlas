@@ -40,12 +40,14 @@ public sealed partial class OptimizationExecutor(EngineeringStore store,AtlasDat
             current.Info.Complete && !current.Archived && new ProjectProbe().Inspect(p.Root).Complete,"projectMismatch");
         Guard.Require(Guid.TryParseExact(job.Plan.Id,"N",out _) && job.Plan.Ready && job.Plan.Steps.Length<=2000,"journal");
         SafeFileSystem.Separate(p.Root,state.Home);
+        if(job.Plan.AssetReview is {} review)ValidatePairs(job.Plan,review);
         HashSet<string> unique=new(RelativePath.Comparer);
         foreach (var step in job.Plan.Steps)
         {
             Guard.Require(step.Signature!=null && step.Signature.Hash.Length==64 && step.Signature.Size>=0 &&
                 step.Signature.Modified>0 && RelativePath.Validate(step.Path)==step.Path && unique.Add(step.Path),"journal");
             Guard.Hex(step.Signature!.Hash,64);
+            if(job.Plan.AssetReview!=null)continue;
             if (!job.Plan.Editor)
             {
                 Guard.Require(step.Execution==Execution.LocalReview && step.Changes is [{Action:ChangeAction.Quarantine}] &&
@@ -62,9 +64,15 @@ public sealed partial class OptimizationExecutor(EngineeringStore store,AtlasDat
         }
     }
 
-    void Closed(Project p)
+    static void Closed(Project p,EditorLease? lease=null)
     {
-        if(SafeFileSystem.EditorActive(p.Root)) throw new EngineeringException("editorOpen");
+        if(lease!=null)lease.Check();
+        else if(SafeFileSystem.EditorActive(p.Root))throw new EngineeringException("editorOpen");
+        GitUnlocked(p);
+    }
+
+    static void GitUnlocked(Project p)
+    {
         var repo=ProjectProbe.RepositoryRoot(p.Root);
         if(repo!=null && Directory.Exists(SafeFileSystem.Child(repo,".git")) && File.Exists(SafeFileSystem.Child(repo,".git/index.lock")))
             throw new EngineeringException("gitReview");
@@ -93,7 +101,8 @@ public sealed partial class OptimizationExecutor(EngineeringStore store,AtlasDat
         var plan=job.Plan;
         Guard.Require(p.ScannedUtc==plan.Scanned && catalog.Get(p.Id)?.ScannedUtc==plan.Scanned &&
             plan.Revision==analyzer.Revision(p),"stale");
-        if (!plan.Editor) Closed(p);
+        if(plan.AssetReview!=null)GitUnlocked(p);
+        else if(!plan.Editor)Closed(p);
         var git=await GitPreflight.ReadAsync(p,session,ct).ConfigureAwait(false);
         Guard.Require(git.State is "none" or "clean" or "dirty" && git.State==plan.Git.State &&
             git.Fingerprint==plan.Git.Fingerprint,"gitReview");

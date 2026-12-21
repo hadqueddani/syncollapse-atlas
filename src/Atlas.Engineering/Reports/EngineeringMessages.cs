@@ -17,6 +17,7 @@ public sealed partial class EngineeringLanguage
         "profile" => T("Invalid profile. Check the name, format, thresholds and weights.", "Perfil no válido. Revisa el nombre, el formato, los límites y los pesos."),
         "timeline" => T("Invalid session sequence or object inventory. Export the recording again.", "Secuencia de sesión o inventario no válido. Vuelve a exportar la grabación."),
         "geometry" => T("Dimensions, sample data or stream parameters are inconsistent.", "Dimensiones, datos de muestras o parámetros de búfer incoherentes."),
+        "assetRisk" => T("The current graph cannot support this quarantine. Review references, exclusions, coverage and metadata first.", "El grafo actual no permite esta cuarentena. Revisa las referencias, exclusiones, cobertura y metadatos."),
         "unsafe" => T("The operation includes a protected path or unsupported change.", "La operación incluye una ruta protegida o un cambio no admitido."),
         "stale" => T("Evidence changed. Refresh the project index and run the analysis again.", "Los datos cambiaron. Actualiza el índice del proyecto y repite el análisis."),
         "changed" => T("A file changed after analysis. Review it and create a new plan.", "Un archivo cambió tras el análisis. Revísalo y crea un plan nuevo."),

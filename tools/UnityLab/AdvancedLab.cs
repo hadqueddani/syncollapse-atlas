@@ -31,6 +31,56 @@ public static class AdvancedLab
         EditorApplication.update-=Tick;
         EditorApplication.update+=Tick;
     }
+    // The caller owns this intentionally isolated fixture. Never approve requests for other paths.
+    static int approvals;
+    public static void Lease()
+    {
+        Check();
+        if(!File.Exists("Assets/Lease.txt") || !File.Exists(".git/HEAD"))throw new IOException();
+        File.WriteAllText(".lease-running","ready");
+        started=EditorApplication.timeSinceStartup;
+        EditorApplication.update+=WaitEdit;
+    }
+    static void WaitEdit()
+    {
+        if(EditorApplication.timeSinceStartup-started>210){EditorApplication.Exit(82);return;}
+        const string folder="Library/SyncollapseAtlas/Edits";
+        if(!Lab || !Directory.Exists(folder))return;
+        if(File.Exists(".lease-done") && !Directory.EnumerateFiles(folder,"*.ready").Any())
+        {
+            const string path="Assets/Lease.txt";
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            if(approvals!=2 || AssetDatabase.AssetPathToGUID(path)!="006ec4b90f7d49c1ad55d1e57b432fd8" ||
+                AssetDatabase.GetMainAssetTypeAtPath(path)!=typeof(TextAsset)){EditorApplication.Exit(84);return;}
+            File.WriteAllText(".lease-passed","2 · original GUID");
+            Debug.Log("[AtlasLab] Two edit windows closed. AssetDatabase resolves the original GUID.");
+            EditorApplication.Exit(0);
+            return;
+        }
+        if(approvals>=2 || Directory.EnumerateFiles(folder,"*.ready").Any())return;
+        foreach(var path in Directory.EnumerateFiles(folder,"*.request"))
+        {
+            var file=Path.GetFullPath(path);
+            const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+            try
+            {
+                var type=typeof(AtlasEditWindow);
+                object[] args={file,null};
+                var data=type.GetMethod("Inspect",flags).Invoke(null,args);
+                var paths=(string[])data.GetType().GetField("paths").GetValue(data);
+                if(!paths.SequenceEqual(new[]{"Assets/Lease.txt","Assets/Lease.txt.meta"}))throw new IOException();
+                type.GetMethod("Begin",flags).Invoke(null,new object[]{file,args[1]});
+                approvals++;
+                Debug.Log("[AtlasLab] Manual acknowledgement harness "+approvals);
+            }
+            catch(Exception error)
+            {
+                Debug.LogError(error);
+                EditorApplication.Exit(83);
+            }
+            break;
+        }
+    }
     public static void Play()
     {
         Check();

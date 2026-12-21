@@ -61,6 +61,7 @@ internal static partial class AdvancedVerification
         Console.WriteLine(output);
         switch(args[0])
         {
+            case "lease": await Measure("lease",()=>VerifyLease(args[1],args[2]));break;
             case "capture": await Measure("capture",()=>VerifyCapture(args[1],args.Length>2 && args[2]=="watch"));break;
             default: throw new ArgumentException();
         }

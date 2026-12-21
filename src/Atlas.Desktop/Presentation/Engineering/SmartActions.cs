@@ -95,7 +95,7 @@ public sealed partial class SmartModel
         if(!Here || Active is not {} p || job is not {} action || !Restorable)return;
         var plan=action.Plan;
         var done=action.Results.Where(x=>x.Reverted).Select(x=>x.Path).ToHashSet();
-        var paths=plan.Steps.Where(x=>!done.Contains(x.Path) && (path==null || path==x.Path))
+        var paths=plan.Steps.Where(x=>!done.Contains(x.Path) && (plan.AssetReview?.Includes(x.Path,path)??(path==null || path==x.Path)))
             .Select(x=>x.Path+(plan.Editor?".meta":"")).ToArray();
         if(paths.Length==0)return;
         var caution=plan.Editor?

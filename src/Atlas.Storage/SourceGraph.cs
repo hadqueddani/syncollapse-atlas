@@ -57,6 +57,14 @@ public sealed partial class AtlasDatabase
         }
     }
 
+    public IEnumerable<(string Guid,string Path)> AllGuids(long project,CancellationToken ct)
+    {
+        using var db=Open();
+        using var q=db.Command("SELECT guid,path FROM files WHERE project=$p AND guid IS NOT NULL",("$p",project));
+        using var r=q.ExecuteReader();
+        while(r.Read()){ct.ThrowIfCancellationRequested();yield return (r.GetString(0),r.GetString(1));}
+    }
+
     public int IncompleteSources(long project)
     {
         using var db=Open();

@@ -16,17 +16,26 @@ public sealed partial class OptimizationExecutor
         var gate=new ProgressGate(progress);
         List<ChangeEvidence> results=[];
         int touched=0;
+        EditorLease? lease=null;
         try
         {
             await Verify(p,job,ct);
             await Preflight(p,job,session,ct);
+            if(job.Plan.AssetReview is {} review)
+            {
+                lease=await EditorLease.Acquire(p,job.Plan,false,null,ct,progress);
+                await RecheckAssets(p,review,ct,progress);
+                Closed(p,lease);
+                var latest=await GitPreflight.ReadAsync(p,session,ct);
+                Guard.Require(latest.State==job.Plan.Git.State && latest.Fingerprint==job.Plan.Git.Fingerprint,"gitReview");
+            }
             job=store.Record(job,ActionState.Applying);
             for(int i=0;i<job.Plan.Steps.Length;i++)
             {
                 ct.ThrowIfCancellationRequested();
                 var step=job.Plan.Steps[i];
                 var s=step.Signature!;
-                Closed(p);
+                Closed(p,lease);
                 SafeFileSystem.RequireUnchanged(p.Root,new(step.Path,s.Size,s.Modified));
                 string file=SafeFileSystem.Child(p.Root,step.Path);
                 string staged=Stage(p,id,i,step.Path);
@@ -37,6 +46,7 @@ public sealed partial class OptimizationExecutor
                 {
                     Guard.Require(Convert.ToHexStringLower(await SHA256.HashDataAsync(locked,ct))==s.Hash,"changed");
                     ct.ThrowIfCancellationRequested();
+                    Closed(p,lease);
                     File.Move(file,staged);
                     touched=i+1;
                     try
@@ -70,7 +80,7 @@ public sealed partial class OptimizationExecutor
                 try
                 {
                     // Roll back only missing paths belonging to this transaction. Never replace a newer file.
-                    var restored=await RestoreMissing(p,job,null,CancellationToken.None,null,touched);
+                    var restored=await RestoreMissing(p,job,null,CancellationToken.None,null,touched,lease);
                     results=[..restored];
                     await scanner.ScanAsync(p,CancellationToken.None);
                     status=ActionState.Restored;
@@ -84,6 +94,7 @@ public sealed partial class OptimizationExecutor
             store.Record(job with { Results=[..results],Issue=Error(ex) },status);
             throw;
         }
+        finally{lease?.Dispose();}
     },ct);
 
     public Task<ActionRecord> RestoreAsync(Project p,string id,bool confirmed,CancellationToken ct,string? onlyPath=null,
@@ -92,13 +103,15 @@ public sealed partial class OptimizationExecutor
         var job=store.Action(p.Id,id);
         Guard.Require(confirmed && !job.Plan.Editor && job.State is ActionState.Applied or ActionState.PartlyRestored or
             ActionState.Interrupted or ActionState.NeedsReview,"confirm");
-        Closed(p);
         await Verify(p,job,ct);
         if(onlyPath!=null) Guard.Require(job.Plan.Steps.Any(s=>s.Path==onlyPath),"journal");
+        using var lease=await EditorLease.Acquire(p,job.Plan,true,onlyPath,ct,progress);
+        await CheckGuidConflicts(p,job.Plan,onlyPath,ct,progress);
+        Closed(p,lease);
         job=store.Record(job,ActionState.Restoring);
         try
         {
-            var results=await RestoreMissing(p,job,onlyPath,ct,progress);
+            var results=await RestoreMissing(p,job,onlyPath,ct,progress,lease:lease);
             await scanner.ScanAsync(p,ct,progress);
             return store.Record(job with { Results=results,Issue="" },results.All(x=>x.Reverted)?
                 ActionState.Restored:ActionState.PartlyRestored);
@@ -112,14 +125,14 @@ public sealed partial class OptimizationExecutor
     },ct);
 
     async Task<ChangeEvidence[]> RestoreMissing(Project p,ActionRecord job,string? onlyPath,CancellationToken ct,
-        IProgress<WorkProgress>? progress,int touched=int.MaxValue)
+        IProgress<WorkProgress>? progress,int touched=int.MaxValue,EditorLease? lease=null)
     {
         var plan=job.Plan;
         var vault=SafeFileSystem.Root(RecoveryFolder(plan.Id));
         var gate=new ProgressGate(progress);
         var results=new List<ChangeEvidence>();
         long required=0;
-        foreach(var step in plan.Steps.Take(touched).Where(s=>onlyPath==null || onlyPath==s.Path))
+        foreach(var step in plan.Steps.Take(touched).Where(s=>Selected(plan,s.Path,onlyPath)))
         {
             var path=SafeFileSystem.Child(p.Root,step.Path);
             if (File.Exists(path)) Guard.Require(await Streams.HashAsync(path,ct)==step.Signature!.Hash,"occupied");
@@ -132,10 +145,10 @@ public sealed partial class OptimizationExecutor
             var target=plan.Steps[i];
             var sig=target.Signature!;
             string file=SafeFileSystem.Child(p.Root,target.Path);
-            bool restore=onlyPath==null || target.Path==onlyPath;
+            bool restore=Selected(plan,target.Path,onlyPath);
             if (restore)
             {
-                Closed(p);
+                Closed(p,lease);
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 file=SafeFileSystem.Child(p.Root,target.Path);
                 string partial=Stage(p,plan.Id,i,target.Path);
@@ -152,6 +165,7 @@ public sealed partial class OptimizationExecutor
                         File.Move(pending,partial);
                     }
                     File.SetLastWriteTimeUtc(partial,new(sig.Modified,DateTimeKind.Utc));
+                    Closed(p,lease);
                     File.Move(partial,file);
                 }
                 Guard.Require(await Streams.HashAsync(file,ct)==sig.Hash,"verification");
