@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.MeshViewerView" x:DataType="vm:MeshViewer">
+  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="5">
+    <Grid ColumnDefinitions="1.05*,Auto,1.05*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="3">
+      <c:ChoiceBox Name="MeshDisplay" ItemsSource="{Binding Modes}" Picked="{Binding Mode}" AutomationProperties.Name="{Binding L.MMode}"/>
+      <ComboBox Grid.Column="1" Width="76" ItemsSource="{Binding UvSets}" SelectedIndex="{Binding UvSet,Mode=TwoWay}" IsVisible="{Binding Uv}" AutomationProperties.Name="{Binding L.MUVSet}"/>
+      <c:ChoiceBox Grid.Column="2" Name="MeshCompare" ItemsSource="{Binding Comparisons}" Picked="{Binding Comparison}" IsVisible="{Binding Pair}" AutomationProperties.Name="{Binding L.MCompare}"/>
+      <Button Classes="icon" Command="{Binding SwitchCommand}" ToolTip.Tip="{Binding L.MSwitch}" AutomationProperties.Name="{Binding L.MSwitch}" Grid.Column="3" IsVisible="{Binding Pair}"><c:Glyph Kind="Swap"/></Button>
+      <Button Classes="icon" Command="{Binding MeasureCommand}" ToolTip.Tip="{Binding L.MMeasure}" AutomationProperties.Name="{Binding L.MMeasure}" Grid.Column="4" Name="MeasureSurface" IsVisible="{Binding Pair}" IsEnabled="{Binding Shell.Idle}"><c:Glyph Kind="Ruler"/></Button>
+      <Button Classes="icon" Command="{Binding LookCommand}" ToolTip.Tip="{Binding L.MFit}" AutomationProperties.Name="{Binding L.MFit}" Grid.Column="5" CommandParameter="Fit"><c:Glyph Kind="Frame"/></Button>
+      <Button Classes="icon" Command="{Binding LookCommand}" ToolTip.Tip="{Binding L.MHome}" AutomationProperties.Name="{Binding L.MHome}" Grid.Column="6" CommandParameter="Home"><c:Glyph Kind="Refresh"/></Button>
+      <Button Classes="icon" Command="{Binding ToggleProjectionCommand}" ToolTip.Tip="{Binding Projection}" AutomationProperties.Name="{Binding Projection}" Grid.Column="7" Name="MeshProjection"><c:Glyph Kind="Projection"/></Button>
+      <Button Classes="icon" Command="{Binding ToggleOptionsCommand}" ToolTip.Tip="{Binding L.MOptions}" AutomationProperties.Name="{Binding L.MOptions}" Grid.Column="8" Name="MeshOptions"><c:Glyph Kind="Smart"/></Button>
+    </Grid>
+    <StackPanel Grid.Row="1" IsVisible="{Binding Options}" Spacing="4">
+      <WrapPanel>
+        <Button Command="{Binding LookCommand}" Content="{Binding L.MFront}" CommandParameter="Front" Margin="0,0,4,3"/>
+        <Button Command="{Binding LookCommand}" Content="{Binding L.MSide}" CommandParameter="Side" Margin="0,0,4,3"/>
+        <Button Command="{Binding LookCommand}" Content="{Binding L.MTop}" CommandParameter="Top" Margin="0,0,8,3"/>
+        <c:ChoiceBox Width="148" ItemsSource="{Binding Backgrounds}" Picked="{Binding Background}" AutomationProperties.Name="{Binding L.MBackdrop}" Margin="0,0,6,3"/>
+        <CheckBox Content="{Binding L.MGrid}" IsChecked="{Binding Grid,Mode=TwoWay}" Margin="0,0,8,0"/>
+        <CheckBox Content="{Binding L.MAxes}" IsChecked="{Binding Axes,Mode=TwoWay}" Margin="0,0,8,0"/>
+        <CheckBox Content="{Binding L.MTextures}" IsChecked="{Binding Textures,Mode=TwoWay}" Margin="0,0,8,0"/>
+        <CheckBox Content="{Binding L.MIsolate}" IsChecked="{Binding Isolate,Mode=TwoWay}" IsEnabled="{Binding Selected}"/>
+      </WrapPanel>
+      <Grid ColumnDefinitions="Auto,*,Auto,109" ColumnSpacing="8">
+        <TextBlock Classes="small center" Text="{Binding L.MLight}"/>
+        <Slider Grid.Column="1" Minimum="0.15" Maximum="3" Value="{Binding Lighting,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MLight}"/>
+        <TextBlock Grid.Column="2" Classes="small center" Text="{Binding L.MGridSpacing}"/>
+        <c:Measurement Grid.Column="3" Value="{Binding Spacing,Mode=TwoWay}" Increment="0.1" Minimum="0" Maximum="1000000"
+                       FormatString="0.###" AutomationProperties.Name="{Binding L.MGridSpacing}"/>
+      </Grid>
+    </StackPanel>
+    <Border Grid.Row="2" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="*,*" Margin="9,5" IsVisible="{Binding Split}">
+          <TextBlock Classes="small dim ellipsis" Text="{Binding LabelA}" ToolTip.Tip="{Binding LabelA}"/>
+          <TextBlock Grid.Column="1" Margin="9,0,0,0" Classes="small accent ellipsis" Text="{Binding LabelB}" ToolTip.Tip="{Binding LabelB}"/>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" Margin="9,5" IsVisible="{Binding !Split}">
+          <TextBlock Classes="small dim ellipsis" Text="{Binding ImageLabel}" ToolTip.Tip="{Binding ImageLabel}"/>
+          <TextBlock Grid.Column="1" Classes="small muted" Text="{Binding Projection}"/>
+        </Grid>
+        <c:MeshCanvas Grid.Row="1" Name="Viewport" AutomationProperties.Name="{Binding L.MViewport}" AutomationProperties.HelpText="{Binding L.MControls}">
+          <c:MeshCanvas.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="{Binding L.MFit}" Command="{Binding LookCommand}" CommandParameter="Fit"/>
+              <MenuItem Header="{Binding L.MHome}" Command="{Binding LookCommand}" CommandParameter="Home"/>
+              <Separator/>
+              <MenuItem Header="{Binding L.MFront}" Command="{Binding LookCommand}" CommandParameter="Front"/>
+              <MenuItem Header="{Binding L.MSide}" Command="{Binding LookCommand}" CommandParameter="Side"/>
+              <MenuItem Header="{Binding L.MTop}" Command="{Binding LookCommand}" CommandParameter="Top"/>
+              <MenuItem Header="{Binding Projection}" Command="{Binding ToggleProjectionCommand}"/>
+            </ContextMenu>
+          </c:MeshCanvas.ContextMenu>
+        </c:MeshCanvas>
+        <TextBlock Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Classes="wrap" Margin="22" Text="{Binding RenderError}" IsHitTestVisible="False"/>
+        <TextBlock Grid.Row="1" IsVisible="{Binding Culled}" VerticalAlignment="Center" HorizontalAlignment="Center" Classes="wrap" Margin="22" Text="{Binding L.MNoSurface}" IsHitTestVisible="False"/>
+        <ProgressBar Grid.Row="1" IsVisible="{Binding Rendering}" Height="2" VerticalAlignment="Top" IsIndeterminate="True" IsHitTestVisible="False"/>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="7">
+      <TextBlock Text="{Binding ModeHint}" ToolTip.Tip="{Binding ModeHint}" Classes="small muted center ellipsis"/>
+      <TextBlock Grid.Column="1" Classes="small muted center" Text="{Binding FrameNote}"/>
+      <c:Glyph Grid.Column="2" Width="15" Height="15" Kind="Info" Ink="{DynamicResource Muted}" ToolTip.Tip="{Binding L.MControls}"/>
+    </Grid>
+    <TextBlock Grid.Row="4" Classes="small dim ellipsis" Text="{Binding Measurement}" ToolTip.Tip="{Binding Measurement}" IsVisible="{Binding Measuring}"/>
+  </Grid>
+</UserControl>

@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.MeshLevelsView" x:DataType="vm:ModelsModel">
+  <StackPanel Spacing="9">
+    <CheckBox Content="{Binding L.MGenerateLods}" IsChecked="{Binding Editor.GenerateLods,Mode=TwoWay}" Name="MeshGenerateLods"/>
+    <TextBlock Classes="small dim wrap" LineHeight="17" Text="{Binding L.MLodNote}"/>
+    <StackPanel IsVisible="{Binding Editor.GenerateLods}" Spacing="8">
+      <ItemsControl ItemsSource="{Binding Editor.Levels}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:LodEditor">
+            <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*,*,*" Margin="0,0,0,9" ColumnSpacing="4" RowSpacing="4">
+              <Grid Grid.ColumnSpan="4" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="3">
+                <TextBlock Classes="center" Classes.accent="{Binding Active}" FontWeight="SemiBold" Text="{Binding Name}"/>
+                <Button Classes="icon" Command="{Binding PreviewCommand}" ToolTip.Tip="{Binding L.MLodReview}" AutomationProperties.Name="{Binding L.MLodReview}" Grid.Column="1" IsVisible="{Binding Available}"><c:Glyph Kind="Play"/></Button>
+                <Button Classes="icon" Command="{Binding PositionCommand}" ToolTip.Tip="{Binding L.MLodPosition}" AutomationProperties.Name="{Binding L.MLodPosition}" Grid.Column="2" IsVisible="{Binding Available}"><c:Glyph Kind="Frame"/></Button>
+              </Grid>
+              <TextBlock Grid.Row="1" Grid.Column="0" Classes="small dim center" FontSize="11" Text="{Binding L.MLodKeep}"/>
+              <c:Measurement Grid.Row="2" Grid.Column="0" Minimum="0.001" Maximum="100" Increment="1" Value="{Binding Keep,Mode=TwoWay}" IsEnabled="{Binding Mutable}" FontSize="12" ShowButtonSpinner="False" Padding="3,4" FormatString="0.###" AutomationProperties.Name="{Binding L.MLodKeep}" ToolTip.Tip="{Binding Keep}"/>
+              <TextBlock Grid.Row="1" Grid.Column="1" Classes="small dim center" FontSize="11" Text="{Binding L.MLodScreen}"/>
+              <c:Measurement Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="100" Increment="1" Value="{Binding Screen,Mode=TwoWay}" FontSize="12" ShowButtonSpinner="False" Padding="3,4" FormatString="0.###" AutomationProperties.Name="{Binding L.MLodScreen}" ToolTip.Tip="{Binding Screen}"/>
+              <TextBlock Grid.Row="1" Grid.Column="2" Classes="small dim center" FontSize="11" Text="{Binding L.MLodError}"/>
+              <c:Measurement Grid.Row="2" Grid.Column="2" Minimum="0" Maximum="100" Increment="0.1" Value="{Binding Error,Mode=TwoWay}" FontSize="12" ShowButtonSpinner="False" Padding="3,4" FormatString="0.###" AutomationProperties.Name="{Binding L.MLodError}" ToolTip.Tip="{Binding Error}"/>
+              <TextBlock Grid.Row="1" Grid.Column="3" Classes="small dim center" FontSize="11" Text="{Binding L.MLodDistance}"/>
+              <c:Measurement Grid.Row="2" Grid.Column="3" Minimum="0" Maximum="1000000000000" Increment="1" Value="{Binding Distance,Mode=TwoWay}" FontSize="12" ShowButtonSpinner="False" Padding="3,4" FormatString="0.###" AutomationProperties.Name="{Binding L.MLodDistance}" ToolTip.Tip="{Binding Distance}"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
+        <Button Classes="compact" Content="{Binding L.MLodAdd}" Command="{Binding MoreLevelsCommand}" IsEnabled="{Binding Editor.CanAdd}" HorizontalAlignment="Stretch"/>
+        <Button Classes="icon" Command="{Binding FewerLevelsCommand}" ToolTip.Tip="{Binding L.MLodRemove}" AutomationProperties.Name="{Binding L.MLodRemove}" Grid.Column="1" IsEnabled="{Binding Editor.CanRemove}"><c:Glyph Kind="Close"/></Button>
+      </Grid>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -10,23 +10,7 @@ internal static class MeshVerifier
 
     internal static void CheckSource(MeshAsset asset, MeshRecipe recipe, CancellationToken ct)
     {
-        if (asset.ReadOnlyReason is { } reason) throw new MediaException(reason);
-        Require(!asset.MissingTextures && asset.Features.MissingLibraries == 0, "mesh-texture");
-        foreach (var part in asset.Parts)
-        {
-            if (part.Material >= 0)
-                foreach (var map in asset.Materials[part.Material].Maps)
-                    Require(part.Has((MeshChannels)(4 << map.Coordinates)), "mesh-unbound");
-            // OBJ cannot represent extra UV channels or tangent frames. An explicit GLB choice is required.
-            if (recipe.Format == GeometryFormat.Obj)
-                Require(!part.Has(MeshChannels.Tangent | MeshChannels.Uv1 | MeshChannels.Uv2 | MeshChannels.Uv3), "mesh-obj");
-        }
-        if (recipe.Format == GeometryFormat.Obj)
-        {
-            Require(asset.Materials.All(m => m.Normal == null && m.MetalRough == null && m.Occlusion == null && m.Emissive == null
-                && m.Emission == Vector3.Zero && !m.Unlit && m.Alpha != MeshAlpha.Mask && !m.DoubleSided), "mesh-obj");
-            Require(asset.Textures.All(t => t.WrapS == 10497 && t.WrapT == 10497), "mesh-obj");
-        }
+        if (GeometryEngine.ExportBlocker(asset,recipe) is { } reason) throw new MediaException(reason);
         foreach (var image in asset.Textures.Select(t => t.Image).Distinct())
         {
             ct.ThrowIfCancellationRequested();
@@ -96,5 +80,30 @@ internal static class MeshVerifier
                         Require(Vector2.DistanceSquared(x.Uv(j),y.Uv(j)) <= (recipe.Quantize ? 2e-10f : 1e-10f), Verify);
             }
         }
+    }
+}
+
+public sealed partial class GeometryEngine
+{
+    public static string? ExportBlocker(MeshAsset asset, MeshRecipe recipe)
+    {
+        if (asset.ReadOnlyReason is { } reason) return reason;
+        if (asset.MissingTextures || asset.Features.MissingLibraries != 0) return "mesh-texture";
+        foreach (var part in asset.Parts)
+        {
+            if (part.Material >= 0)
+                foreach (var map in asset.Materials[part.Material].Maps)
+                    if (!part.Has((MeshChannels)(4 << map.Coordinates))) return "mesh-unbound";
+            // OBJ cannot represent extra UV channels or tangent frames. An explicit GLB choice is required.
+            if (recipe.Format == GeometryFormat.Obj)
+                if (part.Has(MeshChannels.Tangent | MeshChannels.Uv1 | MeshChannels.Uv2 | MeshChannels.Uv3)) return "mesh-obj";
+        }
+        if (recipe.Format == GeometryFormat.Obj)
+        {
+            if (!asset.Materials.All(m => m.Normal == null && m.MetalRough == null && m.Occlusion == null && m.Emissive == null
+                && m.Emission == Vector3.Zero && !m.Unlit && m.Alpha != MeshAlpha.Mask && !m.DoubleSided)) return "mesh-obj";
+            if (!asset.Textures.All(t => t.WrapS == 10497 && t.WrapT == 10497)) return "mesh-obj";
+        }
+        return null;
     }
 }

@@ -99,7 +99,15 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable,Controls.I
     public string TotalInput=>Units.Size(Totals.Before);
     public string TotalOutput=>Units.Size(Totals.After);
     public string TotalLabel=>$"{Totals.Completed:N0} {L.MediaCompleted.ToLowerInvariant()}  ·  {TotalDifference} {L.MediaChange.ToLowerInvariant()}";
-    public string PendingLabel=>L.MediaPending+"  "+session.Count(r=>r.Pending).ToString("N0");
+    (int Pending,long Bytes,int Review) models;
+    public string PendingLabel=>L.MediaPending+"  "+(session.Count(r=>r.Pending)+models.Pending).ToString("N0");
+    public bool ModelLink=>History || tab==Area.Queue;
+    public string ModelSection=>History?L.MRecent:L.MQueued+"  "+models.Pending.ToString("N0");
+    [RelayCommand] public Task ModelJobsAsync()=>Safe(()=>
+    {
+        Shell.Models.RequestTab(History?2:models.Pending>0 || !Home?1:0);
+        return Shell.NavigateAsync(Area.Models);
+    });
     public static string DeltaText(long amount)=>(amount<0?"−":"")+Units.Size(Math.Abs(amount));
     public MediaRow? Selected
     {
@@ -245,7 +253,7 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable,Controls.I
                         f==Family.Image?"Texture":f.ToString(),subset.Count,subset.Sum(r=>r.Source.Size),
                         subset.Count(r=>MediaCatalog.Recommend(r.Source,Limits,r.Copies).Any()),
                         f==Family.Image?Area.Images:f==Family.Video?Area.Video:Area.Audio);
-                }).ToArray();
+                }).Append(new MediaSummary(L.ModelsTitle,"Models",models.Pending,models.Bytes,models.Review,Area.Models)).ToArray();
             Changed();
         }
         finally {bulk=false;}
@@ -383,6 +391,7 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable,Controls.I
     }
     public override async Task EnterAsync()
     {
+        if(Home || ModelLink)models=await Task.Run(work.Store.ModelTotals);
         if(!Shell.Busy && (!loaded || tool!=Shell.Options.ConverterExecutable))
             await Run(L.MediaCheck,LoadAsync);
         else if(loaded)
@@ -399,7 +408,7 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable,Controls.I
         await LoadAsync(ct);
     });
     [RelayCommand] Task CheckEngineAsync()=>RefreshAsync();
-    [RelayCommand] Task GoAsync(Area area)=>Safe(()=>Shell.NavigateAsync(area));
+    [RelayCommand] Task GoAsync(Area area)=>area==Area.Models?ModelJobsAsync():Safe(()=>Shell.NavigateAsync(area));
     [RelayCommand] Task RecentAsync(MediaRow? row)=>Safe(async()=>
     {
         if(row==null)return;

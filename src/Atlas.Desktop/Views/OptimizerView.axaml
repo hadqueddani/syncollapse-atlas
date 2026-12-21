@@ -9,6 +9,7 @@
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="20,16,18,14">
         <TextBlock Text="{Binding Title}" Classes="title ellipsis center"/>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="compact plain" Content="{Binding ModelSection}" Command="{Binding ModelJobsCommand}" IsVisible="{Binding ModelLink}"/>
           <Button Classes="compact plain" Content="{Binding IssuesLabel}" Command="{Binding ShowIssuesCommand}" IsVisible="{Binding Issues}"/>
           <Button Classes="compact" Content="{Binding L.MediaFolder}" Command="{Binding ImportFolderCommand}" IsVisible="{Binding Working}"/>
           <Button Classes="compact" Content="{Binding L.MediaAnalyze}" IsVisible="{Binding Working}" IsEnabled="{Binding Shell.HasProject}"

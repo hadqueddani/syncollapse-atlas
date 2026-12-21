@@ -106,7 +106,7 @@
               <TextBox.InnerRightContent><TextBlock Text="Ctrl+F" Classes="muted small center" Margin="0,0,10,0"/></TextBox.InnerRightContent>
             </TextBox>
             <Button Grid.Column="2" IsVisible="{Binding OptimizerMode}" IsEnabled="{Binding Idle}" Classes="primary"
-                    Command="{Binding Media.ImportFilesCommand}" ToolTip.Tip="Ctrl+O" AutomationProperties.Name="{Binding L.MediaImport}">
+                    Command="{Binding ImportWorkspaceCommand}" ToolTip.Tip="Ctrl+O" AutomationProperties.Name="{Binding L.MediaImport}">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <c:Glyph Kind="Plus" Width="15" Height="15"/>
                 <TextBlock Text="{Binding L.MediaImport}" Classes="center" IsVisible="{Binding Expanded}"/>
@@ -128,6 +128,7 @@
           <ScrollViewer x:Name="PageViewport" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
           <ContentControl x:Name="PageView" Content="{Binding Page}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
             <ContentControl.DataTemplates>
+              <DataTemplate DataType="vm:ModelsModel"><v:ModelsView/></DataTemplate>
               <DataTemplate DataType="vm:OptimizerModel"><v:OptimizerView/></DataTemplate>
               <DataTemplate DataType="vm:OverviewModel"><v:OverviewView/></DataTemplate>
               <DataTemplate DataType="vm:ProjectsModel"><v:ProjectsView/></DataTemplate>
@@ -169,6 +170,7 @@
           <Border Grid.Column="2" x:Name="DetailsPane" ZIndex="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Edge}" IsVisible="{Binding ShowInspector}">
             <ContentControl Content="{Binding Inspector}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
               <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:ModelsModel"><v:MeshInspectorView/></DataTemplate>
                 <DataTemplate DataType="vm:OptimizerModel"><v:OptimizerInspector/></DataTemplate>
                 <DataTemplate DataType="vm:ShellModel"><v:ProjectInspector/></DataTemplate>
                 <DataTemplate DataType="vm:ProjectsModel"><v:CatalogInspector/></DataTemplate>
@@ -204,7 +206,12 @@
     </Grid>
     <Border Grid.Row="1" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="14,0">
       <Panel>
-      <Grid IsVisible="{Binding OptimizerMode}" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="17">
+      <Grid IsVisible="{Binding ShowingModels}" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="17">
+        <TextBlock Text="AssetOptimizer" Classes="small center accent" FontWeight="SemiBold"/>
+        <TextBlock Grid.Column="1" Text="{Binding Models.Status}" Classes="small center dim ellipsis"/>
+        <TextBlock Grid.Column="2" Text="{Binding Models.QueueLabel}" Classes="small center dim"/>
+      </Grid>
+      <Grid IsVisible="{Binding MediaStatusBar}" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="17">
         <TextBlock Text="AssetOptimizer" Classes="small center accent" FontWeight="SemiBold"/>
         <Panel Grid.Column="1">
           <TextBlock IsVisible="{Binding Media.Processing}" Text="{Binding Media.BatchInfo}" Classes="mono center ellipsis"/>

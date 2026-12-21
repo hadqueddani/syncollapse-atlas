@@ -56,7 +56,8 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
     [ObservableProperty] private string? previewIssue;
     public bool CanTrace=>Selected is {} row && (AssetRules.IsAsset(row.Path) || row.Path.StartsWith("Packages/",StringComparison.Ordinal));
     [RelayCommand] Task UsageAsync()=>CanTrace?Shell.GoUsageAsync(Selected!.Path):Task.CompletedTask;
-    public bool CanOptimize => Selected!=null && Atlas.Optimizer.Formats.Category(Atlas.Optimizer.Formats.Suffix(Selected.Path))!=null;
+    public bool CanOptimize => Selected!=null && (Atlas.Optimizer.Formats.Category(Atlas.Optimizer.Formats.Suffix(Selected.Path))!=null ||
+        Atlas.Optimizer.Geometry.GeometryEngine.CanRead(Selected.Path));
     [RelayCommand] Task OptimizeAsync()=>Safe(()=>Selected==null || Active==null?Task.CompletedTask:
         Shell.Media.ImportAsync([RelativePath.Resolve(Active.Root,Selected.Path)]));
     public bool CanExport => Selected != null && MediaExporter.Target(Selected.Entry) != null;

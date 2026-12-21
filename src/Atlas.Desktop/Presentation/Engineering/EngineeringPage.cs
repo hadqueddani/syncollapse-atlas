@@ -181,6 +181,8 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
         if(string.IsNullOrEmpty(path))yield break;
         if(source && AssetRules.IsAsset(path))
         {
+            if(Atlas.Optimizer.Geometry.GeometryEngine.CanRead(path) && Active is { } project)
+                yield return Link("Mesh Optimizer","Models",()=>Shell.GoModelsAsync(SafeFileSystem.Child(project.Root,path)));
             yield return Link(L.OpenInAssets,"Assets",()=>At(path,false));
             yield return Link(L.Dependencies,"Dependencies",()=>At(path,true));
             if(Area!=Area.Intelligence)yield return Link(L.IntelligenceTitle,"Intelligence",()=>Shell.GoUsageAsync(path));

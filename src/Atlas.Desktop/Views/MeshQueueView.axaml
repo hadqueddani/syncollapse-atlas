@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.MeshQueueView" x:DataType="vm:ModelsModel">
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="9">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9" IsEnabled="{Binding Shell.Idle}">
+      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Pending}">
+        <Button Classes="icon" Command="{Binding MarkAllCommand}" ToolTip.Tip="{Binding L.MediaSelect}" AutomationProperties.Name="{Binding L.MediaSelect}" Name="SelectModels" IsEnabled="{Binding HasRows}"><c:Glyph Kind="Check"/></Button>
+        <TextBlock Text="{Binding MarkLabel}" Classes="small center dim"/>
+        <Button Classes="link compact" IsVisible="{Binding HasProblems}" Command="{Binding ShowProblemsCommand}" Content="{Binding ErrorsLabel}"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding History}">
+        <Button Classes="icon" Command="{Binding MovePageCommand}" ToolTip.Tip="{Binding L.MediaPrevious}" AutomationProperties.Name="{Binding L.MediaPrevious}" CommandParameter="-1" IsEnabled="{Binding Previous}"><c:Glyph Kind="Back"/></Button>
+        <TextBlock Text="{Binding PageLabel}" Classes="center small"/>
+        <Button Classes="icon" Command="{Binding MovePageCommand}" ToolTip.Tip="{Binding L.MediaNext}" AutomationProperties.Name="{Binding L.MediaNext}" CommandParameter="1" IsEnabled="{Binding Next}"><c:Glyph Kind="Arrow"/></Button>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" IsVisible="{Binding HasSelection}">
+        <Button Classes="compact" Content="{Binding L.MInfo}" Command="{Binding SwitchPanelCommand}" CommandParameter="0"/>
+        <Button Classes="compact" Content="{Binding L.MOpen}" Name="ReviewModel" Command="{Binding InspectJobCommand}"/>
+      </StackPanel>
+    </Grid>
+    <Grid Grid.Row="1" RowDefinitions="Auto,*">
+      <Border Classes="tableHead" Padding="11,7">
+        <Grid ColumnDefinitions="*,1.1*,102,124" ColumnSpacing="8">
+          <TextBlock Text="{Binding L.MSource}" Classes="label"/>
+          <TextBlock Grid.Column="1" Text="{Binding L.MediaProfile}" Classes="label"/>
+          <TextBlock Grid.Column="2" Text="{Binding L.MAfter}" Classes="label"/>
+          <TextBlock Grid.Column="3" Text="{Binding L.MediaStatus}" Classes="label"/>
+        </Grid>
+      </Border>
+      <ListBox Grid.Row="1" Name="MeshJobs" Classes="table" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected,Mode=TwoWay}"
+               AutomationProperties.Name="{Binding L.ModelsTitle}" DoubleTapped="OnOpen" KeyDown="OnKeys">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:MeshRow">
+            <Grid ColumnDefinitions="*,1.1*,102,124" ColumnSpacing="8" Margin="0,4">
+              <Grid ColumnDefinitions="Auto,*">
+                <CheckBox Classes="pick" Margin="0,0,3,0" IsChecked="{Binding Marked,Mode=TwoWay}" IsVisible="{Binding CanCheck}" AutomationProperties.Name="{Binding Name}"/>
+                <StackPanel Grid.Column="1" Spacing="3" ToolTip.Tip="{Binding PathLabel}">
+                  <TextBlock Text="{Binding Name}" Classes="ellipsis" Classes.accent="{Binding Priority}"/>
+                  <TextBlock Text="{Binding Source}" Classes="small dim ellipsis"/>
+                </StackPanel>
+              </Grid>
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Policy}" Classes="small ellipsis" ToolTip.Tip="{Binding Policy}"/>
+                <TextBlock Text="{Binding Date}" Classes="small muted ellipsis"/>
+              </StackPanel>
+              <TextBlock Grid.Column="2" Text="{Binding After}" Classes="small dim center ellipsis"/>
+              <TextBlock Grid.Column="3" Text="{Binding State}" Classes="small center ellipsis" Classes.accent="{Binding Verified}" ToolTip.Tip="{Binding Hint}"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Grid.Row="1" Classes="dim wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding EmptyList}" IsVisible="{Binding !HasRows}"/>
+    </Grid>
+    <Panel Grid.Row="2">
+      <Grid IsVisible="{Binding !Processing}" IsEnabled="{Binding Shell.Idle}" ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding Pending}">
+          <CheckBox Content="{Binding L.MStructure}" IsChecked="{Binding KeepFolders,Mode=TwoWay}"/>
+          <Button Classes="compact" Content="{Binding L.MediaFolder}" Command="{Binding AddFolderCommand}"/>
+        </StackPanel>
+        <TextBlock Classes="dim center ellipsis small" IsVisible="{Binding History}" Text="{Binding Selected.Hint}" ToolTip.Tip="{Binding Selected.Hint}"/>
+        <Button Grid.Column="1" Classes="primary" Name="RunModelQueue" IsVisible="{Binding Pending}" IsEnabled="{Binding CanStart}" Command="{Binding RunBatchCommand}" Content="{Binding RunLabel}"/>
+        <Button Grid.Column="1" IsVisible="{Binding HasVerified}" Content="{Binding L.OpenFolder}" Command="{Binding RevealCommand}"/>
+        <Button Grid.Column="1" IsVisible="{Binding Retryable}" Content="{Binding L.MediaRetry}" Command="{Binding RetryCommand}"/>
+      </Grid>
+      <Grid IsVisible="{Binding Processing}" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Classes="small dim center ellipsis" Text="{Binding BatchStatus}"/>
+        <Button Grid.Column="1" Classes="compact" Content="{Binding PauseLabel}" Command="{Binding PauseCommand}"/>
+        <Button Grid.Column="2" Classes="compact" Content="{Binding L.MediaStop}" Command="{Binding StopFileCommand}"/>
+      </Grid>
+    </Panel>
+  </Grid>
+</UserControl>

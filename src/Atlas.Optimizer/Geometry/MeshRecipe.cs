@@ -83,6 +83,10 @@ public sealed record MeshRecipe
             Require(zone != null && zone.Part >= -1 && zone.Part < (partCount ?? MaxParts) &&
                 zone.Radius is >= 0 and <= 1e12f && (zone.Part >= 0 || zone.Radius > 0) &&
                 float.IsFinite(zone.Center.LengthSquared()), invalid);
+        // Inactive tables are still bound by the desktop editor. Reject non-finite values on read.
+        foreach (var level in Levels)
+            Require(level != null && level.KeepPercent is >= 0 and <= 100 && level.Transition is >= 0 and <= 1 &&
+                level.Error is >= 0 and <= 1 && level.Distance is >= 0 and <= 1e12f, "mesh-levels");
         if (!GenerateLods) return;
         float threshold = 1.01f, distance = -1;
         double keep = 101;

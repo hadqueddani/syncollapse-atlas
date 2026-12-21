@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.MeshReductionView" x:DataType="vm:ModelsModel">
+  <StackPanel Spacing="8">
+    <StackPanel Spacing="6" IsVisible="{Binding Editor.Single}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="small dim" Text="{Binding L.MPercent}"/>
+        <TextBlock Classes="small" Grid.Column="1" Text="{Binding Editor.ReductionText}"/>
+      </Grid>
+      <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="5" Value="{Binding Editor.Reduction,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MPercent}"/>
+      <Grid ColumnDefinitions="*,122" ColumnSpacing="6" >
+        <TextBlock Classes="small dim center wrap" Text="{Binding L.MTarget}"/>
+        <c:Measurement Grid.Column="1" Name="MeshTarget" Minimum="0" Maximum="4000000" Increment="100" FormatString="0" Value="{Binding Editor.Target,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MTarget}"/>
+      </Grid>
+      <TextBlock Classes="small muted wrap" Text="{Binding L.MTargetAuto}"/>
+      <Grid ColumnDefinitions="*,112" ColumnSpacing="6" >
+        <TextBlock Classes="small dim center wrap" Text="{Binding L.MTolerance}"/>
+        <c:Measurement Grid.Column="1" Name="MeshError" Minimum="0" Maximum="100" Increment="0.1" FormatString="0.###" Value="{Binding Editor.Error,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MTolerance}"/>
+      </Grid>
+    </StackPanel>
+    <CheckBox Content="{Binding L.MGenerateLods}" IsVisible="{Binding Editor.GenerateLods}" IsChecked="{Binding Editor.GenerateLods,Mode=TwoWay}"/>
+    <TextBlock Classes="small dim wrap" LineHeight="17" Text="{Binding L.MPolicy}"/>
+    <Border Classes="rule"/>
+    <TextBlock Classes="caption" Text="{Binding L.MPreserve}"/>
+    <StackPanel>
+      <CheckBox Content="{Binding L.MBorders}" IsChecked="{Binding Editor.Borders,Mode=TwoWay}" Name="MeshBorders"/>
+      <CheckBox Content="{Binding L.MSilhouette}" IsChecked="{Binding Editor.Silhouette,Mode=TwoWay}" Name="MeshSilhouette"/>
+      <CheckBox Content="{Binding L.MUvSeams}" IsChecked="{Binding Editor.UvSeams,Mode=TwoWay}" Name="MeshUvSeams"/>
+      <CheckBox Content="{Binding L.MNormals}" IsChecked="{Binding Editor.Normals,Mode=TwoWay}" Name="MeshNormals"/>
+      <CheckBox Content="{Binding L.MBoundaries}" IsChecked="{Binding Editor.Materials,Mode=TwoWay}" Name="MeshMaterials"/>
+      <CheckBox Content="{Binding L.MAttributes}" IsChecked="{Binding Editor.Attributes,Mode=TwoWay}" Name="MeshAttributes"/>
+    </StackPanel>
+    <StackPanel IsVisible="{Binding Scene}">
+      <StackPanel IsVisible="{Binding Loaded}" Spacing="8">
+        <Border Classes="rule"/>
+        <TextBlock Classes="caption" Text="{Binding L.MProtect}"/>
+        <TextBlock Classes="small dim wrap" Text="{Binding L.MEdgeHelp}" LineHeight="17"/>
+        <Grid ColumnDefinitions="*,134" ColumnSpacing="6" >
+        <TextBlock Classes="small dim center wrap" Text="{Binding L.MRadius}"/>
+        <c:Measurement Grid.Column="1" Name="MeshRadius" Minimum="0.000001" Maximum="1000000000000" Increment="0.05" FormatString="0.######" Value="{Binding Radius,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MRadius}"/>
+      </Grid>
+        <WrapPanel>
+          <Button Classes="compact" Name="ProtectPart" Content="{Binding L.MLockPart}" Command="{Binding LockPartCommand}" IsEnabled="{Binding CanProtect}" Margin="0,0,5,3"/>
+          <Button Classes="compact" Name="ProtectPoint" Content="{Binding L.MLockSphere}" Command="{Binding LockPointCommand}" IsEnabled="{Binding CanSphere}" Margin="0,0,0,3"/>
+        </WrapPanel>
+        <ItemsControl ItemsSource="{Binding Regions}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:GeometryLock">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="small center ellipsis" Text="{Binding Label}" ToolTip.Tip="{Binding Label}"/>
+                <Button Grid.Column="1" Classes="icon" Command="{Binding $parent[ItemsControl].((vm:ModelsModel)DataContext).UnlockCommand}" CommandParameter="{Binding}"
+                        ToolTip.Tip="{Binding $parent[ItemsControl].((vm:ModelsModel)DataContext).L.MUnlock}" AutomationProperties.Name="{Binding $parent[ItemsControl].((vm:ModelsModel)DataContext).L.MUnlock}"><c:Glyph Kind="Close"/></Button>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+    <Border Classes="rule"/>
+    <TextBlock Classes="caption" Text="{Binding L.MOptimize}"/>
+    <StackPanel>
+      <CheckBox Content="{Binding L.MDeduplicate}" IsChecked="{Binding Editor.Deduplicate,Mode=TwoWay}" Name="MeshDeduplicate"/>
+      <CheckBox Content="{Binding L.MTrimDegenerate}" IsChecked="{Binding Editor.TrimDegenerate,Mode=TwoWay}" Name="MeshTrimDegenerate"/>
+      <CheckBox Content="{Binding L.MRebuildNormals}" IsChecked="{Binding Editor.RebuildNormals,Mode=TwoWay}" Name="MeshRebuildNormals"/>
+      <CheckBox Content="{Binding L.MCache}" IsChecked="{Binding Editor.Cache,Mode=TwoWay}" Name="MeshCache"/>
+      <CheckBox Content="{Binding L.MFetch}" IsChecked="{Binding Editor.Fetch,Mode=TwoWay}" Name="MeshFetch"/>
+      <CheckBox Content="{Binding L.MOverdraw}" IsChecked="{Binding Editor.Overdraw,Mode=TwoWay}" Name="MeshOverdraw"/>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

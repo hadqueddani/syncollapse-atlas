@@ -22,7 +22,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     public bool OptimizerMode { get; private set; }
     public string SwitchLabel => OptimizerMode ? L.T("Atlas workspace","Espacio Atlas") : "AssetOptimizer";
     public string SwitchIcon => OptimizerMode ? "Assets" : "Optimizer";
-    public string SearchHint => Page==Media ? L.MediaSearch : L.Search;
+    public string SearchHint => Page==Models ? L.MFind : Page==Media ? L.MediaSearch : L.Search;
     public bool AtlasStatus => !OptimizerMode;
     public Preferences Options { get; private set; }
     public Words L { get; private set; }
@@ -65,6 +65,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     partial void OnSearchTextChanged(string value)
     {
         if(Page==Media && Media!=null)Media.Find(value);
+        if(Page==Models && Models!=null)Models.FilterRows();
     }
     public string Operation => OperationText;
     partial void OnOperationTextChanged(string value)
@@ -215,13 +216,15 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
                     foreach(var key in new[]{nameof(OptimizerMode),nameof(MediaCaption),nameof(ToolsMode),nameof(ToolSwitchName),nameof(ToolsLabel),nameof(ToolSwitchHint),nameof(AtlasStatus),nameof(SwitchLabel),nameof(SwitchIcon),nameof(Navigation),nameof(RailNavigation)})
                         OnPropertyChanged(key);
                 }
-                if(Page!=target && (target==Media || Page==Media))SearchText="";
+                if(Page!=target && (target==Media || Page==Media || target==Models || Page==Models))SearchText="";
                 if(mediaArea)Media.Switch(area);
                 Page=target;
                 current=RailNavigation.Single(x=>x.Area==area);
                 OnPropertyChanged(nameof(Current));
                 OnPropertyChanged(nameof(Page));
                 OnPropertyChanged(nameof(SearchHint));
+                OnPropertyChanged(nameof(ShowingModels));
+                OnPropertyChanged(nameof(MediaStatusBar));
                 OnPropertyChanged(nameof(Inspector));
             }
             finally{synchronizing=false;}
@@ -373,7 +376,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
         if (!Busy)
         {
             list.Add(new(SwitchLabel+"    Ctrl+Shift+O",SwitchWorkspaceAsync));
-            if(OptimizerMode)list.Add(new(L.MediaImport+"    Ctrl+O",Media.ImportFilesAsync));
+            if(OptimizerMode)list.Add(new(L.MediaImport+"    Ctrl+O",ImportWorkspaceAsync));
             list.Add(new(L.AddProject + (OptimizerMode?"":"    Ctrl+O"), AddProjectAsync));
             list.Add(new(L.UseDemo, OpenDemoAsync));
             list.Add(new(L.Documentation + "    F1", DocumentationAsync));
@@ -398,6 +401,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
     [RelayCommand] public Task SearchAsync() => RunAsync(L.Search, async ct =>
     {
+        if(Page==Models) { await Models.FindAsync(SearchText.Trim()); return; }
         if(Page==Media)
         {
             string term=SearchText.Trim();

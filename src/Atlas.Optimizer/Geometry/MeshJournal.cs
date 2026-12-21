@@ -110,22 +110,37 @@ public sealed partial class MediaStore
     internal MeshJob? Model(string id) => Models("WHERE id=$p0",id).SingleOrDefault();
     internal LocalState Local => state;
 
-    MeshJob[] Models(string clause, params object[] args)
+    public (int Pending,long Bytes,int Review) ModelTotals()
+    {
+        int count = 0, review = 0;
+        long bytes = 0;
+        foreach (var job in ReadModels("WHERE state=$p0",(int)MediaStatus.Ready))
+        {
+            count++;
+            bytes += job.Source.Bytes;
+            if (job.Source.Triangles >= 150000 || job.Source.Features.Warnings > 0) review++;
+        }
+        return (count,bytes,review);
+    }
+
+    MeshJob[] Models(string clause, params object[] args) => ReadModels(clause,args).ToArray();
+    IEnumerable<MeshJob> ReadModels(string clause, params object[] args)
     {
         using var db = Open();
         using var cmd = Command(db,"SELECT id,state,json FROM mesh_jobs "+clause,args);
         using var reader = cmd.ExecuteReader();
-        List<MeshJob> rows = [];
         while (reader.Read())
+        {
+            MeshJob job;
             try
             {
-                var job = MediaJson.Read<MeshJob>(reader.GetString(2));
+                job = MediaJson.Read<MeshJob>(reader.GetString(2));
                 job.Validate();
                 if (job.Id != reader.GetString(0) || (int)job.Status != reader.GetInt32(1))
                     throw new MediaException("bad-data");
-                rows.Add(job);
             }
-            catch (Exception ex) when (InvalidData(ex)) { }
-        return rows.ToArray();
+            catch (Exception ex) when (InvalidData(ex)) { continue; }
+            yield return job;
+        }
     }
 }

@@ -173,7 +173,7 @@ public sealed partial class MainWindow : Window
         {
             if (e.Key == Key.K) _ = model.PaletteAsync();
             else if (e.Key == Key.F) { GlobalSearch.Focus(); GlobalSearch.SelectAll(); }
-            else if (e.Key == Key.O && !model.Busy) _ = model.OptimizerMode?model.Media.ImportFilesAsync():model.AddProjectAsync();
+            else if (e.Key == Key.O && !model.Busy) _ = model.OptimizerMode?model.ImportWorkspaceAsync():model.AddProjectAsync();
             else if (e.Key == Key.I) model.ToggleInspectorCommand.Execute(null);
             else if (e.Key == Key.B) model.ToggleSidebarCommand.Execute(null);
             else if (e.Key >= Key.D1 && e.Key <= Key.D9)

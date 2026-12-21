@@ -187,7 +187,7 @@ public sealed partial class OptimizerModel
     [RelayCommand] public Task ImportFilesAsync()=>Safe(async()=>
     {
         if(Shell.Busy)return;
-        var paths=await Ui.Files(L.MediaImport,Formats.Extensions.Select(e=>"*."+e).ToArray());
+        var paths=await Ui.Files(L.MediaImport,Formats.Extensions.Select(e=>"*."+e).Concat(ModelsModel.Filters).ToArray());
         if(paths.Length>0)await ImportAsync(paths);
     });
     [RelayCommand] public Task ImportFolderAsync()=>Safe(async()=>
@@ -195,7 +195,21 @@ public sealed partial class OptimizerModel
         if(!Shell.Busy && await Ui.Folder(L.MediaFolder) is string path)await ImportAsync([path]);
     });
     [RelayCommand] public Task AnalyzeProjectAsync()=>Active!=null?ImportAsync([Active.Root],true):Shell.ShowProjectsAsync();
-    public Task ImportAsync(string[] paths,bool assetsOnly=false)=>Run(L.MediaAnalysis,async ct=>
+    public async Task ImportAsync(string[] paths,bool assetsOnly=false)
+    {
+        if(Shell.Busy)return;
+        var geometry=paths.Where(p=>Atlas.Optimizer.Geometry.GeometryEngine.CanRead(p) && !Directory.Exists(p)).ToArray();
+        if(geometry.Length==0){await AddMediaAsync(paths,assetsOnly);return;}
+        if(geometry.Length!=paths.Length)
+        {
+            await AddMediaAsync(paths.Except(geometry).ToArray(),assetsOnly);
+            if(Shell.HasNotice && Shell.Notice==L.Cancelled)return;
+        }
+        Shell.Models.RequestTab(geometry.Length==1 && geometry.Length==paths.Length?0:1);
+        await Shell.NavigateAsync(Area.Models);
+        await Shell.Models.ImportAsync(geometry);
+    }
+    Task AddMediaAsync(string[] paths,bool assetsOnly)=>Run(L.MediaAnalysis,async ct=>
     {
         await LoadAsync(ct);
         await FlushAsync();
@@ -342,4 +356,3 @@ public sealed partial class OptimizerModel
         if(HasSelection)yield return new(IsAvailable?L.MediaCompare:L.MediaPreview,CompareAsync);
     }
 }
-

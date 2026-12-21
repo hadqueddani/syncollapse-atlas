@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.ModelsView" x:DataType="vm:ModelsModel">
+  <Grid Classes="engineeringPage" RowDefinitions="Auto,Auto,*">
+    <Grid Classes="engineeringHeading" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6" IsEnabled="{Binding Shell.Idle}">
+      <TextBlock Text="Mesh Optimizer" Classes="title"/>
+      <TextBlock Grid.Column="1" Classes="dim center ellipsis" Text="{Binding Filename}" ToolTip.Tip="{Binding PathLabel}" Margin="9,2,0,0" IsVisible="{Binding Scene}"/>
+      <Button Classes="icon" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding L.MediaReport}" AutomationProperties.Name="{Binding L.MediaReport}" Grid.Column="2" Name="ModelReport" IsEnabled="{Binding CanReport}"><c:Glyph Kind="Export"/></Button>
+      <Button Classes="icon" Command="{Binding AddFolderCommand}" ToolTip.Tip="{Binding L.MediaFolder}" AutomationProperties.Name="{Binding L.MediaFolder}" Grid.Column="3" Name="ModelFolder"><c:Glyph Kind="Folder"/></Button>
+      <Button Grid.Column="4" Name="ModelOpen" Content="{Binding L.MOpen}" Command="{Binding OpenCommand}"/>
+    </Grid>
+    <Border Grid.Row="1" BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,0,1" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="4" IsEnabled="{Binding Shell.Idle}">
+            <Button Name="MeshScene" Classes="workTab" Classes.current="{Binding Scene}" Content="{Binding L.MViewport}" Command="{Binding SwitchTabCommand}" CommandParameter="0" Padding="7,6"/>
+            <Button Name="MeshPending" Classes="workTab" Classes.current="{Binding Pending}" Content="{Binding QueueLabel}" Command="{Binding SwitchTabCommand}" CommandParameter="1" Padding="7,6"/>
+            <Button Name="MeshHistory" Classes="workTab" Classes.current="{Binding History}" Content="{Binding L.MRecent}" Command="{Binding SwitchTabCommand}" CommandParameter="2" Padding="7,6"/>
+        </StackPanel>
+        <Panel Grid.Column="1" IsVisible="{Binding !Shell.ShowInspector}">
+        <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding Scene}" IsEnabled="{Binding Shell.Idle}">
+          <Button Classes="icon" Command="{Binding SwitchPanelCommand}" CommandParameter="0" ToolTip.Tip="{Binding L.MInfo}" AutomationProperties.Name="{Binding L.MInfo}"><c:Glyph Kind="Info"/></Button>
+          <Button Classes="plain compact" Name="OpenReduction" Command="{Binding SwitchPanelCommand}" CommandParameter="1" ToolTip.Tip="{Binding L.MReduce}" AutomationProperties.Name="{Binding L.MReduce}">
+            <StackPanel Orientation="Horizontal" Spacing="6"><c:Glyph Kind="Smart"/><TextBlock Text="{Binding L.MReduce}" Classes="center small"/></StackPanel>
+          </Button>
+          <Button Classes="plain compact" Content="{Binding L.MLevels}" Command="{Binding SwitchPanelCommand}" CommandParameter="2"/>
+        </StackPanel>
+        </Panel>
+      </Grid>
+    </Border>
+    <Grid Grid.Row="2" IsVisible="{Binding Scene}">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="13" MaxWidth="392" IsVisible="{Binding !Loaded}" IsEnabled="{Binding Shell.Idle}">
+        <c:Glyph Width="36" Height="36" Kind="Models" Ink="{DynamicResource Accent}" HorizontalAlignment="Center"/>
+        <TextBlock Text="{Binding L.MIntro}" TextAlignment="Center" Classes="wrap" LineHeight="21"/>
+        <TextBlock Text="{Binding L.MFileTypes}" Classes="dim small" HorizontalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+          <Button Classes="primary" Content="{Binding L.MediaImport}" Command="{Binding ImportFilesCommand}"/>
+          <Button Content="{Binding L.MediaFolder}" Command="{Binding AddFolderCommand}"/>
+        </StackPanel>
+        <Button Classes="link" Content="{Binding LastName}" ToolTip.Tip="{Binding L.MOpen}" HorizontalAlignment="Center" IsVisible="{Binding HasRecent}" Command="{Binding RecentCommand}"/>
+      </StackPanel>
+      <Grid RowDefinitions="*,Auto,Auto,Auto" RowSpacing="6" IsVisible="{Binding Loaded}">
+        <v:MeshViewerView DataContext="{Binding Viewer}"/>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding HasConstraint}">
+          <StackPanel Spacing="3" VerticalAlignment="Center">
+            <TextBlock Classes="wrap small dim" IsVisible="{Binding HasConfiguration}" Text="{Binding Configuration}"/>
+            <TextBlock Classes="wrap small dim" IsVisible="{Binding HasRestriction}" Text="{Binding Restriction}"/>
+            <TextBlock Classes="wrap small dim" IsVisible="{Binding HasPreviewNote}" Text="{Binding PreviewNote}"/>
+          </StackPanel>
+          <TextBlock Grid.Column="1" IsVisible="{Binding ReadOnly}" Text="{Binding L.MBlocked}" Classes="center accent"/>
+        </Grid>
+        <Panel Grid.Row="2" IsEnabled="{Binding Shell.Idle}" IsVisible="{Binding !ReadOnly}">
+          <Grid ColumnDefinitions="Auto,*,75,Auto" ColumnSpacing="9" IsVisible="{Binding Editor.Single}">
+            <TextBlock Classes="dim small center" Text="{Binding L.MPercent}"/>
+            <Slider Grid.Column="1" Name="ReductionSlider" Minimum="0" Maximum="100" SmallChange="1" LargeChange="5"
+                    Value="{Binding Editor.Reduction,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MPercent}"/>
+            <TextBlock Grid.Column="2" Classes="center" Text="{Binding Editor.ReductionText}" ToolTip.Tip="{Binding L.MTargetAuto}" HorizontalAlignment="Right"/>
+            <Button Grid.Column="3" Command="{Binding SwitchPanelCommand}" CommandParameter="1" ToolTip.Tip="{Binding L.MTarget}"
+                    Classes="compact" Content="{Binding Goal}" MinWidth="88"/>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Editor.GenerateLods}">
+            <ItemsControl ItemsSource="{Binding Editor.Levels}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LodEditor">
+                  <Button Margin="0,0,4,2" Classes="compact" Classes.active="{Binding Active}" Command="{Binding PreviewCommand}" Content="{Binding Name}" ToolTip.Tip="{Binding L.MLodReview}"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9">
+              <TextBlock Classes="small dim center" Text="{Binding HeightLabel}" ToolTip.Tip="{Binding L.MHeight}"/>
+              <CheckBox Name="SimulateLod" IsChecked="{Binding Simulate,Mode=TwoWay}" Content="{Binding L.MSimulation}" IsEnabled="{Binding CanPreview}"/>
+            </StackPanel>
+          </Grid>
+        </Panel>
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="7" IsVisible="{Binding !ReadOnly}">
+          <Panel>
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="13" IsVisible="{Binding HasResult}" ToolTip.Tip="{Binding PreviewInfo}">
+              <TextBlock Classes="center accent" FontWeight="SemiBold" Text="{Binding Actual}"/>
+              <TextBlock Grid.Column="1" Classes="center" Text="{Binding Delta}" ToolTip.Tip="{Binding L.MApplied}"/>
+              <TextBlock Grid.Column="2" Classes="center small dim ellipsis" Text="{Binding Timing}"/>
+            </Grid>
+            <TextBlock Classes="center dim small" Text="{Binding L.MWorking}" IsVisible="{Binding Previewing}"/>
+          </Panel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding Shell.Idle}">
+            <Button Name="QueueGeometry" Classes="compact" IsEnabled="{Binding CanPublish}" Content="{Binding L.MToQueue}" Command="{Binding EnqueueCommand}"/>
+            <Button Name="ExportGeometry" Classes="primary compact" IsEnabled="{Binding CanPublish}" Content="{Binding L.MExport}" Command="{Binding ExportCommand}"/>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Grid>
+    <v:MeshQueueView Grid.Row="2" IsVisible="{Binding !Scene}"/>
+  </Grid>
+</UserControl>

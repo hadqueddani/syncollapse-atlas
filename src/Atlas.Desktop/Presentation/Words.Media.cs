@@ -18,7 +18,7 @@ public sealed partial class Words
     public string MediaAnalyze => T("Analyze project","Analizar proyecto");
     public string MediaUseProject => T("Scan media in the active project's Assets folder.","Analiza los medios de la carpeta Assets del proyecto activo.");
     public string MediaAvailable => T("Available outputs","Formatos de salida");
-    public string MediaWelcome => T("Optimize local images, audio and video.","Optimiza imágenes, audio y video locales.");
+    public string MediaWelcome => T("Optimize local images, audio, video and 3D models.","Optimiza imágenes, audio, video y modelos 3D locales.");
     public string MediaDrop => T("Drop files or folders here, or import them from disk.","Arrastra archivos o carpetas aquí o impórtalos desde el disco.");
     public string MediaSafety => T("Originals are kept by default. Review every output path before running.","Atlas conserva los originales por defecto. Revisa las rutas de salida antes de iniciar.");
     public string MediaEngine => T("Processing engine","Motor de procesamiento");

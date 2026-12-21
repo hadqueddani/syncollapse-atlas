@@ -25,6 +25,8 @@ public sealed partial class ShellModel
     void RegisterTools(IServiceProvider services)
     {
         BindAutomations(services);
+        Models = new(this,services.GetRequiredService<Atlas.Optimizer.Geometry.GeometryEngine>(),services.GetRequiredService<MediaWorkspace>());
+        Add(Models);
         Add(new AutomationModel(this));
         Add(new DiffModel(this,services.GetRequiredService<ProjectVersions>(),services.GetRequiredService<ProjectDiff>(),
             services.GetRequiredService<DiffDetails>(),services.GetRequiredService<DiffEvidence>(),services.GetRequiredService<Atlas.Optimizer.EngineDiscovery>()));
@@ -32,6 +34,17 @@ public sealed partial class ShellModel
         Add(new IntelligenceModel(this,services.GetRequiredService<AssetIntelligence>(),services.GetRequiredService<AssetSimilarity>(),
             services.GetRequiredService<PerformanceSessions>(),services.GetRequiredService<Atlas.Optimizer.EngineDiscovery>()));
     }
+
+    public ModelsModel Models {get;private set;}=null!;
+    public bool ShowingModels=>Page==Models;
+    public bool MediaStatusBar=>OptimizerMode && !ShowingModels;
+    public Task GoModelsAsync(string path)=>TryAsync(async()=>
+    {
+        if(Busy)return;
+        Models.Request(path);
+        await NavigateAsync(Area.Models);
+    });
+    [RelayCommand] public Task ImportWorkspaceAsync()=>ShowingModels?Models.ImportFilesAsync():Media.ImportFilesAsync();
 
     public Task GoUsageAsync(string path)=>TryAsync(async()=>
     {

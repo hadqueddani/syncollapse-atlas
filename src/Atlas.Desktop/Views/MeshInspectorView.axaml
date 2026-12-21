@@ -1,0 +1,165 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.MeshInspectorView" x:DataType="vm:ModelsModel">
+  <UserControl.Styles>
+    <Style Selector="Button.workTab">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="3,6"/>
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*,Auto" Margin="14,13,14,12" RowSpacing="11" IsEnabled="{Binding Shell.Idle}">
+    <Grid RowDefinitions="Auto,Auto" RowSpacing="7">
+      <Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,0,1">
+        <UniformGrid Columns="3">
+            <Button Name="MeshInspecting" Classes="workTab" Classes.current="{Binding Inspecting}" Content="{Binding L.MInfo}" Command="{Binding SwitchPanelCommand}" CommandParameter="0" Padding="7,6"/>
+            <Button Name="MeshReducing" Classes="workTab" Classes.current="{Binding Reducing}" Content="{Binding L.MReduce}" Command="{Binding SwitchPanelCommand}" CommandParameter="1" Padding="7,6"/>
+            <Button Name="MeshLevels" Classes="workTab" Classes.current="{Binding Levels}" Content="{Binding L.MLevels}" Command="{Binding SwitchPanelCommand}" CommandParameter="2" Padding="7,6"/>
+        </UniformGrid>
+      </Border>
+      <StackPanel Grid.Row="1" IsVisible="{Binding Scene}" Spacing="6">
+        <c:ChoiceBox Name="PartList" ItemsSource="{Binding Parts}" Picked="{Binding SelectedPart}" IsVisible="{Binding Loaded}" AutomationProperties.Name="{Binding L.MChoose}"/>
+        <TextBlock Text="{Binding Location}" Classes="dim small ellipsis" ToolTip.Tip="{Binding Location}" IsVisible="{Binding HasHit}"/>
+      </StackPanel>
+    </Grid>
+    <ScrollViewer Grid.Row="1" Name="ModelDetails" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="10" Margin="0,0,11,12">
+        <StackPanel Spacing="11" IsVisible="{Binding Inspecting}">
+          <StackPanel IsVisible="{Binding Scene}" Spacing="10">
+            <StackPanel IsVisible="{Binding !Loaded}" Spacing="10">
+              <TextBlock Classes="caption" Text="{Binding L.MDetails}"/>
+              <TextBlock Classes="dim wrap" Text="{Binding L.MControls}" LineHeight="20"/>
+              <Border Classes="rule"/>
+              <TextBlock Classes="caption" Text="{Binding L.MConvert}"/>
+              <TextBlock Classes="dim wrap" Text="{Binding L.MOutNote}" LineHeight="20"/>
+              <TextBlock Classes="dim wrap" Text="{Binding L.MGuide}" LineHeight="20"/>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding Loaded}" Spacing="8">
+              <TextBlock Classes="caption" Text="{Binding L.MFrameA}"/>
+              <ItemsControl ItemsSource="{Binding Facts}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DetailField">
+            <Grid ColumnDefinitions="1*,1.2*" ColumnSpacing="8" Margin="0,3">
+              <TextBlock Classes="small dim wrap" Text="{Binding Title}"/>
+              <TextBlock Grid.Column="1" Classes="small wrap" Classes.accent="{Binding Emphasis}" Text="{Binding Value}" TextAlignment="Right"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+              <StackPanel IsVisible="{Binding HasChecks}" Spacing="7">
+                <Border Classes="rule"/>
+                <TextBlock Classes="caption" Text="{Binding CheckHeading}"/>
+                <ListBox Name="GeometryChecks" MaxHeight="151" ItemsSource="{Binding Checks}" SelectedItem="{Binding SelectedCheck,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MDiagnosis}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GeometryCheck">
+                      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5">
+                        <TextBlock Classes="small ellipsis" Text="{Binding Label}" ToolTip.Tip="{Binding Label}"/>
+                        <TextBlock Classes="small dim" Grid.Column="1" Text="{Binding Place}"/>
+                        <TextBlock Classes="small accent" Grid.Column="2" Text="{Binding Count}"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Text="{Binding SelectedCheck.Info}" Classes="small dim wrap" LineHeight="17"/>
+                <Button Classes="compact" IsVisible="{Binding SelectedCheck.Locatable}" Command="{Binding LocateCommand}" CommandParameter="{Binding SelectedCheck}" Content="{Binding L.MFocus}"/>
+              </StackPanel>
+              <Border Classes="rule"/>
+              <TextBlock Classes="caption" Text="{Binding L.MDetails}"/>
+              <ItemsControl ItemsSource="{Binding ExtraFacts}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DetailField">
+            <Grid ColumnDefinitions="1*,1.2*" ColumnSpacing="8" Margin="0,3">
+              <TextBlock Classes="small dim wrap" Text="{Binding Title}"/>
+              <TextBlock Grid.Column="1" Classes="small wrap" Classes.accent="{Binding Emphasis}" Text="{Binding Value}" TextAlignment="Right"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+              <StackPanel IsVisible="{Binding HasResult}" Spacing="7">
+                <Border Classes="rule"/>
+                <TextBlock Classes="caption" Text="{Binding LevelName}"/>
+                <ItemsControl ItemsSource="{Binding After}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DetailField">
+            <Grid ColumnDefinitions="1*,1.2*" ColumnSpacing="8" Margin="0,3">
+              <TextBlock Classes="small dim wrap" Text="{Binding Title}"/>
+              <TextBlock Grid.Column="1" Classes="small wrap" Classes.accent="{Binding Emphasis}" Text="{Binding Value}" TextAlignment="Right"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+                <TextBlock Classes="dim small wrap" Text="{Binding PreviewInfo}" LineHeight="17"/>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding !Scene}" Spacing="10">
+            <StackPanel IsVisible="{Binding HasSelection}" Spacing="9">
+              <TextBlock Classes="wrap" Text="{Binding Selected.Name}" FontWeight="SemiBold"/>
+              <TextBlock Classes="dim small wrap" Text="{Binding Selected.Hint}"/>
+              <c:ChoiceBox Name="VerifiedLevel" ItemsSource="{Binding Outputs}" Picked="{Binding OutputLevel}" IsVisible="{Binding HasVerified}" AutomationProperties.Name="{Binding L.MGroup}"/>
+              <ItemsControl ItemsSource="{Binding JobFacts}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DetailField">
+            <Grid ColumnDefinitions="1*,1.2*" ColumnSpacing="8" Margin="0,3">
+              <TextBlock Classes="small dim wrap" Text="{Binding Title}"/>
+              <TextBlock Grid.Column="1" Classes="small wrap" Classes.accent="{Binding Emphasis}" Text="{Binding Value}" TextAlignment="Right"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+              <StackPanel IsVisible="{Binding Pending}" Spacing="8">
+                <Border Classes="rule"/>
+                <TextBlock Classes="small dim wrap" LineHeight="18" Text="{Binding BatchExplanation}"/>
+                <WrapPanel>
+                  <Button Classes="compact" Content="{Binding L.MediaPriority}" Command="{Binding EditCommand}" CommandParameter="first" Margin="0,0,5,5"/>
+                  <Button Classes="compact" Content="{Binding L.MediaNormal}" Command="{Binding EditCommand}" CommandParameter="normal" Margin="0,0,0,5"/>
+                </WrapPanel>
+                <Button Classes="compact" Command="{Binding EditCommand}" CommandParameter="remove" Content="{Binding L.MediaRemove}"/>
+              </StackPanel>
+            </StackPanel>
+            <Border Classes="rule"/>
+            <Grid ColumnDefinitions="*,112" ColumnSpacing="6" >
+        <TextBlock Classes="small dim center wrap" Text="{Binding L.MHistoryLimit}"/>
+        <c:Measurement Grid.Column="1" Name="MeshHistoryLimit" Minimum="20" Maximum="10000" Increment="50" FormatString="0" Value="{Binding HistoryLimit,Mode=TwoWay}" AutomationProperties.Name="{Binding L.MHistoryLimit}"/>
+      </Grid>
+            <TextBlock Classes="dim small wrap" Text="{Binding L.MGuide}" LineHeight="17"/>
+            <TextBlock Classes="dim small wrap" Text="{Binding Destination}"/>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel IsVisible="{Binding !Inspecting}" Spacing="10">
+          <TextBlock IsVisible="{Binding !Editable}" Classes="wrap dim" Text="{Binding Restriction}"/>
+          <StackPanel IsEnabled="{Binding Editable}" Spacing="8">
+            <TextBlock Classes="caption" Text="{Binding L.MediaProfile}"/>
+            <c:ChoiceBox Name="GeometryPreset" ItemsSource="{Binding Editor.Presets}" Picked="{Binding Editor.Preset}" AutomationProperties.Name="{Binding L.MediaProfile}"/>
+            <v:MeshReductionView IsVisible="{Binding Reducing}"/>
+            <v:MeshLevelsView IsVisible="{Binding Levels}"/>
+            <Border Classes="rule" Margin="0,5,0,2"/>
+            <TextBlock Classes="caption" Text="{Binding L.MConvert}"/>
+            <c:ChoiceBox Name="ModelFormat" ItemsSource="{Binding Editor.Formats}" Picked="{Binding Editor.Format}" AutomationProperties.Name="{Binding L.MediaFormat}"/>
+            <StackPanel IsVisible="{Binding Editor.Gltf}" Spacing="5">
+              <c:ChoiceBox ItemsSource="{Binding Editor.Widths}" Picked="{Binding Editor.Indices}" AutomationProperties.Name="{Binding L.MIndices}"/>
+              <CheckBox Content="{Binding L.MQuantize}" IsChecked="{Binding Editor.Quantize,Mode=TwoWay}" Name="MeshQuantize"/>
+              <CheckBox Content="{Binding L.MCompress}" IsChecked="{Binding Editor.Compress,Mode=TwoWay}" Name="MeshCompress"/>
+              <TextBlock Classes="small dim wrap" Text="{Binding L.MCompNote}" LineHeight="17"/>
+            </StackPanel>
+            <TextBlock Classes="small dim wrap" Text="{Binding L.MOutNote}" LineHeight="17"/>
+            <Border Classes="rule" Margin="0,4,0,4"/>
+            <StackPanel IsVisible="{Binding HasProfiles}" Spacing="6">
+              <c:ChoiceBox ItemsSource="{Binding Profiles}" Picked="{Binding SelectedProfile}" AutomationProperties.Name="{Binding L.MediaPresets}"/>
+              <WrapPanel>
+                <Button Classes="compact" Content="{Binding L.Apply}" Command="{Binding ApplyProfileCommand}" Margin="0,0,6,4"/>
+                <Button Classes="compact" Content="{Binding L.MediaDeleteProfile}" Command="{Binding DeleteProfileCommand}" Margin="0,0,0,4"/>
+              </WrapPanel>
+            </StackPanel>
+            <Button Classes="compact" Content="{Binding L.MediaSaveProfile}" Command="{Binding SaveProfileCommand}" IsEnabled="{Binding Ready}"/>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="2" Spacing="5" IsVisible="{Binding !Inspecting}">
+      <TextBlock Classes="small dim wrap" Text="{Binding Configuration}" IsVisible="{Binding HasConfiguration}"/>
+      <Panel IsVisible="{Binding Pending}">
+        <Button Name="ApplyModels" Classes="primary compact" HorizontalAlignment="Stretch" Content="{Binding L.MUse}" Command="{Binding EditCommand}" CommandParameter="apply" IsEnabled="{Binding CanApply}"/>
+      </Panel>
+    </StackPanel>
+  </Grid>
+</UserControl>

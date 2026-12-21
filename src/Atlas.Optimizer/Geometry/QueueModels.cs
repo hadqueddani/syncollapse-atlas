@@ -106,6 +106,8 @@ public sealed partial class MediaQueue
         var item = MeshInput.From(asset,original.Source.Relative);
         if (item.Blocked != null) throw new MediaException(item.Blocked);
         if (item.MissingTextures) throw new MediaException("mesh-texture");
+        if (original.Options.Regions.Length > 0 && !original.Source.Files.SequenceEqual(item.Files))
+            throw new MediaException("changed");
         var job = MeshJob.New(item,original.Options,original.Priority);
         ct.ThrowIfCancellationRequested();
         AddReady([job]);
