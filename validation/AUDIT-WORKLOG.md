@@ -20,3 +20,7 @@ The new 140-image Avalonia matrix exercises each advanced page in EN/dark and ES
 Rebuilt the EN and ES help from Markdown. New-Guide -Check verified 81 and 35 local headings and checked local paths. The English help includes the technical references and notices. Preserve the original Roslyn 5.13.0 RTF and the MIT text from the source revision. The third-party inventory lists the ufbx MIT option, meshoptimizer MIT terms and Visual Studio redistribution review. This is a local technical review, not publisher clearance.
 
 The complete full-b run passed 391/391 with zero skipped in 7m43s. It used the current Unity export Atlas130FreshB, the real development build and capture from Atlas130SailingB and bundled FFmpeg. This includes the expanded scene, materials and pagination cases and tests the previously delivered areas.
+
+## Publication race on reconnect
+
+When an interrupted .live from yesterday and the current recording shared a folder, the reader could switch to the stale file after a pause of three seconds or after seeing the footer but before observing the final rename. Two new tests failed before the correction (tail-regression), returning Waiting instead of Finalized. The reader now prioritizes publication of the active ID and follows only newer streams on disconnect. A third test verifies that a newer producer can still reconnect. All 17 focused timeline, route and Harbor cases passed in tail-corrected.

@@ -24,6 +24,7 @@ public sealed class UnityTelemetry
     string id="";
     long offset;
     DateTimeOffset last;
+    DateTime latestWrite;
     long[]? latest;
     int rows;
     bool footer,closed;
@@ -47,7 +48,7 @@ public sealed class UnityTelemetry
         if(!Directory.Exists(directory))return "";
         string root=SafeFileSystem.Root(directory);
         string newest="";
-        DateTime modified=DateTime.MinValue;
+        DateTime modified=latestWrite;
         int seen=0;
         foreach(var file in Directory.EnumerateFiles(root,"performance-*.live",SearchOption.TopDirectoryOnly))
         {
@@ -58,6 +59,10 @@ public sealed class UnityTelemetry
             var stamp=File.GetLastWriteTimeUtc(SafeFileSystem.ExistingFile(file));
             if(stamp>modified){newest=name;modified=stamp;}
         }
+        // The writer can finish during enumeration. A published JSON for our current ID
+        // takes priority over other live files, including older interrupted sessions.
+        if(id.Length!=0 && File.Exists(SafeFileSystem.Child(root,"performance-"+id+".json")))return id;
+        latestWrite=modified;
         return newest;
     }
 
@@ -77,7 +82,7 @@ public sealed class UnityTelemetry
         ConnectionState Idle()=>id.Length==0?ConnectionState.Waiting:ConnectionState.Disconnected;
         try
         {
-            if(id.Length==0 || closed || (now-last).TotalSeconds>3)
+            if(id.Length==0 || (now-last).TotalSeconds>3)
             {
                 string next=Find(ct);
                 if(next.Length>0 && id!=next)Reset(next);

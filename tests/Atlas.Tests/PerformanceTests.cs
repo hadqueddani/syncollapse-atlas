@@ -206,6 +206,54 @@ public class PerformanceTests
         public override DateTimeOffset GetUtcNow()=>Now;
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FinalPublicationWinsOverAbandonedRecordingAfterPause(bool footerAlreadyRead)
+    {
+        using var lab=new Lab();
+        var clock=new TestClock();
+        var stream=new UnityTelemetry(lab.Project.Root,clock);
+        string abandoned=lab.F.Put("performance-"+new string('a',32)+".live","[\n");
+        File.SetLastWriteTimeUtc(abandoned,DateTime.UtcNow.AddDays(-1));
+        string path=lab.F.Put("performance-"+Device.Id+".live","[\n"+Exchange.Pack(Header)+"\n,"+
+            Exchange.Pack(Packet(0,3,_=>12000))+"\n");
+        Assert.Equal(3,stream.Read(Ct).Received);
+        File.AppendAllText(path,","+Exchange.Pack(new EndRecord("complete",1))+"\n]\n");
+        if(footerAlreadyRead)Assert.Equal(ConnectionState.Receiving,stream.Read(Ct).State);
+        File.Move(path,Path.ChangeExtension(path,"json"));
+        if(!footerAlreadyRead)clock.Now=clock.Now.AddSeconds(6);
+        var final=stream.Read(Ct);
+        Assert.Equal(ConnectionState.Finalized,final.State);
+        Assert.Equal(Device.Id,final.Session);
+        Assert.Equal(3,final.Received);
+    }
+
+    [Fact]
+    public void DisconnectionCannotSwitchToOlderAbandonedStreamButCanFollowNewProducer()
+    {
+        using var lab=new Lab();
+        var clock=new TestClock();
+        var stream=new UnityTelemetry(lab.Project.Root,clock);
+        var start=DateTime.UtcNow.AddMinutes(-10);
+        string first=lab.F.Put("performance-"+Device.Id+".live","[\n"+Exchange.Pack(Header)+"\n");
+        File.SetLastWriteTimeUtc(first,start);
+        string abandoned=lab.F.Put("performance-"+new string('a',32)+".live","[\n");
+        File.SetLastWriteTimeUtc(abandoned,start.AddHours(-1));
+        Assert.Equal(Device.Id,stream.Read(Ct).Session);
+        File.Move(first,first+".lost");
+        clock.Now=clock.Now.AddSeconds(8);
+        var waiting=stream.Read(Ct);
+        Assert.Equal(ConnectionState.Disconnected,waiting.State);
+        Assert.Equal(Device.Id,waiting.Session);
+        string next=new string('b',32);
+        var header=Header with {Device=Device with {Id=next}};
+        lab.F.Put("performance-"+next+".live","[\n"+Exchange.Pack(header)+"\n");
+        var reconnected=stream.Read(Ct);
+        Assert.Equal(ConnectionState.Receiving,reconnected.State);
+        Assert.Equal(next,reconnected.Session);
+    }
+
     [Fact]
     public void TailSurvivesTornLinesDisconnectAndReconnectWithBoundedHistory()
     {
