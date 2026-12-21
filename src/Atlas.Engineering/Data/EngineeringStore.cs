@@ -90,17 +90,19 @@ public sealed partial class EngineeringStore
         return results;
     }
 
-    internal IEnumerable<string> Rows(Capture capture, CancellationToken ct, string? type = null)
+    internal IEnumerable<string> Rows(Capture capture,CancellationToken ct) => Tagged(capture,ct).Select(x=>x.Payload);
+
+    internal IEnumerable<(string Kind,string Payload)> Tagged(Capture capture, CancellationToken ct, string? type = null)
     {
         using var db = Open();
         using var command = db.Query("""
-            SELECT payload FROM rows WHERE capture=$id AND EXISTS
+            SELECT kind,payload FROM rows WHERE capture=$id AND EXISTS
             (SELECT 1 FROM evidence WHERE id=$id AND project=$p AND digest=$d)
             """ + (type == null ? "" : " AND kind=$kind") + " ORDER BY n", null,
             ("$id",capture.Id), ("$p",capture.Project), ("$d",capture.Digest));
         if (type != null) command.Parameters.AddWithValue("$kind", type);
         using var r = command.ExecuteReader();
-        while (r.Read()) { ct.ThrowIfCancellationRequested(); yield return r.GetString(0); }
+        while (r.Read()) { ct.ThrowIfCancellationRequested(); yield return (r.GetString(0),r.GetString(1)); }
     }
 
     internal sealed class Writer : IDisposable
