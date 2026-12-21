@@ -92,6 +92,16 @@ public sealed class MediaExchange(LocalState state)
         if(cell.TrimStart() is [ '=' or '+' or '-' or '@', .. ] || cell is [ '\t' or '\r' or '\n', .. ])cell="'"+cell;
         return "\""+cell.Replace("\"","\"\"")+"\"";
     }));
+    /// <summary>Use the same create-only output, reserved folder and staging protections for all Atlas reports.</summary>
+    public Task<string> SaveReportAsync(string directory,string topic,string extension,
+        Func<Stream,CancellationToken,Task> write,CancellationToken ct)
+    {
+        if(topic.Length is <1 or >48 || !topic.All(c=>char.IsAsciiLetterOrDigit(c) || c=='-') ||
+            extension is not ("json" or "html" or "csv"))throw new ArgumentException(nameof(topic));
+        string stamp=DateTime.UtcNow.ToString("yyyyMMdd-HHmmss",CultureInfo.InvariantCulture);
+        return Publish(directory,$"Atlas-{topic}-{stamp}",extension,write,ct);
+    }
+
     async Task<string> Publish(string destination,string stem,string extension,Func<Stream,CancellationToken,Task> write,CancellationToken ct)
     {
         var root=SafeFileSystem.Root(destination);
