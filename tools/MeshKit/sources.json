@@ -1,0 +1,26 @@
+{
+  "ufbx": "29903ab594e6c569e41ec1bf683aff23a5356116",
+  "meshoptimizer": "9e1f07b159d3cb777f1c67ed31fc11fd117986f4",
+  "files": [
+    {
+      "file": "meshoptimizer.tar.gz",
+      "url": "https://codeload.github.com/zeux/meshoptimizer/tar.gz/9e1f07b159d3cb777f1c67ed31fc11fd117986f4",
+      "sha256": "e753b45fbc410031bd69cb278180ae31fa0d5430d0c3e662e3a3b100467ce0b3"
+    },
+    {
+      "file": "ufbx.c",
+      "url": "https://raw.githubusercontent.com/ufbx/ufbx/29903ab594e6c569e41ec1bf683aff23a5356116/ufbx.c",
+      "sha256": "fec0fc4fc19b5448bda73107a55ad3a64f84a05db87137f00d1cb06e77216f97"
+    },
+    {
+      "file": "ufbx.h",
+      "url": "https://raw.githubusercontent.com/ufbx/ufbx/29903ab594e6c569e41ec1bf683aff23a5356116/ufbx.h",
+      "sha256": "8143498efaf5d79b78366e1c5017cf6a43302b0d3f80837d051530571ba9ce65"
+    },
+    {
+      "file": "ufbx.LICENSE",
+      "url": "https://raw.githubusercontent.com/ufbx/ufbx/29903ab594e6c569e41ec1bf683aff23a5356116/LICENSE",
+      "sha256": "0dd48ebadf52273c736256325c8f078c03c8bb4facee22a4122de0ad3f615391"
+    }
+  ]
+}

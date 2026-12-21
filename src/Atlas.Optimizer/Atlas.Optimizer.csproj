@@ -5,6 +5,8 @@
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="NAudio.WinMM" />
+    <Content Include="../../vendor/MeshKit/Atlas.Mesh.exe" Link="MeshKit/Atlas.Mesh.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../../tools/MeshKit/runtime.sha256" LogicalName="Atlas.Mesh.sha256" />
     <InternalsVisibleTo Include="Atlas.Tests" />
   </ItemGroup>
 </Project>
