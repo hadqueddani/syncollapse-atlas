@@ -4,6 +4,7 @@
     <ProjectReference Include="../Atlas.Optimizer/Atlas.Optimizer.csproj" />
     <ProjectReference Include="../Atlas.VersionControl/Atlas.VersionControl.csproj" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <InternalsVisibleTo Include="Atlas.Tests" />
   </ItemGroup>
 </Project>

@@ -22,8 +22,8 @@ public sealed partial class EngineeringStore
         }.ToString();
         using var db = Open();
         var version = Convert.ToInt64(db.Query("PRAGMA user_version").ExecuteScalar());
-        if (version > 2) throw new EngineeringException("newerStore");
-        if (version == 2) return;
+        if (version > 3) throw new EngineeringException("newerStore");
+        if (version == 3) return;
         db.Execute("PRAGMA journal_mode=WAL");
         using var tx = db.BeginTransaction();
         if (version < 1)
@@ -43,7 +43,9 @@ public sealed partial class EngineeringStore
             CREATE TABLE IF NOT EXISTS actions(id TEXT PRIMARY KEY, project INTEGER NOT NULL, utc INTEGER NOT NULL,
               state TEXT NOT NULL, payload TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS action_time ON actions(project,utc DESC);
-            PRAGMA user_version=2;
+            CREATE TABLE IF NOT EXISTS derived(project INTEGER NOT NULL,kind TEXT NOT NULL,path TEXT NOT NULL,
+              stamp TEXT NOT NULL,utc INTEGER NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(project,kind,path)) WITHOUT ROWID;
+            PRAGMA user_version=3;
             """, tx);
         tx.Commit();
     }
