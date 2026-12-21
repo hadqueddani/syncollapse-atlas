@@ -1,6 +1,7 @@
 using Atlas.Desktop;
 using Atlas.Desktop.Controls;
 using Atlas.Infrastructure;
+using Atlas.Engineering;
 using Atlas.Optimizer;
 using Atlas.Optimizer.Geometry;
 using Avalonia;
@@ -139,6 +140,27 @@ public sealed partial class WindowTests
             var html=File.ReadAllText(Assert.Single(Directory.GetFiles(f.Destination,"*.html")));
             Assert.DoesNotContain("Breakwater",html);
             Assert.Contains("Verified levels",html);
+            shell.DismissCommand.Execute(null);
+            Click("CompareJob");
+            await Until(()=>!shell.Busy);
+            var diff=shell.Section<DiffModel>();
+            Assert.True(diff.Standalone,shell.Notice);
+            Assert.Equal(diff,shell.Page);
+            Assert.Equal(2,diff.ModelPair!.Pair.ExportedLevel!.Level);
+            Assert.Same(diff.ModelPair,shell.Inspector);
+            Assert.Null(shell.Active);
+            await Until(()=>!diff.ModelPair.Viewer.Rendering && diff.ModelPair.Viewer.FrameNote!="");
+            Assert.True(diff.ModelPair.Viewer.Split);
+            EngineeringCapture(window,shell,"Mesh-result-diff",1280,720);
+            ui.Result=2;
+            await diff.ModelReportAsync();
+            string compareFile=File.ReadAllText(Assert.Single(Directory.GetFiles(f.Destination,"*.json")));
+            Assert.DoesNotContain("Breakwater",compareFile);
+            Assert.Contains("model-diff",compareFile);
+            await diff.BackToModelsAsync();
+            Assert.False(diff.Standalone);
+            Assert.True(page.History);
+            Assert.True(page.HasVerified);
             await shell.NavigateAsync(Area.Overview);
             Assert.Null(view.Source);
             Assert.Null(view.Candidate);
@@ -222,6 +244,55 @@ public sealed partial class WindowTests
             Assert.DoesNotContain("Nearshore",report);
             Assert.DoesNotContain("lamo.obj",report);
             Assert.Contains("geometry",report);
+        }
+        finally {window.Close();}
+    }
+
+    [AvaloniaFact]
+    public async Task MeshWindowProjectDiffComparesRealTreesAndReturnsToImpact()
+    {
+        using var f=new Fixture().Unity();
+        using var original=new Fixture().Unity();
+        GeometryChangesTests.Revision(f,false);
+        GeometryChangesTests.Revision(original,true);
+        var ui=new TestInteraction{FolderResult=f.Project,Accept=true};
+        using var app=App.BuildServices(new LocalState(f.State),ui);
+        var shell=app.GetRequiredService<ShellModel>();
+        var window=new MainWindow();
+        window.Connect(shell);window.Show();
+        try
+        {
+            await shell.InitializeAsync();
+            await shell.AddProjectAsync();
+            await shell.NavigateAsync(Area.Diff);
+            var page=shell.Section<DiffModel>();
+            page.SetSource("A",new(VersionOrigin.Directory,original.Project));
+            await page.CompareAsync();
+            Assert.NotNull(page.Pair);
+            var item=Assert.Single(page.Pair.Changes,GeometryChanges.Supported);
+            await page.OpenAsync(item);
+            Assert.True(page.ModelView,shell.Notice);
+            Assert.Same(page.ModelPair,shell.Inspector);
+            var viewer=page.ModelPair!.Viewer;
+            await Until(()=>!viewer.Rendering && viewer.FrameNote!="");
+            EngineeringCapture(window,shell,"Diff-model",1280,720);
+            Assert.True(viewer.Split);
+            page.Section=1;
+            await Until(()=>!page.Filtering);
+            Assert.True(page.Related);
+            Assert.Equal(page,shell.Inspector);
+            await page.CloseFileAsync();
+            Assert.Null(viewer.Source);
+            Assert.True(page.Browsing);
+            await shell.Media.ImportAsync([Path.Combine(f.Project,item.Path)]);
+            Assert.Equal(shell.Models,shell.Page);
+            Assert.True(shell.Models.Loaded,shell.Notice);
+            await shell.Models.EnqueueAsync();
+            await shell.NavigateAsync(Area.Optimizer);
+            Assert.Equal(1,Assert.Single(shell.Media.Summary,x=>x.Target==Area.Models).Count);
+            await shell.Media.ModelJobsAsync();
+            Assert.True(shell.Models.Pending);
+            Assert.Single(shell.Models.Rows);
         }
         finally {window.Close();}
     }

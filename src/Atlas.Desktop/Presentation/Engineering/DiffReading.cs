@@ -23,7 +23,7 @@ public sealed partial class DiffModel
         set
         {
             if(!Ready || !Reading || section==value || value<0 || value>=Sections.Length)return;
-            section=value;FindValue="";Table.Reset();Changed();Schedule();
+            section=value;FindValue="";Table.Reset();Changed();Shell.InvalidateInspector();Schedule();
         }
     }
     public bool FileView=>Reading && section==0;
@@ -43,6 +43,9 @@ public sealed partial class DiffModel
 
     void ResetReading()
     {
+        ModelPair?.Viewer.Clear();
+        ModelPair=null;Standalone=false;
+        if (Shell.Page==this)Shell.InvalidateInspector();
         ClearMedia();detail=null;review=null;unavailable="";section=0;owners=[];
         Lines=[];hunks=[];LineIndex=-1;Search="";Column=0;maxColumn=0;
         Sections=[];
@@ -61,6 +64,7 @@ public sealed partial class DiffModel
         if(!Reading)returnSearch=FindValue;
         var references=await Task.Run(()=>pair.Impact(selected,ct),ct);
         string issue="";
+        GeometryPair? models=null;
         TextDetail? result=null;
         ComparedMedia? preview=null;
         ComparedFrames? images=null;
@@ -68,6 +72,16 @@ public sealed partial class DiffModel
         {
             if(selected.From!=null && !pair.A.HasContent || selected.To!=null && !pair.B.HasContent)
                 issue=E.Message("metadataOnly");
+            else if(GeometryChanges.Supported(selected))
+            {
+                try { models=await new GeometryChanges(geometry).CompareAsync(pair,selected,ct); }
+                catch (MediaException ex)
+                {
+                    result=await details.CodeAsync(pair,selected,IgnoreSpaces,ct);
+                    if(result.Code==null)issue=L.Error(ex);
+                    else Shell.Notify(L.Error(ex));
+                }
+            }
             else if(DiffDetails.CanCompareMedia(selected))
             {
                 var config=Shell.Options.ConverterExecutable;
@@ -87,6 +101,7 @@ public sealed partial class DiffModel
             if(Pair!=pair)return;
             ResetReading();
             detail=selected;owners=references;review=result;unavailable=issue;
+            if(models!=null)ModelPair=new(Shell,geometry,models);
             media=preview;preview=null;
             if(media!=null)
             {
@@ -100,7 +115,7 @@ public sealed partial class DiffModel
             [ContentLabel,RelatedLabel+"  ("+owners.Length+")"];
         Table.Reset();FindValue="";
         await SetLines(ct);
-        FileInspector(selected,false);Changed();
+        FileInspector(selected,false);Changed();Shell.InvalidateInspector();
     });
     async Task FileRows(CancellationToken ct)
     {

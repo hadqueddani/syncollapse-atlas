@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.ModelDiffInspectorView" x:DataType="vm:MeshDifference">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="10" Margin="17,20,22,22">
+      <TextBlock Classes="caption" Text="{Binding L.DiffTitle}"/>
+      <TextBlock Classes="small wrap" IsVisible="{Binding HasPick}" Text="{Binding Picked}"/>
+      <StackPanel IsVisible="{Binding Viewer.Measuring}" Spacing="5">
+        <TextBlock Classes="caption" Text="{Binding L.MMeasureLabel}"/>
+        <ItemsControl ItemsSource="{Binding Measured}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DetailField">
+            <Grid ColumnDefinitions="1*,1.2*" ColumnSpacing="8" Margin="0,3">
+              <TextBlock Classes="small dim wrap" Text="{Binding Title}"/>
+              <TextBlock Grid.Column="1" Classes="small wrap" Classes.accent="{Binding Emphasis}" Text="{Binding Value}" TextAlignment="Right"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+        <Border Classes="rule"/>
+      </StackPanel>
+      <TextBlock Classes="wrap" Text="{Binding Viewer.LabelA}" ToolTip.Tip="{Binding PathA}"/>
+      <ItemsControl ItemsSource="{Binding Before}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DetailField">
+            <Grid ColumnDefinitions="1*,1.2*" ColumnSpacing="8" Margin="0,3">
+              <TextBlock Classes="small dim wrap" Text="{Binding Title}"/>
+              <TextBlock Grid.Column="1" Classes="small wrap" Classes.accent="{Binding Emphasis}" Text="{Binding Value}" TextAlignment="Right"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border Classes="rule"/>
+      <TextBlock Classes="wrap accent" Text="{Binding Viewer.LabelB}" ToolTip.Tip="{Binding PathB}"/>
+      <ItemsControl ItemsSource="{Binding After}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DetailField">
+            <Grid ColumnDefinitions="1*,1.2*" ColumnSpacing="8" Margin="0,3">
+              <TextBlock Classes="small dim wrap" Text="{Binding Title}"/>
+              <TextBlock Grid.Column="1" Classes="small wrap" Classes.accent="{Binding Emphasis}" Text="{Binding Value}" TextAlignment="Right"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding Advisories}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" Classes="small dim wrap" LineHeight="17" Margin="0,5"/></DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

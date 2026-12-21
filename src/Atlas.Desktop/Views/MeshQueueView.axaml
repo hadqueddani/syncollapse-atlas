@@ -14,6 +14,7 @@
         <Button Classes="icon" Command="{Binding MovePageCommand}" ToolTip.Tip="{Binding L.MediaNext}" AutomationProperties.Name="{Binding L.MediaNext}" CommandParameter="1" IsEnabled="{Binding Next}"><c:Glyph Kind="Arrow"/></Button>
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" IsVisible="{Binding HasSelection}">
+        <Button Classes="icon" Command="{Binding CompareOutputCommand}" ToolTip.Tip="{Binding L.MDiff}" AutomationProperties.Name="{Binding L.MDiff}" IsVisible="{Binding HasVerified}" Name="CompareJob"><c:Glyph Kind="Diff"/></Button>
         <Button Classes="compact" Content="{Binding L.MInfo}" Command="{Binding SwitchPanelCommand}" CommandParameter="0"/>
         <Button Classes="compact" Content="{Binding L.MOpen}" Name="ReviewModel" Command="{Binding InspectJobCommand}"/>
       </StackPanel>

@@ -4,6 +4,31 @@ namespace Atlas.Engineering;
 
 public sealed partial class EngineeringBook
 {
+    public static EngineeringBook GeometryComparison(GeometryPair pair,SurfaceDeviation? deviation,ReportOptions options)
+    {
+        var b=new EngineeringBook("model-diff",options,"3D model comparison","Comparación de modelos 3D");
+        b.Highlight("Triangle change (%)","Cambio en triángulos (%)",pair.TriangleChange);
+        b.Highlight("Input change (B)","Cambio en disco (B)",pair.InputChange);
+        b.Highlight("Buffer change (B)","Cambio en memoria (B)",pair.BufferChange);
+        b.Limits.Add(b.T("Models are compared in their loaded coordinate systems. Error values come from samples and are not an upper bound.",
+            "Se comparan los sistemas de coordenadas de los modelos cargados. El error es una estimación muestreada sin cota superior garantizada."));
+        if(deviation!=null)
+        {
+            b.Detail("Samples","Muestras",deviation.Samples);
+            b.Detail("RMS","RMS",deviation.Rms);
+            b.Detail("Peak distance","Distancia máxima",deviation.Peak);
+        }
+        if(pair.ExportedLevel is { } level)
+            b.Detail("Simplification (ms)","Reducción (ms)",level.SimplificationMs);
+        b.Table("models","Models","Modelos",[b.Kind,b.PathColumn,b.SourceBytes,b.Bytes,b.F("buffers","Buffer estimate (B)","Búferes (B)"),
+            b.F("vertices","Vertices","Vértices"),b.F("triangles","Triangles","Triángulos"),b.F("channels","Channels","Canales"),
+            b.F("materials","Materials","Materiales"),b.F("issues","Geometry checks","Revisión geométrica")],
+            new[]{pair.A,pair.B}.Select((m,i)=>R(i==0?"A":"B",b.Alias(m.Asset.Path),m.Asset.FileBytes,m.Asset.TotalBytes,
+                m.Asset.BufferBytes,m.Asset.VertexCount,m.Asset.TriangleCount,m.Asset.Channels.ToString(),m.Asset.Materials.Length,
+                string.Join(", ",m.Findings.Select(x=>x.Issue).Distinct()))));
+        return b;
+    }
+
     public static EngineeringBook Geometry(MeshJob[] jobs, MeshInspection? source, MeshReduction? preview, ReportOptions options)
     {
         var b = new EngineeringBook("geometry",options,"Mesh Optimizer","Optimización 3D");

@@ -170,6 +170,7 @@
           <Border Grid.Column="2" x:Name="DetailsPane" ZIndex="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Edge}" IsVisible="{Binding ShowInspector}">
             <ContentControl Content="{Binding Inspector}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
               <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:MeshDifference"><v:ModelDiffInspectorView/></DataTemplate>
                 <DataTemplate DataType="vm:ModelsModel"><v:MeshInspectorView/></DataTemplate>
                 <DataTemplate DataType="vm:OptimizerModel"><v:OptimizerInspector/></DataTemplate>
                 <DataTemplate DataType="vm:ShellModel"><v:ProjectInspector/></DataTemplate>

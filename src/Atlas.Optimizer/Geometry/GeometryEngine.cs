@@ -5,6 +5,14 @@ using static Atlas.Optimizer.Geometry.MeshLimits;
 
 namespace Atlas.Optimizer.Geometry;
 
+/// <summary>Optional versioned source. The resolver receives only validated paths relative to the model.
+/// No fallback to the current checkout is allowed for missing historic sidecars.</summary>
+public interface IGeometryContent
+{
+    Task<GeometryPayload> ReadAsync(string relative, int limit, CancellationToken ct);
+}
+public sealed record GeometryPayload(byte[] Data, long Modified, string Sha256);
+
 public sealed partial class GeometryEngine
 {
     // Large models can allocate hundreds of MiB. A batch, observer and inspector
@@ -23,12 +31,24 @@ public sealed partial class GeometryEngine
     public Task<MeshAsset> ImportAsync(string file, CancellationToken ct)
         => RunAsync(() => Read(file, ct), ct);
 
+    public Task<MeshInspection> InspectRevisionAsync(string name, IGeometryContent resolver, CancellationToken ct) =>
+        RunAsync(() =>
+        {
+            var path = Atlas.Core.RelativePath.Validate(name);
+            Require(CanRead(path), "mesh-format");
+            return Analyze(Decode(path,new MeshInputs(path,ct,resolver)),ct);
+        },ct);
+
     internal static MeshAsset Read(string file, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         var path = SafeFileSystem.ExistingFile(file);
         Require(CanRead(path), "mesh-format");
-        var inputs = new MeshInputs(path, ct);
+        return Decode(path,new MeshInputs(path,ct));
+    }
+
+    static MeshAsset Decode(string path, MeshInputs inputs)
+    {
         var data = inputs.Main();
         Require(data.Length > 0, "mesh-empty");
         try

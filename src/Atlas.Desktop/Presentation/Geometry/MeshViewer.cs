@@ -24,7 +24,8 @@ public sealed partial class MeshViewer(ShellModel shell, GeometryEngine engine) 
     public bool HasSource => Source != null;
     public bool Pair => Candidate != null;
     public bool Measuring => Deviation != null;
-    public bool Selected => Part >= 0;
+    public bool AlignParts { get; set; } = true;
+    public bool Selected => AlignParts && Part >= 0;
     public bool Uv => Mode?.Value == MeshMode.Uv;
     public bool Split => Pair && Comparison?.Value == MeshCompare.SideBySide;
     public bool DisplayB => Pair && Comparison?.Value == MeshCompare.Candidate;
@@ -210,7 +211,7 @@ public sealed partial class MeshViewer(ShellModel shell, GeometryEngine engine) 
     public void Select(int part, MeshHit? hit = null, int[]? samples = null)
     {
         if (Source == null) return;
-        Part = part >= 0 && part < Source.Asset.Parts.Length ? part : -1;
+        Part = AlignParts && part >= 0 && part < Source.Asset.Parts.Length ? part : -1;
         Hit = hit;
         if (Part == -1) Isolate = false;
         Markers = samples != null && Part >= 0 ? samples.Select(i=>Source.Asset.Parts[Part].Vertices[i].Position).ToArray() : [];

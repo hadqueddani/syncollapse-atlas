@@ -9,12 +9,20 @@ namespace Atlas.Desktop;
 
 public sealed partial class ModelsModel
 {
-    [RelayCommand] public Task ReportAsync() => Run(L.MediaReport,async ct=>
+    [RelayCommand] public Task ReportAsync()
     {
         var source = Scene ? Source : null;
         var result = Scene ? Result : null;
         MeshJob[] jobs = Scene ? [] : Targets(true).Select(x=>x.Job).ToArray();
-        if (source == null && jobs.Length == 0) return;
+        if (source == null && jobs.Length == 0) return Task.CompletedTask;
+        return SaveGeometryAsync(Shell,options=>EngineeringBook.Geometry(jobs,source,result,options));
+    }
+
+    internal static Task SaveGeometryAsync(ShellModel Shell,Func<ReportOptions,EngineeringBook> build) =>
+        Shell.RunAsync(Shell.L.MediaReport,async ct=>
+    {
+        var L=Shell.L;
+        var Ui=Shell.Ui;
         EngineeringFormat[] modes = [EngineeringFormat.Html, EngineeringFormat.Csv, EngineeringFormat.Json];
         string masked=L.T("Mask paths and names","Ocultar rutas y nombres");
         string full=L.T("Include identifying fields","Incluir identificadores");
@@ -25,7 +33,7 @@ public sealed partial class ModelsModel
             "El informe contendrá nombres de archivos y piezas, identificadores y rutas. Revísalo antes de compartirlo."),L.Continue))return;
         if(await Ui.Folder(L.MediaReport) is not { } folder)return;
         var options=new ReportOptions(L.Spanish,selection<3);
-        var file=await Shell.Engineering.Reports.WriteAsync(folder,modes[selection%3],()=>EngineeringBook.Geometry(jobs,source,result,options),ct,Shell.Progress());
+        var file=await Shell.Engineering.Reports.WriteAsync(folder,modes[selection%3],()=>build(options),ct,Shell.Progress());
         Shell.Notify(L.T("Report saved","Informe guardado")+"   ·   "+file,true);
     });
 }

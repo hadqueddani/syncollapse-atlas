@@ -2,6 +2,7 @@
              xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
              xmlns:e="using:Atlas.Engineering" x:Class="Atlas.Desktop.Views.RevisionView" x:DataType="vm:DiffModel">
   <Grid>
+    <Panel IsVisible="{Binding ModelView}"><v:MeshDifferenceView DataContext="{Binding ModelPair}"/></Panel>
     <Grid IsVisible="{Binding FileTable}" RowDefinitions="Auto,*,Auto" RowSpacing="8">
       <TextBox Text="{Binding Find,Mode=TwoWay}" PlaceholderText="{Binding L.EngSearch}" AutomationProperties.Name="{Binding L.EngSearch}"/>
       <Panel Grid.Row="1"><v:EvidenceList DataContext="{Binding Table}"/></Panel>

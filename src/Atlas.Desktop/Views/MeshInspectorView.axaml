@@ -95,6 +95,7 @@
             <StackPanel IsVisible="{Binding HasSelection}" Spacing="9">
               <TextBlock Classes="wrap" Text="{Binding Selected.Name}" FontWeight="SemiBold"/>
               <TextBlock Classes="dim small wrap" Text="{Binding Selected.Hint}"/>
+              <Button Name="CompareExport" Classes="primary compact" Content="{Binding L.MDiff}" IsVisible="{Binding HasVerified}" Command="{Binding CompareOutputCommand}" HorizontalAlignment="Stretch"/>
               <c:ChoiceBox Name="VerifiedLevel" ItemsSource="{Binding Outputs}" Picked="{Binding OutputLevel}" IsVisible="{Binding HasVerified}" AutomationProperties.Name="{Binding L.MGroup}"/>
               <ItemsControl ItemsSource="{Binding JobFacts}">
         <ItemsControl.ItemTemplate>

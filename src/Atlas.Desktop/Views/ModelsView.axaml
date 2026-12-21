@@ -2,12 +2,13 @@
              xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
               x:Class="Atlas.Desktop.Views.ModelsView" x:DataType="vm:ModelsModel">
   <Grid Classes="engineeringPage" RowDefinitions="Auto,Auto,*">
-    <Grid Classes="engineeringHeading" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6" IsEnabled="{Binding Shell.Idle}">
+    <Grid Classes="engineeringHeading" ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="6" IsEnabled="{Binding Shell.Idle}">
       <TextBlock Text="Mesh Optimizer" Classes="title"/>
       <TextBlock Grid.Column="1" Classes="dim center ellipsis" Text="{Binding Filename}" ToolTip.Tip="{Binding PathLabel}" Margin="9,2,0,0" IsVisible="{Binding Scene}"/>
-      <Button Classes="icon" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding L.MediaReport}" AutomationProperties.Name="{Binding L.MediaReport}" Grid.Column="2" Name="ModelReport" IsEnabled="{Binding CanReport}"><c:Glyph Kind="Export"/></Button>
-      <Button Classes="icon" Command="{Binding AddFolderCommand}" ToolTip.Tip="{Binding L.MediaFolder}" AutomationProperties.Name="{Binding L.MediaFolder}" Grid.Column="3" Name="ModelFolder"><c:Glyph Kind="Folder"/></Button>
-      <Button Grid.Column="4" Name="ModelOpen" Content="{Binding L.MOpen}" Command="{Binding OpenCommand}"/>
+      <Panel Grid.Column="2" IsVisible="{Binding Scene}"><Button Classes="icon" Command="{Binding CompareFileCommand}" ToolTip.Tip="{Binding L.MCompareFile}" AutomationProperties.Name="{Binding L.MCompareFile}" IsVisible="{Binding Loaded}" Name="CompareLocalModel"><c:Glyph Kind="Diff"/></Button></Panel>
+      <Button Classes="icon" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding L.MediaReport}" AutomationProperties.Name="{Binding L.MediaReport}" Grid.Column="3" Name="ModelReport" IsEnabled="{Binding CanReport}"><c:Glyph Kind="Export"/></Button>
+      <Button Classes="icon" Command="{Binding AddFolderCommand}" ToolTip.Tip="{Binding L.MediaFolder}" AutomationProperties.Name="{Binding L.MediaFolder}" Grid.Column="4" Name="ModelFolder"><c:Glyph Kind="Folder"/></Button>
+      <Button Grid.Column="5" Name="ModelOpen" Content="{Binding L.MOpen}" Command="{Binding OpenCommand}"/>
     </Grid>
     <Border Grid.Row="1" BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,0,1" Margin="0,0,0,8">
       <Grid ColumnDefinitions="*,Auto">

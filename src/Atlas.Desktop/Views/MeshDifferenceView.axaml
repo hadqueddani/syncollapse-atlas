@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.MeshDifferenceView" x:DataType="vm:MeshDifference">
+  <Grid RowDefinitions="*,Auto,Auto" RowSpacing="7">
+    <v:MeshViewerView DataContext="{Binding Viewer}"/>
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBlock Classes="center ellipsis accent" Text="{Binding Change}" ToolTip.Tip="{Binding Change}"/>
+      <Button Classes="icon" Command="{Binding Shell.ToggleInspectorCommand}" ToolTip.Tip="{Binding L.MDetails}" AutomationProperties.Name="{Binding L.MDetails}" Grid.Column="1" IsVisible="{Binding !Shell.ShowInspector}"><c:Glyph Kind="Panel"/></Button>
+    </Grid>
+    <TextBlock Grid.Row="2" Classes="small dim ellipsis" Text="{Binding Footnote}" ToolTip.Tip="{Binding Footnote}"/>
+  </Grid>
+</UserControl>

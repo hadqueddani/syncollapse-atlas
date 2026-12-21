@@ -6,9 +6,9 @@ using static Atlas.Optimizer.Geometry.MeshLimits;
 
 namespace Atlas.Optimizer.Geometry;
 
-internal sealed class MeshInputs(string path, CancellationToken ct)
+internal sealed class MeshInputs(string path, CancellationToken ct, IGeometryContent? content = null)
 {
-    readonly string root = SafeFileSystem.Root(Path.GetDirectoryName(path)!);
+    readonly string root = content != null ? "" : SafeFileSystem.Root(Path.GetDirectoryName(path)!);
     readonly Dictionary<string, MeshFile> files = new(RelativePath.Comparer);
     readonly Dictionary<string, MeshImage> images = new(RelativePath.Comparer);
     int textureBytes, bytesRead;
@@ -69,6 +69,20 @@ internal sealed class MeshInputs(string path, CancellationToken ct)
     internal byte[] Read(string key, int max)
     {
         ct.ThrowIfCancellationRequested();
+        if (content != null)
+        {
+            // All geometry decoders run on the bounded worker, including synchronous format callbacks.
+            int limit = Math.Min(max,768*MiB-bytesRead);
+            Require(limit >= 0 && files.Count < MaxTextures+128,"mesh-limit");
+            var blob = content.ReadAsync(Key(key),limit,ct).ConfigureAwait(false).GetAwaiter().GetResult();
+            ct.ThrowIfCancellationRequested();
+            Count(blob.Data.Length,limit);
+            bytesRead += blob.Data.Length;
+            var record = new MeshFile(key,blob.Data.Length,blob.Modified,blob.Sha256);
+            if (files.TryGetValue(key,out var version) && version != record) throw new MediaException("changed");
+            files[key] = record;
+            return blob.Data;
+        }
         var full = SafeFileSystem.Child(root, key);
         using var stream = new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, FileOptions.SequentialScan);
         Require(stream.Length <= max && stream.Length + bytesRead <= 768 * MiB && files.Count < MaxTextures + 128, "mesh-limit");

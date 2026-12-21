@@ -11,7 +11,7 @@ public sealed record DiffPreferences(bool VerifyAll=true,bool Generated=false,bo
     bool IgnoreSpaces=false,int Count=32,int MiB=512);
 
 public sealed partial class DiffModel(ShellModel shell,ProjectVersions versions,ProjectDiff engine,DiffDetails details,
-    DiffEvidence evidence,EngineDiscovery discovery):EngineeringPage(shell)
+    DiffEvidence evidence,EngineDiscovery discovery,Atlas.Optimizer.Geometry.GeometryEngine geometry):EngineeringPage(shell)
 {
     public const string OptionsKey="project-diff.v1";
     public override Area Area=>Area.Diff;

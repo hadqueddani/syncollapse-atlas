@@ -2,8 +2,17 @@
              xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
               x:Class="Atlas.Desktop.Views.DiffView" x:DataType="vm:DiffModel">
   <Grid>
-    <Panel IsVisible="{Binding Shell.NoProject}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
-    <Grid Classes="engineeringPage" RowDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding Shell.HasProject}" IsEnabled="{Binding Shell.Idle}">
+    <Grid Classes="engineeringPage" RowDefinitions="Auto,*" IsVisible="{Binding Standalone}" IsEnabled="{Binding Shell.Idle}">
+      <Grid Classes="engineeringHeading" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+        <Button Classes="icon" Command="{Binding BackToModelsCommand}" ToolTip.Tip="{Binding L.Back}" AutomationProperties.Name="{Binding L.Back}" Name="BackToGeometry"><c:Glyph Kind="Back"/></Button>
+        <TextBlock Grid.Column="1" Text="{Binding Title}" Classes="title"/>
+        <TextBlock Grid.Column="2" Text="{Binding ModelPair.Caption}" Classes="dim center ellipsis" ToolTip.Tip="{Binding ModelPair.Caption}"/>
+        <Button Classes="icon" Command="{Binding ModelReportCommand}" ToolTip.Tip="{Binding L.MediaReport}" AutomationProperties.Name="{Binding L.MediaReport}" Grid.Column="3" Name="ModelDiffReport"><c:Glyph Kind="Export"/></Button>
+      </Grid>
+      <Panel Grid.Row="1"><v:MeshDifferenceView DataContext="{Binding ModelPair}"/></Panel>
+    </Grid>
+    <Panel IsVisible="{Binding NeedProject}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
+    <Grid Classes="engineeringPage" RowDefinitions="Auto,Auto,Auto,Auto,*" IsVisible="{Binding WorkspaceDiff}" IsEnabled="{Binding Shell.Idle}">
       <Grid Classes="engineeringHeading" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
         <Button Classes="icon" Command="{Binding CloseFileCommand}" ToolTip.Tip="{Binding L.Back}" AutomationProperties.Name="{Binding L.Back}" IsVisible="{Binding Reading}" Name="CloseRevision"><c:Glyph Kind="Back"/></Button>
         <TextBlock Grid.Column="1" Text="{Binding Title}" Classes="title ellipsis" IsVisible="{Binding !Reading}"/>

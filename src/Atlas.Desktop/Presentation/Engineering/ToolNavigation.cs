@@ -29,7 +29,8 @@ public sealed partial class ShellModel
         Add(Models);
         Add(new AutomationModel(this));
         Add(new DiffModel(this,services.GetRequiredService<ProjectVersions>(),services.GetRequiredService<ProjectDiff>(),
-            services.GetRequiredService<DiffDetails>(),services.GetRequiredService<DiffEvidence>(),services.GetRequiredService<Atlas.Optimizer.EngineDiscovery>()));
+            services.GetRequiredService<DiffDetails>(),services.GetRequiredService<DiffEvidence>(),services.GetRequiredService<Atlas.Optimizer.EngineDiscovery>(),
+            services.GetRequiredService<Atlas.Optimizer.Geometry.GeometryEngine>()));
         Add(new PerformanceModel(this,services.GetRequiredService<PerformanceSessions>()));
         Add(new IntelligenceModel(this,services.GetRequiredService<AssetIntelligence>(),services.GetRequiredService<AssetSimilarity>(),
             services.GetRequiredService<PerformanceSessions>(),services.GetRequiredService<Atlas.Optimizer.EngineDiscovery>()));
