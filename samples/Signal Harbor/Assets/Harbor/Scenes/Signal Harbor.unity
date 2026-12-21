@@ -508,7 +508,7 @@ GameObject:
   - component: {fileID: 56822487}
   - component: {fileID: 56822486}
   m_Layer: 0
-  m_Name: Dusk sun
+  m_Name: Sunset key
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -524,8 +524,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.86, b: 0.68, a: 1}
-  m_Intensity: 0.84
+  m_Color: {r: 1, g: 0.84, b: 0.63, a: 1}
+  m_Intensity: 0.88
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208

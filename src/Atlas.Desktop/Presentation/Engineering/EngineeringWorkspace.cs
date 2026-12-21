@@ -156,7 +156,8 @@ public sealed class EngineeringWorkspace(EngineeringStore store,BuildImporter bu
         if(!IsExample(p) || ProjectId!=p.Id)throw new EngineeringException("projectMismatch");
         var install=SafeFileSystem.Child(AppContext.BaseDirectory,"Extras/Signal Harbor");
         Dictionary<string,Capture> loaded=[];
-        string[] frames=["Editor.performance","DevelopmentPlayer.performance"];
+        string[] frames=["Editor.performance","DevelopmentPlayer.performance",
+            "MarkerRun.Editor.performance","MarkerRun.DevelopmentPlayer.performance"];
         foreach(var name in DemoFiles.Concat(frames.Where(x=>File.Exists(DemoFile(p.Root,x)))))
         {
             ct.ThrowIfCancellationRequested();

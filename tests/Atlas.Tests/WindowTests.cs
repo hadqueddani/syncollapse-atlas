@@ -24,6 +24,9 @@ public sealed class TestInteraction : IInteraction
 {
     public string? FolderResult { get; set; }
     public string? FileResult { get; set; }
+    public string[]? FilesResult { get; set; }
+    public Task<string[]> Files(string title,string[] patterns) =>
+        Task.FromResult(FilesResult??(FileResult is string one?[one]:Array.Empty<string>()));
     public bool Accept { get; set; }
     public Queue<bool> ConfirmationAnswers {get;}=new();
     public string? Answer { get; set; }

@@ -1,0 +1,169 @@
+{
+  "schema": "atlas.automation",
+  "version": 1,
+  "rules": [
+    {
+      "id": "55ee7a5c144b4fc4b193f49a2c0409c6",
+      "name": "Harbor \u00B7 Review high-detail markers",
+      "when": "Imported",
+      "if": {
+        "field": "All",
+        "operator": "Equal",
+        "value": "",
+        "not": false,
+        "children": [
+          {
+            "field": "Directory",
+            "operator": "StartsWith",
+            "value": "Assets/Harbor/Markers",
+            "not": false
+          },
+          {
+            "field": "Kind",
+            "operator": "Equal",
+            "value": "Model",
+            "not": false
+          },
+          {
+            "field": "Triangles",
+            "operator": "Greater",
+            "value": "20000",
+            "not": false
+          }
+        ]
+      },
+      "then": [
+        {
+          "action": "Review",
+          "parameter": "Compare with Nearshore and inspect the two LODs."
+        },
+        {
+          "action": "Notify",
+          "parameter": ""
+        }
+      ],
+      "enabled": false,
+      "priority": 50,
+      "cooldownSeconds": 30,
+      "retries": 0,
+      "timeoutSeconds": 900,
+      "availability": "Always",
+      "origin": "Local"
+    },
+    {
+      "id": "c515fdb715ce474f8706479b504bfe0f",
+      "name": "Harbor \u00B7 Report after building",
+      "when": "BuildFinished",
+      "if": {
+        "field": "All",
+        "operator": "Equal",
+        "value": "",
+        "not": false,
+        "children": []
+      },
+      "then": [
+        {
+          "action": "Report",
+          "parameter": "Storage"
+        },
+        {
+          "action": "Report",
+          "parameter": "Performance"
+        },
+        {
+          "action": "Notify",
+          "parameter": ""
+        }
+      ],
+      "enabled": false,
+      "priority": 50,
+      "cooldownSeconds": 0,
+      "retries": 0,
+      "timeoutSeconds": 900,
+      "availability": "Always",
+      "origin": "Local"
+    },
+    {
+      "id": "77b4404a2a4f467b96671a6c0506e006",
+      "name": "Harbor \u00B7 Observe route changes",
+      "when": "FileChanged",
+      "if": {
+        "field": "All",
+        "operator": "Equal",
+        "value": "",
+        "not": false,
+        "children": [
+          {
+            "field": "Directory",
+            "operator": "Equal",
+            "value": "Assets/Harbor/Resources/Signal",
+            "not": false
+          },
+          {
+            "field": "Extension",
+            "operator": "Equal",
+            "value": "json",
+            "not": false
+          }
+        ]
+      },
+      "then": [
+        {
+          "action": "Log",
+          "parameter": "Review the active voyage."
+        },
+        {
+          "action": "Notify",
+          "parameter": ""
+        }
+      ],
+      "enabled": false,
+      "priority": 50,
+      "cooldownSeconds": 30,
+      "retries": 0,
+      "timeoutSeconds": 900,
+      "availability": "Always",
+      "origin": "Local"
+    },
+    {
+      "id": "c783156a8a164e34b55ab5b58e7bbcf8",
+      "name": "Harbor \u00B7 Monday scan",
+      "when": "Schedule",
+      "if": {
+        "field": "All",
+        "operator": "Equal",
+        "value": "",
+        "not": false,
+        "children": []
+      },
+      "then": [
+        {
+          "action": "Scan",
+          "parameter": ""
+        },
+        {
+          "action": "Notify",
+          "parameter": ""
+        }
+      ],
+      "enabled": false,
+      "priority": 50,
+      "cooldownSeconds": 30,
+      "retries": 0,
+      "timeoutSeconds": 900,
+      "schedule": {
+        "frequency": "Weekly",
+        "zone": "UTC",
+        "hour": 14,
+        "minute": 0,
+        "intervalMinutes": 60,
+        "weekday": "Monday",
+        "day": 1,
+        "missed": "Skip",
+        "idleMinutes": 10
+      },
+      "availability": "EditorClosed",
+      "origin": "Local"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "schema": "atlas.automation",
+  "version": 1,
+  "rules": [
+    {
+      "id": "88827287a1024f43843abcb7a425e9f8",
+      "name": "Puerto \u00B7 Revisar boyas de alta densidad",
+      "when": "Imported",
+      "if": {
+        "field": "All",
+        "operator": "Equal",
+        "value": "",
+        "not": false,
+        "children": [
+          {
+            "field": "Directory",
+            "operator": "StartsWith",
+            "value": "Assets/Harbor/Markers",
+            "not": false
+          },
+          {
+            "field": "Kind",
+            "operator": "Equal",
+            "value": "Model",
+            "not": false
+          },
+          {
+            "field": "Triangles",
+            "operator": "Greater",
+            "value": "20000",
+            "not": false
+          }
+        ]
+      },
+      "then": [
+        {
+          "action": "Review",
+          "parameter": "Comparar con Nearshore y revisar los dos niveles de detalle."
+        },
+        {
+          "action": "Notify",
+          "parameter": ""
+        }
+      ],
+      "enabled": false,
+      "priority": 50,
+      "cooldownSeconds": 30,
+      "retries": 0,
+      "timeoutSeconds": 900,
+      "availability": "Always",
+      "origin": "Local"
+    },
+    {
+      "id": "f3e8d91ba3384305a94c25eb5065271d",
+      "name": "Puerto \u00B7 Informes tras compilar",
+      "when": "BuildFinished",
+      "if": {
+        "field": "All",
+        "operator": "Equal",
+        "value": "",
+        "not": false,
+        "children": []
+      },
+      "then": [
+        {
+          "action": "Report",
+          "parameter": "Storage"
+        },
+        {
+          "action": "Report",
+          "parameter": "Performance"
+        },
+        {
+          "action": "Notify",
+          "parameter": ""
+        }
+      ],
+      "enabled": false,
+      "priority": 50,
+      "cooldownSeconds": 0,
+      "retries": 0,
+      "timeoutSeconds": 900,
+      "availability": "Always",
+      "origin": "Local"
+    },
+    {
+      "id": "c3d3b8a9d03d4906919eba27612dd220",
+      "name": "Puerto \u00B7 Vigilar cambios de ruta",
+      "when": "FileChanged",
+      "if": {
+        "field": "All",
+        "operator": "Equal",
+        "value": "",
+        "not": false,
+        "children": [
+          {
+            "field": "Directory",
+            "operator": "Equal",
+            "value": "Assets/Harbor/Resources/Signal",
+            "not": false
+          },
+          {
+            "field": "Extension",
+            "operator": "Equal",
+            "value": "json",
+            "not": false
+          }
+        ]
+      },
+      "then": [
+        {
+          "action": "Log",
+          "parameter": "Revisar el recorrido activo."
+        },
+        {
+          "action": "Notify",
+          "parameter": ""
+        }
+      ],
+      "enabled": false,
+      "priority": 50,
+      "cooldownSeconds": 30,
+      "retries": 0,
+      "timeoutSeconds": 900,
+      "availability": "Always",
+      "origin": "Local"
+    },
+    {
+      "id": "33855dbabf714b37a38cc9657b0584a9",
+      "name": "Puerto \u00B7 An\u00E1lisis del lunes",
+      "when": "Schedule",
+      "if": {
+        "field": "All",
+        "operator": "Equal",
+        "value": "",
+        "not": false,
+        "children": []
+      },
+      "then": [
+        {
+          "action": "Scan",
+          "parameter": ""
+        },
+        {
+          "action": "Notify",
+          "parameter": ""
+        }
+      ],
+      "enabled": false,
+      "priority": 50,
+      "cooldownSeconds": 30,
+      "retries": 0,
+      "timeoutSeconds": 900,
+      "schedule": {
+        "frequency": "Weekly",
+        "zone": "UTC",
+        "hour": 14,
+        "minute": 0,
+        "intervalMinutes": 60,
+        "weekday": "Monday",
+        "day": 1,
+        "missed": "Skip",
+        "idleMinutes": 10
+      },
+      "availability": "EditorClosed",
+      "origin": "Local"
+    }
+  ]
+}

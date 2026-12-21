@@ -32,6 +32,7 @@
   <ItemGroup><AvaloniaResource Include="Brand/Atlas.ico" /><AvaloniaResource Include="Brand/Harbor.png" /></ItemGroup>
   <ItemGroup>
     <Content Include="../../packages/com.syncollapse.atlas/**/*" Link="Extras/com.syncollapse.atlas/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../samples/Signal Harbor 1.2/**/*" Link="Extras/Signal Harbor 1.2/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../samples/Signal Harbor/**/*" Link="Extras/Signal Harbor/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
@@ -49,5 +50,3 @@
     </ItemGroup>
   </Target>
 </Project>
-
-

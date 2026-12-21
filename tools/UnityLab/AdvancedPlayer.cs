@@ -11,7 +11,47 @@ public sealed class AdvancedPlayer : MonoBehaviour
     static readonly ProfilerMarker Work=new ProfilerMarker("AtlasLab.Render");
     RenderTexture target;
     double begin;
+#if !UNITY_EDITOR
     int steps;
+#endif
+    bool voyage,preview;
+    int images;
+    double transit;
+    void LoadAsset(string path,UnityEngine.Object asset)
+    {
+        AtlasUsage.Loaded(path,asset);
+        Debug.Log("[Atlas voyage] Loaded "+path+" · "+asset.name);
+    }
+    void Marker(string title)
+    {
+        AtlasUsage.Event(title,loading:title!="Transit");
+        if(title=="Transit")transit=Time.realtimeSinceStartupAsDouble;
+        Debug.Log("[Atlas voyage] "+title);
+    }
+    void Awake()
+    {
+        SignalHarbor.MarkerRun.Loaded+=LoadAsset;
+        SignalHarbor.MarkerRun.Stage+=Marker;
+        preview=File.Exists(".route-preview");
+    }
+    void Start(){voyage=SceneManager.GetActiveScene().name=="Marker Run";}
+    void Capture()
+    {
+        if(!preview || !voyage || images>=3 || transit==0 || Time.realtimeSinceStartupAsDouble-transit<.25+images*2.2)return;
+        var shot=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+        var previous=RenderTexture.active;
+        try
+        {
+            RenderTexture.active=target;
+            shot.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
+            shot.Apply(false);
+            var contents=shot.EncodeToPNG();
+            using(var output=new FileStream("Transit-"+images+".png",FileMode.CreateNew))
+                output.Write(contents,0,contents.Length);
+            images++;
+        }
+        finally{RenderTexture.active=previous;Destroy(shot);}
+    }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Enter()
     {
@@ -26,6 +66,8 @@ public sealed class AdvancedPlayer : MonoBehaviour
     }
     void OnDestroy()
     {
+        SignalHarbor.MarkerRun.Loaded-=LoadAsset;
+        SignalHarbor.MarkerRun.Stage-=Marker;
         if(target){target.Release();Destroy(target);}
     }
     void Update()
@@ -39,16 +81,17 @@ public sealed class AdvancedPlayer : MonoBehaviour
             if(camera)
             {
                 var previous=camera.targetTexture;
-                try { using(Work.Auto()){camera.targetTexture=target;camera.Render();} }
+                try { using(Work.Auto()){camera.targetTexture=target;camera.Render();Capture();} }
                 finally {camera.targetTexture=previous;}
             }
         }
 #if !UNITY_EDITOR
         double now=Time.realtimeSinceStartupAsDouble-begin;
         if(now>45){Application.Quit(14);return;}
-        if(steps==0 && now>=1){AtlasUsage.Event("Signal Harbor");AtlasPerformance.Inventory();steps++;}
+        if(voyage && steps==0 && now>=3.5){AtlasPerformance.Inventory();steps=2;}
+        else if(!voyage && steps==0 && now>=1){AtlasUsage.Event("Signal Harbor");AtlasPerformance.Inventory();steps++;}
         else if(steps==1 && now>=4){AtlasUsage.Event("Switch",true);SceneManager.LoadScene("Tidal Station");steps++;}
-        else if(steps==2 && now>=7){AtlasPerformance.Inventory();steps++;}
+        else if(steps==2 && now>=(voyage?10.5:7)){AtlasPerformance.Inventory();steps++;}
         else if(steps==3 && now>=12 && !AtlasPerformance.Running)
         {
             bool success=File.Exists(AtlasPerformance.LastFile) && !AtlasPerformance.LastFailed;

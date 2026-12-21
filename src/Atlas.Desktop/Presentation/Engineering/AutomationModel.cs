@@ -50,6 +50,8 @@ public sealed partial class AutomationModel:EngineeringPage
     public string RunLabel=>T("Run now","Ejecutar ahora");
     public string DryLabel=>T("Dry run","Simular");
     public string ValidateLabel=>T("Validate","Validar");
+    public bool HarborRules=>Demo && Catalog;
+    public string HarborLabel=>T("Signal Harbor rules","Reglas de Signal Harbor");
     public string ImportRulesLabel=>T("Import disabled rules","Importar reglas inactivas");
     public string ShareLabel=>T("Export rules","Exportar reglas");
     public string StateLabel=>T("Status","Estado");
@@ -166,6 +168,7 @@ public sealed partial class AutomationModel:EngineeringPage
         {
             yield return new(NewLabel,NewAsync);
             yield return new(ImportRulesLabel,ImportRulesAsync);
+            if(HarborRules)yield return new(HarborLabel,LoadHarborAsync);
             yield return new(PauseLabel,PauseAsync);
             if(History && HasHistory)yield return new(ExportTitle,ReportAsync);
         }

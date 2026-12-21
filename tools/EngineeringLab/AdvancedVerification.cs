@@ -61,6 +61,7 @@ internal static partial class AdvancedVerification
         Console.WriteLine(output);
         switch(args[0])
         {
+            case "recipes": await Measure("recipes",HarborRules);break;
             case "imports": await Measure("imports",()=>VerifyImports(args[1]));break;
             case "beacon": await Measure("beacon",Beacon);break;
             case "lease": await Measure("lease",()=>VerifyLease(args[1],args[2]));break;
@@ -121,7 +122,14 @@ internal static partial class AdvancedVerification
         FrameBudget b=new();
         var m=PerformanceStatistics.Measure(f,FrameSpan.All(f),b,Ct);
         var findings=Bottlenecks.Analyze(f,m,b,Ct);
-        if(f.Count<20 || !f.Events.Any(e=>e.Type==PerformanceEventType.Scene && e.Scene=="Tidal Station") ||
+        bool voyage=capture.Header.Device?.Scene=="Marker Run";
+        string destination=voyage?"Signal Harbor":"Tidal Station";
+        var loads=f.Events.Where(e=>e.Type==PerformanceEventType.Asset).Select(e=>e.Path).ToArray();
+        if(voyage && (!loads.SequenceEqual(["Assets/Harbor/Resources/Signal/Marker.prefab","Assets/Harbor/Resources/Signal/Route0.json"]) ||
+            f.Events.Any(e=>e.Type==PerformanceEventType.Asset && (e.Scene!="Marker Run" ||
+                capture.Header.Origin=="Editor" && (e.Guid.Length!=32 || e.FileId==null)))))
+            throw new InvalidDataException("Missing runtime load evidence.");
+        if(f.Count<20 || !f.Events.Any(e=>e.Type==PerformanceEventType.Scene && e.Scene==destination) ||
             !f.Events.Any(e=>e.Type==PerformanceEventType.Resident) || m[FrameMetric.SampleUs]==null || m[FrameMetric.DrawCalls]?.Count<f.Count*.8 || m[FrameMetric.GcAlloc]?.Count<f.Count*.8 ||
             m[FrameMetric.DrawCalls]==null || m[FrameMetric.GcAlloc]==null)
             throw new InvalidDataException("Incomplete scene or counter evidence.");
@@ -131,7 +139,7 @@ internal static partial class AdvancedVerification
         foreach(var format in Enum.GetValues<EngineeringFormat>())
             await reports.WriteAsync(output,format,()=>EngineeringBook.Performance(new(true),f,m,b,findings),Ct);
         return new {capture.Header.Origin,capture.Header.Unity,capture.Header.Platform,capture.Header.Configuration,capture.Issues,
-            f.Count,f.Seconds,liveUpdates=polls,events=f.Events.GroupBy(e=>e.Type).ToDictionary(g=>g.Key.ToString(),g=>g.Count()),
+            f.Count,f.Seconds,voyage,destination,loads,liveUpdates=polls,events=f.Events.GroupBy(e=>e.Type).ToDictionary(g=>g.Key.ToString(),g=>g.Count()),
             m.P50,m.P95,m.P99,m.Over,m.Stutters,m.Discontinuities,measurements=Enum.GetValues<FrameMetric>().ToDictionary(x=>x.ToString(),x=>m[x]),
             findings=findings.Select(x=>x.Problem.ToString()).ToArray()};
     }

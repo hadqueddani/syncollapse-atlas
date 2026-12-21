@@ -31,7 +31,13 @@ public sealed partial class WindowTests
             var page=shell.Section<DiffModel>();
             await Until(()=>shell.Page==page && !page.Loading);
             Assert.True(page.Intro);
+            Assert.True(page.CompareReady);
+            Assert.Equal("Signal Harbor 1.2",Path.GetFileName(page.SourceA!.Key));
             EngineeringCapture(window,shell,"Diff-empty",1280,720);
+            await page.CompareAsync();
+            Assert.True(page.HasPair,shell.Notice);
+            Assert.Contains(page.Pair!.Changes,c=>c.Path=="Assets/Harbor/Scenes/Marker Run.unity" && c.Flags.HasFlag(FileDelta.Added));
+            Assert.Contains(page.Pair.Changes,c=>c.Path.EndsWith("HarborBeacon.cs") && c.Flags.HasFlag(FileDelta.Edited));
             await page.SampleAsync();
             shell.DismissCommand.Execute(null);
             var root=shell.Active!.Root;

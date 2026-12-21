@@ -59,9 +59,22 @@ if($head.kind -ne 'header' -or $head.version -ne 1 -or $head.editor -ne '6000.3.
     $footer.kind -ne 'complete' -or $footer.count -ne ($rows.Count-2) -or $footer.failed -ne 0){ throw 'Invalid companion snapshot' }
 $station=$rows | Where-Object path -eq 'Assets/Harbor/Scenes/Tidal Station.unity'
 $material=$rows | Where-Object path -eq 'Assets/Harbor/Station/Sounding grid.mat'
-if($footer.count -ne 26 -or ($rows | Where-Object kind -eq 'asset' | ForEach-Object {$_.dependencies}).Count -ne 40 -or
+$assets=@($rows | Where-Object kind -eq 'asset')
+$legacy=@($assets | Where-Object path -notmatch '^Assets/Harbor/(Markers/|Resources/|Reference/Retired route\.json$|Scripts/MarkerRun\.cs$|Scenes/Marker Run\.unity$)')
+if($legacy.Count -ne 26 -or @($legacy | ForEach-Object {$_.dependencies}).Count -ne 40 -or
+    $footer.count -ne 46 -or @($assets | ForEach-Object {$_.dependencies}).Count -ne 61 -or
     !$station -or !$material -or $station.dependencies -notcontains $material.path -or
     $material.dependencies -notcontains 'Assets/Harbor/Station/Tidal chart.png'){throw 'Station references differ from the verified sample.'}
+$marker=$assets | Where-Object path -eq 'Assets/Harbor/Resources/Signal/Marker.prefab'
+$paint=$assets | Where-Object path -eq 'Assets/Harbor/Markers/Cobalt.mat'
+$crossing=$assets | Where-Object path -eq 'Assets/Harbor/Scenes/Marker Run.unity'
+if(!$marker -or !$paint -or !$crossing -or $paint.dependencies -notcontains 'Assets/Harbor/Markers/Waterline.png' -or
+    $crossing.dependencies -notcontains 'Assets/Harbor/Scripts/MarkerRun.cs'){throw 'Marker Run evidence missing.'}
+foreach($name in 'Breakwater','Nearshore'){
+    $path="Assets/Harbor/Markers/$name.obj"
+    $buoy=$assets | Where-Object path -eq $path
+    if(!$buoy -or $marker.dependencies -notcontains $path -or $buoy.dependencies -notcontains $paint.path){throw "Marker material missing for $name"}
+}
 $scene = $rows | Where-Object path -eq 'Assets/Harbor/Scenes/Signal Harbor.unity'
 $prefab = $rows | Where-Object path -eq 'Assets/Harbor/Prefabs/North Light.prefab'
 if(!$scene -or !$prefab -or $scene.dependencies -notcontains $prefab.path -or $prefab.dependencies -notcontains 'Assets/Harbor/Scripts/HarborBeacon.cs'){throw 'Sample links missing'}

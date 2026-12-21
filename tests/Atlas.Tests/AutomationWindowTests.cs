@@ -14,6 +14,53 @@ namespace Atlas.Tests;
 public sealed partial class WindowTests
 {
     [AvaloniaFact]
+    public async Task HarborImportsRequireConsentAndDryRunReadsTriangleCounts()
+    {
+        using var f=new Fixture();
+        var ui=new TestInteraction{FolderResult=f.Destination,Answer="Signal Harbor",Accept=true};
+        using var app=App.BuildServices(new LocalState(f.State),ui);
+        var shell=app.GetRequiredService<ShellModel>();
+        var window=new MainWindow();
+        window.Connect(shell);window.Show();
+        try
+        {
+            await shell.InitializeAsync();
+            await shell.OpenDemoAsync();
+            shell.DismissCommand.Execute(null);
+            await shell.NavigateAsync(Area.Automation);
+            var page=shell.Section<AutomationModel>();
+            Assert.True(page.HarborRules);
+            ui.Accept=false;
+            await page.LoadHarborAsync();
+            Assert.Equal(10,page.Rules.Entries.Length);
+            ui.Accept=true;
+            window.UpdateLayout();
+            Press(window,Assert.Single(window.GetVisualDescendants().OfType<Button>(),b=>b.Name=="HarborRules"));
+            await Until(()=>!shell.Busy);
+            Assert.Equal(14,page.Rules.Entries.Length);
+            Assert.False(page.CanRun);
+            await page.LoadHarborAsync();
+            Assert.Equal(14,page.Rules.Entries.Length);
+            Assert.All(page.Rules.Entries,e=>Assert.False(e.Rule.Enabled));
+            Assert.Equal(AutomationEvent.Imported,page.Selected?.Rule.When);
+            shell.DismissCommand.Execute(null);
+            EngineeringCapture(window,shell,"Rules-harbor",1280,720);
+            var root=Path.Combine(shell.Active!.Root,"Assets/Harbor/Markers");
+            ui.FilesResult=[Path.Combine(root,"Breakwater.obj"),Path.Combine(root,"Nearshore.obj")];
+            await page.SimulateAsync();
+            var result=Assert.Single(page.Review);
+            Assert.Equal(RuleState.Simulated,result.State);
+            Assert.Equal([Decision.Matched,Decision.NotMatched],result.Decisions.Select(x=>x.Result));
+            Assert.Equal(["36248","3240"],result.Decisions.SelectMany(x=>x.Tests).Where(t=>t.Field==RuleFact.Triangles).Select(t=>t.Actual));
+            Assert.EndsWith("Breakwater.obj",Assert.Single(Assert.Single(result.Actions,a=>a.Step.Action==AutoAction.Review).Paths));
+            Assert.Empty(page.Runs);
+            Assert.Empty(page.Requests);
+            EngineeringCapture(window,shell,"Rules-model",1366,768);
+        }
+        finally{window.Close();}
+    }
+
+    [AvaloniaFact]
     public async Task AutomationWindowCreatesNestedRulesSimulatesAndInspectsActualFileResults()
     {
         using var f=new Fixture().Unity();

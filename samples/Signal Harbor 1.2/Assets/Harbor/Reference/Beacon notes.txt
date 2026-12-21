@@ -1,0 +1,5 @@
+Signal Harbor
+
+Scene → North Light → HarborBeacon → Signal pair
+
+Use the Dependencies view to follow the signal path. The two tide charts are intentionally identical to exercise duplicate detection. Keep distinct GUIDs.

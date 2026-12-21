@@ -9,6 +9,7 @@ namespace SignalHarbor
         [SerializeField] public Light beam;
         [SerializeField] public AudioClip signal;
         [SerializeField] public float revolutionsPerMinute = 5;
+        [Range(0,1)] public float chimeVolume = .15f;
         float previous = -1;
 
         void Update()
@@ -17,7 +18,8 @@ namespace SignalHarbor
             var angle = Mathf.Repeat(Time.time * revolutionsPerMinute * 6f, 360f);
             lantern.localRotation = Quaternion.Euler(0f, angle, 0f);
             if (beam != null) beam.intensity = 3.5f + Mathf.Sin(Time.time * 2f) * .25f;
-            if (previous > angle && signal != null) AudioSource.PlayClipAtPoint(signal, lantern.position, .15f);
+            if (previous > angle && signal != null && chimeVolume > 0)
+                AudioSource.PlayClipAtPoint(signal, lantern.position, chimeVolume);
             previous = angle;
         }
     }

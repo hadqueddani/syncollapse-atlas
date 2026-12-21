@@ -57,9 +57,26 @@ public sealed class SampleTests
         Assert.Equal(0,summary.Failures);
         if(File.Exists(Path.Combine(lab,"Assets/Harbor/Scenes/Tidal Station.unity")))
         {
-            Assert.Equal(26,summary.Assets);
-            Assert.Equal(40,summary.Edges);
-            Assert.Contains("com.syncollapse.atlas@1.2.0-rc.1",summary.Packages);
+            if(File.Exists(Path.Combine(lab,"Assets/Harbor/Scenes/Marker Run.unity")))
+            {
+                Assert.Equal(46,summary.Assets);
+                Assert.Equal(61,summary.Edges);
+                Assert.Contains("com.syncollapse.atlas@1.3.0-preview.1",summary.Packages);
+                var buoy=db.Graph(project.Id,"Assets/Harbor/Resources/Signal/Marker.prefab",ct);
+                foreach(string file in new[]{"Breakwater","Nearshore"})
+                {
+                    string model="Assets/Harbor/Markers/"+file+".obj";
+                    Assert.Contains(buoy.Dependencies,x=>x.Target==model && x.Confidence==Confidence.Confirmed);
+                    var mesh=db.Graph(project.Id,model,ct);
+                    Assert.Contains(mesh.Dependencies,x=>x.Target=="Assets/Harbor/Markers/Cobalt.mat" && x.Confidence==Confidence.Confirmed);
+                }
+            }
+            else
+            {
+                Assert.Equal(26,summary.Assets);
+                Assert.Equal(40,summary.Edges);
+                Assert.Contains("com.syncollapse.atlas@1.2.0-rc.1",summary.Packages);
+            }
             const string material="Assets/Harbor/Station/Sounding grid.mat";
             var station=db.Graph(project.Id,"Assets/Harbor/Scenes/Tidal Station.unity",ct);
             Assert.Contains(station.Dependencies,x=>x.Target==material && x.Confidence==Confidence.Confirmed);

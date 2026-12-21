@@ -12,6 +12,8 @@ samples/**/Audio/*.wav.meta -text -whitespace
 samples/**/Reference/*.png.meta -text -whitespace
 samples/**/Textures/*.png.meta -text -whitespace
 "samples/Signal Harbor/Atlas Reports/*.json" text eol=lf
+"samples/Signal Harbor 1.2/**" -whitespace
+"samples/Signal Harbor 1.2/Atlas Reports/*.json" text eol=lf
 "samples/Signal Harbor/Assets/Harbor/Station.meta" -whitespace
 "samples/Signal Harbor/Assets/Harbor/Station/*.mat" -whitespace
 "samples/Signal Harbor/Assets/Harbor/Scenes/Tidal Station.unity*" -whitespace

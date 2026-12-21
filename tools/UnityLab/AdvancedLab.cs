@@ -9,7 +9,7 @@ using Syncollapse.Atlas;
 
 // Deliberately outside the distributed companion. Only operations in isolated disposable lab projects.
 [InitializeOnLoad]
-public static class AdvancedLab
+public static partial class AdvancedLab
 {
     const string Key="Atlas.Lab.Advanced";
     const string Primary="Assets/Harbor/Scenes/Signal Harbor.unity";
@@ -184,12 +184,19 @@ public static class AdvancedLab
             break;
         }
     }
-    public static void Play()
+    public static void Play()=>Begin(false,false);
+    public static void Voyage()=>Begin(true,false);
+    public static void Preview()=>Begin(true,true);
+    static void Begin(bool route,bool preview)
     {
         Check();
+        SessionState.SetBool(Key+"Route",route);
+        SessionState.SetBool(Key+"Preview",preview);
+        if(route)VerifyRoute();
+        if(preview)File.WriteAllText(".route-preview","No telemetry during preview");
         SessionState.SetBool(Key,true);
         SessionState.SetInt(Key+"State",0);
-        EditorSceneManager.OpenScene(Primary);
+        if(!route)EditorSceneManager.OpenScene(Primary);
         Watch();
         EditorApplication.delayCall+=()=>EditorApplication.delayCall+=EditorApplication.EnterPlaymode;
     }
@@ -200,15 +207,29 @@ public static class AdvancedLab
         int state=SessionState.GetInt(Key+"State",0);
         if(Application.isPlaying)
         {
+            bool voyage=SessionState.GetBool(Key+"Route",false);
+            if(SessionState.GetBool(Key+"Preview",false))
+            {
+                if(state<5 && File.Exists("Transit-2.png"))
+                {
+                    SessionState.SetInt(Key+"State",5);
+                    EditorApplication.ExitPlaymode();
+                }
+                return;
+            }
             switch(state)
             {
                 case 0 when Time.frameCount>15:
                     started=EditorApplication.timeSinceStartup;
                     AtlasPerformance.Begin(Path.GetFullPath("Library/SyncollapseAtlas"),12,"AtlasLab.Render");
-                    AtlasUsage.Event("Harbor watch");
+                    AtlasUsage.Event(voyage?"Marker Run":"Harbor watch");
                     SessionState.SetInt(Key+"State",1);
                     break;
-                case 1 when elapsed>=2:
+                case 1 when voyage && elapsed>=3.5:
+                    AtlasPerformance.Inventory();
+                    SessionState.SetInt(Key+"State",3);
+                    break;
+                case 1 when !voyage && elapsed>=2:
                     AtlasPerformance.Inventory();
                     SessionState.SetInt(Key+"State",2);
                     break;
@@ -217,7 +238,7 @@ public static class AdvancedLab
                     UnityEngine.SceneManagement.SceneManager.LoadScene("Tidal Station");
                     SessionState.SetInt(Key+"State",3);
                     break;
-                case 3 when elapsed>=8:
+                case 3 when elapsed>=(voyage?10.5:8):
                     AtlasPerformance.Inventory();
                     SessionState.SetInt(Key+"State",4);
                     break;
@@ -234,12 +255,15 @@ public static class AdvancedLab
     static void End(int code)
     {
         EditorApplication.update-=Tick;
+        SessionState.EraseBool(Key+"Route");
+        SessionState.EraseBool(Key+"Preview");
         SessionState.EraseBool(Key);
         EditorApplication.Exit(code);
     }
     public static void Development()=>Build(true);
     public static void Production()=>Build(false);
-    static void Build(bool dev)
+    public static void DevelopmentRoute()=>Build(true,true);
+    static void Build(bool dev,bool route=false)
     {
         Check();
         string folder=Path.GetFullPath(dev?"Lab-Development":"Lab-Release");
@@ -249,7 +273,7 @@ public static class AdvancedLab
         PlayerSettings.enableFrameTimingStats=true;
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-            scenes=new[]{Primary,Secondary}, target=BuildTarget.StandaloneWindows64,
+            scenes=route?new[]{RunScene,Primary,Secondary}:new[]{Primary,Secondary}, target=BuildTarget.StandaloneWindows64,
             locationPathName=Path.Combine(folder,"AtlasLab.exe"),
             options=BuildOptions.DetailedBuildReport | (dev?BuildOptions.Development:BuildOptions.None) });
         if(report.summary.result!=BuildResult.Succeeded)throw new InvalidOperationException(report.summary.result.ToString());

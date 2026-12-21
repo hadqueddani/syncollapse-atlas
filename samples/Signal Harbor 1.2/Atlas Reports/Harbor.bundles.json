@@ -1,0 +1,14 @@
+[
+{"kind":"header","schema":"atlas.build","version":1,"utc":639334301658575572,"platform":"StandaloneWindows64","origin":"Bundles","unity":"6000.3.8f1","project":"Engineering120","label":"Bundles-20261221-060923","configuration":"AssetBundleManifest"},
+{"kind":"bundle","path":"harbor-audio.bundle","bytes":67519,"role":"AssetBundle","location":"Unknown","fingerprint":"72c5970b3ba922dd0686ded085b4d24c0b831f97491e82fc855c14e675749167"},
+{"kind":"member","path":"Assets/Harbor/Station/Depth bell.wav","container":"harbor-audio.bundle"},
+{"kind":"member","path":"Assets/Harbor/Station/Coastal music.wav","container":"harbor-audio.bundle"},
+{"kind":"bundle","path":"harbor-models.bundle","bytes":241348,"role":"AssetBundle","location":"Unknown","fingerprint":"1633954bd823fbe16777005b3d06085000e46dd65741957de6dafafdc1fab87d"},
+{"kind":"member","path":"Assets/Harbor/Station/Sounding grid.mat","container":"harbor-models.bundle"},
+{"kind":"member","path":"Assets/Harbor/Station/Sounding grid.obj","container":"harbor-models.bundle"},
+{"kind":"requires","path":"harbor-models.bundle","target":"harbor-textures.bundle"},
+{"kind":"bundle","path":"harbor-textures.bundle","bytes":95192,"role":"AssetBundle","location":"Unknown","fingerprint":"b8f330abad1ddd3d19b7ff35a71fbef99ef9f13a954abdf82d9707b79677a5a6"},
+{"kind":"member","path":"Assets/Harbor/Station/Tidal chart.png","container":"harbor-textures.bundle"},
+{"kind":"member","path":"Assets/Harbor/Station/Sounding marks.png","container":"harbor-textures.bundle"},
+{"kind":"complete","count":10,"issues":0}
+]

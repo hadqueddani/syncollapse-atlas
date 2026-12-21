@@ -1,5 +1,6 @@
 using Atlas.Core;
 using Atlas.Engineering;
+using Atlas.Infrastructure;
 using Atlas.Optimizer;
 using Atlas.VersionControl;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -34,10 +35,24 @@ public sealed partial class DiffModel(ShellModel shell,ProjectVersions versions,
     public string ChooseLabel=>T("Choose version","Elegir versión");
     public string CompareLabel=>T("Compare","Comparar");
     public string OpenLabel=>T("Inspect file","Inspeccionar");
-    public string MissingHint=>T("Choose two versions to compare their files, GUIDs and project settings.",
+    public string MissingHint=>a!=null && a!=b ?
+        (a.Key==ReferenceFolder && b.Kind==VersionOrigin.Project?T("Compare Signal Harbor 1.2 with this project","Compara Signal Harbor 1.2 con este proyecto"):
+        T("Ready to compare the selected versions","Todo listo para comparar las versiones seleccionadas")) : T("Choose two versions to compare their files, GUIDs and project settings.",
         "Elige dos versiones para comparar sus archivos, GUID y ajustes del proyecto.");
-    public string OriginHint=>T("Use folders, Git revisions, verified backups or Atlas snapshots. All sources are read-only.",
+    public string OriginHint=>a?.Key==ReferenceFolder && b.Kind==VersionOrigin.Project ?
+        T("Select Compare. Look for HarborBeacon.cs, the sunset light in Signal Harbor.unity and the new Marker Run scene.",
+            "Pulsa Comparar. Busca HarborBeacon.cs, la luz de atardecer de Signal Harbor.unity y la nueva escena Marker Run.") : T("Use folders, Git revisions, verified backups or Atlas snapshots. All sources are read-only.",
         "Usa carpetas, revisiones de Git, respaldos verificados o instantáneas. Todos los orígenes son de solo lectura.");
+    static string ReferenceFolder=>Path.Combine(AppContext.BaseDirectory,"Extras","Signal Harbor 1.2");
+    static bool ReferenceAvailable()
+    {
+        try
+        {
+            var root=SafeFileSystem.Root(ReferenceFolder);
+            return File.Exists(SafeFileSystem.Child(root,"Assets/Harbor/Scenes/Tidal Station.unity"));
+        }
+        catch(Exception ex) when(SafeFileSystem.Recoverable(ex)){return false;}
+    }
     public string SwapLabel=>T("Swap versions","Intercambiar versiones");
     public string CaptureLabel=>T("New snapshot","Nueva instantánea");
     public string DeleteLabel=>T("Remove snapshot","Quitar instantánea");
@@ -120,6 +135,7 @@ public sealed partial class DiffModel(ShellModel shell,ProjectVersions versions,
         if(a==null && snapshots.Length>0)a=snapshots[0].Source;
         if(a==null && archives.Length>0)a=new(VersionOrigin.Backup,archives[0].Key);
         if(a==null && Active is {} p && await Trust(p,ct)!=null)a=new(VersionOrigin.Git,"HEAD");
+        if(a==null && Demo && await Task.Run(ReferenceAvailable,ct))a=new(VersionOrigin.Directory,ReferenceFolder);
         await LoadChoices(ct);
         await Refilter(ct);
     }

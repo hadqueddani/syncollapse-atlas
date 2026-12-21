@@ -26,9 +26,10 @@
       <Panel Grid.Row="1" IsEnabled="{Binding Ready}">
         <Grid RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding Browsing}" RowSpacing="9">
           <ListBox Name="RuleTabs" Grid.Row="0" Classes="toolTabs" SelectedIndex="{Binding Tab,Mode=TwoWay}" ItemsSource="{Binding Tabs}" AutomationProperties.Name="{Binding Title}" ><ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2"/></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
-          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
             <TextBlock Classes="small dim center ellipsis" Text="{Binding StatusLine}" ToolTip.Tip="{Binding ScheduleNote}"/>
             <TextBlock Grid.Column="1" Classes="small accent center" Text="{Binding PausedLabel}" IsVisible="{Binding Rules.Policy.Paused}"/>
+            <Button Grid.Column="2" Name="HarborRules" Content="{Binding HarborLabel}" Command="{Binding LoadHarborCommand}" IsVisible="{Binding HarborRules}" ToolTip.Tip="{Binding ImportRulesLabel}"/>
           </Grid>
           <Grid Grid.Row="2" RowDefinitions="Auto,*" RowSpacing="8" IsVisible="{Binding Listing}">
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">

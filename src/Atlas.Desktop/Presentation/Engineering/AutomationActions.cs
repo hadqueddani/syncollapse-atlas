@@ -129,10 +129,24 @@ public sealed partial class AutomationModel
         selectId=null;await Reload(ct);
     });
 
-    [RelayCommand] public Task ImportRulesAsync()=>Run(ImportRulesLabel,async ct=>
+    [RelayCommand] public Task ImportRulesAsync()=>Run(ImportRulesLabel,ct=>ReadRules(false,ct));
+    [RelayCommand] public Task LoadHarborAsync()=>Run(HarborLabel,ct=>ReadRules(true,ct));
+    async Task ReadRules(bool example,CancellationToken ct)
     {
-        if(!Here || Active is not {} p || await Ui.File(ImportRulesLabel,["*.json"]) is not {} path)return;
+        if(!Here || Active is not {} p || example && !HarborRules)return;
+        string? path=example?Path.Combine(AppContext.BaseDirectory,"Extras","Signal Harbor","Atlas Rules",
+            L.Spanish?"Puerto.es.json":"Harbor.en.json"):await Ui.File(ImportRulesLabel,["*.json"]);
+        if(path==null)return;
         var items=await Task.Run(()=>AutomationDocument.Import(path,ct),ct);
+        if(example)
+        {
+            items=items.Where(item=>!Rules.Entries.Any(r=>r.Rule.Name==item.Name)).ToArray();
+            if(items.Length==0)
+            {
+                Shell.Notify(T("These examples are already listed.","Estos ejemplos ya están en la lista."));
+                return;
+            }
+        }
         if(!await Ui.Confirm(ImportRulesLabel,T("Import as disabled copies? Review each rule before enabling it.",
             "¿Importar copias inactivas? Revisa cada regla antes de activarla."),L.Continue,
             items.Select(r=>r.Name+"   ·   "+E.Name(r.When)+"   ·   "+string.Join(", ",r.Actions.Select(x=>E.Name(x.Action)))).ToArray()))return;
@@ -140,7 +154,7 @@ public sealed partial class AutomationModel
         tab=0;filter=null;FindValue="";selectId=items[0].Id;
         await Reload(ct);
         Shell.Notify(T("Imported disabled rules","Reglas importadas desactivadas")+"  ·  "+items.Length);
-    });
+    }
     [RelayCommand] public Task ExportRulesAsync()=>Run(ShareLabel,async ct=>
     {
         if(Selected==null || !Here)return;
