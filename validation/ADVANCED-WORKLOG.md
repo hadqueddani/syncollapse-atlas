@@ -73,3 +73,13 @@ La pantalla se abre en Herramientas con Ctrl+Mayús+6. La lectura usa listas vir
 La prueba `DiffWindow` abrió una copia de Signal Harbor frente a una revisión desechable. Recorrió cambios de texto, búsqueda, escenas, salto de una propiedad a su línea, imágenes, audio, asociación de capturas, impacto, informe enmascarado, instantáneas y persistencia de preferencias. Se corrigieron el corte del valor cambiado en dos columnas y la anchura del filtro de idioma. `diff-ui-c.trx` aprobó seis pruebas con regresiones de barra lateral y AssetOptimizer y `diff-ui-final.trx` aprobó 22 pruebas. Capturas en `artifacts/Advanced/captures/diff-ui-final`. Pendientes la comparación 3D y la validación de escala común.
 
 En la revisión previa a automatización se detectó que SQLite podría reutilizar un identificador de captura si se borra la última fila. Corregir en la próxima migración con numeración monotónica para que los enlaces históricos no apunten a otros datos.
+
+### Automatización · contratos, evaluación y persistencia
+
+El formato `atlas.automation` versión 1 limita tanto reglas y profundidad como documentos. Las diez plantillas se instalan desactivadas al abrir el editor. La importación valida campos, tipos y parámetros, descarta activación y genera IDs nuevos. Las reglas nunca contienen comandos ni ejecutables y el destino se selecciona en este equipo. Los estados de una prueba son cumple, no cumple y desconocido. La ausencia de evidencia persiste bajo negación. El reloj usa la zona local elegida, el primer minuto real para un salto de hora y una sola instancia de una hora repetida.
+
+La migración de Engineering a v5 introduce un contador por familia para impedir que se reutilicen identificadores borrados de capturas e instantáneas. También crea reglas, historial y solicitudes. La política de salidas reutiliza ProjectPaths y SafeFileSystem. El planificador construye un grafo de eventos y analiza permisos, conflictos, profundidad y prioridad. El ejecutor bloquea por proyecto, limita el ritmo y registra los pasos antes de ejecutar. No reintenta escrituras de salidas. El historial limita registros y peso lógico. La bandeja reconcilia ráfagas y limita su tamaño.
+
+- `auto-rules-b.trx`, cuatro pruebas de árbol lógico, unidades, calendario e importación. Se normalizó el error de ruta insegura.
+- `auto-store-a.trx`, 16 pruebas de migración, catálogo, conflictos, ciclos y regresión de compilaciones.
+- `auto-runtime-a.trx`, seis de ejecución con un proveedor de prueba. Incluyen cancelación, plazo agotado, reintento, recuperación, concurrencia por proyecto y 10 000 avisos agrupados en 2000 archivos únicos y 32 lotes. Las acciones sobre carpetas y el enlace de la ventana se probarán aparte.

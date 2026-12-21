@@ -5,9 +5,10 @@ namespace Atlas.Optimizer;
 
 public static class ProjectPaths
 {
-    internal static bool Reserved(string path,LocalState state)
+    internal static bool Reserved(string path,LocalState state)=>Reserved(path,state.Home);
+    public static bool Reserved(string path,string stateHome)
     {
-        if(RelativePath.Under(path,state.Home,true) || RelativePath.Under(path,AppContext.BaseDirectory,true))
+        if(RelativePath.Under(path,stateHome,true) || RelativePath.Under(path,AppContext.BaseDirectory,true))
             return true;
         if(OperatingSystem.IsWindows())
         {

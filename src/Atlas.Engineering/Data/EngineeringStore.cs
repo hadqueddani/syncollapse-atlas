@@ -22,8 +22,8 @@ public sealed partial class EngineeringStore
         }.ToString();
         using var db = Open();
         var version = Convert.ToInt64(db.Query("PRAGMA user_version").ExecuteScalar());
-        if (version > 4) throw new EngineeringException("newerStore");
-        if (version == 4) return;
+        if (version > 5) throw new EngineeringException("newerStore");
+        if (version == 5) return;
         db.Execute("PRAGMA journal_mode=WAL");
         using var tx = db.BeginTransaction();
         if (version < 1)
@@ -53,9 +53,32 @@ public sealed partial class EngineeringStore
             CREATE TABLE IF NOT EXISTS members(snapshot INTEGER NOT NULL REFERENCES inspections(id) ON DELETE CASCADE,
               version INTEGER NOT NULL REFERENCES versions(id),modified INTEGER NOT NULL,PRIMARY KEY(snapshot,version)) WITHOUT ROWID;
             CREATE INDEX IF NOT EXISTS version_use ON members(version);
-            PRAGMA user_version=4;
+            CREATE TABLE IF NOT EXISTS identifiers(family TEXT PRIMARY KEY,latest INTEGER NOT NULL) WITHOUT ROWID;
+            INSERT OR IGNORE INTO identifiers SELECT 'evidence',ifnull(max(id),0) FROM evidence;
+            INSERT OR IGNORE INTO identifiers SELECT 'inspections',ifnull(max(id),0) FROM inspections;
+            CREATE TABLE IF NOT EXISTS automation(project INTEGER NOT NULL,initial INTEGER NOT NULL,policy TEXT NOT NULL,
+              PRIMARY KEY(project)) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS rules(project INTEGER NOT NULL,key TEXT NOT NULL,payload TEXT NOT NULL,
+              last INTEGER NOT NULL DEFAULT 0,due INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(project,key)) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS runs(key TEXT NOT NULL PRIMARY KEY,project INTEGER NOT NULL,rule TEXT NOT NULL,
+              name TEXT NOT NULL,event INTEGER NOT NULL,utc INTEGER NOT NULL,state INTEGER NOT NULL,
+              elapsed INTEGER NOT NULL,reason TEXT NOT NULL,count INTEGER NOT NULL,cost INTEGER NOT NULL,payload TEXT NOT NULL);
+            CREATE INDEX IF NOT EXISTS run_time ON runs(project,utc DESC);
+            CREATE TABLE IF NOT EXISTS requests(project INTEGER NOT NULL,key TEXT NOT NULL,utc INTEGER NOT NULL,
+              path TEXT NOT NULL,kind INTEGER NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(project,key)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS request_time ON requests(project,utc DESC);
+            CREATE UNIQUE INDEX IF NOT EXISTS unique_request ON requests(project,path,kind);
+            PRAGMA user_version=5;
             """, tx);
         tx.Commit();
+    }
+
+    // SQLite INTEGER PRIMARY KEY can reuse the greatest deleted id. Links in snapshots
+    // and action records must stay unambiguous after the user prunes local history.
+    static long NextId(SqliteConnection db,SqliteTransaction tx,string family)
+    {
+        using var counter=db.Query("UPDATE identifiers SET latest=latest+1 WHERE family=$f RETURNING latest",tx,("$f",family));
+        return (long)counter.ExecuteScalar()!;
     }
 
     internal SqliteConnection Open()
@@ -133,9 +156,9 @@ public sealed partial class EngineeringStore
             {
                 tx = db.BeginTransaction();
                 using var create = db.Query("""
-                    INSERT INTO evidence(project,family,utc,header,amount,issues,digest)
-                    VALUES($p,0,0,'',0,0,'pending') RETURNING id
-                    """,tx,("$p",project));
+                    INSERT INTO evidence(id,project,family,utc,header,amount,issues,digest)
+                    VALUES($i,$p,0,0,'',0,0,'pending') RETURNING id
+                    """,tx,("$p",project),("$i",NextId(db,tx,"evidence")));
                 id = (long)create.ExecuteScalar()!;
                 append = db.Query("INSERT INTO rows VALUES($id,$n,$k,$v)",tx,("$id",id),("$n",0),("$k",""),("$v",""));
                 append.Prepare();

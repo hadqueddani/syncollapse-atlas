@@ -60,7 +60,8 @@ public sealed partial class EngineeringStore
         long p=tree.Project;
         using var db=Open();
         using var tx=db.BeginTransaction();
-        using var create=db.Query("INSERT INTO inspections(project,utc,stamp,incremental) VALUES($p,$t,$v,0) RETURNING id",tx,
+        using var create=db.Query("INSERT INTO inspections(id,project,utc,stamp,incremental) VALUES($i,$p,$t,$v,0) RETURNING id",tx,
+            ("$i",NextId(db,tx,"inspections")),
             ("$p",p),("$t",stamp.Utc),("$v",Exchange.Pack(stamp)));
         long snapshot=(long)create.ExecuteScalar()!;
         using var find=db.Query("SELECT id FROM versions WHERE project=$p AND path=$key AND hash=$h",tx,
