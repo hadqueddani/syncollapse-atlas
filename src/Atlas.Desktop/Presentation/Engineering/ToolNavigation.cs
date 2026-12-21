@@ -33,7 +33,7 @@ public sealed partial class ShellModel
             services.GetRequiredService<Atlas.Optimizer.Geometry.GeometryEngine>()));
         Add(new PerformanceModel(this,services.GetRequiredService<PerformanceSessions>()));
         Add(new IntelligenceModel(this,services.GetRequiredService<AssetIntelligence>(),services.GetRequiredService<AssetSimilarity>(),
-            services.GetRequiredService<PerformanceSessions>(),services.GetRequiredService<Atlas.Optimizer.EngineDiscovery>()));
+            services.GetRequiredService<PerformanceSessions>(),services.GetRequiredService<Atlas.Optimizer.EngineDiscovery>(),services.GetRequiredService<GeometryEvidence>()));
     }
 
     public ModelsModel Models {get;private set;}=null!;

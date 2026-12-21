@@ -7,7 +7,7 @@ public sealed partial class IntelligenceModel
 {
     static UsageNode? NodeOf(object data)=>data switch
     {
-        UsageNode n=>n,TraceRow t=>t.Target,UsageObservation o=>o.Asset,UsageOverlap r=>r.Asset,_=>null
+        UsageNode n=>n,ShapeRow s=>s.Node,TraceRow t=>t.Target,UsageObservation o=>o.Asset,UsageOverlap r=>r.Asset,_=>null
     };
     protected override Task Activate(EvidenceRow row)=>NodeOf(row.Data) is {} node && (!Relations || node!=focus)?
         Follow(node):base.Activate(row);
@@ -63,6 +63,18 @@ public sealed partial class IntelligenceModel
             new(T("In / out","Entra / sale"),LinkCount(n))];
         List<string> notes=[];
         List<PageButton> links=[];
+        if(context is ShapeRow shape)
+        {
+            if(shape.Model?.Shape is {} mesh)
+            {
+                fields.InsertRange(0,[new(L.MTriangles,mesh.Triangles.ToString("N0"),true),
+                    new(L.MVertices,mesh.Vertices.ToString("N0")),new(L.MBuffers,e.Size(mesh.BufferBytes))]);
+                fields.Add(new(L.MParts,mesh.Parts.ToString("N0")));
+                if(mesh.ReadOnlyReason is {} reason)notes.Add(L.MediaError(reason));
+                notes.Add(e.BufferScope);
+            }
+            else notes.Add(shape.Model?.Error is {} error?L.MediaError(error):ModelHint);
+        }
         if(context is TraceRow row)
         {
             var proof=row.Proof;

@@ -79,6 +79,19 @@ public sealed partial class WindowTests
             await page.IdenticalAsync();
             Assert.True(page.HasMatches,shell.Notice);
             EngineeringCapture(window,shell,"Usage-pairs",1280,720);
+            Press(window,Assert.IsType<ListBoxItem>(tabs.ContainerFromIndex(6)));
+            await Until(()=>page.Models && !page.Filtering);
+            Assert.Equal(4,page.Table.Total);
+            Press(window,Assert.Single(window.GetVisualDescendants().OfType<Button>(),b=>b.Name=="MeasureModels"));
+            await Until(()=>!shell.Busy && !page.Filtering);
+            Assert.Equal(4,page.ModelCosts?.Measured);
+            Assert.Equal(new[]{200,3240,8192,36248},page.ModelCosts!.Rows.Select(r=>r.Shape!.Triangles).Order().ToArray());
+            Assert.Equal("Breakwater.obj",page.Table.Selection!.Name);
+            Assert.Equal(36248,page.ModelCosts!.Rows.Max(r=>r.Shape!.Triangles));
+            page.ModelSort=page.ModelOrder[2];
+            await Until(()=>!page.Filtering);
+            Assert.Contains(page.Links,b=>b.Icon=="Models");
+            EngineeringCapture(window,shell,"Usage-models",1280,720);
             ui.FolderResult=Directory.CreateDirectory(Path.Combine(f.Destination,"reports")).FullName;
             ui.Result=0;
             await page.ReportAsync();
@@ -102,6 +115,14 @@ public sealed partial class WindowTests
             page.Tab=0;
             await Until(()=>!page.Filtering);
             EngineeringCapture(window,shell,"Usage-es",1280,720);
+            await page.MeasureModelsAsync();
+            Assert.Equal(4,page.ModelCosts?.Reused);
+            EngineeringCapture(window,shell,"Usage-models-es",1280,720);
+            var open=Assert.Single(page.Links,b=>b.Icon=="Models");
+            await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)open.Command).ExecuteAsync(null);
+            Assert.Same(shell.Models,shell.Page);
+            Assert.True(shell.Models.Loaded,shell.Notice);
+            Assert.Equal(36248,shell.Models.Source!.Asset.TriangleCount);
         }
         finally{window.Close();}
     }

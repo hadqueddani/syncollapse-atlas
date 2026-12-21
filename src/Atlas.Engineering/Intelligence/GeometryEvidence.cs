@@ -4,7 +4,7 @@ using Atlas.Optimizer.Geometry;
 namespace Atlas.Engineering;
 
 /// <summary>Common source-domain facts. Imported Unity meshes and measured GPU allocations are separate evidence.</summary>
-public sealed class GeometryEvidence(GeometryEngine engine)
+public sealed partial class GeometryEvidence(GeometryEngine engine)
 {
     public async Task<ModelFacts> InspectAsync(string path, CancellationToken ct)
     {

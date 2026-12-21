@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Atlas.Desktop;
 
 public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence analyzer,AssetSimilarity similarity,
-    PerformanceSessions captures,EngineDiscovery discovery):EngineeringPage(shell)
+    PerformanceSessions captures,EngineDiscovery discovery,GeometryEvidence geometry):EngineeringPage(shell)
 {
     internal const string OptionsKey="usage.v1";
     int tab;
@@ -29,6 +29,15 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
     public bool Similar=>tab==3;
     public bool History=>tab==4;
     public bool Rules=>tab==5;
+    public bool Models=>tab==6;
+    public ModelSurvey? ModelCosts {get;private set;}
+    public bool HasModelCosts=>ModelCosts!=null;
+    public string MeasureLabel=>T("Measure models","Medir modelos");
+    public string ModelHint=>T("Rank supported sources by triangle count. Check the buffer estimate and review links before opening a model in Mesh Optimizer.",
+        "Ordena por triángulos. Comprueba los búferes estimados y revisa los vínculos antes de abrir el modelo en Mesh Optimizer.");
+    Choice<int>? byModel;
+    public Choice<int>[] ModelOrder {get;private set;}=[];
+    public Choice<int>? ModelSort {get=>byModel;set{if(value!=null && SetProperty(ref byModel,value))Schedule();}}
     public bool HasPrevious=>previous.Count>0;
     public bool Reviewing=>!Rules && (History || HasGraph);
     public bool Intro=>!Rules && !History && !HasGraph && !Loading;
@@ -59,7 +68,7 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
         get=>tab;
         set
         {
-            if(value<0 || value>5 || tab==value || !Ready)return;
+            if(value<0 || value>6 || tab==value || !Ready)return;
             if(value==1 && Table.Selection?.Data is UsageNode selected)focus=selected;
             tab=value;FindValue="";Changed();Schedule();
         }
@@ -73,7 +82,7 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
 
     protected override void Reset()
     {
-        Graph=null;focus=null;MatchesFound=null;picked.Clear();previous.Clear();left=right=null;
+        Graph=null;focus=null;MatchesFound=null;ModelCosts=null;picked.Clear();previous.Clear();left=right=null;
         Metrics=[];Hint="";tab=0;FindValue="";
     }
     public override void Leave()
@@ -86,7 +95,9 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
         var id=ProjectId;
         options=await Task.Run(()=>Hub.Store.Preference(id,OptionsKey,new UsageOptions()),ct);
         ct.ThrowIfCancellationRequested();
-        Tabs=[L.Assets,T("Links","Vínculos"),T("Sessions","Sesiones"),T("Matches","Pares"),L.EngHistory,T("Rules","Reglas")];
+        Tabs=[L.Assets,T("Links","Vínculos"),T("Sessions","Sesiones"),T("Matches","Pares"),L.EngHistory,T("Rules","Reglas"),"3D"];
+        ModelOrder=[new(0,L.MTriangles),new(1,L.MVertices),new(2,T("Buffers","Búferes")),new(3,L.EngSize)];
+        byModel=ModelOrder[byModel?.Value??0];
         var groups=new[]{T("Assets","Recursos"),T("All sources","Todas las fuentes"),
             T("Entry points","Puntos de entrada"),T("Shared","Compartidos"),T("Exclusive","Exclusivos"),
             T("Cycles","Ciclos"),T("Dynamic gaps","Cargas inciertas"),T("Duplicate IDs","ID duplicados"),
@@ -130,7 +141,7 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
         ct.ThrowIfCancellationRequested();
         if(!Here)return;
         var prior=request??focus?.Path;
-        Graph=graph;MatchesFound=null;
+        Graph=graph;MatchesFound=null;ModelCosts=null;
         previous.Clear();picked.Clear();
         focus=prior==null?null:graph.Find(prior);
         if(request!=null)
@@ -155,7 +166,8 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
     {
         if(Graph is not {} graph)return null;
         var matches=MatchesFound;
-        return options=>EngineeringBook.Usage(graph,matches,options);
+        var survey=ModelCosts;
+        return options=>EngineeringBook.Usage(graph,matches,options,survey);
     }
     public override IEnumerable<ActionItem> Actions()
     {
@@ -163,6 +175,7 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
         yield return new(Title+" · "+AnalyzeLabel,AnalyzeAsync);
         yield return new(Title+" · "+ImportTitle,ImportUsageAsync);
         if(HasGraph)yield return new(PairLabel,SimilaritiesAsync);
+        if(HasGraph)yield return new(Title+" · "+MeasureLabel,MeasureModelsAsync);
         foreach(var action in base.Actions())yield return action;
     }
 }

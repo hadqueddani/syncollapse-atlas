@@ -60,6 +60,8 @@ public sealed partial class EngineeringLanguage
         Confidence.Uncertain=>T("Uncertain","Incierto"),
         _=>Name(value)
     };
+    public string BufferScope=>T("Source vertices and indices use the decoded layout. Runtime memory, visibility and GPU cost depend on the importer and scene.",
+        "Vértices e índices según la geometría decodificada. La memoria en ejecución, la visibilidad y el coste de GPU dependen de la importación y de la escena.");
     public string EvidenceLimit=>T("An absent link is not proof of disuse. Check custom loaders, platform variants and other scenes before changing assets.",
         "La falta de referencias no demuestra desuso. Revisa los cargadores, plataformas y demás escenas antes de cambiar recursos.");
     public string SimilarityLimit=>T("Only SHA-256 pairs match byte for byte. Other results are nearest candidates by colour, sound spectrum (up to 90 s) or geometry.",
@@ -68,12 +70,27 @@ public sealed partial class EngineeringLanguage
 
 public sealed partial class EngineeringBook
 {
-    public static EngineeringBook Usage(UsageGraph graph,SimilarityResult? matches,ReportOptions options)
+    public static EngineeringBook Usage(UsageGraph graph,SimilarityResult? matches,ReportOptions options,ModelSurvey? survey=null)
     {
         var b=new EngineeringBook("usage",options,"Asset Intelligence","Uso de recursos");
         b.UsageTables(graph,matches);
+        if(survey!=null)b.AddSurvey(survey);
         return b;
     }
+    void AddSurvey(ModelSurvey survey)
+    {
+        Limits.Add(L.BufferScope);
+        Detail("Supported models","Modelos compatibles",survey.Available);
+        Detail("Measured models","Modelos medidos",survey.Measured);
+        Detail("Models reused after validation","Modelos reutilizados tras verificación",survey.Reused);
+        Table("geometry","Source geometry","Geometría de origen",[PathColumn,
+            F("vertices","Vertices","Vértices"),F("triangles","Triangles","Triángulos"),F("parts","Parts","Piezas"),
+            F("buffers","Buffer estimate (B)","Estimación de búferes (B)"),F("limited","Read-only reason","Motivo de solo lectura"),
+            F("issue","Read issue","Error de lectura")],survey.Rows.Select(m=>
+                R(Alias(m.Path),m.Shape?.Vertices,m.Shape?.Triangles,m.Shape?.Parts,m.Shape?.BufferBytes,
+                    m.Shape?.ReadOnlyReason,m.Error)));
+    }
+
     void UsageTables(UsageGraph g,SimilarityResult? matches)
     {
         Highlight("Assets","Recursos",g.Assets);

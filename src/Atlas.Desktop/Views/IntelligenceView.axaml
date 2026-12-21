@@ -24,6 +24,8 @@
           <c:ChoiceBox Grid.Column="2" Width="132" IsVisible="{Binding Browse}" ItemsSource="{Binding Sorts}" Picked="{Binding Sort}" AutomationProperties.Name="{Binding L.EngSize}"/>
           <c:ChoiceBox Grid.Column="1" Width="196" IsVisible="{Binding Relations}" ItemsSource="{Binding Directions}" Picked="{Binding Relation}" AutomationProperties.Name="{Binding RouteLabel}"/>
           <Grid Grid.Column="2" IsVisible="{Binding Relations}"><Button Classes="icon" Command="{Binding PreviousCommand}" ToolTip.Tip="{Binding L.Back}" AutomationProperties.Name="{Binding L.Back}" IsEnabled="{Binding HasPrevious}"><c:Glyph Kind="Back"/></Button></Grid>
+          <c:ChoiceBox Grid.Column="1" IsVisible="{Binding Models}" Width="149" IsEnabled="{Binding HasModelCosts}" ItemsSource="{Binding ModelOrder}" Picked="{Binding ModelSort}" AutomationProperties.Name="{Binding L.EngSize}"/>
+          <Button Name="MeasureModels" Grid.Column="2" IsVisible="{Binding Models}" Content="{Binding MeasureLabel}" ToolTip.Tip="{Binding ModelHint}" Command="{Binding MeasureModelsCommand}"/>
           <Button Grid.Column="1" IsVisible="{Binding Similar}" Content="{Binding ExactLabel}" Command="{Binding IdenticalCommand}"/>
           <Button Grid.Column="2" Name="FindPairs" IsVisible="{Binding Similar}" Content="{Binding PairLabel}" Command="{Binding SimilaritiesCommand}"/>
         </Grid>

@@ -62,6 +62,18 @@ public sealed partial class IntelligenceModel
         finally{rebuilding=false;Changed();}
     });
 
+    [RelayCommand] public Task MeasureModelsAsync()=>Run(MeasureLabel,async ct=>
+    {
+        if(!Here || Graph is not {} graph)return;
+        var result=await geometry.SurveyAsync(Hub.Store,graph,ct,Shell.Progress());
+        ct.ThrowIfCancellationRequested();
+        if(!Here || Graph!=graph)return;
+        ModelCosts=result;
+        tab=6;
+        FindValue="";
+        await Refilter(ct);
+    });
+
     [RelayCommand] public Task SimilaritiesAsync()=>FindMatches(true);
     [RelayCommand] public Task IdenticalAsync()=>FindMatches(false);
     Task FindMatches(bool perceptual)=>Run(PairLabel,async ct=>

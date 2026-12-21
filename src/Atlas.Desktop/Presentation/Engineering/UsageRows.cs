@@ -6,6 +6,7 @@ namespace Atlas.Desktop;
 
 public sealed partial class IntelligenceModel
 {
+    sealed record ShapeRow(UsageNode Node,SurveyedModel? Model);
     sealed record TraceRow(UsageNode Target,UsageProof Proof,int Depth=0);
     sealed record JournalItem(ActionSummary Summary,string[] Paths,long Bytes,string Issue);
     string TypeTitle=>T("Evidence","Evidencia");
@@ -120,6 +121,33 @@ public sealed partial class IntelligenceModel
                     emptyLabel:T("Import a Unity session with asset events or an inventory.","Importa una sesión de Unity con eventos de recursos o un inventario."));
                 Hint=T("Select two scenes to compare. * Historical or synthetic observations.","Elige dos escenas para comparar. * Observaciones históricas o sintéticas.");
             }
+        }
+        else if(Models)
+        {
+            var survey=ModelCosts;
+            var order=byModel?.Value??0;
+            var rows=await Task.Run(()=>
+            {
+                var sources=survey==null
+                    ? graph.Nodes.Where(x=>x.IsAsset && x.File.Kind==AssetKind.Model && Atlas.Optimizer.Geometry.GeometryEngine.CanRead(x.Path))
+                        .Select(x=>new ShapeRow(x,null))
+                    : survey.Rows.Select(m=>new ShapeRow(graph.Find(m.Path)!,m));
+                return sources.Where(x=>
+                {
+                    ct.ThrowIfCancellationRequested();
+                    return Matches(x.Node.Path,key) || Matches(x.Node.Guid,key);
+                }).OrderByDescending(x=>order switch
+                {
+                    1=>(long?)x.Model?.Shape?.Vertices,2=>x.Model?.Shape?.BufferBytes,3=>x.Node.File.Bytes,_=>x.Model?.Shape?.Triangles
+                }).ThenByDescending(x=>x.Node.File.Bytes).ThenBy(x=>x.Node.Path,StringComparer.Ordinal).ToArray();
+            },ct);
+            ct.ThrowIfCancellationRequested();
+            Table.Set(L,T("Source model","Modelo original"),L.MTriangles,L.MVertices,T("Buffers","Búferes"),rows,x=>
+                new(x,x.Node.File.Name,x.Model?.Error is {} error?L.MediaError(error):x.Node.File.Folder,
+                    x.Model?.Shape?.Triangles.ToString("N0")??"—",x.Model?.Shape?.Vertices.ToString("N0")??"—",
+                    x.Model?.Shape is {} m?e.Size(m.BufferBytes):"—","Models"),
+                emptyLabel:key.Length>0?null:T("No supported models in Assets.","No hay modelos compatibles en Assets."));
+            Hint=survey==null?ModelHint:survey.Measured+" / "+survey.Available+"  ·  "+T("Verified cache","Caché verificada")+"  "+survey.Reused+"  ·  "+T("Uncompressed source buffers","Búferes de origen sin comprimir");
         }
         else if(Similar)
         {
