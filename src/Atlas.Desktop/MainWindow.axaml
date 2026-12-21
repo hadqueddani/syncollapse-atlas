@@ -134,6 +134,7 @@
               <DataTemplate DataType="vm:AssetsModel"><v:AssetsView/></DataTemplate>
               <DataTemplate DataType="vm:BuildModel"><v:BuildView/></DataTemplate>
               <DataTemplate DataType="vm:MemoryModel"><v:MemoryView/></DataTemplate>
+              <DataTemplate DataType="vm:AutomationModel"><v:AutomationView/></DataTemplate>
               <DataTemplate DataType="vm:DiffModel"><v:DiffView/></DataTemplate>
               <DataTemplate DataType="vm:IntelligenceModel"><v:IntelligenceView/></DataTemplate>
               <DataTemplate DataType="vm:PerformanceModel"><v:PerformanceView/></DataTemplate>

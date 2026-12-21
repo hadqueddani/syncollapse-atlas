@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.RuleClauseView" x:DataType="vm:RuleClause">
+  <Grid Margin="{Binding Indent}" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+    <Panel>
+      <Grid ColumnDefinitions="1.5*,72,1*,1.1*" ColumnSpacing="6" IsVisible="{Binding !Group}">
+        <c:ChoiceBox Name="FieldPicker" ItemsSource="{Binding Fields}" Picked="{Binding Field}" ToolTip.Tip="{Binding Hint}" AutomationProperties.Name="{Binding AddLabel}"/>
+        <CheckBox Grid.Column="1" Content="{Binding NegateLabel}" IsChecked="{Binding Not,Mode=TwoWay}" HorizontalAlignment="Center"/>
+        <c:ChoiceBox Grid.Column="2" ItemsSource="{Binding Operators}" Picked="{Binding Operator}" AutomationProperties.Name="{Binding OpLabel}"/>
+        <c:ChoiceBox Grid.Column="3" ItemsSource="{Binding Choices}" Picked="{Binding Selected}" IsVisible="{Binding Pick}" AutomationProperties.Name="{Binding ExpectedLabel}"/>
+        <TextBox Grid.Column="3" Text="{Binding Text,Mode=TwoWay}" MaxLength="180" PlaceholderText="{Binding ExpectedLabel}" IsVisible="{Binding !Pick}" AutomationProperties.Name="{Binding ExpectedLabel}"/>
+      </Grid>
+      <Grid ColumnDefinitions="1.5*,72,2.1*" ColumnSpacing="6" IsVisible="{Binding Group}">
+        <c:ChoiceBox ItemsSource="{Binding Fields}" Picked="{Binding Field}" AutomationProperties.Name="{Binding GroupLabel}"/>
+        <CheckBox Grid.Column="1" Content="{Binding NegateLabel}" IsChecked="{Binding Not,Mode=TwoWay}" HorizontalAlignment="Center"/>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3">
+          <Button Name="AddCondition" AutomationProperties.Name="{Binding AddLabel}" Classes="link" Command="{Binding AddCommand}" IsEnabled="{Binding CanGrow}">
+            <StackPanel Orientation="Horizontal" Spacing="3"><c:Glyph Kind="Plus" Width="13" Height="13"/><TextBlock Text="{Binding AddLabel}"/></StackPanel>
+          </Button>
+          <Button Name="AddGroup" AutomationProperties.Name="{Binding GroupLabel}" Classes="link" Command="{Binding NestCommand}" IsEnabled="{Binding CanGroup}">
+            <StackPanel Orientation="Horizontal" Spacing="3"><c:Glyph Kind="Plus" Width="13" Height="13"/><TextBlock Text="{Binding GroupLabel}"/></StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Panel>
+    <Button Classes="icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{Binding RemoveLabel}" AutomationProperties.Name="{Binding RemoveLabel}" Grid.Column="1" IsVisible="{Binding Child}"><c:Glyph Kind="Close"/></Button>
+  </Grid>
+</UserControl>

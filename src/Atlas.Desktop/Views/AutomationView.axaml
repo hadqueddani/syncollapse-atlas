@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.AutomationView" x:DataType="vm:AutomationModel">
+  <Grid>
+    <Panel IsVisible="{Binding Shell.NoProject}"><v:IndexRequired DataContext="{Binding Shell}"/></Panel>
+    <Grid Classes="engineeringPage" RowDefinitions="Auto,*" IsVisible="{Binding Shell.HasProject}" IsEnabled="{Binding Shell.Idle}">
+      <Grid Classes="engineeringHeading" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding Title}" Classes="title" ToolTip.Tip="{Binding Title}"/>
+        <Panel Grid.Column="1" IsEnabled="{Binding Ready}">
+          <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding Browsing}">
+            <Button Classes="icon" Command="{Binding PauseCommand}" ToolTip.Tip="{Binding PauseLabel}" AutomationProperties.Name="{Binding PauseLabel}"><c:Glyph Kind="{Binding PauseIcon}"/></Button>
+            <Button Classes="icon" Command="{Binding ImportRulesCommand}" ToolTip.Tip="{Binding ImportRulesLabel}" AutomationProperties.Name="{Binding ImportRulesLabel}" ><c:Glyph Kind="Import"/></Button>
+            <Button Classes="icon" Command="{Binding ExportRulesCommand}" ToolTip.Tip="{Binding ShareLabel}" AutomationProperties.Name="{Binding ShareLabel}" IsVisible="{Binding Catalog}" IsEnabled="{Binding HasRule}"><c:Glyph Kind="Export"/></Button>
+            <Button Classes="icon" Command="{Binding ReportCommand}" ToolTip.Tip="{Binding ExportTitle}" AutomationProperties.Name="{Binding ExportTitle}" IsVisible="{Binding History}" IsEnabled="{Binding HasHistory}"><c:Glyph Kind="Export"/></Button>
+            <Button Name="NewRule" Classes="primary" Content="{Binding NewLabel}" Command="{Binding NewCommand}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Editing}">
+            <Button Classes="icon" Command="{Binding BackCommand}" ToolTip.Tip="{Binding L.Cancel}" AutomationProperties.Name="{Binding L.Cancel}" ><c:Glyph Kind="Back"/></Button>
+            <Button Classes="icon" Command="{Binding ValidateCommand}" ToolTip.Tip="{Binding ValidateLabel}" AutomationProperties.Name="{Binding ValidateLabel}" ><c:Glyph Kind="Check"/></Button>
+            <Button Name="DraftRun" Content="{Binding DryLabel}" Command="{Binding SimulateCommand}"/>
+            <Button Name="SaveRule" Classes="primary" Content="{Binding SaveLabel}" Command="{Binding SaveRuleCommand}"/>
+          </StackPanel>
+          <Button Name="ReturnFromAudit" IsVisible="{Binding Reading}" Content="{Binding L.Back}" Command="{Binding BackCommand}"/>
+        </Panel>
+      </Grid>
+      <Panel Grid.Row="1" IsEnabled="{Binding Ready}">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" IsVisible="{Binding Browsing}" RowSpacing="9">
+          <ListBox Name="RuleTabs" Grid.Row="0" Classes="toolTabs" SelectedIndex="{Binding Tab,Mode=TwoWay}" ItemsSource="{Binding Tabs}" AutomationProperties.Name="{Binding Title}" ><ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2"/></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBlock Classes="small dim center ellipsis" Text="{Binding StatusLine}" ToolTip.Tip="{Binding ScheduleNote}"/>
+            <TextBlock Grid.Column="1" Classes="small accent center" Text="{Binding PausedLabel}" IsVisible="{Binding Rules.Policy.Paused}"/>
+          </Grid>
+          <Grid Grid.Row="2" RowDefinitions="Auto,*" RowSpacing="8" IsVisible="{Binding Listing}">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+              <TextBox Name="RuleSearch" Text="{Binding Find,Mode=TwoWay}" PlaceholderText="{Binding L.EngSearch}" AutomationProperties.Name="{Binding L.EngSearch}"/>
+              <c:ChoiceBox Grid.Column="1" Width="164" ItemsSource="{Binding Filters}" Picked="{Binding Filter}" AutomationProperties.Name="{Binding L.MediaFilter}"/>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" IsVisible="{Binding Catalog}" IsEnabled="{Binding HasRule}">
+                <Button Classes="icon" Command="{Binding DuplicateCommand}" ToolTip.Tip="{Binding L.Duplicate}" AutomationProperties.Name="{Binding L.Duplicate}" ><c:Glyph Kind="Copy"/></Button>
+                <Button Classes="icon" Command="{Binding RunNowCommand}" ToolTip.Tip="{Binding RunLabel}" AutomationProperties.Name="{Binding RunLabel}" Name="RunEnabledRule" IsEnabled="{Binding CanRun}"><c:Glyph Kind="Play"/></Button>
+                <Button Name="TestRule" Content="{Binding DryLabel}" Command="{Binding SimulateCommand}"/>
+                <Button Name="EditRule" Content="{Binding EditLabel}" Command="{Binding EditCommand}"/>
+              </StackPanel>
+            </Grid>
+            <Panel Grid.Row="1"><v:EvidenceList DataContext="{Binding Table}"/></Panel>
+          </Grid>
+          <TextBlock Grid.Row="3" IsVisible="{Binding Listing}" Classes="small muted ellipsis" Text="{Binding Footer}" ToolTip.Tip="{Binding Footer}"/>
+          <ScrollViewer Grid.Row="2" IsVisible="{Binding Settings}" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{Binding ScheduleNote}" Classes="wrap dim"/>
+              <TextBlock Text="{Binding PolicyLabel}" Classes="h2"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="7">
+                <TextBlock Classes="center ellipsis" Text="{Binding DirectoryHint}" ToolTip.Tip="{Binding DirectoryHint}"/>
+                <Button Grid.Column="1" Name="AutomationOutput" Content="{Binding L.Folder}" Command="{Binding PickOutputCommand}"/>
+              </Grid>
+              <TextBlock Text="{Binding PolicyHint}" Classes="small dim wrap"/>
+              <ItemsControl ItemsSource="{Binding PolicyFields}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FormField"><v:SettingField/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+          <Button Grid.Row="3" Classes="primary" HorizontalAlignment="Right" IsVisible="{Binding Settings}" Content="{Binding L.Save}" Command="{Binding SaveLimitsCommand}"/>
+        </Grid>
+        <Grid RowDefinitions="*,Auto" IsVisible="{Binding Editing}" RowSpacing="4">
+          <ScrollViewer Name="RuleScroll" HorizontalScrollBarVisibility="Disabled"><v:RuleEditorView DataContext="{Binding Draft}" Margin="0,0,10,0"/></ScrollViewer>
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <TextBlock Classes="label" Text="{Binding PolicyLabel}"/>
+            <TextBlock Grid.Column="1" Classes="ellipsis dim small center" Text="{Binding DirectoryHint}" ToolTip.Tip="{Binding DirectoryHint}"/>
+            <Button Classes="icon" Command="{Binding PickOutputCommand}" ToolTip.Tip="{Binding PolicyHint}" AutomationProperties.Name="{Binding PolicyHint}" Grid.Column="2"><c:Glyph Kind="Folder"/></Button>
+          </Grid>
+        </Grid>
+        <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding Reading}" RowSpacing="9">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <TextBlock Text="{Binding TestTitle}" Classes="h2"/>
+            <c:ChoiceBox Grid.Column="1" IsVisible="{Binding Several}" Picked="{Binding Viewed}" ItemsSource="{Binding Outcomes}" AutomationProperties.Name="{Binding RuleLabel}"/>
+            <TextBlock Grid.Column="1" IsVisible="{Binding !Several}" Text="{Binding Focus.Name}" Classes="dim ellipsis center"/>
+          </Grid>
+          <TextBlock Grid.Row="1" Text="{Binding TestHint}" Classes="small wrap dim"/>
+          <Panel Grid.Row="2"><v:EvidenceList DataContext="{Binding Table}"/></Panel>
+        </Grid>
+      </Panel>
+      <ProgressBar Grid.Row="1" IsIndeterminate="True" IsVisible="{Binding Loading}" VerticalAlignment="Top" Height="2"/>
+    </Grid>
+  </Grid>
+</UserControl>

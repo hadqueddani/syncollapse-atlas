@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.RuleEffectView" x:DataType="vm:RuleEffect">
+  <Grid ColumnDefinitions="1.05*,1.35*,Auto" ColumnSpacing="7">
+    <c:ChoiceBox Name="ActionPicker" ItemsSource="{Binding Actions}" Picked="{Binding Kind}" AutomationProperties.Name="{Binding Label}" ToolTip.Tip="{Binding Access}"/>
+    <Panel Grid.Column="1">
+      <c:ChoiceBox ItemsSource="{Binding Choices}" Picked="{Binding Option}" IsVisible="{Binding Pick}" AutomationProperties.Name="{Binding Kind.Label}"/>
+      <TextBox Text="{Binding Text,Mode=TwoWay}" MaxLength="200" IsVisible="{Binding Entry}" PlaceholderText="{Binding Parameter}" AutomationProperties.Name="{Binding Parameter}"/>
+      <TextBlock Classes="small ellipsis muted center" Text="{Binding Access}" ToolTip.Tip="{Binding Access}" IsVisible="{Binding Fixed}"/>
+    </Panel>
+    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1">
+      <Button Classes="icon" Command="{Binding UpCommand}" ToolTip.Tip="{Binding UpLabel}" AutomationProperties.Name="{Binding UpLabel}" IsEnabled="{Binding CanUp}" IsVisible="{Binding Multiple}"><c:Glyph Kind="Up"/></Button>
+      <Button Classes="icon" Command="{Binding DownCommand}" ToolTip.Tip="{Binding DownLabel}" AutomationProperties.Name="{Binding DownLabel}" IsEnabled="{Binding CanDown}" IsVisible="{Binding Multiple}"><c:Glyph Kind="Down"/></Button>
+      <Button Classes="icon" Command="{Binding RemoveCommand}" ToolTip.Tip="{Binding RemoveLabel}" AutomationProperties.Name="{Binding RemoveLabel}" ><c:Glyph Kind="Close"/></Button>
+    </StackPanel>
+  </Grid>
+</UserControl>

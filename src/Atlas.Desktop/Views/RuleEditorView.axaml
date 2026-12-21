@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+              x:Class="Atlas.Desktop.Views.RuleEditorView" x:DataType="vm:RuleDraft">
+  <StackPanel Spacing="11">
+    <Grid ColumnDefinitions="*,86,Auto" ColumnSpacing="10">
+      <StackPanel Spacing="3" ><TextBlock Text="{Binding RuleLabel}" Classes="label"/><TextBox Text="{Binding Name,Mode=TwoWay}" AutomationProperties.Name="{Binding RuleLabel}" Name="RuleName" MaxLength="100"/></StackPanel>
+      <StackPanel Spacing="3" Grid.Column="1"><TextBlock Text="{Binding PriorityLabel}" Classes="label"/><TextBox Text="{Binding Priority,Mode=TwoWay}" AutomationProperties.Name="{Binding PriorityLabel}"  MaxLength="3" ToolTip.Tip="{Binding PriorityHelp}"/></StackPanel>
+      <CheckBox Name="RuleEnabled" Grid.Column="2" Content="{Binding EnableLabel}" VerticalAlignment="Bottom" IsChecked="{Binding Enabled,Mode=TwoWay}"/>
+    </Grid>
+    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,1" Padding="0,12">
+      <Grid ColumnDefinitions="84,*" ColumnSpacing="9">
+        <TextBlock Classes="caption accent" Text="{Binding WhenLabel}" VerticalAlignment="Top" Margin="0,9,0,0"/>
+        <StackPanel Grid.Column="1" Spacing="7">
+          <Grid ColumnDefinitions="1.2*,*" ColumnSpacing="8">
+            <c:ChoiceBox ItemsSource="{Binding Triggers}" Picked="{Binding Trigger}" AutomationProperties.Name="{Binding WhenLabel}" Name="TriggerPicker"/>
+            <c:ChoiceBox ItemsSource="{Binding Conditions}" Picked="{Binding Availability}" AutomationProperties.Name="{Binding AvailabilityLabel}" Grid.Column="1" ToolTip.Tip="{Binding AvailabilityLabel}"/>
+          </Grid>
+          <StackPanel IsVisible="{Binding Scheduled}" Spacing="7">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+              <StackPanel Spacing="3" ><TextBlock Text="{Binding ScheduleLabel}" Classes="label"/><c:ChoiceBox ItemsSource="{Binding Frequencies}" Picked="{Binding Frequency}" AutomationProperties.Name="{Binding ScheduleLabel}" /></StackPanel>
+              <StackPanel Spacing="3" Grid.Column="1" IsVisible="{Binding CatchUp}"><TextBlock Text="{Binding MissLabel}" Classes="label"/><c:ChoiceBox ItemsSource="{Binding Misses}" Picked="{Binding Miss}" AutomationProperties.Name="{Binding MissLabel}" /></StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="2*,*,*" ColumnSpacing="8">
+              <StackPanel Spacing="3" IsVisible="{Binding Calendar}"><TextBlock Text="{Binding ZoneLabel}" Classes="label"/><c:ChoiceBox ItemsSource="{Binding Zones}" Picked="{Binding Zone}" AutomationProperties.Name="{Binding ZoneLabel}" /></StackPanel>
+              <StackPanel Spacing="3" Grid.Column="1" IsVisible="{Binding Calendar}"><TextBlock Text="{Binding TimeLabel}" Classes="label"/><TextBox Text="{Binding AtTime,Mode=TwoWay}" AutomationProperties.Name="{Binding TimeLabel}"  MaxLength="5"/></StackPanel>
+              <StackPanel Spacing="3" IsVisible="{Binding Interval}"><TextBlock Text="{Binding IntervalLabel}" Classes="label"/><TextBox Text="{Binding IntervalMin,Mode=TwoWay}" AutomationProperties.Name="{Binding IntervalLabel}"  /></StackPanel>
+              <StackPanel Spacing="3" IsVisible="{Binding Idle}"><TextBlock Text="{Binding IdleLabel}" Classes="label"/><TextBox Text="{Binding IdleMin,Mode=TwoWay}" AutomationProperties.Name="{Binding IdleLabel}"  /></StackPanel>
+              <StackPanel Spacing="3" Grid.Column="2" IsVisible="{Binding Weekly}"><TextBlock Text="{Binding DayLabel}" Classes="label"/><c:ChoiceBox ItemsSource="{Binding Days}" Picked="{Binding Day}" AutomationProperties.Name="{Binding DayLabel}" /></StackPanel>
+              <StackPanel Spacing="3" Grid.Column="2" IsVisible="{Binding Monthly}"><TextBlock Text="{Binding MonthLabel}" Classes="label"/><TextBox Text="{Binding MonthDay,Mode=TwoWay}" AutomationProperties.Name="{Binding MonthLabel}"  /></StackPanel>
+            </Grid>
+          </StackPanel>
+          <TextBlock Text="{Binding Help}" Classes="small dim wrap"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid ColumnDefinitions="84,*" ColumnSpacing="9">
+      <TextBlock Classes="caption accent" Text="{Binding IfLabel}" VerticalAlignment="Top" Margin="0,9,0,0"/>
+      <ItemsControl Grid.Column="1" ItemsSource="{Binding Clauses}">
+        <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:RuleClause">
+          <v:RuleClauseView Margin="0,0,0,5"/>
+        </DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+    <Border Height="1" Background="{DynamicResource Line}"/>
+    <Grid ColumnDefinitions="84,*" ColumnSpacing="9">
+      <TextBlock Classes="caption accent" Text="{Binding ThenLabel}" VerticalAlignment="Top" Margin="0,9,0,0"/>
+      <StackPanel Grid.Column="1" Spacing="5">
+        <ItemsControl ItemsSource="{Binding Then}">
+          <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:RuleEffect"><v:RuleEffectView Margin="0,0,0,5"/></DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Name="AddThen" Classes="link" AutomationProperties.Name="{Binding AddLabel}" Command="{Binding AddThenCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="4"><c:Glyph Kind="Plus" Width="13" Height="13"/><TextBlock Text="{Binding AddLabel}"/></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+    <Grid ColumnDefinitions="84,*" ColumnSpacing="9">
+      <TextBlock Classes="caption accent" Text="{Binding ElseLabel}" VerticalAlignment="Top" Margin="0,9,0,0"/>
+      <StackPanel Grid.Column="1" Spacing="5">
+        <ItemsControl ItemsSource="{Binding Else}">
+          <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:RuleEffect"><v:RuleEffectView Margin="0,0,0,5"/></DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Name="AddElse" Classes="link" AutomationProperties.Name="{Binding AddLabel}" Command="{Binding AddElseCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="4"><c:Glyph Kind="Plus" Width="13" Height="13"/><TextBlock Text="{Binding AddLabel}"/></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="0,10,0,8">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="h2" Text="{Binding LimitsTitle}"/>
+        <ItemsControl ItemsSource="{Binding Limits}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:FormField"><v:SettingField/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <TextBlock Text="{Binding LimitsHelp}" Classes="small dim wrap"/>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>
