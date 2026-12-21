@@ -18,10 +18,15 @@ public sealed record SceneUsage(string Scene, int Direct, int Indirect, int Shar
     }
 }
 
+public sealed record BundleGroup(string Group,Placement Location);
+public sealed record BundleShare(BundleGroup Key,int Count,long Bytes,double Share);
+
 public sealed record BundleAnalysis(Contribution[] Bundles, Dictionary<string,string[]> Members,
     Dictionary<string,string[]> SharedMembers, Dictionary<string,string[]> Dependencies, string[] External,
     string[][] Redundant, string[][] SameContents)
 {
+    // The denominator is the reported bundle set across all delivery locations, never installed size.
+    public BundleShare[] Groups { get; private init; }=[];
     public long KnownLocalBytes => Bundles.Where(x => x.Location == Placement.Local).Sum(x => x.Bytes);
     public long KnownRemoteBytes => Bundles.Where(x => x.Location == Placement.Remote).Sum(x => x.Bytes);
     public long UnclassifiedBytes => Bundles.Where(x => x.Location == Placement.Unknown).Sum(x => x.Bytes);
@@ -45,7 +50,15 @@ public sealed record BundleAnalysis(Contribution[] Bundles, Dictionary<string,st
             .Where(g=>g.Count()>1).Select(g=>g.Select(x=>x.Key).ToArray()).ToArray();
         var redundant = bundles.Where(x=>x.Fingerprint.Length>0).GroupBy(x=>(x.Bytes,x.Fingerprint))
             .Where(g=>g.Count()>1).Select(g=>g.Select(x=>x.Path).ToArray()).ToArray();
-        return new(bundles,Freeze(members),Freeze(owners.Where(x=>x.Value.Count>1)),Freeze(dependencies),outside,redundant,same);
+        long total=bundles.Sum(b=>b.Bytes);
+        var split=bundles.GroupBy(b=>new BundleGroup(b.Group,b.Location)).Select(g=>
+        {
+            ct.ThrowIfCancellationRequested();
+            var size=g.Sum(x=>x.Bytes);
+            return new BundleShare(g.Key,g.Count(),size,total>0?size*100d/total:0d);
+        }).OrderByDescending(g=>g.Bytes).ThenBy(g=>g.Key.Group,StringComparer.Ordinal).ThenBy(g=>g.Key.Location).ToArray();
+        return new(bundles,Freeze(members),Freeze(owners.Where(x=>x.Value.Count>1)),Freeze(dependencies),outside,redundant,same)
+            {Groups=split};
     }
 
     internal static void Add(Dictionary<string,HashSet<string>> map, string key, string value)

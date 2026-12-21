@@ -187,6 +187,8 @@ public class EngineeringBuildTests
         var view=await new BuildAnalysis(lab.Store).LoadAsync(capture,Ct);
         Assert.Null(view.Header.InstalledBytes);
         Assert.Equal(200,view.Layout.KnownRemoteBytes);
+        Assert.Equal(2,view.Layout.Groups.Length);
+        Assert.All(view.Layout.Groups,g=>Assert.Equal(50,g.Share));
         Assert.Equal(200,view.Layout.KnownLocalBytes);
         Assert.Single(view.Layout.Redundant);
         Assert.Single(view.Layout.SameContents);

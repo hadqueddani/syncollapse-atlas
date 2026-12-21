@@ -196,7 +196,7 @@ public sealed partial class BuildModel
         var item=warnings[pick];
         if(view==null || item.Category==null && item.Path==""){await ModeAsync("budget");return;}
         metric=item.Category!=null?view.Preferred:view.Layout.Bundles.Any(b=>b.Path==item.Path)?BuildMetric.Bundles:BuildMetric.Output;
-        tab=0;display=1;folder="";FindValue=item.Path;category=item.Category;
+        tab=0;display=1;folder="";FindValue=item.Path;category=item.Category;group=null;
         await RefreshRows();
     });
     [RelayCommand] public Task SaveLimitsAsync()=>Run(L.EngSave,async ct=>

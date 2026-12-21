@@ -15,6 +15,19 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
     int tab,display,compareMode;
     string folder="";
     BuildCategory? category,deltaCategory;
+    BundleGroup? group;
+    public bool ByCategory=>Overview && metric!=BuildMetric.Bundles;
+    public bool ByGroup=>Overview && metric==BuildMetric.Bundles;
+    public Choice<BundleGroup?>[] Groups {get;private set;}=[];
+    public Choice<BundleGroup?>? Group
+    {
+        get=>Groups.FirstOrDefault(x=>x.Value==group);
+        set
+        {
+            if(!Ready || value==null || value.Value==group)return;
+            group=value.Value;folder="";Schedule();
+        }
+    }
     string? scene;
     long baseline;
     readonly HashSet<long> marked=[];
@@ -39,7 +52,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
     public bool CanAscend=>folder.Length>0;
     public string Breadcrumb=>folder.Length==0?L.EngAllFolders:folder;
     public string ContextTitle=>view==null?"":string.Join("  ·  ",new[]{E.Name(view.Scope),E.Source(view.Header.Origin),
-        view.Header.Synthetic?T("Synthetic","Sintético"):"",E.Source(view.Header.Configuration)}.Where(x=>x!="").Distinct());
+        view.Header.Synthetic?T("Synthetic","Sintético"):"",E.Source(view.Header.Configuration)}.Where(x=>x is not ("" or "—")).Distinct());
     public string WarnText=>warnings.Length+" "+(warnings.Length==1?T("warning","advertencia"):L.EngWarnings.ToLower(E.Culture));
     public bool HasWarning=>warnings.Length>0;
     public bool HasMultiple=>Compare && comparisons.Length>0 && (comparisons.Length>1 || comparisons[0].To.Id!=view?.Capture.Id);
@@ -92,7 +105,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
         {
             if(!Ready || value==null || value.Value==metric)return;
             metric=value.Value;
-            deltaCategory=category=null;folder="";FindValue="";comparisons=[];
+            deltaCategory=category=null;group=null;folder="";FindValue="";comparisons=[];
             UpdateCategories();
             Schedule();
         }
@@ -133,7 +146,7 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
     }
     void ClearView()
     {
-        scene=null;deltaCategory=category=null;folder="";changeIndex=0;comparisons=[];warnings=[];
+        scene=null;deltaCategory=category=null;group=null;folder="";changeIndex=0;comparisons=[];warnings=[];
         Metrics=[];Map=[];Plot=[];SceneOptions=[];Distribution=[];SceneBars=[];
         visible=[];DeltaBars=[];SelectedComparisons=[];PlotIndex=-1;
         NoticeText="";FindValue="";
@@ -268,13 +281,16 @@ public sealed partial class BuildModel(ShellModel shell) : EngineeringPage(shell
 
     [RelayCommand] void ClearFilters()
     {
-        category=null;folder="";FindValue="";Schedule();
+        category=null;group=null;folder="";FindValue="";Schedule();
     }
     [RelayCommand] void Up(){folder=Parent(folder);Schedule();}
     [RelayCommand] void CategoryBar(MeterRow? row)
     {
-        if(row?.Data is not BuildCategory kind)return;
-        category=category==kind?null:kind;
+        if(row?.Data is BundleGroup partition)
+            group=group==partition?null:partition;
+        else if(row?.Data is BuildCategory kind)
+            category=category==kind?null:kind;
+        else return;
         folder="";FindValue="";Schedule();
     }
     [RelayCommand] public void Tile(ChartRow? row)

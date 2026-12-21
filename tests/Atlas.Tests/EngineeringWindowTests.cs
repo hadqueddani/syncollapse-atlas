@@ -60,6 +60,15 @@ public sealed partial class WindowTests
             Assert.True(page.Demo,shell.Notice);
             Assert.Empty(page.Captures);
             EngineeringCapture(window,shell,"Build-empty");
+            ui.Accept=true;
+            ui.FileResult=Path.Combine(f.Destination,"truncated.json");
+            File.WriteAllText(ui.FileResult,"[{");
+            await page.ImportBuildAsync();
+            Assert.False(string.IsNullOrEmpty(shell.Notice));
+            Assert.Empty(page.Captures);
+            EngineeringCapture(window,shell,"Build-error");
+            shell.DismissCommand.Execute(null);
+            ui.FileResult=null;ui.Accept=false;
             await page.SampleAsync();
             Assert.Empty(page.Captures);
             ui.Accept=true;
@@ -110,6 +119,28 @@ public sealed partial class WindowTests
             await page.SelectBuildAsync(page.Captures.Select(c=>c.Value!).Single(c=>c.Header.Origin=="Bundles"));
             Assert.Equal(BuildMetric.Bundles,page.Measure?.Value);
             EngineeringCapture(window,shell,"Bundles");
+            ui.FileResult=Path.Combine(f.Destination,"layout.json");
+            File.WriteAllText(ui.FileResult,EngineeringBuildTests.Json(
+                new("atlas.build",1,"header",Units.Now,"Windows","Addressables",Label:"Harbor layout",Synthetic:true),
+                new BuildPart("bundle","coast.bundle",5000,Group:"Harbor",Location:Placement.Local),
+                new BuildPart("bundle","expansion.bundle",2000,Group:"Harbor",Location:Placement.Remote),
+                new BuildPart("bundle","props.bundle",1000,Group:"Harbor",Location:Placement.Remote),
+                new BuildPart("bundle","textures.bundle",2000,Group:"Shared",Location:Placement.Unknown)));
+            await page.ImportBuildAsync();
+            Assert.True(page.ByGroup,shell.Notice);
+            Assert.Equal(4,page.Groups.Length);
+            var remote=Assert.Single(page.Distribution,x=>x.Data is BundleGroup{ Location:Placement.Remote });
+            Assert.Equal(30,remote.Fraction);
+            Assert.Equal("Harbor",((BundleGroup)remote.Data).Group);
+            page.CategoryBarCommand.Execute(remote);
+            await Until(()=>!page.Filtering && page.Table.Total==2);
+            Assert.All(page.Table.Rows,r=>Assert.Equal(Placement.Remote,Assert.IsType<Contribution>(r.Data).Location));
+            Assert.Equal(30,page.Table.Rows.Sum(r=>r.Fraction));
+            shell.DismissCommand.Execute(null);
+            EngineeringCapture(window,shell,"Bundles-synthetic");
+            page.CategoryBarCommand.Execute(remote);
+            await Until(()=>!page.Filtering && page.Table.Total==4);
+            ui.FileResult=null;
             ui.Result=0;
             await page.ReportAsync();
             Assert.Single(Directory.GetFiles(f.Destination,"*.html"));

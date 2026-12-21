@@ -12,7 +12,7 @@ public sealed partial class BuildModel
     object[] visible=[];
     public string MapHint {get;private set;}="";
     public string MapTitle=>T("Largest contributions","Mayores contribuciones");
-    public string LegendTitle=>L.EngCategory+"   ·   "+L.EngShare;
+    public string LegendTitle=>(ByGroup?L.EngGroup:L.EngCategory)+"   ·   "+L.EngShare;
     public string SceneTitle=>L.EngSceneSize;
     public Choice<BuildMetric>[] ComparisonMetrics {get;private set;}=[];
     public Choice<BuildMetric>? ComparisonMeasure
@@ -48,7 +48,7 @@ public sealed partial class BuildModel
         if(data==null){Empty();Changed();return;}
         if(Overview)
         {
-            var chosen=category;var current=metric;var directory=folder;int mode=display;
+            var chosen=category;var partition=group;var current=metric;var directory=folder;int mode=display;
             var source=data.Items(current);
             var result=await Task.Run(()=>
             {
@@ -60,11 +60,11 @@ public sealed partial class BuildModel
                 foreach(var item in source)
                 {
                     ct.ThrowIfCancellationRequested();
-                    if((chosen==null || chosen==item.Category) && (mode!=2 || item.Path.StartsWith(prefix,StringComparison.Ordinal)) &&
+                    if((partition==null || partition.Group==item.Group && partition.Location==item.Location) &&
+                        (chosen==null || chosen==item.Category) && (mode!=2 || item.Path.StartsWith(prefix,StringComparison.Ordinal)) &&
                         (Matches(item.Path,key) || Matches(item.Guid,key) || Matches(item.Group,key) || Matches(item.Role,key)))selected.Add(item);
                 }
                 var ordered=selected.OrderByDescending(x=>x.Bytes).ThenBy(x=>x.Path,StringComparer.OrdinalIgnoreCase).ToArray();
-                long max=ordered.FirstOrDefault()?.Bytes??0;
                 object[] rows=ordered;
                 if(mode==2)
                 {
@@ -84,20 +84,26 @@ public sealed partial class BuildModel
                     }
                     var dirs=folders.Select(x=>new Branch(x.Key,x.Value.Bytes,x.Value.N)).OrderByDescending(x=>x.Bytes);
                     rows=dirs.Cast<object>().Concat(here).ToArray();
-                    if(rows.FirstOrDefault() is Branch dir)max=Math.Max(max,dir.Bytes);
                 }
                 var displayMap=mode!=0?[]:ordered.Take(14).Where(x=>x.Bytes>0).ToArray();
                 long countBytes=displayMap.Sum(x=>x.Bytes);
                 var chart=displayMap.Select((x,i)=>new ChartRow(Name(x.Path),x.Bytes,1,total,new(),i,x.Key)).ToArray();
-                var categories=groups.Select(x=>new MeterRow(e.Name(x.Category),e.Percent(x.Share),x.Share,
+                string Label(BundleGroup k)=>string.IsNullOrEmpty(k.Group)?e.Name(k.Location):k.Group+"  ·  "+e.Name(k.Location);
+                var partitions=current==BuildMetric.Bundles?data.Layout.Groups:[];
+                var options=partitions.Select(p=>new Choice<BundleGroup?>(p.Key,Label(p.Key))).ToArray();
+                var categories=current==BuildMetric.Bundles?partitions.Take(24).Select(p=>
+                    new MeterRow(Label(p.Key),e.Percent(p.Share),p.Share,p.Key,
+                        Hint:Label(p.Key)+"  ·  "+e.Size(p.Bytes)+"  ·  "+p.Count.ToString("N0"))).ToArray():
+                    groups.Select(x=>new MeterRow(e.Name(x.Category),e.Percent(x.Share),x.Share,
                     x.Category,Hint:e.Size(x.Bytes)+" · "+x.Count.ToString("N0"))).ToArray();
                 long packed=current==BuildMetric.Packed?total:data.Packed.Sum(x=>x.Bytes);
-                return (rows,chart,categories,max,total,countBytes,groupValues,packed);
+                return (rows,chart,categories,total,countBytes,groupValues,packed,options);
             },ct);
             ct.ThrowIfCancellationRequested();
             visible=result.rows;
             Map=result.chart;Distribution=result.categories;
             Categories=[new(null,L.AllKinds),..result.groupValues];
+            Groups=[new(null,T("All groups","Todos los grupos")),..result.options];
             MapHint=Map.Length+"   ·   "+e.Size(result.countBytes);
             var h=data.Header;
             Metrics=current==BuildMetric.Bundles?
@@ -109,11 +115,11 @@ public sealed partial class BuildModel
             Table.Set(L,L.EngContributors,current==BuildMetric.Bundles?L.EngGroup:L.EngCategory,L.EngShare,L.EngSize,visible,x=>
             {
                 if(x is Branch b)return new(x,Name(b.Path),b.Count+" "+L.Files,L.Folder,e.Percent(result.total>0?b.Bytes*100d/result.total:0),
-                    e.Size(b.Bytes),"Folder",Ratio(b.Bytes,result.max),group:true);
+                    e.Size(b.Bytes),"Folder",Ratio(b.Bytes,result.total),group:true);
                 var c=(Contribution)x;
                 var extra=current==BuildMetric.Bundles?e.Name(c.Location):Parent(c.Path);
                 return new(x,Name(c.Path),extra,current==BuildMetric.Bundles?c.Group:e.Name(c.Category),
-                    e.Percent(result.total>0?c.Bytes*100d/result.total:0),e.Size(c.Bytes),current==BuildMetric.Bundles?"Builds":FileIcon(c.Path),Ratio(c.Bytes,result.max));
+                    e.Percent(result.total>0?c.Bytes*100d/result.total:0),e.Size(c.Bytes),current==BuildMetric.Bundles?"Builds":FileIcon(c.Path),Ratio(c.Bytes,result.total));
             });
         }
         if(Scenes)

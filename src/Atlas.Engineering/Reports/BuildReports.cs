@@ -110,8 +110,11 @@ public sealed partial class EngineeringBook
         if(view.Layout.Bundles.Length>0)
         {
             var l=view.Layout;
-            Table("groups","Bundle groups","Grupos de paquetes",[F("group","Group","Grupo"),F("placement","Delivery","Distribución"),Bytes],
-                l.Bundles.GroupBy(b=>(b.Group,b.Location)).Select(g=>R(Alias(g.Key.Group),L.Name(g.Key.Location),g.Sum(x=>x.Bytes))));
+            Bars("Bundle groups by delivery","Grupos por distribución",
+                l.Groups.Select(g=>Scale(Alias(g.Key.Group)+" · "+L.Name(g.Key.Location),g.Bytes)));
+            Table("groups","Bundle groups","Grupos de paquetes",[F("group","Group","Grupo"),F("placement","Delivery","Distribución"),
+                F("count","Bundles","Paquetes"),Bytes,F("share","Share (%)","Proporción (%)")],
+                l.Groups.Select(g=>R(Alias(g.Key.Group),L.Name(g.Key.Location),g.Count,g.Bytes,g.Share)));
             Table("bundleFindings","Bundle checks","Comprobaciones de paquetes",[Kind,Dependencies],
                 l.Redundant.Select(g=>R(L.Name(Rule.IdenticalBundles),List(g)))
                     .Concat(l.SameContents.Select(g=>R(T("Same members","Mismos miembros"),List(g))))
