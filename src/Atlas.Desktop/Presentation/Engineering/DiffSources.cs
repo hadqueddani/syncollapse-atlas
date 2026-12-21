@@ -84,6 +84,7 @@ public sealed partial class DiffModel
     {
         if(Pair is not {} pair)return;
         linked=await evidence.CompareAsync(pair,Selections(true),Selections(false),ct);
+        Shell.DiffAlerts(linked);
         ct.ThrowIfCancellationRequested();
         tab=1;FindValue="";Changed();await Refilter(ct);
     });

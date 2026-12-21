@@ -110,6 +110,7 @@ public sealed partial class IntelligenceModel
             }
             if(!Here || Active?.Id!=p.Id)throw new EngineeringException("stale");
             var current=Shell.Db.Get(p.Id)??throw new EngineeringException("stale");
+            await Shell.BeforeChangesAsync(p,plan.Steps.Select(x=>x.Path),ct);
             await Hub.Executor.ApplyLocalAsync(current,plan.Id,plan.Id,git,ct,Shell.Progress());
             Shell.Notify(T("Moved to quarantine. Restore from History.","En cuarentena. Puedes restaurar desde Historial."));
         }
@@ -131,6 +132,7 @@ public sealed partial class IntelligenceModel
             "¿Restaurar las rutas y GUID originales? Un archivo en conflicto bloqueará la recuperación.")+"\n"+LeaseHelp,L.Restore,paths))return;
         try
         {
+            Shell.SuppressWrites(p,paths);
             await Hub.Executor.RestoreAsync(p,item.Summary.Id,true,ct,only,Shell.Progress());
             Shell.Notify(T("Recovery verified.","Recuperación verificada."));
         }

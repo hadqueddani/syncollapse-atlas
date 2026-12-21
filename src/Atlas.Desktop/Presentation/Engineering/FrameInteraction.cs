@@ -104,6 +104,7 @@ public sealed partial class PerformanceModel
             if(!Here || current!=Series)return;
             comparisons.RemoveAll(c=>c.BaseId==diff.BaseId);
             comparisons.Insert(0,diff);
+            if(diff.Regression && m.Span==FrameSpan.All(current))PublishFrameEvent(AutomationEvent.Regression,current.Capture,m);
         }
         Comparisons=comparisons.Take(20).ToArray();tab=4;
         await Refilter(ct);Changed();

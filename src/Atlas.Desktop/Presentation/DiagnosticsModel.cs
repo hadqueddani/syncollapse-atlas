@@ -162,7 +162,7 @@ public sealed partial class DiagnosticsModel(ShellModel shell, DiagnosticService
     [RelayCommand] public Task CheckAsync() => Run(RunLabel, async ct =>
     {
         if (!Shell.Indexed || Active == null || Recovery) return;
-        await checks.CheckAsync(Active, Shell.Options, Topic, ct, Shell.Progress());
+        await Shell.CheckWithEventsAsync(checks,Active,Topic,ct);
         skip = 0;
         await LoadAsync(false);
     });

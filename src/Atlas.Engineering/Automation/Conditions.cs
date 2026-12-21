@@ -14,7 +14,7 @@ public static class RuleFields
         RuleFact.BitrateKbps or RuleFact.Channels or RuleFact.SampleRate;
     public static string[] Values(RuleFact field)=>field switch
     {
-        RuleFact.Kind=>Enum.GetNames<AssetKind>(),RuleFact.Git=>Enum.GetNames<GitCondition>(),
+        RuleFact.Evidence=>Enum.GetNames<EvidenceKind>(),RuleFact.Kind=>Enum.GetNames<AssetKind>(),RuleFact.Git=>Enum.GetNames<GitCondition>(),
         RuleFact.Unity=>Enum.GetNames<UnityCondition>(),RuleFact.Risk=>Enum.GetNames<Risk>(),
         RuleFact.Diagnostic=>Enum.GetNames<Severity>(),RuleFact.OverBudget or RuleFact.GitOversize=>["true","false"],
         _=>[]
@@ -87,14 +87,14 @@ public sealed record AutomationFacts(string Path="",AssetKind? Resource=null,lon
     double? Seconds=null,long? Bitrate=null,int? Channels=null,int? SampleRate=null,long? Triangles=null,long? EstimatedBytes=null,
     string? Platform=null,string[]? Tags=null,GitCondition? Git=null,UnityCondition? Unity=null,long? FreeBytes=null,
     Severity? Diagnostic=null,Risk? Risk=null,bool? OverBudget=null,long? Growth=null,long? ProjectBytes=null,
-    bool? GitOversize=null,int? Broken=null,int? Duplicates=null)
+    bool? GitOversize=null,int? Broken=null,int? Duplicates=null,EvidenceKind? Evidence=null)
 {
     public string? Value(RuleFact key)
     {
         static string? Size(long? n,decimal scale)=>n==null?null:(n.Value/scale).ToString("0.################",CultureInfo.InvariantCulture);
         object? value=key switch
         {
-            RuleFact.Kind=>Resource,RuleFact.Extension=>Path==""?null:System.IO.Path.GetExtension(Path).TrimStart('.'),
+            RuleFact.Evidence=>Evidence,RuleFact.Kind=>Resource,RuleFact.Extension=>Path==""?null:System.IO.Path.GetExtension(Path).TrimStart('.'),
             RuleFact.SizeMiB=>Size(Bytes,Units.MiB),RuleFact.Width=>Width,RuleFact.Height=>Height,
             RuleFact.Resolution=>Width.HasValue && Height.HasValue?Math.Max(Width.Value,Height.Value):null,
             RuleFact.Duration=>Seconds,RuleFact.BitrateKbps=>Size(Bitrate,1000),RuleFact.Channels=>Channels,RuleFact.SampleRate=>SampleRate,

@@ -163,6 +163,8 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
             if (interrupted > 0) Notify(L.T("An interrupted operation was recorded. Check Backups and Recovery.", "Se registró una operación interrumpida. Revisa Respaldos y Recuperación."), true);
             if (pending > 0) Notify(L.T("A folder rename needs review in local data.", "Hay un cambio de nombre pendiente en los datos locales."));
             LoadCatalog(active?.Id);
+            await TryAsync(()=>ConfigureRulesAsync(startup:true));
+            if(Active!=null)Signal(Active.Id,Atlas.Engineering.AutomationEvent.Opened);
             await Page.EnterAsync();
         });
     }
@@ -184,7 +186,10 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
 
     public async Task SelectAsync(long? id, Area? area = null)
     {
+        var prior=Catalog;
+        var previous=Active;
         LoadCatalog(id);
+        await SelectionEvents(previous,prior);
         if (area != null && Page.Area != area) await NavigateAsync(area.Value);
         else await Page.EnterAsync();
     }
@@ -424,6 +429,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     {
         if (disposed) return;
         disposed = true;
+        StopRules();
         operation?.Cancel();
         notification?.Cancel();
         notification?.Dispose();

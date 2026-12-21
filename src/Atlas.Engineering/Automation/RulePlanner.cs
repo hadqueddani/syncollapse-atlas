@@ -88,7 +88,7 @@ public static class RulePlanner
             else if(book.Policy.Paused && !simulate)block="paused";
             else if(cycles.Contains(rule.Id))block="ruleCycle";
             else if((signal.Lineage?.Length??0)>=book.Policy.Depth || signal.Lineage?.Contains(rule.Id)==true)block="recursion";
-            else if(!simulate && scheduled.Last>0 && now-scheduled.Last<rule.CooldownSeconds*TimeSpan.TicksPerSecond)block="cooldown";
+            else if(!simulate && rule.When!=AutomationEvent.Registered && scheduled.Last>0 && now-scheduled.Last<rule.CooldownSeconds*TimeSpan.TicksPerSecond)block="cooldown";
             else if(!Available(rule.Availability,items[0],signal.OnPower))block="availability";
             if(signal.Block is {Length:>0} reason)block=reason;
 

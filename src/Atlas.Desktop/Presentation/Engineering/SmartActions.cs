@@ -42,6 +42,7 @@ public sealed partial class SmartModel
             ct.ThrowIfCancellationRequested();
             if(!Here || current!=plan || context!=Context())throw new EngineeringException("stale");
             if(!ReferenceEquals(trusted,await Trust(p,ct)))throw new EngineeringException("gitReview");
+            await Shell.BeforeChangesAsync(p,current.Steps.Select(x=>x.Path),ct);
             var saved=current.Editor?
                 await Hub.Executor.RequestEditorAsync(p,current.Id,current.Id,trusted,output!,ct):
                 await Hub.Executor.ApplyLocalAsync(p,current.Id,current.Id,trusted,ct,Shell.Progress());

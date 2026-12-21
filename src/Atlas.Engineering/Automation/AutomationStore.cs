@@ -43,7 +43,11 @@ public sealed partial class EngineeringStore
             tx.Commit();
         }
         using var read=db.BeginTransaction(deferred:true);
-        return new(Policy(db,read,project),ReadRules(db,read,project));
+        var entries=ReadRules(db,read,project);
+        // Registration happens before a new project can have any local rules. These
+        // explicitly reviewed catalog rules are visible in every project's editor.
+        if(project>0)entries=[..entries,..ReadRules(db,read,0)];
+        return new(Policy(db,read,project),entries);
     }
 
     public void SaveAutomationPolicy(Project project,AutomationPolicy policy)
@@ -92,7 +96,8 @@ public sealed partial class EngineeringStore
         Guard.Require(incoming.Length is >0 and <=128,"ruleLimit");
         using var db=Open();
         using var tx=db.BeginTransaction();
-        var map=ReadRules(db,tx,project).ToDictionary(x=>x.Rule.Id);
+        Guard.Require(project>0,"projectMismatch");
+        var map=ReadRules(db,tx,project).Concat(ReadRules(db,tx,0)).ToDictionary(x=>x.Rule.Id);
         HashSet<string> changed=[];
         foreach(var rule in incoming)
         {
@@ -105,8 +110,12 @@ public sealed partial class EngineeringStore
             long due=rule.Enabled && rule.Schedule!=null?
                 old is { Rule.Enabled:true } && old.Rule.Schedule==rule.Schedule?old.Due:rule.Schedule.Next(utc??Units.Now)??0:0;
             map[rule.Id]=new(rule,old?.Last??0,due);
-            Guard.Require(map.Count<=256,"ruleLimit");
-            InsertRule(db,tx,project,rule,due);
+            long Scope(AutomationRule r)=>r.When==AutomationEvent.Registered?0:project;
+            long scope=Scope(rule);
+            Guard.Require(map.Values.Count(r=>Scope(r.Rule)==scope)<=256,"ruleLimit");
+            if(old!=null && Scope(old.Rule)!=scope)
+                db.Execute("DELETE FROM rules WHERE project=$p AND key=$i",tx,("$p",Scope(old.Rule)),("$i",rule.Id));
+            InsertRule(db,tx,scope,rule,due);
         }
         if(incoming.Any(x=>x.Enabled))Guard.Require(RulePlanner.Cycles(map.Values.Select(x=>x.Rule)).Count==0,"ruleCycle");
         ct.ThrowIfCancellationRequested();tx.Commit();
@@ -117,7 +126,7 @@ public sealed partial class EngineeringStore
         Guard.Require(confirmed,"confirm");
         using var db=Open();
         using var remove=db.Query("DELETE FROM rules WHERE project=$p AND key=$i AND payload=$v",null,
-            ("$p",project),("$i",reviewed.Id),("$v",Exchange.Pack(reviewed)));
+            ("$p",reviewed.When==AutomationEvent.Registered?0:project),("$i",reviewed.Id),("$v",Exchange.Pack(reviewed)));
         Guard.Require(remove.ExecuteNonQuery()==1,"stale");
     }
 

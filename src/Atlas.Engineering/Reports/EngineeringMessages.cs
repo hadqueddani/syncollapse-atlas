@@ -155,6 +155,9 @@ public sealed partial class EngineeringLanguage
         "timeout"=>T("The execution time limit expired.","Se agotó el tiempo de ejecución."),
         "interrupted"=>T("Atlas closed before completion. Check outputs before retrying.","Atlas se cerró antes de terminar. Verifica las salidas antes de repetir."),
         "unexpected"=>T("Unexpected failure. Review the local log.","Error inesperado. Consulta el registro local."),
+        "registrationRule"=>T("Registration rules apply to new projects. Choose actions without an output folder or individual input files.","El registro se aplica a proyectos nuevos. Elige acciones sin carpeta de salida ni archivos individuales."),
+        "preflightRule"=>T("Before an approved change use only snapshots, logs or notifications.","Antes de un cambio aprobado usa solo instantáneas, registros o avisos."),
+        "preflightFailed"=>T("The required snapshot did not complete. Review automation history before retrying.","La instantánea requerida no se completó. Revisa el historial de automatización antes de reintentar."),
         ""=>"",
         _=>T("Review the local log for details.","Consulta los detalles en el registro local.")+" ("+code+")"
     };

@@ -15,7 +15,8 @@ public sealed partial class App
     static partial void ConfigureServices(IServiceCollection services)
     {
         services.AddSingleton<AutomationInputs>().AddSingleton<AutomationMedia>().AddSingleton<EventReports>()
-            .AddSingleton<IAutomationEffects,AutomationEffects>().AddSingleton<AutomationEngine>().AddSingleton<AutomationSchedule>();
+            .AddSingleton<IAutomationEffects,AutomationEffects>().AddSingleton<AutomationEngine>().AddSingleton<AutomationSchedule>()
+            .AddSingleton<AutomationMonitor>();
         services.AddSingleton<ProjectVersions>().AddSingleton<ProjectDiff>().AddSingleton<DiffDetails>().AddSingleton<DiffEvidence>();
         services.AddSingleton<PerformanceSessions>().AddSingleton<AssetIntelligence>().AddSingleton<AssetSimilarity>();
         services.AddSingleton<EngineeringStore>().AddSingleton<BuildImporter>().AddSingleton<BuildAnalysis>().AddSingleton<UnityRebuild>()
@@ -65,6 +66,8 @@ public sealed partial class ShellModel
         var project = Active;
         if (project == null) return;
         var result = await scanner.ScanAsync(project, ct, Progress(), rebuild);
+        Signal(project.Id,AutomationEvent.Scanned,new(ProjectBytes:result.Bytes,
+            Growth:project.ScannedUtc>0?result.Bytes-project.TotalBytes:null));
         await SelectAsync(project.Id);
         Notify($"{L.ScanDone}   ·   {L.FileQuantity(result.Count)}   ·   {Units.Size(result.Bytes)}" +
             (result.Issues > 0 ? $"   ·   {L.Skipped}  {result.Issues:N0}" : ""));

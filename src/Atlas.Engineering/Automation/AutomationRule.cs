@@ -17,7 +17,7 @@ public enum RuleFact
 {
     All,Any,Kind,Extension,SizeMiB,Resolution,Width,Height,Duration,BitrateKbps,Channels,SampleRate,
     Triangles,MemoryMiB,Platform,Directory,Tag,Git,Unity,FreeGiB,Diagnostic,Risk,OverBudget,
-    GrowthMiB,ProjectMiB,GitOversize,Broken,DuplicateCount
+    GrowthMiB,ProjectMiB,GitOversize,Broken,DuplicateCount,Evidence
 }
 public enum TestOp { Equal,NotEqual,Greater,AtLeast,Less,AtMost,Contains,StartsWith }
 public enum GitCondition { None,Clean,Modified,Conflict }
@@ -95,6 +95,10 @@ public sealed record AutomationRule(string Id,string Name,AutomationEvent When,R
                 _=>step.Parameter==""
             },"invalidAction");
             Guard.Require(!step.NeedsFile || When!=AutomationEvent.FileRemoved,"invalidAction");
+            if(When==AutomationEvent.Registered)
+                Guard.Require(!step.NeedsOutput && !step.NeedsFile,"registrationRule");
+            if(When==AutomationEvent.BeforeOptimization)
+                Guard.Require(step.Action is AutoAction.Snapshot or AutoAction.Log or AutoAction.Notify,"preflightRule");
         }
         return this;
     }

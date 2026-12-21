@@ -137,6 +137,7 @@ public sealed partial class ProjectsModel(ShellModel shell, ProjectProbe probe) 
             $"{project.Root}\nUnity {project.Info.Version}\n\n{L.LaunchHint}", L.OpenProject)) return;
         await Task.Run(() => Shell.Manager.Launch(project, Shell.Options.EditorRoot), ct);
         await Shell.SelectAsync(project.Id);
+        Shell.Signal(project.Id,Atlas.Engineering.AutomationEvent.Opened);
     });
 
     [RelayCommand] Task LaunchSelectedAsync() => LaunchAsync(Selected?.Data);

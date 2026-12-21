@@ -225,6 +225,7 @@ public sealed partial class BackupsModel(ShellModel shell,BackupService service)
         try
         {
             var result=await service.CreateAsync(p,folder,options,ct,Shell.Progress());
+            if(result.Status=="verified")Shell.Signal(p.Id,Atlas.Engineering.AutomationEvent.BackupFinished);
             select=result.Key;
             Shell.Notify($"{L.BackupDone}   ·   {L.FileQuantity(result.Count)}   ·   {Units.Size(result.Bytes)}");
         }

@@ -251,6 +251,7 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
             ct.ThrowIfCancellationRequested();
             last=kind==EvidenceKind.Build?await Hub.Builds.ImportAsync(p,path,ct,progress):
                 await Hub.Captures.ImportAsync(p,path,kind,ct,progress);
+            if(kind==EvidenceKind.Build)await Shell.ObserveBuildAsync(p,last,ct);
         }
         await Hub.LoadAsync(p,ct);
         Shell.Notify(T("Reports imported","Informes importados")+"   ·   "+paths.Length);
@@ -279,6 +280,7 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
         var build=await service.RunAsync(request,request.ApprovalId,Shell.Options,ct,Shell.Progress());
         Hub.Estimates=null;
         await Hub.LoadAsync(p,ct);
+        await Shell.ObserveBuildAsync(p,build,ct);
         Shell.Notify(L.EngOutput+"   ·   "+E.Size(build.Header.OutputBytes)+"   ·   "+request.Output,true);
         return build;
     }

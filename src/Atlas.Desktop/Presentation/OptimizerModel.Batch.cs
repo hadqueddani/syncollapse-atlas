@@ -96,6 +96,7 @@ public sealed partial class OptimizerModel
                 L.MediaReplace,plan.Jobs.Where(j=>j.Error==null).Select(j=>j.Source.Path).ToArray()))
             {LoadPreview();return;}
             confirmation=plan.Batch;
+            await Shell.BeforeConversionAsync(plan,ct);
         }
         ct.ThrowIfCancellationRequested();
         Shell.OperationText=L.MediaProcessing;
@@ -138,6 +139,7 @@ public sealed partial class OptimizerModel
             BatchInfo="";
             // Reconcile from the committed journal even if dispatcher progress was coalesced at shutdown.
             var current=await Task.Run(()=>work.Store.GetBatch(plan.Batch));
+            Shell.Conversions(current);
             bulk=true;
             try
             {

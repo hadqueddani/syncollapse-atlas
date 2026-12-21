@@ -70,7 +70,16 @@ public sealed class BuildImporter(EngineeringStore store)
     internal Task<Capture> ImportPlayerAsync(Project project,string path,CancellationToken ct,IProgress<WorkProgress>? progress)=>
         ReportImport.LoadAsync(store,project,path,EvidenceKind.Build,new BuildCheck(project),ct,progress);
 
-    sealed class BuildCheck(Project? expected=null) : IRecordCheck
+    public Task<Capture> ObserveAsync(Project project,string path,CancellationToken ct,IProgress<WorkProgress>? progress=null)
+    {
+        var allowed=SafeFileSystem.Child(SafeFileSystem.Root(project.Root),"Library/SyncollapseAtlas");
+        Guard.Require(RelativePath.Comparer.Equals(Path.GetDirectoryName(path),allowed) &&
+            Path.GetFileName(path).StartsWith("build-",StringComparison.Ordinal) &&
+            Path.GetExtension(path)==".json","unsafe");
+        return ReportImport.LoadAsync(store,project,path,EvidenceKind.Build,new BuildCheck(observed:project),ct,progress);
+    }
+
+    sealed class BuildCheck(Project? expected=null,Project? observed=null) : IRecordCheck
     {
         readonly HashSet<(string Kind,string Path,string Container,string Id)> unique = [];
         readonly HashSet<string> bundles = [];
@@ -80,6 +89,9 @@ public sealed class BuildImporter(EngineeringStore store)
         int entries;
         public string Check(string kind, System.Text.Json.JsonElement json, CaptureHeader header)
         {
+            if(observed!=null && entries==0)
+                Guard.Require(header.Origin=="Unity" && !header.Synthetic && header.Project==observed.Name &&
+                    header.Unity==observed.Info.Version && header.Result is "Succeeded" or "Failed" or "Cancelled","projectMismatch");
             if(expected!=null && entries==0)
                 Guard.Require(header.Origin=="Unity" && header.Platform=="StandaloneWindows64" && header.Detailed && !header.Synthetic &&
                     header.Result=="Succeeded" && header.Project==expected.Name && header.Unity==expected.Info.Version &&

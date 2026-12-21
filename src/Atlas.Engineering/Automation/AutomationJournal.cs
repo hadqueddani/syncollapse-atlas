@@ -27,7 +27,7 @@ public sealed partial class EngineeringStore
         if(record.State==RuleState.Running)
         {
             using var update=db.Query("UPDATE rules SET last=$now WHERE project=$p AND key=$key AND payload=$v",tx,
-                ("$now",record.Utc),("$p",record.Project),("$key",rule.Id),("$v",Exchange.Pack(rule)));
+                ("$now",record.Utc),("$p",rule.When==AutomationEvent.Registered?0:record.Project),("$key",rule.Id),("$v",Exchange.Pack(rule)));
             Guard.Require(rule.Enabled && update.ExecuteNonQuery()==1,"stale");
         }
         string data=Exchange.Pack(record);

@@ -95,7 +95,9 @@ public sealed class AutomationInputs(AtlasDatabase db,LocalState home,MediaProbe
             {
                 var kind=AssetRules.Classify(key);
                 item=item with {Resource=kind};
-                if(input.Event!=AutomationEvent.FileRemoved)
+                if(input.Event!=AutomationEvent.FileRemoved &&
+                    !(input.Event is AutomationEvent.PackagesChanged or AutomationEvent.SettingsChanged &&
+                        !File.Exists(SafeFileSystem.Child(root,key))))
                 {
                     string file=SafeFileSystem.Child(root,key);
                     if(!File.Exists(file))throw new EngineeringException("missing");

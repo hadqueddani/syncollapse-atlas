@@ -14,7 +14,7 @@ public sealed partial class PerformanceModel(ShellModel shell,PerformanceSession
     public void Request(Capture capture,int index=0)=>requested=(capture,index);
     public override Area Area=>Area.Performance;
     public override string Title=>L.PerformanceTitle;
-    const string SettingsKey="frame-tools.v1";
+    internal const string SettingsKey="frame-tools.v1";
     FramePreferences options=new();
     public FrameBudget Budget=>options.Budget??new();
     public SessionLimits Retention=>options.Retention??new();
@@ -229,6 +229,7 @@ public sealed partial class PerformanceModel(ShellModel shell,PerformanceSession
         foreach(var path in files)
         {
             end=await sessions.ImportAsync(project,path,ct,Shell.Progress());
+            await AddedCapture(project,end,ct);
             if(!Here || project.Id!=ProjectId)return;
         }
         await Reload(ct);
@@ -275,6 +276,7 @@ public sealed partial class PerformanceModel(ShellModel shell,PerformanceSession
             if(completed!=null && Here && project.Id==ProjectId)
             {
                 var c=await sessions.ImportAsync(project,completed,token);
+                await AddedCapture(project,c,token);
                 await Reload(token);
                 await Open(c,token);
             }

@@ -218,6 +218,7 @@ public sealed partial class DiffModel(ShellModel shell,ProjectVersions versions,
         ct.ThrowIfCancellationRequested();
         var associations=await evidence.CompareAsync(result,Selections(true),Selections(false),ct);
         ct.ThrowIfCancellationRequested();
+        Shell.DiffAlerts(associations);
         Pair=result;linked=associations;focused=null;tab=0;FindValue="";filter=Filters[0];
         SetTotals();Changed();
         await Refilter(ct);

@@ -24,6 +24,7 @@ public sealed partial class ShellModel
 
     void RegisterTools(IServiceProvider services)
     {
+        BindAutomations(services);
         Add(new DiffModel(this,services.GetRequiredService<ProjectVersions>(),services.GetRequiredService<ProjectDiff>(),
             services.GetRequiredService<DiffDetails>(),services.GetRequiredService<DiffEvidence>(),services.GetRequiredService<Atlas.Optimizer.EngineDiscovery>()));
         Add(new PerformanceModel(this,services.GetRequiredService<PerformanceSessions>()));

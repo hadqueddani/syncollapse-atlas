@@ -53,6 +53,11 @@ public sealed partial class EngineeringLanguage
         RuleFact.ProjectMiB=>T("Project (MiB)","Proyecto (MiB)"),
         RuleFact.GitOversize=>T("Over Git limit","Sobre el límite Git"),
         RuleFact.Broken=>T("Broken references","Referencias rotas"),
+        RuleFact.Evidence=>T("Capture type","Tipo de captura"),
+        EvidenceKind.Build=>T("Build","Compilación"),
+        EvidenceKind.Inventory=>T("Inventory","Inventario"),
+        EvidenceKind.Session=>T("Memory","Memoria"),
+        EvidenceKind.Performance=>T("Performance","Rendimiento"),
         RuleFact.DuplicateCount=>T("Duplicates","Duplicados"),
         TestOp.Equal=>T("=","="),
         TestOp.NotEqual=>T("≠","≠"),
@@ -154,6 +159,7 @@ public sealed partial class EngineeringLanguage
         if(string.IsNullOrEmpty(value))return "—";
         return fact switch
         {
+            RuleFact.Evidence when Enum.TryParse<EvidenceKind>(value,out var family)=>Name(family),
             RuleFact.Kind when Enum.TryParse<AssetKind>(value,out var kind)=>Name(kind),
             RuleFact.Git when Enum.TryParse<GitCondition>(value,out var git)=>Name(git),
             RuleFact.Unity when Enum.TryParse<UnityCondition>(value,out var unity)=>Name(unity),

@@ -8,7 +8,7 @@ namespace Atlas.Desktop;
 public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence analyzer,AssetSimilarity similarity,
     PerformanceSessions captures,EngineDiscovery discovery):EngineeringPage(shell)
 {
-    const string OptionsKey="usage.v1";
+    internal const string OptionsKey="usage.v1";
     int tab;
     string? request;
     bool rebuilding;

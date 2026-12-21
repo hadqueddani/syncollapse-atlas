@@ -7,6 +7,12 @@ namespace Atlas.Engineering;
 public sealed class AutomationSchedule(EngineeringStore store)
 {
     readonly HashSet<(long Project,string Id)> started=[],idle=[];
+    public void DeferStartup(long project,RuleBook book)
+    {
+        foreach(var entry in book.Entries)
+            if(entry.Rule is {Enabled:true,Schedule.Frequency:Cadence.Startup})started.Add((project,entry.Rule.Id));
+    }
+
     public AutomationSignal[] Due(long project,RuleBook book,long utc,TimeSpan? inactive,bool? onPower,CancellationToken ct)
     {
         if(book.Policy.Paused)return [];
@@ -56,6 +62,7 @@ public sealed class AutomationInbox
         lock(gate)
         {
             foreach(var path in paths.Take(Limit))suppressed[Guard.Path(path)]=through;
+            foreach(var key in pending.Where(p=>suppressed.ContainsKey(p.Value.Data.Path)).Select(p=>p.Key).ToArray())pending.Remove(key);
             if(suppressed.Count>Limit)
                 foreach(var stale in suppressed.OrderBy(x=>x.Value).Take(suppressed.Count-Limit).ToArray())suppressed.Remove(stale.Key);
         }
