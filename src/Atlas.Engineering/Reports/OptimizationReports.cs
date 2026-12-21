@@ -9,11 +9,12 @@ public sealed partial class EngineeringBook
         b.Model(batch.Profile,batch.Device,batch.Git,batch.Scanned);
         b.Detail("Analysis","Análisis",Date(batch.Utc));
         b.Detail("Verified backup in history","Respaldo verificado en el historial",b.L.Yes(batch.HasBackup));
-        b.Detail("Build / session","Compilación / sesión",$"{batch.BuildId} / {batch.SessionId}");
+        b.Detail("Build / session","Compilación / sesión",b.EvidenceId(batch.BuildId)+" / "+b.EvidenceId(batch.SessionId));
         b.Highlight("Findings","Hallazgos",batch.Items.Length);
         b.Highlight("For review","Para revisar",batch.Items.Count(x=>x.Execution is Execution.LocalReview or Execution.EditorReview));
         b.Highlight("High risk","Riesgo alto",batch.Items.Count(x=>x.Risk==Risk.High));
         b.Highlight("Platform target","Destino",b.L.Name(batch.Device.Target));
+        if(batch.Sources!=null)b.SourceCoverage(batch.Sources);
         b.AdviceRows(batch.Items);
         return b;
     }
@@ -71,11 +72,12 @@ public sealed partial class EngineeringBook
             F("quality","Quality","Calidad"),F("effort","Cost","Coste"),Dependencies,F("truncated","Limited list","Lista limitada"),
             F("execution","Execution","Ejecución"),F("undo","Recovery","Recuperación"),..SavingColumns()],
             items.Select(AdviceRow));
+        SignalRows(items);
     }
     object?[] AdviceRow(Advice a)
     {
         var text=L.RuleText(a.Rule);
-        return [Alias(a.Id),text.Title,L.Category(a.Category),text.Description,text.Cause,Private && a.Rule is not (Rule.VideoRate or Rule.VideoSize or Rule.MemoryLimit or Rule.BuildLimit
+        return [Alias(a.Id),L.FindingTitle(a),L.Category(a.Category),text.Description,text.Cause,a.Frame is {} signal?L.FrameFacts(signal):Private && a.Rule is not (Rule.VideoRate or Rule.VideoSize or Rule.MemoryLimit or Rule.BuildLimit
             or Rule.BuildRegression or Rule.ShaderCache or Rule.TemporaryFile or Rule.SessionGrowth or Rule.GitChanges
             or Rule.BackupStatus or Rule.ShaderVariants)?Alias(a.Evidence):a.Evidence,
             List(a.Files),Alias(a.Current),L.Proposed(a),text.Next,Alias(a.Platform),a.Priority,L.Name(a.Risk),L.Name(a.Confidence),L.Name(a.Quality),L.Name(a.Cost),

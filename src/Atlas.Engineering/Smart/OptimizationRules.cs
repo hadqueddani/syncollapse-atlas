@@ -26,7 +26,7 @@ public sealed class OptimizationRules
     public void Add(Rule rule,string category,string[] files,string evidence,string current="",
         Suggestion? proposal=null,Execution execution=Execution.Manual,EvidenceQuality confidence=EvidenceQuality.High,
         Risk risk=Risk.Moderate,Impact quality=Impact.None,Effort cost=Effort.Low,Savings? savings=null,string[]? dependencies=null,
-        string key="",string objectKey="",string? context=null)
+        string key="",string objectKey="",string? context=null,FrameSignal? frame=null,GeometrySignal? geometry=null)
     {
         if (!profile.Includes(rule) || !Advice.IsOutput(rule,current) && files.Any(excluded.Contains)) return;
         string id=Advice.Key(rule,key.Length>0?key:files.FirstOrDefault()??evidence,device.Target.ToString());
@@ -34,7 +34,7 @@ public sealed class OptimizationRules
         if (profile.PreserveQuality && quality!=Impact.None && execution==Execution.EditorReview)
             execution=Execution.Manual;
         var item=new Advice(id,rule,category,files,device.Name,evidence,current,proposal??new(ChangeAction.None),execution,
-            confidence,risk,quality,cost,savings??new(),dependencies??[],0,ObjectKey:objectKey,Context:context);
+            confidence,risk,quality,cost,savings??new(),dependencies??[],0,ObjectKey:objectKey,Context:context,Frame:frame,Geometry:geometry);
         advice.TryAdd(id,item with {Priority=Ranking.Score(item,profile.Ranking)});
     }
 

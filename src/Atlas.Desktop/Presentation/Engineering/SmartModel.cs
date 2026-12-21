@@ -34,7 +34,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
     public string EvidenceSummary=>Strategy.CleanupOnly?L.SmartLocal:
         string.Join("  ·  ",new[]{TestInputs?TestLabel:"",Inventory==null?L.MemSource:L.MemInventory+" #"+Inventory.Id,
             Player==null?"":L.BuildTool+" #"+Player.Id,Layout==null?"":"Bundles #"+Layout.Id,
-            Recording==null?"":L.MemObserve+" #"+Recording.Id}.Where(x=>x!=""));
+            Recording==null?"":L.MemObserve+" #"+Recording.Id,Performance==null?"":L.PerformanceTitle+" #"+Performance.Id}.Where(x=>x!=""));
     public string GitSummary=>batch==null?"":GitLabel(batch.Git);
     public bool GitWarning=>batch?.Git.State is "untrusted" or "dirty" or "conflict";
     OptimizationProfile Strategy=>Prefs.Strategy;
@@ -51,9 +51,29 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
     Capture? Baseline=>Player!=null && Hub.Baseline is {} earlier && EngineeringWorkspace.IsPlayer(earlier) && Accept(earlier)?earlier:null;
     Capture? Layout=>Hub.BuildHistory.FirstOrDefault(c=>MatchesLayout(c) && Accept(c));
     Capture? Recording=>Hub.Session is {} c && Device.Matches(c.Header.Platform) && Accept(c)?c:null;
+    FrameBudget frameBudget=new();
+    UsageOptions usageOptions=new();
+    Capture? frameInput;
+    Capture? Performance=>Strategy.Includes(Rule.FramePressure) && frameInput is {} c && Device.Matches(c.Header.Platform) && Accept(c)?c:null;
+    async Task ReadSignals(long project,CancellationToken ct)
+    {
+        var loaded=await Task.Run(()=>
+        {
+            var prefs=Hub.Store.Preference(project,PerformanceModel.SettingsKey,new FramePreferences());
+            var budget=prefs.Budget??new();
+            try{budget.Validate();}catch(EngineeringException){budget=new();}
+            var usage=Hub.Store.Preference(project,IntelligenceModel.OptionsKey,new UsageOptions());
+            var capture=prefs.Id==0?null:Hub.Store.FindCapture(project,EvidenceKind.Performance,prefs.Id);
+            capture??=Hub.Store.History(project,EvidenceKind.Performance,1).FirstOrDefault();
+            return (capture,budget,usage);
+        },ct);
+        ct.ThrowIfCancellationRequested();
+        if(Here && project==ProjectId)(frameInput,frameBudget,usageOptions)=loaded;
+    }
     bool TestInputs=>!Strategy.CleanupOnly && (Hub.Inventory(Device)?.Header.Synthetic==true ||
         MatchesPlayer(Hub.CurrentBuild) && (Hub.CurrentBuild?.Header.Synthetic==true || Hub.Baseline?.Header.Synthetic==true) ||
         Hub.BuildHistory.FirstOrDefault(MatchesLayout)?.Header.Synthetic==true ||
+        Strategy.Includes(Rule.FramePressure) && frameInput is {Header.Synthetic:true} f && Device.Matches(f.Header.Platform) ||
         Hub.Session is {Header.Synthetic:true} s && Device.Matches(s.Header.Platform));
     string TestLabel=>includeTestData?T("Synthetic · read only","Sintético · solo lectura"):T("Test data excluded","Pruebas excluidas");
     public Task ToggleTestInputsAsync()
@@ -65,12 +85,14 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
     }
     string GitLabel(GitEvidence git)=>E.GitLabel(git);
     string Context()=>System.Text.Json.JsonSerializer.Serialize(new {Strategy,Device,Prefs.Budget,inv=Inventory?.Id,build=Player?.Id,
-        previous=Baseline?.Id,layout=Layout?.Id,session=Recording?.Id,Shell.Options.GitExecutable,Shell.Options.GitLimitMiB,Shell.Options.LargeFileMiB});
+        previous=Baseline?.Id,layout=Layout?.Id,session=Recording?.Id,frames=Performance?.Id,frameBudget,usageOptions,
+        Shell.Options.GitExecutable,Shell.Options.GitLimitMiB,Shell.Options.LargeFileMiB});
     Task<Atlas.VersionControl.GitSession?> Trust(Project project,CancellationToken ct)=>Task.Run(()=>Shell.Section<VersionControlModel>().ReviewedSession(project),ct);
 
     protected override void Reset()
     {
         tab=0;Message="";Metrics=[];grouped=true;includeTestData=false;
+        frameInput=null;frameBudget=new();usageOptions=new();
         ClearBatch();ClearJournal();ClearFiltersCore();
         ProfileOptions=[];RuleFields=[];WeightFields=[];ThresholdFields=[];LimitFields=[];
         profilePanel=0;showSteps=true;
@@ -83,6 +105,7 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
     }
     protected override async Task LoadAsync(bool switched,CancellationToken ct)
     {
+        await ReadSignals(ProjectId,ct);
         InitProfiles();InitFilters();
         if(!TestInputs)includeTestData=false;
         var p=Active!;
@@ -100,11 +123,12 @@ public sealed partial class SmartModel(ShellModel shell):EngineeringPage(shell)
     {
         tab=0;ClearBatch();ClearFiltersCore();
         var p=await RefreshIndex(ct);
+        await ReadSignals(p.Id,ct);
         var profile=Strategy;
         var device=Device;
         var trusted=await Trust(p,ct);
         var input=new AnalysisRequest(profile,device,Prefs.Budget,Inventory,Player,Baseline,Recording,
-            Prefs.Excluded,Prefs.Ignored,trusted,Layout);
+            Prefs.Excluded,Prefs.Ignored,trusted,Layout,Performance,frameBudget,usageOptions);
         string stamp=Context();
         var output=await Hub.Advice.RunAsync(p,Shell.Options,input,ct,Shell.Progress(),Hub.Estimates);
         var index=await Task.Run(()=>output.Memory.Items.ToDictionary(x=>x.Resource.Key),ct);

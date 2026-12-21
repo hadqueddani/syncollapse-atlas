@@ -11,6 +11,68 @@ namespace Atlas.Tests;
 public sealed partial class WindowTests
 {
     [AvaloniaFact]
+    public async Task SmartSignalWindowConnectsRealPlayerPeakToGeometryAndBack()
+    {
+        using var f=new Fixture();
+        var ui=new TestInteraction{FolderResult=f.Destination,Answer="Signal Harbor",Accept=true};
+        using var provider=App.BuildServices(new LocalState(f.State),ui);
+        var shell=provider.GetRequiredService<ShellModel>();
+        var window=new MainWindow();
+        window.Connect(shell);window.Show();
+        try
+        {
+            await shell.InitializeAsync();
+            await shell.OpenDemoAsync();
+            await shell.NavigateAsync(Area.Performance);
+            var run=shell.Section<PerformanceModel>();
+            await run.SampleAsync();
+            shell.DismissCommand.Execute(null);
+            var take=Assert.Single(run.Captures,c=>c.Value?.Header is {Origin:"DevelopmentPlayer",Device.Scene:"Marker Run"});
+            run.Selected=take;
+            await Until(()=>!shell.Busy && run.Series?.Capture.Id==take.Id);
+            run.Tab=5;
+            await Until(()=>!run.Filtering);
+            run.BudgetFields[6].Text="300";
+            await run.ApplyCommand.ExecuteAsync(null);
+            Assert.Equal(300,run.Budget.DrawCalls);
+            await shell.NavigateAsync(Area.Smart);
+            var smart=shell.Section<SmartModel>();
+            await smart.ModeAsync("profiles");
+            smart.ThresholdFields.Single(x=>x.Key=="name").Text="Transit";
+            smart.ThresholdFields.Single(x=>x.Key=="mesh").Text="10000";
+            await smart.SaveProfileAsync();
+            shell.DismissCommand.Execute(null);
+            await smart.AnalyzeAsync();
+            Assert.True(smart.HasFindings,shell.Notice);
+            Assert.Equal(4,smart.Analysis!.Sources?.Models?.Measured);
+            Assert.Equal(take.Id,smart.Analysis!.Sources?.Performance);
+            smart.Find="Breakwater.obj";
+            await Until(()=>!smart.Filtering);
+            var shape=Assert.Single(smart.Table.Rows,x=>x.Data is Advice {Rule:Rule.GeometryReview});
+            var model=((Advice)shape.Data).Geometry!;
+            Assert.Equal(36248,model.Source.Triangles);
+            Assert.Equal(488,model.Visit?.Index);
+            smart.Table.Selection=shape;
+            Assert.Contains(smart.Links,x=>x.Icon=="Models");
+            EngineeringCapture(window,shell,"Smart-shape",1280,720);
+            smart.Find="Marker Run";
+            await Until(()=>!smart.Filtering);
+            var signal=Assert.Single(smart.Table.Rows,x=>x.Data is Advice {Frame.Finding.Problem:PerformanceProblem.DrawVolume});
+            smart.Table.Selection=signal;
+            Assert.Equal(397,((Advice)signal.Data).Frame!.Finding.Observed);
+            EngineeringCapture(window,shell,"Smart-frame",1366,768);
+            Assert.Contains(smart.Links,x=>x.Icon=="Intelligence");
+            var open=Assert.Single(smart.Links,x=>x.Icon=="Performance");
+            await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)open.Command).ExecuteAsync(null);
+            Assert.Same(run,shell.Page);
+            Assert.Equal(take.Id,run.Series?.Capture.Id);
+            Assert.Equal(488,run.SelectedFrame);
+            Assert.Equal(397,run.Series![run.SelectedFrame,FrameMetric.DrawCalls]);
+        }
+        finally{window.Close();}
+    }
+
+    [AvaloniaFact]
     public async Task EngineeringSmartWorkflowReviewIgnoreProfilesAndRequests()
     {
         using var f=new Fixture();
@@ -86,7 +148,10 @@ public sealed partial class WindowTests
             EngineeringCapture(window,shell,"Smart-weights",1280,720);
             page.ProfilePanelCommand.Execute("rules");
             page.RuleFields.Single(x=>x.Key=="NoReferences").Enabled=false;
-            Assert.Equal("30 / 31",page.Fields.First().Value);
+            var original=page.RuleFields.Where(f=>f.Key is not ("FramePressure" or "GeometryReview")).ToArray();
+            Assert.Equal(31,original.Length);
+            Assert.Equal(30,original.Count(f=>f.Enabled));
+            Assert.Equal("32 / 33",page.Fields.First().Value);
             Assert.Equal("Estación 2K",page.InspectorTitle);
             EngineeringCapture(window,shell,"Smart-rules",1280,720);
             page.ProfilePanelCommand.Execute("limits");

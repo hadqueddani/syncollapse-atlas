@@ -24,7 +24,8 @@ public sealed record Signature(long Size,long Modified,string Hash,string Guid="
 public sealed record Suggestion(ChangeAction Action, string Value="",string Target="");
 public sealed record Advice(string Id,Rule Rule,string Category,string[] Files,string Platform,string Evidence,string Current,
     Suggestion Suggestion,Execution Execution,EvidenceQuality Confidence,Risk Risk,Impact Quality,Effort Cost,
-    Savings Savings,string[] Dependencies,double Priority,Signature? Signature=null,string ObjectKey="",string? Context=null,bool MoreDependencies=false)
+    Savings Savings,string[] Dependencies,double Priority,Signature? Signature=null,string ObjectKey="",string? Context=null,bool MoreDependencies=false,
+    FrameSignal? Frame=null,GeometrySignal? Geometry=null)
 {
     [JsonIgnore] public string Path => Files.FirstOrDefault()??"";
     [JsonIgnore] public bool OutputPath=>IsOutput(Rule,Current);
@@ -37,7 +38,8 @@ public sealed record Advice(string Id,Rule Rule,string Category,string[] Files,s
 
 public sealed record GitEvidence(string State,int Count=0,string Head="",string Fingerprint="",string[]? Paths=null);
 public sealed record AnalysisBatch(long Project,long Scanned,long Utc,OptimizationProfile Profile,PlatformProfile Device,
-    Advice[] Items,MemoryResult Memory,GitEvidence Git,bool HasBackup,long? BuildId,long? SessionId,string Revision, Savings? Before=null,bool Synthetic=false);
+    Advice[] Items,MemoryResult Memory,GitEvidence Git,bool HasBackup,long? BuildId,long? SessionId,string Revision, Savings? Before=null,bool Synthetic=false,
+    AnalysisSources? Sources=null);
 
 public static class Ranking
 {

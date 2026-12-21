@@ -140,6 +140,7 @@ public sealed partial class EngineeringLanguage(bool spanish)
         "AssetBundle"=>"AssetBundles","Dependencies"=>T("Dependencies","Dependencias"),
         "Shader"=>"Shaders","Storage"=>T("Storage","Almacenamiento"),"Backups"=>T("Backups","Respaldos"),
         "Diagnostics"=>T("Diagnostics","Diagnóstico"),"Memory"=>T("Memory","Memoria"),
+        "Geometry"=>T("Geometry","Geometría"),"Performance"=>T("Performance","Rendimiento"),
         "Assets"=>T("Assets","Recursos"),"Build"=>T("Build","Compilación"),_=>key
     };
 

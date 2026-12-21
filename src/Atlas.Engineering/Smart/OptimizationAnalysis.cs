@@ -28,10 +28,11 @@ public static class GitPreflight
 
 public sealed record AnalysisRequest(OptimizationProfile Profile, PlatformProfile Device, BuildBudget Limits,
     Capture? Inventory=null, Capture? Build=null,Capture? Previous=null,Capture? Session=null,
-    string[]? Excluded=null,string[]? Ignored=null,[property:System.Text.Json.Serialization.JsonIgnore] GitSession? Git=null,Capture? Layout=null);
+    string[]? Excluded=null,string[]? Ignored=null,[property:System.Text.Json.Serialization.JsonIgnore] GitSession? Git=null,Capture? Layout=null,
+    Capture? Performance=null,FrameBudget? Frames=null,UsageOptions? Usage=null);
 
-public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store,MemoryAnalysis memory,MemoryImporter importer,
-    DiagnosticService diagnostics, BuildAnalysis builds)
+public sealed partial class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store,MemoryAnalysis memory,MemoryImporter importer,
+    DiagnosticService diagnostics, BuildAnalysis builds,GeometryEvidence? geometry=null)
 {
     public string Revision(Project p) => GitPreflight.Digest(Exchange.Pack(new
     {
@@ -48,9 +49,10 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         var device=request.Device;
         var policy=request.Profile.Validate();
         Guard.Require(device.Target==policy.Platform,"profile");
-        if(policy.CleanupOnly)request=request with {Inventory=null,Build=null,Previous=null,Session=null,Layout=null};
+        if(policy.CleanupOnly)request=request with {Inventory=null,Build=null,Previous=null,Session=null,Layout=null,Performance=null};
         bool synthetic=request.Inventory?.Header.Synthetic==true || request.Build?.Header.Synthetic==true ||
-            request.Previous?.Header.Synthetic==true || request.Session?.Header.Synthetic==true || request.Layout?.Header.Synthetic==true;
+            request.Previous?.Header.Synthetic==true || request.Session?.Header.Synthetic==true || request.Layout?.Header.Synthetic==true ||
+            request.Performance?.Header.Synthetic==true;
         var rules=new OptimizationRules(policy,device,request.Excluded,request.Ignored);
         var revision=Revision(project);
         var gate=new ProgressGate(progress);
@@ -86,6 +88,8 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         }
 
         long? sourceBytes=null;
+        AnalysisSources? sources=null;
+        UsageGraph? usage=null;
         MemoryResult analysis;
         if(policy.CleanupOnly)
             analysis=new(project.Id,project.ScannedUtc,device,[],MemoryTotals.Of([]),0,0,0,null,null);
@@ -107,7 +111,10 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
                     $"{Units.Size(analysis.Totals.Cpu!.Value)} > {Units.Size(device.CpuBudget!.Value)}":
                     $"{Units.Size(analysis.Totals.Gpu!.Value)} > {Units.Size(device.GpuBudget!.Value)}",
                     execution:Execution.Information,risk:Risk.Low,key:alert,context:alert);
-            sourceBytes=await ProjectEvidence(project,settings,build,layout,analysis,policy,rules,ct,progress);
+            usage=await new AssetIntelligence(db,store).AnalyzeAsync(project,request.Usage??new(),ct,progress,
+                includePerformance:request.Performance?.Id);
+            sources=await InspectSignals(usage,request,analysis,rules,ct,progress);
+            sourceBytes=await ProjectEvidence(project,settings,build,layout,analysis,policy,rules,usage,ct,progress);
         }
         var cleanup=new Dictionary<string,IndexEntry>();
         foreach (var file in db.GeneratedFiles(project.Id,ct))
@@ -123,7 +130,7 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         }
         var items=rules.Results();
         bool reRank=false;
-        if(!policy.CleanupOnly)AddReferences(project.Id,items,build,layout,ct);
+        if(usage!=null)AddReferences(project.Id,items,build,layout,usage,ct);
         var resources=analysis.Items.Select(x=>x.Resource).ToDictionary(x=>x.Key);
         int checkedFiles=0;
         for(int i=0;i<items.Length;i++)
@@ -158,11 +165,11 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         if(reRank)items=Ranking.Sort(items,OrderMetric.Priority).ToArray();
         var batch=new AnalysisBatch(project.Id,project.ScannedUtc,Units.Now,policy,device,items,analysis,git,backup,
             build?.Capture.Id,request.Session?.Id,revision,
-            new(sourceBytes,project.TotalBytes,build?.Header.OutputBytes,analysis.Totals.Cpu,analysis.Totals.Gpu),synthetic);
+            new(sourceBytes,project.TotalBytes,build?.Header.OutputBytes,analysis.Totals.Cpu,analysis.Totals.Gpu),synthetic,sources);
         return batch;
     },ct);
 
-    void AddReferences(long project,Advice[] items,BuildView? build,BuildView? layout,CancellationToken ct)
+    void AddReferences(long project,Advice[] items,BuildView? build,BuildView? layout,UsageGraph usage,CancellationToken ct)
     {
         const int maximum=256;
         var filter=items.Where(x=>x.Execution!=Execution.Information || x.Rule==Rule.NoReferences)
@@ -176,6 +183,15 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
             if(paths.Count<=maximum)paths.Add(owner);
         }
         foreach(var (target,owner) in db.ReferencePaths(project,ct))Add(target,owner);
+        foreach(var path in filter)
+        {
+            if(usage.Find(path) is not {} node)continue;
+            foreach(var edge in node.Incoming)
+            {
+                ct.ThrowIfCancellationRequested();
+                if(edge.Enabled && !edge.Source.External)Add(path,edge.Source.Path);
+            }
+        }
         foreach(var view in new[]{build,layout}.OfType<BuildView>())
         {
             foreach(var (owner,targets) in view.Dependencies.Concat(view.Layout.Members))
@@ -195,8 +211,15 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
         }
     }
 
+    // A missing-link observation is informational only. It must not relax the stricter
+    // candidate and quarantine gates or suppress evidence of historical/dynamic use.
+    static bool NoKnownLinks(UsageNode node)=>node.State==UsageState.PotentiallyUnused ||
+        node is {State:UsageState.UnresolvedUsage,Reason:UsageSignal.ReadGap,HasMeta:true,HasDynamic:false,
+            EntryPoint:false,Reachable:false,Conditional:false,Incoming.Count:0} &&
+        !node.Evidence.Any(x=>x.Signal is UsageSignal.Historical or UsageSignal.Dynamic);
+
     async Task<long> ProjectEvidence(Project project,Preferences settings,BuildView? build,BuildView? layout,MemoryResult mem,
-        OptimizationProfile profile,OptimizationRules rules,CancellationToken ct,IProgress<WorkProgress>? progress)
+        OptimizationProfile profile,OptimizationRules rules,UsageGraph usage,CancellationToken ct,IProgress<WorkProgress>? progress)
     {
         foreach (string topic in new[]{DiagnosticService.Problems,DiagnosticService.Duplicates})
             if (db.LastCheck(project.Id,topic)==0)
@@ -229,12 +252,14 @@ public sealed class OptimizationAnalysis(AtlasDatabase db,EngineeringStore store
                 copies.Add(f);
             }
             if (profile.IncludeOrphans && f.Kind is AssetKind.Audio or AssetKind.Texture or AssetKind.Model or AssetKind.Material or AssetKind.Prefab
+                && usage.Find(f.Path) is {} node && NoKnownLinks(node)
                 && !row.Referenced && !row.EditorReferenced && row.Guid!="" && !built.Contains(f.Path) && !bundled.Contains(f.Path)
                 && !f.Path.Split('/').Any(s=>s.Equals("Resources",StringComparison.OrdinalIgnoreCase) ||
                     s.Equals("StreamingAssets",StringComparison.OrdinalIgnoreCase) || s.Equals("Plugins",StringComparison.OrdinalIgnoreCase) ||
                     s.Contains("Addressable",StringComparison.OrdinalIgnoreCase)))
                 rules.Add(Rule.NoReferences,"Dependencies",[f.Path],row.Guid,execution:Execution.Information,
-                    confidence:EvidenceQuality.Low,risk:Risk.Unknown,key:row.Guid);
+                    confidence:node.State==UsageState.PotentiallyUnused?EvidenceQuality.Low:EvidenceQuality.Insufficient,
+                    risk:Risk.Unknown,key:row.Guid,context:node.State==UsageState.PotentiallyUnused?null:"missingGraph");
         }
         foreach (var (hash,files) in duplicates)
         {

@@ -22,14 +22,15 @@ public sealed partial class GeometryEvidence
     // A user can explicitly inspect every model in Asset Intelligence. Smart Optimization
     // uses a bounded selection, preferring the largest supported sources.
     public Task<ModelSurvey> SurveyAsync(EngineeringStore store,UsageGraph graph,CancellationToken ct,
-        IProgress<WorkProgress>? progress=null,int? maximum=null,bool force=false)=>Task.Run(async()=>
+        IProgress<WorkProgress>? progress=null,int? maximum=null,bool force=false,IEnumerable<string>? exclude=null)=>Task.Run(async()=>
     {
         ct.ThrowIfCancellationRequested();
         if(maximum is <0)throw new ArgumentOutOfRangeException(nameof(maximum));
+        var omitted=new HashSet<string>(exclude??[],RelativePath.Comparer);
         var candidates=graph.Nodes.Where(n=>
         {
             ct.ThrowIfCancellationRequested();
-            return n.IsAsset && n.File.Kind==AssetKind.Model && GeometryEngine.CanRead(n.Path);
+            return n.IsAsset && n.File.Kind==AssetKind.Model && GeometryEngine.CanRead(n.Path) && !omitted.Contains(n.Path);
         }).OrderByDescending(n=>n.File.Bytes).ThenBy(n=>n.Path,StringComparer.Ordinal).ToArray();
         int count=Math.Min(maximum??int.MaxValue,candidates.Length);
         var result=new SurveyedModel[count];

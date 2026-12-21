@@ -159,6 +159,22 @@ public sealed partial class EngineeringLanguage
                 "El ahorro máximo supone conservar una copia. Distintos cargadores pueden necesitar rutas independientes."),
             T("Review the build pipeline and test a new output. Keep the original files intact.",
                 "Revisa el proceso de compilación y prueba una nueva salida. Conserva intactos los archivos originales.")),
+        Rule.FramePressure=>new(
+            T("Review a recorded signal","Revisar una señal registrada"),
+            T("The selected session contains a limit breach or a timing pattern worth inspecting.",
+                "La sesión elegida contiene un exceso de presupuesto o un patrón temporal que conviene revisar."),
+            T("Counters describe a sampled interval. Asset loads and dependencies in that scene do not establish a cause.",
+                "Los contadores describen un intervalo. Las cargas y dependencias de la escena no establecen una causa."),
+            T("Inspect the frame and repeat the measurement under comparable conditions.",
+                "Examina el fotograma y repite la medición en condiciones comparables.")),
+        Rule.GeometryReview=>new(
+            T("Review source mesh complexity","Revisar la complejidad de la malla"),
+            T("The decoded model exceeds the vertex threshold in this profile.",
+                "El modelo decodificado supera el límite de vértices del perfil."),
+            T("UV seams, material splits and dense topology can increase vertex and index storage. Runtime cost depends on import settings and visibility.",
+                "Las costuras UV, los materiales y una topología densa pueden aumentar los búferes. El coste real depende de la importación y la visibilidad."),
+            T("Review topology and LOD options in Mesh Optimizer. Keep the original and compare any exported copy before testing it in Unity.",
+                "Revisa la topología y los LOD en Mesh Optimizer. Conserva el original y compara las copias antes de probarlas en Unity.")),
         Rule.SessionGrowth=>new(
             T("Sustained memory growth", "Crecimiento de memoria sostenido"),
             T("Recorded minimum usage rose across three windows in one scene.", "El uso mínimo registrado subió en tres intervalos dentro de una escena."),

@@ -19,6 +19,14 @@ public sealed partial class SmartModel
             if(Baseline!=null)fields.Add(new(L.EngBaseline,Source(Baseline)));
             fields.Add(new("AssetBundles / Addressables",Source(Layout)));
             fields.Add(new(L.MemObserve,Source(Recording)));
+            if(Strategy.Includes(Rule.FramePressure))
+            {
+                fields.Add(new(L.PerformanceTitle,Source(Performance)));
+                if(Performance!=null)fields.Add(new(T("Frame budget","Presupuesto por fotograma"),frameBudget.Target+" FPS  ·  "+
+                    frameBudget.Milliseconds.ToString("0.###",E.Culture)+" ms"));
+                if(frameInput!=null && !Device.Matches(frameInput.Header.Platform))notes.Add(E.Message("platformMismatch"));
+            }
+            if(Strategy.Includes(Rule.GeometryReview))notes.Add(E.ModelLimit);
             if(Hub.CurrentBuild!=null && !MatchesPlayer(Hub.CurrentBuild) && EngineeringWorkspace.IsPlayer(Hub.CurrentBuild) ||
                 Hub.Session!=null && !Device.Matches(Hub.Session.Header.Platform))notes.Add(E.Message("platformMismatch"));
             if(TestInputs)notes.Add(includeTestData?E.Message("syntheticPlan"):T("Synthetic inputs are excluded by default.","Se excluyen por defecto las fuentes sintéticas."));
@@ -32,11 +40,18 @@ public sealed partial class SmartModel
             fields.Add(new("Git",GitLabel(data.Git)));
             fields.Add(new(L.SmartBackup,E.Yes(data.HasBackup)));
             fields.Add(new(L.MemObjects,data.Memory.Totals.Count.ToString("N0")));
+            if(data.Sources is {} sources)
+            {
+                if(sources.Models is {} models)fields.Add(new("3D",E.SourceCoverage(models)));
+                fields.Add(new(L.IntelligenceTitle,sources.Links.ToString("N0")+" · "+T("Read gaps","Lectura parcial")+"  "+sources.ReadGaps));
+                fields.Add(new(T("Unresolved loads","Cargas inciertas"),sources.DynamicGaps.ToString("N0")));
+            }
         }
         notes.Add(L.SmartImmediate);
         if(!Strategy.CleanupOnly)notes.Add(T("Select the active build and session in their analyzers. Compatible bundle metadata uses the latest imported layout.",
             "Selecciona la compilación y la sesión en sus analizadores. Se usa el último informe de paquetes compatible."));
-        List<PageButton> links=[Go(L.BuildTool,Area.Builds),Go(L.MemoryTool,Area.Memory),Go(L.VersionControl,Area.VersionControl),Go(L.Backups,Area.Backups)];
+        List<PageButton> links=[Go(L.BuildTool,Area.Builds),Go(L.MemoryTool,Area.Memory),Go(L.PerformanceTitle,Area.Performance),
+            Go(L.IntelligenceTitle,Area.Intelligence),Go(L.VersionControl,Area.VersionControl),Go(L.Backups,Area.Backups)];
         if(Findings && (TestInputs || includeTestData))links.Insert(0,Link(includeTestData?T("Exclude test data","Excluir datos de prueba"):
             T("Include test data · read only","Incluir pruebas · solo lectura"),"Smart",ToggleTestInputsAsync));
         Inspect(L.SmartSignals,Active?.Name??"","Smart",Title,fields,notes,links);
@@ -78,6 +93,7 @@ public sealed partial class SmartModel
         fields.Add(new("ID",a.Id));
         var links=new List<PageButton>();
         var notes=new List<string>();
+        AddSignalDetails(a,fields,notes,links);
         if(a.Context!=null)notes.Add(E.Message(a.Context));
         if(a.Rule==Rule.Inconsistent)notes.Add(L.Explain(a.Evidence).Fix);
         if(a.Rule==Rule.GitChanges)links.Add(Go(L.VersionControl,Area.VersionControl));
@@ -99,7 +115,7 @@ public sealed partial class SmartModel
             "Primeros 256 consumidores posibles. La carga dinámica puede añadir otros."));
         if(text.Next!=E.Proposed(a))notes.Add(text.Next);
         notes.Add(L.SmartScoreHint);
-        Inspect(text.Title,a.Path.Length==0?E.Category(a.Category):a.Path,a.Path==""?"Smart":FileIcon(a.Path),
+        Inspect(E.FindingTitle(a),a.Path.Length==0?E.Category(a.Category):a.Path,a.Path==""?"Smart":FileIcon(a.Path),
             E.Category(a.Category)+"   ·   "+E.Name(a.Execution),fields,notes,links);
     }
 

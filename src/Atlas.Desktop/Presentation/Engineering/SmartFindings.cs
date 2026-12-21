@@ -55,7 +55,8 @@ public sealed partial class SmartModel
         OrderMetric.Source or OrderMetric.Local or OrderMetric.Build or OrderMetric.Gpu or OrderMetric.Cpu=>e.Size(a.Savings.For(m)),
         _=>a.Priority.ToString("0.##",e.Culture)
     };
-    static string MainFile(Advice a,EngineeringLanguage e)=>a.Files.Length==0?e.Category(a.Category):a.Path+
+    static string MainFile(Advice a,EngineeringLanguage e)=>a.Frame is {} frame?
+        "#"+frame.Visit.Number+"  ·  "+e.FrameFacts(frame):a.Files.Length==0?e.Category(a.Category):a.Path+
         (a.Files.Length>1?"   +"+(a.Files.Length-1).ToString("N0"):"");
     async Task FindingsRows(AnalysisBatch data,CancellationToken ct)
     {
@@ -73,7 +74,8 @@ public sealed partial class SmartModel
                 ct.ThrowIfCancellationRequested();
                 return (filterRisk==0 || (int)a.Risk==filterRisk-1) && Benefit(a,benefit) &&
                     (method==0 || (int)a.Execution==method-1) && (Matches(names[a.Rule],key) || Matches(a.Evidence,key) ||
-                    Matches(a.Id,key) || Matches(e.Category(a.Category),key) || a.Files.Any(x=>Matches(x,key)));
+                    a.Frame is {} signal && (Matches(e.FindingTitle(a),key) || Matches(e.FrameLabel(signal.Finding.Metric),key) ||
+                        Matches(signal.Visit.Scene,key)) || Matches(a.Id,key) || Matches(e.Category(a.Category),key) || a.Files.Any(x=>Matches(x,key)));
             });
             var items=(mode==OrderMetric.Priority?allowed:Ranking.Sort(allowed,mode)).ToArray();
             object[] display=items;
@@ -96,6 +98,8 @@ public sealed partial class SmartModel
         Metrics=[new(L.SmartAdvice,data.Items.Length.ToString("N0")),new(L.SmartActionable,results.applicable.ToString("N0")),
             new(E.Name(Execution.Manual),results.manual.ToString("N0")),new(T("High risk","Riesgo alto"),results.high.ToString("N0"))];
         var notes=new List<string>();
+        if(data.Sources?.Models is {} survey && (survey.Limited || survey.Rows.Length>survey.Measured))
+            notes.Add(E.SourceCoverage(survey)+"  ·  "+L.IntelligenceTitle+" → 3D");
         if(data.Synthetic)notes.Add(E.Message("syntheticPlan"));
         if(data.Git.State is "untrusted" or "conflict")notes.Add(E.Message("gitReview"));
         if(data.Memory.Unavailable+data.Memory.Stale>0)notes.Add(T("Review missing or stale inputs in Memory Analyzer.","Revisa los datos ausentes u obsoletos en Memoria."));
@@ -105,8 +109,8 @@ public sealed partial class SmartModel
         {
             if(x is AdviceGroup g)return new(g,e.Category(g.Category),"","","",g.Items.Length.ToString("N0"),"Folder",group:true);
             var a=(Advice)x;
-            return new(a,e.Name(a.Rule),MainFile(a,e),e.Name(a.Risk),e.Name(a.Execution),Value(a,field,e),
-                a.Files.Length==0?"Info":FileIcon(a.Path),selected:picked.Contains(a.Id),mark:MarkAdvice);
+            return new(a,e.FindingTitle(a),MainFile(a,e),e.Name(a.Risk),e.Name(a.Execution),Value(a,field,e),
+                a.Frame!=null?"Performance":a.Files.Length==0?"Info":FileIcon(a.Path),selected:picked.Contains(a.Id),mark:MarkAdvice);
         },group && visible.Length>0?1:0,L.NoFindings,visible.Length);
     }
     void MarkAdvice(EvidenceRow row,bool selected)

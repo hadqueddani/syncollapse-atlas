@@ -105,7 +105,9 @@ public sealed class AutomationEffects(AtlasDatabase database,EngineeringStore st
                 Capture? Get(EvidenceKind kind,long? key)=>key.HasValue?store.FindCapture(id,kind,key.Value):null;
                 var request=new AnalysisRequest(strategy with {Platform=profile.Target},profile,target.BuildBudget??new(),
                     Get(EvidenceKind.Inventory,selection?.Inventory),Get(EvidenceKind.Build,selection?.Build),
-                    Session:Get(EvidenceKind.Session,selection?.Memory),Git:target.Git);
+                    Session:Get(EvidenceKind.Session,selection?.Memory),Git:target.Git,
+                    Performance:Get(EvidenceKind.Performance,selection?.Performance) is {} take && profile.Matches(take.Header.Platform)?take:null,
+                    Frames:target.Frames,Usage:target.Usage);
                 var advice=await optimization.RunAsync(project,target.Options,request,ct,progress);
                 var choices=advice.Items.Where(x=>!x.OutputPath && x.Path!="" && AssetRules.IsAsset(x.Path))
                     .OrderByDescending(x=>x.Priority).DistinctBy(x=>x.Path).Take(50).ToArray();

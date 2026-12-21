@@ -10,7 +10,8 @@ public enum Rule
     AudioSize, LongAudio, ShortStream, HighSampleRate, DuplicateAudio, VideoRate, VideoSize,
     Duplicate, NoReferences, MeshDensity, MeshReadable, RepeatedDependency, IdenticalBundles,
     ExternalDependency, ShaderVariants, BuildRegression, BuildLimit, MemoryLimit, ShaderCache,
-    TemporaryFile, Inconsistent, BackupStatus, GitChanges, SessionGrowth, DuplicateOutput
+    TemporaryFile, Inconsistent, BackupStatus, GitChanges, SessionGrowth, DuplicateOutput,
+    FramePressure, GeometryReview
 }
 public enum Risk { Low, Moderate, High, Unknown }
 public enum Effort { Low, Moderate, High }
