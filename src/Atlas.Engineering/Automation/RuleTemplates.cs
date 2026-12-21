@@ -6,6 +6,17 @@ namespace Atlas.Engineering;
 
 public static class RuleTemplates
 {
+    static readonly Lazy<(string English,string Spanish)[]> Captions=new(()=>
+        Presets(false,"UTC").Zip(Presets(true,"UTC"),(a,b)=>(a.Name,b.Name)).ToArray());
+
+    public static string Caption(AutomationRule rule,bool spanish)
+    {
+        if(rule.Origin==RuleOrigin.Template)
+            foreach(var pair in Captions.Value)
+                if(pair.English==rule.Name || pair.Spanish==rule.Name)return spanish?pair.Spanish:pair.English;
+        return rule.Name;
+    }
+
     public static AutomationRule[] Presets(bool spanish=false,string? zone=null)
     {
         string T(string en,string es)=>spanish?es:en;
