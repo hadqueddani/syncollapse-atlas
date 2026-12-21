@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>14.0</LangVersion>
-    <Version>1.1.0-rc.1</Version>
+    <Version>1.2.0-rc.1</Version>
     <Company>SYNCOLLAPSE</Company>
     <Product>SYNCOLLAPSE Atlas</Product>
     <Copyright>Copyright © 2026 SYNCOLLAPSE</Copyright>

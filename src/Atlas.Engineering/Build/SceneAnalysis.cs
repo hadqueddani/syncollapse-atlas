@@ -1,0 +1,113 @@
+namespace Atlas.Engineering;
+
+public sealed record SceneUsage(string Scene, int Direct, int Indirect, int Shared, int Exclusive,
+    long? ExclusiveBytes, long? InclusiveBytes, int Unattributed, IReadOnlyDictionary<string,string> Parents)
+{
+    public string[] Chain(string path)
+    {
+        if (path != Scene && !Parents.ContainsKey(path)) return [];
+        var chain = new List<string> { path };
+        while (Parents.TryGetValue(path, out var p))
+        {
+            chain.Add(p);
+            path = p;
+            if (path == Scene) break;
+        }
+        chain.Reverse();
+        return [..chain];
+    }
+}
+
+public sealed record BundleAnalysis(Contribution[] Bundles, Dictionary<string,string[]> Members,
+    Dictionary<string,string[]> SharedMembers, Dictionary<string,string[]> Dependencies, string[] External,
+    string[][] Redundant, string[][] SameContents)
+{
+    public long KnownLocalBytes => Bundles.Where(x => x.Location == Placement.Local).Sum(x => x.Bytes);
+    public long KnownRemoteBytes => Bundles.Where(x => x.Location == Placement.Remote).Sum(x => x.Bytes);
+    public long UnclassifiedBytes => Bundles.Where(x => x.Location == Placement.Unknown).Sum(x => x.Bytes);
+
+    internal static BundleAnalysis Analyze(Contribution[] bundles, IReadOnlyList<BuildPart> parts, CancellationToken ct)
+    {
+        HashSet<string> names = bundles.Select(b => b.Path).ToHashSet();
+        var members = new Dictionary<string,HashSet<string>>();
+        var owners = new Dictionary<string,HashSet<string>>();
+        var dependencies = new Dictionary<string,HashSet<string>>();
+        foreach (var item in parts)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (item.Kind == "requires") Add(dependencies,item.Path,item.Target);
+            if (item.Kind != "member" && !(item.Kind == "asset" && names.Contains(item.Container))) continue;
+            Add(members,item.Container,item.Path);
+            Add(owners,item.Path,item.Container);
+        }
+        var outside = dependencies.Values.SelectMany(x=>x).Where(x => !names.Contains(x)).Distinct().Order(StringComparer.Ordinal).ToArray();
+        var same = members.Where(x=>x.Value.Count>0).GroupBy(x=>string.Join('\n',x.Value.Order(StringComparer.Ordinal)))
+            .Where(g=>g.Count()>1).Select(g=>g.Select(x=>x.Key).ToArray()).ToArray();
+        var redundant = bundles.Where(x=>x.Fingerprint.Length>0).GroupBy(x=>(x.Bytes,x.Fingerprint))
+            .Where(g=>g.Count()>1).Select(g=>g.Select(x=>x.Path).ToArray()).ToArray();
+        return new(bundles,Freeze(members),Freeze(owners.Where(x=>x.Value.Count>1)),Freeze(dependencies),outside,redundant,same);
+    }
+
+    internal static void Add(Dictionary<string,HashSet<string>> map, string key, string value)
+    {
+        if (!map.TryGetValue(key, out var list)) map[key] = list = new(StringComparer.Ordinal);
+        list.Add(value);
+    }
+    internal static Dictionary<string,string[]> Freeze(IEnumerable<KeyValuePair<string,HashSet<string>>> pairs)
+        => pairs.ToDictionary(x=>x.Key,x=>x.Value.Order(StringComparer.Ordinal).ToArray(),StringComparer.Ordinal);
+}
+
+internal static class SceneAnalysis
+{
+    public static SceneUsage[] Resolve(string[] scenes, IReadOnlyDictionary<string,string[]> outgoing,
+        Contribution[] packed, CancellationToken ct)
+    {
+        var byPath = packed.GroupBy(c=>c.Path).ToDictionary(x=>x.Key,x=>x.Sum(c=>c.Bytes));
+        Dictionary<string,int> counts = [];
+        Dictionary<string,Dictionary<string,string>> maps = [];
+        // Each reached asset has one predecessor per scene. A diamond or cycle never adds a second copy.
+        long visited = 0;
+        foreach (var scene in scenes)
+        {
+            Dictionary<string,string> parents = [];
+            Queue<string> pending = new();
+            pending.Enqueue(scene);
+            while (pending.TryDequeue(out var current))
+            {
+                ct.ThrowIfCancellationRequested();
+                if (!outgoing.TryGetValue(current,out var targets)) continue;
+                foreach (var path in targets)
+                {
+                    if (path == scene || !parents.TryAdd(path,current)) continue;
+                    if (++visited > 6_000_000) throw new EngineeringException("largeGraph");
+                    counts[path] = counts.GetValueOrDefault(path) + 1;
+                    pending.Enqueue(path);
+                }
+            }
+            maps[scene] = parents;
+        }
+        return maps.Select(pair =>
+        {
+            var scene = pair.Key;
+            var paths = pair.Value;
+            int shared = 0, unknown = 0, direct = 0, attributed = 0, attributableExclusive = 0;
+            long exclusive = 0, inclusive = 0;
+            foreach (var path in paths.Keys.Prepend(scene))
+            {
+                ct.ThrowIfCancellationRequested();
+                bool common = counts.GetValueOrDefault(path) + (maps.ContainsKey(path) ? 1 : 0) > 1;
+                if (path != scene)
+                {
+                    if (common) shared++;
+                    if (paths[path] == scene) direct++;
+                }
+                if (!byPath.TryGetValue(path,out var size)) { unknown++; continue; }
+                inclusive = checked(inclusive + size);
+                attributed++;
+                if (!common) { exclusive = checked(exclusive + size); attributableExclusive++; }
+            }
+            return new SceneUsage(scene,direct,paths.Count-direct,shared,paths.Count-shared,
+                attributableExclusive>0 ? exclusive : null,attributed>0 ? inclusive : null,unknown,paths);
+        }).ToArray();
+    }
+}

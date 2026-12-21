@@ -13,6 +13,7 @@
     <ProjectReference Include="../Atlas.Infrastructure/Atlas.Infrastructure.csproj" />
     <ProjectReference Include="../Atlas.Storage/Atlas.Storage.csproj" />
     <ProjectReference Include="../Atlas.Unity/Atlas.Unity.csproj" />
+    <ProjectReference Include="../Atlas.Engineering/Atlas.Engineering.csproj" />
     <ProjectReference Include="../Atlas.Analytics/Atlas.Analytics.csproj" />
     <ProjectReference Include="../Atlas.VersionControl/Atlas.VersionControl.csproj" />
     <ProjectReference Include="../Atlas.Backups/Atlas.Backups.csproj" />

@@ -303,17 +303,17 @@
       "atlas.analytics": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
-          "Atlas.Infrastructure": "[1.0.0-rc.1, )",
-          "Atlas.Storage": "[1.0.0-rc.1, )",
-          "Atlas.Unity": "[1.0.0-rc.1, )"
+          "Atlas.Core": "[1.2.0-rc.1, )",
+          "Atlas.Infrastructure": "[1.2.0-rc.1, )",
+          "Atlas.Storage": "[1.2.0-rc.1, )",
+          "Atlas.Unity": "[1.2.0-rc.1, )"
         }
       },
       "atlas.backups": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
-          "Atlas.Infrastructure": "[1.0.0-rc.1, )"
+          "Atlas.Core": "[1.2.0-rc.1, )",
+          "Atlas.Infrastructure": "[1.2.0-rc.1, )"
         }
       },
       "atlas.core": {
@@ -322,14 +322,15 @@
       "atlas.desktop": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Analytics": "[1.0.0-rc.1, )",
-          "Atlas.Backups": "[1.0.0-rc.1, )",
-          "Atlas.Core": "[1.0.0-rc.1, )",
-          "Atlas.Infrastructure": "[1.0.0-rc.1, )",
-          "Atlas.Optimizer": "[1.0.0-rc.1, )",
-          "Atlas.Storage": "[1.0.0-rc.1, )",
-          "Atlas.Unity": "[1.0.0-rc.1, )",
-          "Atlas.VersionControl": "[1.0.0-rc.1, )",
+          "Atlas.Analytics": "[1.2.0-rc.1, )",
+          "Atlas.Backups": "[1.2.0-rc.1, )",
+          "Atlas.Core": "[1.2.0-rc.1, )",
+          "Atlas.Engineering": "[1.2.0-rc.1, )",
+          "Atlas.Infrastructure": "[1.2.0-rc.1, )",
+          "Atlas.Optimizer": "[1.2.0-rc.1, )",
+          "Atlas.Storage": "[1.2.0-rc.1, )",
+          "Atlas.Unity": "[1.2.0-rc.1, )",
+          "Atlas.VersionControl": "[1.2.0-rc.1, )",
           "Avalonia": "[12.2.2, )",
           "Avalonia.HarfBuzz": "[12.2.2, )",
           "Avalonia.Skia": "[12.2.2, )",
@@ -339,10 +340,19 @@
           "Microsoft.Extensions.DependencyInjection": "[10.0.16, )"
         }
       },
+      "atlas.engineering": {
+        "type": "Project",
+        "dependencies": {
+          "Atlas.Analytics": "[1.2.0-rc.1, )",
+          "Atlas.Optimizer": "[1.2.0-rc.1, )",
+          "Atlas.VersionControl": "[1.2.0-rc.1, )",
+          "Microsoft.Data.Sqlite": "[10.0.16, )"
+        }
+      },
       "atlas.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
+          "Atlas.Core": "[1.2.0-rc.1, )",
           "NAudio.WinMM": "[2.4.0, )",
           "SkiaSharp": "[3.119.4, )"
         }
@@ -350,8 +360,8 @@
       "atlas.optimizer": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
-          "Atlas.Infrastructure": "[1.0.0-rc.1, )",
+          "Atlas.Core": "[1.2.0-rc.1, )",
+          "Atlas.Infrastructure": "[1.2.0-rc.1, )",
           "Microsoft.Data.Sqlite": "[10.0.16, )",
           "NAudio.WinMM": "[2.4.0, )",
           "SkiaSharp": "[3.119.4, )"
@@ -360,23 +370,23 @@
       "atlas.storage": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
-          "Atlas.Infrastructure": "[1.0.0-rc.1, )",
+          "Atlas.Core": "[1.2.0-rc.1, )",
+          "Atlas.Infrastructure": "[1.2.0-rc.1, )",
           "Microsoft.Data.Sqlite": "[10.0.16, )"
         }
       },
       "atlas.unity": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
-          "Atlas.Infrastructure": "[1.0.0-rc.1, )"
+          "Atlas.Core": "[1.2.0-rc.1, )",
+          "Atlas.Infrastructure": "[1.2.0-rc.1, )"
         }
       },
       "atlas.versioncontrol": {
         "type": "Project",
         "dependencies": {
-          "Atlas.Core": "[1.0.0-rc.1, )",
-          "Atlas.Infrastructure": "[1.0.0-rc.1, )"
+          "Atlas.Core": "[1.2.0-rc.1, )",
+          "Atlas.Infrastructure": "[1.2.0-rc.1, )"
         }
       },
       "Avalonia": {

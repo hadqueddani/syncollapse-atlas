@@ -5,6 +5,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/Atlas.Engineering/Atlas.Engineering.csproj" />
     <ProjectReference Include="../../src/Atlas.Desktop/Atlas.Desktop.csproj" />
     <ProjectReference Include="../../src/Atlas.Core/Atlas.Core.csproj" />
     <ProjectReference Include="../../src/Atlas.Infrastructure/Atlas.Infrastructure.csproj" />

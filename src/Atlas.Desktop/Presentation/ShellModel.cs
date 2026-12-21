@@ -17,7 +17,7 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
     public ProjectManager Manager { get; }
     public NativeShell Native { get; }
     public string DataPath => state.Home;
-    public string Version => "1.1.0 RC 1";
+    public string Version => "1.2.0 RC 1";
     public OptimizerModel Media { get; private set; } = null!;
     public bool OptimizerMode { get; private set; }
     public string SwitchLabel => OptimizerMode ? L.T("Atlas workspace","Espacio Atlas") : "AssetOptimizer";

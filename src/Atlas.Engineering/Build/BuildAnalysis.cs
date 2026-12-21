@@ -1,0 +1,124 @@
+using Atlas.Core;
+
+namespace Atlas.Engineering;
+
+public sealed record BuildView(Capture Capture, Contribution[] Files, Contribution[] Packed, BuildPart[] Steps,
+    Dictionary<string,string[]> Dependencies, SceneUsage[] Scenes, BundleAnalysis Layout)
+{
+    public CaptureHeader Header => Capture.Header;
+    public BuildScope Scope => Header.Origin switch
+    {
+        "Folder" => BuildScope.FolderOnly, "Addressables" or "Bundles" => BuildScope.BundleLayout,
+        _ when Header.Detailed && Files.Length>0 && Packed.Length>0 && Capture.Issues == 0 && Header.Result == "Succeeded"
+            && Header.OutputBytes.HasValue => BuildScope.Detailed,
+        _ => BuildScope.Partial
+    };
+    public BuildMetric Preferred => Packed.Length>0 ? BuildMetric.Packed :
+        Files.Length>0 ? BuildMetric.Output : BuildMetric.Bundles;
+    public Contribution[] Items(BuildMetric metric) => metric switch
+    {
+        BuildMetric.Packed => Packed, BuildMetric.Output => Files, _ => Layout.Bundles
+    };
+    public CategoryTotal[] Distribution(BuildMetric metric)
+    {
+        var list = Items(metric);
+        var total = list.Sum(c=>c.Bytes);
+        return list.GroupBy(c=>c.Category).Select(g=>new CategoryTotal(g.Key,g.Sum(c=>c.Bytes),g.Count(),
+            total>0 ? g.Sum(c=>c.Bytes)*100d/total : 0)).OrderByDescending(c=>c.Bytes).ToArray();
+    }
+
+    public IEnumerable<BuildLimit> Overruns(BuildBudget budget, BuildView? previous = null)
+    {
+        budget.Validate();
+        if (Header.OutputBytes is long total && budget.Output is long max && total>max)
+            yield return new("buildTotal","",total,max);
+        if (budget.File is long single)
+            foreach (var file in Files.Where(x=>x.Bytes>single)) yield return new("buildFile",file.Path,file.Bytes,single);
+        if (budget.Bundle is long bundle)
+            foreach (var item in Layout.Bundles.Concat(Files.Where(x=>x.Category == BuildCategory.AssetBundle)).Where(x=>x.Bytes>bundle).DistinctBy(x=>x.Path))
+                yield return new("bundleLimit",item.Path,item.Bytes,bundle);
+        if (budget.Categories != null)
+            foreach (var category in Distribution(Preferred))
+                if (budget.Categories.TryGetValue(category.Category,out var b) && category.Bytes>b)
+                    yield return new("buildCategory","",category.Bytes,b,category.Category);
+        if (budget.GrowthPercent is double growth && previous?.Header.OutputBytes > 0 && Header.OutputBytes is long current)
+        {
+            double percent = (current-previous.Header.OutputBytes.Value)*100d/previous.Header.OutputBytes.Value;
+            if (percent>growth) yield return new("buildGrowth","",percent,growth);
+        }
+    }
+}
+
+public sealed class BuildAnalysis(EngineeringStore store)
+{
+    public Task<BuildView> LoadAsync(Capture capture, CancellationToken ct) =>
+        Task.Run(()=>Analyze(capture, store.Rows(capture,ct).Select(Exchange.Read<BuildPart>),ct),ct);
+
+    internal static string Identity(BuildPart part) => part.Kind switch
+    {
+        "asset" when part.Guid.Length>0 => "guid/" + part.Guid,
+        "asset" when part.Role == "BuiltIn" && part.Id.Length>0 => "builtin/" + part.Id,
+        _ => "path/" + part.Path
+    };
+
+    public static BuildView Analyze(Capture capture, IEnumerable<BuildPart> rows, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        Guard.Require(capture.Header.Family == EvidenceKind.Build);
+        List<Contribution> files = [], bundles = [];
+        Dictionary<string,List<BuildPart>> assets = new(StringComparer.Ordinal);
+        List<BuildPart> steps = [], links = [];
+        HashSet<string> scenes = new(StringComparer.Ordinal);
+        Dictionary<string,HashSet<string>> edges = [];
+        int count=0;
+        foreach (var row in rows)
+        {
+            ct.ThrowIfCancellationRequested();
+            count++;
+            switch (row.Kind)
+            {
+                case "file": files.Add(Entry(row)); break;
+                case "bundle": bundles.Add(Entry(row)); break;
+                case "step": steps.Add(row); break;
+                case "asset":
+                    var key = Identity(row);
+                    if (!assets.TryGetValue(key,out var entries)) assets[key] = entries = [];
+                    entries.Add(row);
+                    if (row.Container.Length>0) links.Add(row);
+                    break;
+                case "scene": scenes.Add(row.Path); break;
+                case "edge": BundleAnalysis.Add(edges,row.Path,row.Target); break;
+                default: links.Add(row); break;
+            }
+        }
+        Guard.Require(count == capture.Count, "incomplete");
+        var packed = new Contribution[assets.Count];
+        int i=0;
+        foreach (var (_,parts) in assets)
+        {
+            ct.ThrowIfCancellationRequested();
+            var main = parts.MaxBy(x=>x.Bytes)!;
+            packed[i++] = parts.Count == 1 ? Entry(main) : Entry(main) with
+            {
+                Bytes = parts.Sum(x=>x.Bytes!.Value),
+                SourceBytes = Unique(parts.Select(x=>x.SourceBytes)),
+                ImportedBytes = Unique(parts.Select(x=>x.ImportedBytes)),
+                RawBytes = parts.All(x=>x.RawBytes.HasValue) ? parts.Sum(x=>x.RawBytes!.Value) : null,
+                Containers = parts.Select(x=>x.Container).Where(x=>x.Length>0).Distinct().Order(StringComparer.Ordinal).ToArray(),
+                Fingerprint = string.Join("|",parts.Select(x=>x.Fingerprint).Where(x=>x.Length>0).Distinct().Order(StringComparer.Ordinal)),
+                Variants = parts.Max(x=>x.Variants)
+            };
+        }
+        var graph = BundleAnalysis.Freeze(edges);
+        return new(capture,[..files],packed,[..steps],graph,SceneAnalysis.Resolve([..scenes],graph,packed,ct),
+            BundleAnalysis.Analyze([..bundles],links,ct));
+    }
+
+    static Contribution Entry(BuildPart p) => new(Identity(p),p.Path,p.Guid,p.Category,p.Bytes!.Value,p.SourceBytes,
+        p.ImportedBytes,p.RawBytes,p.Fingerprint,p.Container.Length>0 ? [p.Container] : [],p.Location,p.Group,p.Role,p.Variants);
+    static long? Unique(IEnumerable<long?> numbers)
+    {
+        var values = numbers.Where(x=>x.HasValue).Distinct().Take(2).ToArray();
+        return values.Length == 1 ? values[0] : null;
+    }
+}

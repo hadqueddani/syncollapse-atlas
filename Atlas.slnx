@@ -7,6 +7,7 @@
   <Project Path="src/Atlas.Analytics/Atlas.Analytics.csproj" />
   <Project Path="src/Atlas.VersionControl/Atlas.VersionControl.csproj" />
   <Project Path="src/Atlas.Backups/Atlas.Backups.csproj" />
+  <Project Path="src/Atlas.Engineering/Atlas.Engineering.csproj" />
   <Project Path="src/Atlas.Desktop/Atlas.Desktop.csproj" />
   <Project Path="tests/Atlas.Tests/Atlas.Tests.csproj" />
 </Solution>

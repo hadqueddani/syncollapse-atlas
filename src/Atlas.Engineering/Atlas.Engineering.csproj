@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Atlas.Analytics/Atlas.Analytics.csproj" />
+    <ProjectReference Include="../Atlas.Optimizer/Atlas.Optimizer.csproj" />
+    <ProjectReference Include="../Atlas.VersionControl/Atlas.VersionControl.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <InternalsVisibleTo Include="Atlas.Tests" />
+  </ItemGroup>
+</Project>
