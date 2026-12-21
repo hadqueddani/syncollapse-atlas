@@ -6,8 +6,9 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Atlas.Desktop;
 
-public sealed partial class OptimizerModel : SectionModel,IDisposable
+public sealed partial class OptimizerModel : SectionModel,IDisposable,Controls.IMediaDisplay
 {
+    bool Controls.IMediaDisplay.Alpha=>Selected?.Source.Info.Alpha==true;
     readonly MediaWorkspace work;
     readonly List<MediaRow> session=[];
     readonly List<MediaRow> history=[];
@@ -408,4 +409,3 @@ public sealed partial class OptimizerModel : SectionModel,IDisposable
         if(persist!=null)work.Store.Save(Limits);
     }
 }
-

@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Atlas.Desktop" xmlns:c="using:Atlas.Desktop.Controls" xmlns:v="using:Atlas.Desktop.Views"
+             xmlns:e="using:Atlas.Engineering" x:Class="Atlas.Desktop.Views.RevisionView" x:DataType="vm:DiffModel">
+  <Grid>
+    <Grid IsVisible="{Binding FileTable}" RowDefinitions="Auto,*,Auto" RowSpacing="8">
+      <TextBox Text="{Binding Find,Mode=TwoWay}" PlaceholderText="{Binding L.EngSearch}" AutomationProperties.Name="{Binding L.EngSearch}"/>
+      <Panel Grid.Row="1"><v:EvidenceList DataContext="{Binding Table}"/></Panel>
+      <TextBlock Grid.Row="2" Classes="small muted ellipsis" Text="{Binding FileHint}" ToolTip.Tip="{Binding FileHint}"/>
+    </Grid>
+    <Grid IsVisible="{Binding TextView}" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="5">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="5">
+        <TextBox Text="{Binding Search,Mode=TwoWay}" Name="CodeSearch" PlaceholderText="{Binding SearchHint}" AutomationProperties.Name="{Binding SearchHint}">
+          <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding LocateCommand}"/></TextBox.KeyBindings>
+        </TextBox>
+        <Button Classes="icon" Command="{Binding LocateCommand}" ToolTip.Tip="{Binding NextMatch}" AutomationProperties.Name="{Binding NextMatch}" Grid.Column="1" Name="NextHit"><c:Glyph Kind="Search"/></Button>
+        <Button Grid.Column="2" Name="CodeLayout" Command="{Binding ChangeLayoutCommand}" Content="{Binding LayoutLabel}"/>
+        <Button Grid.Column="3" Name="CodeSpaces" Command="{Binding SpacesCommand}" Content="{Binding SpaceAction}"/>
+        <Button Classes="icon" Command="{Binding HunkCommand}" ToolTip.Tip="{Binding PreviousLabel}" AutomationProperties.Name="{Binding PreviousLabel}" Grid.Column="4" IsEnabled="{Binding HasHunks}" CommandParameter="back"><c:Glyph Kind="Back"/></Button>
+        <Button Classes="icon" Command="{Binding HunkCommand}" ToolTip.Tip="{Binding NextLabel}" AutomationProperties.Name="{Binding NextLabel}" Grid.Column="5" IsEnabled="{Binding HasHunks}" CommandParameter="next" Name="NextHunk"><c:Glyph Kind="Arrow"/></Button>
+      </Grid>
+      <Grid.KeyBindings>
+        <KeyBinding Gesture="F7" Command="{Binding HunkCommand}" CommandParameter="next"/>
+        <KeyBinding Gesture="Shift+F7" Command="{Binding HunkCommand}" CommandParameter="back"/>
+        <KeyBinding Gesture="F3" Command="{Binding LocateCommand}"/>
+      </Grid.KeyBindings>
+      <ListBox Grid.Row="1" Name="RevisionLines" Classes="table revision" ItemsSource="{Binding Lines}" AutoScrollToSelectedItem="True" SelectedIndex="{Binding LineIndex,Mode=TwoWay}" Background="{DynamicResource Rail}" AutomationProperties.Name="{Binding DetailPath}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.Styles>
+          <Style Selector="ListBox.revision ListBoxItem"><Setter Property="Padding" Value="0"/><Setter Property="MinHeight" Value="21"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Margin" Value="0"/></Style>
+        </ListBox.Styles>
+        <ListBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        <ListBox.ItemTemplate><DataTemplate x:DataType="e:CodeLine">
+          <c:CodeStrip Row="{Binding}" MinHeight="21" HorizontalAlignment="Stretch" Ink="{DynamicResource Ink}" Accent="{DynamicResource Accent}" Muted="{DynamicResource Muted}" Line="{DynamicResource Line}"
+              Start="{Binding $parent[UserControl].((vm:DiffModel)DataContext).Column}" Unified="{Binding $parent[UserControl].((vm:DiffModel)DataContext).Unified}" Query="{Binding $parent[UserControl].((vm:DiffModel)DataContext).Search}" Language="{Binding $parent[UserControl].((vm:DiffModel)DataContext).Extension}" AutomationProperties.Name="{Binding}"/>
+        </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+      <ScrollBar Grid.Row="2" Orientation="Horizontal" Value="{Binding Column,Mode=TwoWay}" Maximum="{Binding MaxColumn}" IsVisible="{Binding ScrollCode}" SmallChange="1" LargeChange="14" ViewportSize="32" AutomationProperties.Name="{Binding ScrollLabel}"/>
+      <TextBlock Grid.Row="3" Classes="small dim ellipsis" Text="{Binding TextHint}" ToolTip.Tip="{Binding TextHint}"/>
+    </Grid>
+    <Grid IsVisible="{Binding MediaOpen}" RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="6">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock Text="{Binding LabelA}" Classes="ellipsis center" ToolTip.Tip="{Binding LabelA}"/>
+        <c:ChoiceBox Grid.Column="1" Name="CompareLayer" Width="183" ItemsSource="{Binding Layers}" Picked="{Binding Display}" IsVisible="{Binding !IsSound}" AutomationProperties.Name="{Binding CompareLabel}"/>
+      </Grid>
+      <TextBlock Grid.Row="1" Text="{Binding LabelB}" Classes="ellipsis accent" ToolTip.Tip="{Binding LabelB}"/>
+      <Border Grid.Row="2" Background="{DynamicResource Rail}" ClipToBounds="True">
+        <Grid>
+          <c:MediaStage Name="RevisionStage" Accent="{DynamicResource Accent}" Neutral="{DynamicResource Muted}" AutomationProperties.Name="{Binding CompareLabel}"/>
+          <ProgressBar Height="2" IsIndeterminate="True" IsVisible="{Binding Seeking}" VerticalAlignment="Top"/>
+        </Grid>
+      </Border>
+      <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="7">
+        <TextBlock Text="{Binding WipeLabel}" Classes="small center" IsVisible="{Binding CanSplit}"/>
+        <Slider Grid.Column="1" Value="{Binding Split,Mode=TwoWay}" Minimum="0" Maximum="100" AutomationProperties.Name="{Binding WipeLabel}" IsVisible="{Binding CanSplit}"/>
+        <TextBlock Grid.Column="2" Text="{Binding Clock}" Classes="mono small center" IsVisible="{Binding HasClock}"/>
+        <Slider Grid.Column="3" Value="{Binding Position,Mode=TwoWay}" Minimum="0" Maximum="100" AutomationProperties.Name="{Binding Clock}" IsVisible="{Binding HasClock}"/>
+      </Grid>
+      <TextBlock Grid.Row="4" Text="{Binding FrameNote}" ToolTip.Tip="{Binding FrameNote}" Classes="dim small ellipsis"/>
+    </Grid>
+    <TextBlock Text="{Binding Reason}" IsVisible="{Binding NoPreview}" Classes="wrap dim" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="465"/>
+  </Grid>
+</UserControl>

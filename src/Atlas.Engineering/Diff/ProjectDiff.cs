@@ -28,6 +28,8 @@ public sealed record VersionDelta(VersionFile? From,VersionFile? To,IdentityMatc
 public sealed class ProjectComparison
 {
     readonly Dictionary<string,List<string>> before=[],after=[];
+    readonly Dictionary<string,VersionDelta> importers=new(StringComparer.Ordinal);
+    public VersionDelta? Importer(string path)=>importers.GetValueOrDefault(path+".meta");
     public VersionTree A {get;}
     public VersionTree B {get;}
     public VersionDelta[] Changes {get;}
@@ -54,6 +56,7 @@ public sealed class ProjectComparison
         foreach(var row in deltas)
         {
             ct.ThrowIfCancellationRequested();
+            if((row.To??row.From!).Meta)importers.TryAdd(row.Path,row);
             if(row.From==null)Added++;
             else if(row.To==null)Removed++;
             if((row.Flags&(FileDelta.Moved|FileDelta.Renamed))!=0)Moved++;
