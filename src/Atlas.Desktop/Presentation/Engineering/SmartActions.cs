@@ -133,7 +133,7 @@ public sealed partial class SmartModel
 
     [RelayCommand] public Task CompareBuildsAsync()=>Run(L.SmartCompare,async ct=>
     {
-        if(job is not {} record || !History)return;
+        if(job is not {} record || !EditorResult)return;
         var candidates=Hub.BuildHistory.Where(EngineeringWorkspace.IsPlayer).ToArray();
         if(candidates.Length<2){Shell.Notify(L.EngNoBaseline,true);return;}
         var choices=Choices(candidates.OrderByDescending(c=>c.Id==record.Plan.BuildId));
@@ -145,14 +145,24 @@ public sealed partial class SmartModel
         await LinkBuilds(record,earlier,newer,ct);
     });
 
-    async Task LinkBuilds(ActionRecord record,Capture earlier,Capture newer,CancellationToken ct)
+    async Task<BuildDelta> ComparePair(Capture earlier,Capture newer,CancellationToken ct)
     {
         var a=await Hub.BuildViews.LoadAsync(earlier,ct);
         var b=await Hub.BuildViews.LoadAsync(newer,ct);
         var metric=a.Packed.Length>0 && b.Packed.Length>0?BuildMetric.Packed:BuildMetric.Output;
-        var delta=await Task.Run(()=>BuildComparison.Compare(a,b,metric,ct),ct);
+        return await Task.Run(()=>BuildComparison.Compare(a,b,metric,ct),ct);
+    }
+
+    async Task LinkBuilds(ActionRecord record,Capture earlier,Capture newer,CancellationToken ct)
+    {
+        if(earlier.Project!=record.Plan.Project || newer.Project!=earlier.Project || earlier.Id==newer.Id)
+            throw new EngineeringException("projectMismatch");
+        var delta=await ComparePair(earlier,newer,ct);
         ct.ThrowIfCancellationRequested();
-        if(!Here || job!=record)return;
+        if(!Here || job!=record || ProjectId!=record.Plan.Project)return;
+        var choice=new BuildPair(record.Utc,record.Events?.Length??0,earlier.Id,newer.Id,earlier.Digest,newer.Digest);
+        await Task.Run(()=>Hub.Store.SavePreference(record.Plan.Project,ComparisonKey(record),choice),ct);
+        if(!Here || job!=record || ProjectId!=record.Plan.Project)return;
         verifiedBuild=delta;
         await HistoryRows(ct);
         InspectAction();

@@ -23,7 +23,12 @@ public sealed partial class EngineeringBook
     {
         var b=new EngineeringBook("Results",options,"Optimization results","Resultados de optimización");
         b.AddResults(record);
-        if(rebuild!=null)b.Comparisons([rebuild]);
+        if(rebuild!=null)
+        {
+            b.Comparisons([rebuild]);
+            b.Limits.Add(b.T("The selected builds may contain other changes. Their difference alone does not establish a cause.",
+                "Las compilaciones elegidas pueden incluir otros cambios. Su diferencia por sí sola no demuestra causalidad."));
+        }
         return b;
     }
     void Model(OptimizationProfile p,PlatformProfile target,GitEvidence git,long scanned)

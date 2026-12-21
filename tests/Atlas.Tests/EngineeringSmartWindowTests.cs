@@ -174,6 +174,27 @@ public sealed partial class WindowTests
             Assert.Equal(page.E.Message("receiptPending"),shell.Notice);
             EngineeringCapture(window,shell,"Smart-error",1280,720);
             Assert.Equal(3,page.Journal.Length);
+
+            // Test-only journal state. No fake importer receipt or measurements are produced or shown in captures.
+            var store=provider.GetRequiredService<EngineeringStore>();
+            var job=page.Record!;
+            var applied=store.Record(job with {Results=job.Plan.Steps.Select(s=>new ChangeEvidence(s.Path,"","")).ToArray()},
+                ActionState.EditorApplied);
+            await page.SelectActionAsync(job.Plan.Id);
+            Assert.True(page.EditorResult);
+            ui.Result=0;
+            await page.CompareBuildsAsync();
+            Assert.True(page.Rebuilt,shell.Notice);
+            var message=page.Message;
+            Assert.Contains("→",message);
+            await page.SelectActionAsync(page.Journal.First(j=>j.Value.Id!=job.Plan.Id).Value.Id);
+            Assert.False(page.Rebuilt);
+            await page.SelectActionAsync(job.Plan.Id);
+            Assert.Equal(message,page.Message);
+            Assert.True(page.Rebuilt);
+            store.Record(applied,ActionState.Restored);
+            await page.SelectActionAsync(job.Plan.Id);
+            Assert.False(page.Rebuilt);
         }
         finally{window.Close();}
     }

@@ -9,7 +9,22 @@ public sealed partial class SmartModel
     sealed record HistoryItem(PlanStep Step,string Proposal,ChangeEvidence? Result,ChangeEvidence? Applied);
     string actionId="";
     ActionRecord? job;
+    // Persist the choice, never the (potentially very large) comparison. A restore or a newer
+    // receipt represents a different project state and must not inherit an old "after" value.
+    sealed record BuildPair(long Utc,int EventCount,long Before,long After,string FirstHash,string SecondHash);
+    static string ComparisonKey(ActionRecord record)=>"results."+record.Plan.Id;
     BuildDelta? verifiedBuild;
+    async Task<BuildDelta?> RecallBuilds(ActionRecord? item,CancellationToken ct)
+    {
+        if(item?.AppliedResults is not {Length:>0} || !item.Plan.Editor)return null;
+        var pair=await Task.Run(()=>Hub.Store.Preference<BuildPair?>(item.Plan.Project,ComparisonKey(item),null),ct);
+        if(pair==null || pair.Utc!=item.Utc || pair.EventCount!=(item.Events?.Length??0) || pair.Before==pair.After)return null;
+        Capture? FindCapture(long id,string hash)=>Hub.BuildHistory.FirstOrDefault(c=>c.Project==item.Plan.Project &&
+            c.Id==id && c.Digest==hash && EngineeringWorkspace.IsPlayer(c));
+        if(FindCapture(pair.Before,pair.FirstHash) is not {} a || FindCapture(pair.After,pair.SecondHash) is not {} b)return null;
+        if(verifiedBuild is {} cached && cached.From==a && cached.To==b)return cached;
+        return await ComparePair(a,b,ct);
+    }
     bool events;
     public ActionRecord? Record=>job;
     public bool Events=>events;
@@ -53,18 +68,21 @@ public sealed partial class SmartModel
             var selected=key==null?null:Hub.Store.Action(project,key);
             return (all,selected);
         },ct);
+        var comparison=await RecallBuilds(result.selected,ct);
         ct.ThrowIfCancellationRequested();
+        if(ProjectId!=project)return;
         Journal=result.all.ToArray();job=result.selected;actionId=job?.Plan.Id??"";
-        if(focus!=actionId)verifiedBuild=null;
+        verifiedBuild=comparison;
     }
     public Task SelectActionAsync(string id)=>Run(L.SmartHistory,async ct=>
     {
         if(!Journal.Any(x=>x.Value.Id==id))return;
         var project=ProjectId;
         var record=await Task.Run(()=>Hub.Store.Action(project,id),ct);
+        var comparison=await RecallBuilds(record,ct);
         ct.ThrowIfCancellationRequested();
         if(!Here || ProjectId!=project)return;
-        job=record;actionId=id;verifiedBuild=null;FindValue="";
+        job=record;actionId=id;verifiedBuild=comparison;FindValue="";
         await Refilter(ct);
     });
     [RelayCommand] Task JournalModeAsync(string? value)
@@ -80,10 +98,15 @@ public sealed partial class SmartModel
         var messages=new List<string>();
         if(action.Issue!="")messages.Add(e.Message(action.Issue));
         if(Awaiting)messages.Add(L.SmartEditorHint);
-        else if(EditorResult)messages.Add(L.SmartUnknown);
+        else if(EditorResult && verifiedBuild==null)messages.Add(L.SmartUnknown);
         else if(action.State is ActionState.NeedsReview or ActionState.Interrupted)
             messages.Add(T("Inspect the recovery copy before continuing.","Revisa la copia de recuperación antes de continuar."));
-        if(verifiedBuild is {} delta)messages.Add("#"+delta.From.Id+" → #"+delta.To.Id+"  ·  "+e.Choices(delta.Warnings));
+        if(verifiedBuild is {} delta)
+        {
+            messages.Add($"{L.BuildTool} #{delta.From.Id} → #{delta.To.Id}  ·  {e.Delta(delta.OutputDelta)}");
+            if(delta.From.Header.Synthetic || delta.To.Header.Synthetic)messages.Add(T("Synthetic","Sintético"));
+            if(delta.Warnings.Length>0)messages.Add(e.Choices(delta.Warnings));
+        }
         Message=string.Join("  ·  ",messages);
         long? native=0;int count=0;
         foreach(var r in action.AppliedResults??[])
@@ -91,7 +114,7 @@ public sealed partial class SmartModel
         Metrics=[new(L.Files,action.Plan.Steps.Length.ToString("N0")),new(L.SmartBackupSize,action.BackedUp>0?e.Size(action.BackedUp):"—"),
             action.Plan.Editor?new(L.MemNative+" Δ",e.Delta(count>0?-native:null),L.MemSessionCaveat):
                 new(L.SmartExpected,e.Size(action.Plan.AuthorizedScope.Local)),
-            action.Plan.Editor?new(L.EngOutput+" Δ",e.Delta(verifiedBuild?.OutputDelta),L.SmartUnknown):
+            action.Plan.Editor?new(L.EngOutput+" Δ",e.Delta(verifiedBuild?.OutputDelta),verifiedBuild==null?L.SmartUnknown:Message):
                 new(L.SmartApplied,e.Size(action.ActualLocal),L.ReviewWarning)];
         if(events)
         {
