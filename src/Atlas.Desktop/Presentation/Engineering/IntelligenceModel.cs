@@ -89,7 +89,7 @@ public sealed partial class IntelligenceModel(ShellModel shell,AssetIntelligence
     {
         base.Leave();
         request=null;locate=null;
-        Reset();Table.Reset();
+        ClearAnalysis();
     }
     protected override async Task LoadAsync(bool switched,CancellationToken ct)
     {

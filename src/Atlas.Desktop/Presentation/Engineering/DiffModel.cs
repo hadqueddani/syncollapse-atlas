@@ -113,7 +113,7 @@ public sealed partial class DiffModel(ShellModel shell,ProjectVersions versions,
     }
     public override void Leave()
     {
-        base.Leave();Reset();Table.Reset();
+        base.Leave();ClearAnalysis();
     }
     public override void Dispose(){ResetReading();base.Dispose();}
 

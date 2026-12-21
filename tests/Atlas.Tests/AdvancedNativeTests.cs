@@ -86,6 +86,7 @@ public sealed partial class NativeWindowTests
         }
         Assert.True(info.GetProperty("checkedTools").GetInt32()==5);
         Assert.True(info.GetProperty("errors").GetInt32()==0,json);
+        Assert.True(info.GetProperty("retained").GetArrayLength()==0,json);
     }
 
     sealed record UiProbe(string Name,double ElapsedMs,double ProcessCpuMs,long PeakWorkingSet,long EndWorkingSet,
@@ -211,8 +212,14 @@ public sealed partial class NativeWindowTests
             int related=usage.Table.Total;
             if(input!=null)Assert.Equal(assets-1,related);
             Observe("graph",usage.Graph!);
+            Observe("node",usage.Graph!.Nodes[0]);
+            if(usage.Graph.Links>0)Observe("link",usage.Graph.Nodes.First(n=>n.Outgoing.Count>0).Outgoing[0]);
+            Observe("inspector",usage.Links[0]);
+            if(usage.Table.Selection!=null)Observe("selection",usage.Table.Selection);
             await shell.NavigateAsync(Area.Diff);
             Assert.Null(usage.Graph);
+            Assert.Empty(usage.Links);
+            Assert.Empty(usage.Table.Rows);
             var diff=shell.Section<DiffModel>();
             if(input!=null)
             {

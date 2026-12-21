@@ -104,6 +104,13 @@ public abstract partial class EngineeringPage : SectionModel,IDisposable
         Stop(ref filter);
         loading=false;Filtering=false;
     }
+    protected void ClearAnalysis()
+    {
+        // Inspector commands can capture a single node and retain its entire connected component.
+        Reset();
+        Table.Reset();
+        Inspect(Title,"",ToolIcon,L.Inspector,[]);
+    }
     protected CancellationToken VisibleToken=>life?.Token??CancellationToken.None;
     protected static void Stop(ref CancellationTokenSource? source)
     {

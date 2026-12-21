@@ -17,6 +17,7 @@ public sealed partial class PerformanceModel
             int first=Math.Clamp(start,0,s.Count-length);
             return new(first,first+length);
         }
+        if(request.Gesture!=FrameGesture.Extend)selectionAnchor=null;
         switch(request.Gesture)
         {
             case FrameGesture.Focus:
@@ -37,9 +38,16 @@ public sealed partial class PerformanceModel
                 Window=Pan(center-(int)(count*fraction),count);
                 break;
             case FrameGesture.Scroll:Window=Pan(Window.Start+(int)request.Amount,Window.Count);break;
+            case FrameGesture.Extend:
             case FrameGesture.Select:
-                at=Limit((int)request.Amount);
+                // Keep the initial keyboard cursor (or the start of a drag) fixed even
+                // when the moving endpoint crosses it or passes the viewport edge.
+                if(request.Gesture==FrameGesture.Select)selectionAnchor=center;
+                center=selectionAnchor??=at;
+                at=Limit((request.Gesture==FrameGesture.Extend?at:0)+(int)request.Amount);
                 Range=new(Math.Min(center,at),Math.Max(center,at)+1);
+                if(at<Window.Start)Window=Pan(at,Window.Count);
+                else if(at>=Window.End)Window=Pan(at-Window.Count+1,Window.Count);
                 break;
             case FrameGesture.Reset:Window=Range=FrameSpan.All(s);break;
         }

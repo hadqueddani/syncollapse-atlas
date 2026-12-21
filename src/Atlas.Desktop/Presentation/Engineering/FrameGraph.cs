@@ -3,7 +3,7 @@ using static Atlas.Engineering.FrameMetric;
 
 namespace Atlas.Desktop;
 
-public enum FrameGesture { Focus,Zoom,Scroll,Select,Reset,Step }
+public enum FrameGesture { Focus,Zoom,Scroll,Select,Reset,Step,Extend }
 public sealed record FrameRequest(FrameGesture Gesture,int Anchor=0,double Amount=0);
 public sealed record FrameTrace(FrameMetric Counter,bool Rate,string Title,Envelope[] Data)
 {

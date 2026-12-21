@@ -28,6 +28,7 @@ public sealed partial class PerformanceModel(ShellModel shell,PerformanceSession
     FrameSummary? pinned;
     public CaptureChoice[] Captures {get;private set;}=[];
     int tab,at;
+    int? selectionAnchor;
     bool projecting;
     CancellationTokenSource? monitor,canvas;
     public LiveReading? Stream {get;private set;}
@@ -111,13 +112,13 @@ public sealed partial class PerformanceModel(ShellModel shell,PerformanceSession
         Stop(ref monitor);Stop(ref canvas);
         Series=null;Summary=null;Plot=null;Stream=null;pinned=null;
         Comparisons=[];Findings=[];Captures=[];Channels=[];Metrics=[];LiveMetrics=[];LivePlot=[];BudgetFields=[];
-        tab=at=0;projecting=false;
+        tab=at=0;projecting=false;selectionAnchor=null;
     }
     public override void Leave()
     {
         Stop(ref monitor);Stop(ref canvas);base.Leave();
         // Keep only small persisted selections between workspaces.
-        Reset();Table.Reset();
+        ClearAnalysis();
     }
     public override void Dispose(){Stop(ref monitor);Stop(ref canvas);base.Dispose();}
 
@@ -189,7 +190,7 @@ public sealed partial class PerformanceModel(ShellModel shell,PerformanceSession
         await Save(options with {Id=capture.Id},ct);
         if(!Here || capture.Project!=ProjectId)return;
         Series=loaded;Stream=null;Summary=null;Plot=null;
-        Window=Range=FrameSpan.All(loaded);at=0;tab=0;
+        Window=Range=FrameSpan.All(loaded);at=0;tab=0;selectionAnchor=null;
         Comparisons=[];pinned=null;
         await ProjectAsync(ct);
     }

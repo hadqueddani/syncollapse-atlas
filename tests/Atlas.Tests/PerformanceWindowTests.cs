@@ -83,10 +83,29 @@ public sealed partial class WindowTests
             window.KeyPressQwerty(PhysicalKey.ArrowRight,RawInputModifiers.None);
             window.KeyReleaseQwerty(PhysicalKey.ArrowRight,RawInputModifiers.None);
             Assert.Equal(582,page.SelectedFrame);
+            async Task Extend(PhysicalKey key,int from,int to)
+            {
+                window.KeyPressQwerty(key,RawInputModifiers.Shift);
+                window.KeyReleaseQwerty(key,RawInputModifiers.Shift);
+                await Until(()=>page.Summary?.Span==new FrameSpan(from,to) && page.CanPick);
+                Assert.Equal(from,page.Range.Start);
+                Assert.Equal(to,page.Range.End);
+            }
+            await Extend(PhysicalKey.ArrowLeft,581,583);
+            await Extend(PhysicalKey.ArrowLeft,580,583);
+            await Extend(PhysicalKey.ArrowRight,581,583);
+            await Extend(PhysicalKey.ArrowRight,582,583);
+            await Extend(PhysicalKey.ArrowRight,582,584);
+            await page.MoveAsync(new(FrameGesture.Reset));
+            await page.MoveAsync(new(FrameGesture.Focus,582));
             await page.MoveAsync(new(FrameGesture.Zoom,582,.5));
             Assert.Equal(861,page.Window.Count);
             await page.MoveAsync(new(FrameGesture.Scroll,0,-9999));
             Assert.Equal(0,page.Window.Start);
+            await page.MoveAsync(new(FrameGesture.Focus,860));
+            await Extend(PhysicalKey.ArrowRight,860,862);
+            Assert.Equal(862,page.Window.End);
+            await page.MoveAsync(new(FrameGesture.Scroll,0,-1));
             await page.MoveAsync(new(FrameGesture.Select,190,430));
             Assert.Equal(241,page.Summary!.Span.Count);
             EngineeringCapture(window,shell,"Frames-range",1280,720);

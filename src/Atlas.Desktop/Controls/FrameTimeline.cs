@@ -25,7 +25,8 @@ public sealed class FrameTimeline : Control
     public IBrush? Ink {get=>GetValue(InkProperty);set=>SetValue(InkProperty,value);}
     public IBrush? Line {get=>GetValue(LineProperty);set=>SetValue(LineProperty,value);}
     public IBrush? Accent {get=>GetValue(AccentProperty);set=>SetValue(AccentProperty,value);}
-    const double Left=106, Right=12, Top=16, Bottom=23;
+    const double Right=12, Top=16, Bottom=23;
+    double Left=>Plot is {} p && Bounds.Height<Top+Bottom+31*p.Traces.Length?162:106;
     double PlotWidth=>Math.Max(1,Bounds.Width-Left-Right);
     int hover=-1,anchor=-1;
     bool panning;
@@ -34,6 +35,13 @@ public sealed class FrameTimeline : Control
     readonly List<(StreamGeometry? Shape,double Low,double High)> shapes=[];
     static FrameTimeline()=>AffectsRender<FrameTimeline>(PlotProperty,AtProperty,SelectionProperty,InkProperty,LineProperty,AccentProperty);
     public FrameTimeline(){Focusable=true;ClipToBounds=true;Cursor=new Cursor(StandardCursorType.Cross);}
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        cached=null;
+        shapes.Clear();
+        hover=anchor=-1;
+        base.OnDetachedFromVisualTree(e);
+    }
     int Index(double x)=>Plot is not {} p?-1:p.Span.Start+Math.Clamp((int)((x-Left)*p.Span.Count/PlotWidth),0,p.Span.Count-1);
     double X(int index)=>Left+(index-Plot!.Span.Start+.5)*PlotWidth/Plot.Span.Count;
     void Send(FrameGesture action,int at=0,double value=0)=>Move?.Execute(new FrameRequest(action,at,value));
@@ -92,7 +100,7 @@ public sealed class FrameTimeline : Control
             case Key.End:Send(FrameGesture.Focus,p.Span.End-1);break;
             case Key.Left:case Key.Right:
                 int d=e.Key==Key.Left?-1:1;
-                if(e.KeyModifiers.HasFlag(KeyModifiers.Shift))Send(FrameGesture.Select,Selection.Start,At+d);
+                if(e.KeyModifiers.HasFlag(KeyModifiers.Shift))Send(FrameGesture.Extend,At,d);
                 else Send(FrameGesture.Step,At,d);
                 break;
             case Key.Up:case Key.Add:case Key.OemPlus:Send(FrameGesture.Zoom,At,.5);break;
@@ -187,7 +195,11 @@ public sealed class FrameTimeline : Control
                 Text(trace.Title,2,top+h/2-15,ink);
                 Text(value,2,top+h/2,shape==null?ink:accent,11.5);
             }
-            else Text(trace.Title,2,top+h/2-7,ink);
+            else
+            {
+                Text(trace.Title,2,top+h/2-7,ink);
+                Text(value,85,top+h/2-7,shape==null?ink:accent);
+            }
             if(shape==null)
             {
                 Text(p.Language.T("Unavailable","Sin dato"),Left+10,top+h/2-7,ink);
