@@ -112,9 +112,10 @@ public sealed partial class ModelsModel
         var explanation = L.MGuide+" "+L.MOutNote+" "+L.T(
             "Node transforms are baked. Materials, shading and polygon reduction may differ. Check every level in the target reader.",
             "Las transformaciones se aplican. Materiales, sombreado y reducción pueden variar. Revisa cada nivel en el lector de destino.");
+        if (plan.Jobs.Any(x=>x.Options.GenerateLods && x.Options.UnityGroup)) explanation+=" "+L.MUnityHelp;
         if (plan.Jobs.Any(x=>x.Options.Compress || x.Options.Quantize)) explanation+=" "+L.MCompNote;
         var entries = plan.Jobs.Select(j => $"{j.Source.Path}    →    {j.Destination}    [{j.Options.Format.ToString().ToUpperInvariant()}"+
-            (j.Options.GenerateLods ? $" × {j.Options.Levels.Length}" : "")+$"  ·  {L.MeshName(j.Options.Preset)}]").ToArray();
+            (j.Options.GenerateLods ? $" × {j.Options.Levels.Length}" : "")+ (j.Options.GenerateLods && j.Options.UnityGroup ? " + .atlaslod" : "") +$"  ·  {L.MeshName(j.Options.Preset)}]").ToArray();
         if (!await Ui.Confirm(L.MediaReview,explanation,L.MediaRun,entries)) return;
         ct.ThrowIfCancellationRequested();
         Shell.SearchText = "";

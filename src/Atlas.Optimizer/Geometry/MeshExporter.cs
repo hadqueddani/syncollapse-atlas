@@ -75,8 +75,9 @@ public sealed class MeshExporter(LocalState state, OutputPlanner planner, MediaS
         var path = Path.GetDirectoryName(destination)!;
         long imageBytes = asset.Textures.Sum(x => (long)x.Image.Data.Length);
         long estimate = Math.Min(MaxModel, asset.BufferBytes * (recipe.Format == GeometryFormat.Obj ? 6 : 2) + imageBytes + 2 * MiB);
-        planner.RequireSpace(path, estimate * (count + (recipe.Format == GeometryFormat.Glb ? 1 : 0)), limits);
+        planner.RequireSpace(path, estimate * (count + (recipe.Format == GeometryFormat.Glb ? 1 : 0)) + UnityLodWriter.Estimate(recipe,asset), limits);
         using var stage = new MeshStage(state, destination, id, journal);
+        using var companion = recipe.GenerateLods && recipe.UnityGroup ? new UnityLodWriter(stage,recipe) : null;
         var levels = new MeshLevel[count];
         for (int i = 0; i < count; i++)
         {
@@ -84,9 +85,10 @@ public sealed class MeshExporter(LocalState state, OutputPlanner planner, MediaS
             int lod = recipe.GenerateLods ? i : -1;
             void Notify(string step, int percent) => progress?.Report(new(step, 4 + (i * 90 + percent * 90 / 100) / count, lod));
             Notify("simplifying", 0);
-            levels[i] = Level(stage, source, recipe, lod, ct, Notify);
+            levels[i] = Level(stage, source, recipe, lod, ct, Notify, companion);
         }
         progress?.Report(new("verifying", 94));
+        companion?.Finish(levels,ct);
         var report = new MeshReport("atlas.geometry", 1, asset.Sources[0].Hash, asset.TotalBytes,
             asset.VertexCount, asset.TriangleCount, asset.Channels, asset.Features, recipe, levels, stage.Hashes(ct), Units.Now);
         using (var file = stage.Create("atlas-geometry.json"))
@@ -109,7 +111,7 @@ public sealed class MeshExporter(LocalState state, OutputPlanner planner, MediaS
     }
 
     static MeshLevel Level(MeshStage stage, MeshInspection source, MeshRecipe recipe, int level, CancellationToken ct,
-        Action<string,int> report)
+        Action<string,int> report,UnityLodWriter? companion)
     {
         var reduction = GeometryEngine.Simplify(source, recipe, level, ct);
         var model = reduction.Model;
@@ -121,6 +123,7 @@ public sealed class MeshExporter(LocalState state, OutputPlanner planner, MediaS
         var imported = GeometryEngine.Read(SafeFileSystem.Child(stage.Root, name), ct);
         MeshVerifier.RoundTrip(model, imported, recipe, ct);
         stage.Verified(imported);
+        companion?.Append(level,imported,ct);
         var display = level < 0 ? null : recipe.Levels[level];
         return new(level, name, reduction.Target, imported.TriangleCount, imported.VertexCount, imported.Parts.Length,
             imported.FileBytes, imported.TotalBytes, imported.BufferBytes, reduction.ProcessingMs, reduction.RelativeError,

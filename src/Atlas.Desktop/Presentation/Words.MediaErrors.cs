@@ -73,6 +73,7 @@ public sealed partial class Words
         "mesh-unbound"=>T("A material uses an absent UV set. Correct the binding in the source file.","Un material usa un canal UV ausente. Corrige la asignación en origen."),
         "mesh-texture"=>T("A required material or image is missing or unsupported. Supply a readable MTL and local PNG or JPEG files.","Falta un material o una imagen compatible. Usa un MTL legible y archivos PNG o JPEG locales."),
         "mesh-settings"=>T("Review the reduction, tolerance, region and output settings.","Revisa la reducción, tolerancia, región y formato."),
+        "mesh-unity-limit"=>T("The optional Unity asset exceeds a safety limit. Reduce the number of parts or levels, or export standard files only.","El archivo opcional de Unity supera un límite. Reduce piezas o niveles, o exporta solo los formatos estándar."),
         "mesh-levels"=>T("Start at 100%. Use decreasing triangle shares and screen heights, and increasing reference distances.","Comienza al 100 %. Reduce los porcentajes de triángulos y las alturas de pantalla. Aumenta las distancias."),
         "mesh-index16"=>T("The result needs 32-bit indices. Use Auto or 32-bit.","El resultado necesita índices de 32 bits. Usa Auto o 32 bits."),
         "mesh-verify"=>T("The reimported model did not match the result. Nothing was published.","El modelo reimportado no coincide con el resultado. No se publicó la copia."),

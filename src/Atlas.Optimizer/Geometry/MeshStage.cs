@@ -66,6 +66,13 @@ internal sealed class MeshStage : IDisposable
         }
     }
 
+    internal void Verified(string name, Stream output, CancellationToken ct)
+    {
+        Require(items.ContainsKey(name), "mesh-verify");
+        output.Position = 0;
+        verified[name] = Digest(output, ct);
+    }
+
     internal MeshArtifact[] Hashes(CancellationToken ct)
     {
         Checkpoint();

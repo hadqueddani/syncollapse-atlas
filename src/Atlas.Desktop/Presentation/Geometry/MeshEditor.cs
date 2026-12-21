@@ -119,6 +119,7 @@ public sealed class MeshEditor : ObservableObject
     public bool Overdraw { get => Value.Overdraw; set => Update(Value with { Overdraw = value }); }
     public bool Quantize { get => Value.Quantize; set => Update(Value with { Quantize = value }); }
     public bool Compress { get => Value.Compress; set => Update(Value with { Compress = value }); }
+    public bool UnityGroup { get => Value.UnityGroup; set => Update(Value with { UnityGroup = value }); }
     public bool GenerateLods
     {
         get => Value.GenerateLods;

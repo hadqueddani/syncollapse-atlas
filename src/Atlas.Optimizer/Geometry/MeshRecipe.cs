@@ -47,6 +47,7 @@ public sealed record MeshRecipe
     public IndexChoice Indices { get; init; }
     public GeometryFormat Format { get; init; }
     public bool GenerateLods { get; init; }
+    public bool UnityGroup { get; init; }
     public LodStep[] Levels { get; init; } =
     [
         new(100, .60f, 0, 1), new(65, .30f, .012f, 2), new(35, .15f, .035f, 4), new(15, .02f, .075f, 8)

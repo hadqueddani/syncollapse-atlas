@@ -130,6 +130,8 @@ public sealed partial class Words
     public string MGroup=>T("Output levels","Niveles de salida");
     public string MOutNote=>T("Export writes static triangles in model space. GLB and glTF support compatible PBR maps. OBJ supports basic materials with a base color map.","Se exportan triángulos estáticos en el espacio del modelo. GLB y glTF admiten mapas PBR compatibles. OBJ admite materiales básicos con mapa de color.");
     public string MCompNote=>T("Compression requires EXT_meshopt_compression support. Quantized attributes require a compatible reader.","La compresión necesita EXT_meshopt_compression. Los atributos cuantizados requieren un lector compatible.");
+    public string MUnityGroup=>T("Add Unity LODGroup","Añadir LODGroup de Unity");
+    public string MUnityHelp=>T("Adds Model.atlaslod for the Atlas Companion importer. Only static meshes and approximate base materials with UV0 color maps are included. Review shaders in Unity.","Añade Model.atlaslod para el complemento Atlas. Incluye mallas estáticas y materiales básicos aproximados con texturas de color UV0. Revisa los shaders en Unity.");
 
     public string MeshName(Enum token)=>token switch
     {

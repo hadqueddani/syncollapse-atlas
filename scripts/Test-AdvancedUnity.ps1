@@ -1,6 +1,7 @@
 #requires -Version 7.0
 param([Parameter(Mandatory)][ValidatePattern('^Atlas130[A-Za-z0-9_-]{1,36}$')][string]$Label,
-    [ValidateSet('Play','Development','Production','Models','Expand','Lease')][string]$Action='Play',
+    [ValidateSet('Play','Development','Production','Models','Lods','Expand','Lease')][string]$Action='Play',
+    [ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$LodFixture='lod-group-a',
     [switch]$NoGraphics)
 . "$PSScriptRoot/Environment.ps1"
 $parent=Join-Path $root 'artifacts/UnityLab'
@@ -18,6 +19,19 @@ $null=[IO.Directory]::CreateDirectory("$lab/Assets/Editor")
 Copy-Item -LiteralPath "$root/tools/UnityLab/AdvancedLab.cs" -Destination "$lab/Assets/Editor"
 Copy-Item -LiteralPath "$root/tools/UnityLab/AdvancedPlayer.cs" -Destination "$lab/Assets"
 Set-Content -LiteralPath "$lab/.atlas-lab-only" -Value 'Isolated advanced tools lab'
+if($Action -eq 'Lods'){
+    $store=Join-Path $root "artifacts/Advanced/captures/$LodFixture"
+    $model=Join-Path $store 'Model.atlaslod'
+    $index=Join-Path $store 'atlas-geometry.json'
+    foreach($entry in @($store,$model,$index)){
+        if((Get-Item -LiteralPath $entry).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Linked fixture'}
+    }
+    $manifest=Get-Content -LiteralPath $index -Raw | ConvertFrom-Json
+    $expected=$manifest.artifacts|Where-Object name -eq 'Model.atlaslod'
+    if($manifest.format -ne 'atlas.geometry' -or (Get-FileHash -LiteralPath $model).Hash -ne $expected.sha256){throw 'Incorrect fixture'}
+    Copy-Item -LiteralPath $model -Destination "$lab/Assets/Harbor/Markers/HarborLOD.atlaslod"
+    Copy-Item -LiteralPath $index -Destination "$lab/.lod-expect.json"
+}
 if($Action -eq 'Lease') {
     if(Test-Path -LiteralPath "$lab/.git"){throw 'Unexpected repository in sample'}
     git -C $lab init --quiet
@@ -54,6 +68,7 @@ Select-String -LiteralPath $log -Pattern 'error CS|error while resolving|Excepti
 if($result){throw "Unity lab failed ($result)"}
 if($Action -eq 'Play' -and !(Get-ChildItem -LiteralPath "$lab/Library/SyncollapseAtlas" -Filter 'performance-*.json')){throw 'Recording missing'}
 if($Action -eq 'Lease' -and !(Test-Path -LiteralPath "$lab/.lease-passed")){throw 'No editor lease results.'}
+if($Action -eq 'Lods' -and !(Test-Path -LiteralPath "$lab/.lod-passed")){throw 'No Unity LOD verification.'}
 if($Action -eq 'Models' -and !(Test-Path -LiteralPath "$lab/.models-passed")){throw 'No model results.'}
 if($Action -eq 'Development'){
     $app=Join-Path $lab 'Lab-Development/AtlasLab.exe'

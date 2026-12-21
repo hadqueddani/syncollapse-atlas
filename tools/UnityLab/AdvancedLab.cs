@@ -25,6 +25,86 @@ public static class AdvancedLab
     {
         if(!Lab)throw new InvalidOperationException("Isolated lab required.");
     }
+    [Serializable] sealed class Level
+    {
+        public int triangles=0,vertices=0,parts=0;
+        public float transition=0;
+    }
+    [Serializable] sealed class LodCheck { public Level[] levels=Array.Empty<Level>(); }
+    public static void Lods()
+    {
+        Check();
+        const string path="Assets/Harbor/Markers/HarborLOD.atlaslod";
+        var output=JsonUtility.FromJson<LodCheck>(File.ReadAllText(".lod-expect.json"));
+        var go=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if(!go || output.levels.Length!=4)throw new InvalidDataException("Companion import failed.");
+        var group=go.GetComponent<LODGroup>();
+        var lods=group.GetLODs();
+        if(lods.Length!=output.levels.Length || group.size<=0)throw new InvalidDataException("LODGroup missing.");
+        var textures=AssetDatabase.LoadAllAssetsAtPath(path).OfType<Texture2D>().ToArray();
+        if(textures.Length!=1 || textures[0].width<2)throw new InvalidDataException("Expected the shared texture.");
+        var ids=new System.Collections.Generic.HashSet<long>();
+        int withTexture=0;
+        string Inspect()
+        {
+            ids.Clear(); withTexture=0;
+            var instance=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            var levels=instance.GetComponent<LODGroup>().GetLODs();
+            for(int i=0;i<levels.Length;i++)
+            {
+                var current=levels[i];
+                var target=output.levels[i];
+                int tris=0,vertices=0;
+                foreach(var r in current.renderers)
+                {
+                    if(!r || !r.sharedMaterial || !r.sharedMaterial.shader || !r.sharedMaterial.shader.isSupported)
+                        throw new InvalidDataException("Invalid material.");
+                    if(r.sharedMaterial.mainTexture)withTexture++;
+                    var mesh=r.GetComponent<MeshFilter>().sharedMesh;
+                    vertices+=mesh.vertexCount;
+                    tris+=(int)mesh.GetIndexCount(0)/3;
+                    if(!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(mesh,out string _,out long id) || !ids.Add(id))
+                        throw new InvalidDataException("Missing sub-asset ID.");
+                    if(mesh.uv.Length!=mesh.vertexCount || mesh.normals.Length!=mesh.vertexCount)
+                        throw new InvalidDataException("Missing attributes.");
+                }
+                Debug.Log($"[Atlas group] LOD{i} {tris} triangles, {vertices} vertices, {current.renderers.Length} renderers, threshold {current.screenRelativeTransitionHeight}.");
+                if(tris!=target.triangles || vertices!=target.vertices || current.renderers.Length!=target.parts ||
+                    Mathf.Abs(current.screenRelativeTransitionHeight-target.transition)>1e-6f)throw new InvalidDataException("LOD mismatch.");
+            }
+            if(withTexture<1)throw new InvalidDataException("No texture binding.");
+            return string.Join(",",ids.OrderBy(n=>n));
+        }
+        string before=Inspect();
+        AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
+        if(Inspect()!=before)throw new InvalidDataException("Changed fileIDs.");
+        Debug.Log($"[Atlas group] {ids.Count} stable mesh IDs, {withTexture} texture bindings.");
+        Imports();
+        File.WriteAllText(".lod-passed",before);
+    }
+
+    static void Imports()
+    {
+        var root=Path.Combine("Library","SyncollapseAtlas","imports");
+        if(AtlasImports.Enabled || Directory.Exists(root))throw new InvalidOperationException("Unexpected import settings.");
+        try
+        {
+            AtlasImports.Enabled=true;
+            for(int i=0;i<19;i++)
+            {
+                string file="Assets/AtlasImports-"+i.ToString("D2")+".txt";
+                using(var stream=new FileStream(file,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+                using(var writer=new StreamWriter(stream))writer.Write("Synthetic import "+i);
+                AssetDatabase.ImportAsset(file,ImportAssetOptions.ForceSynchronousImport);
+            }
+            var entries=Directory.GetFiles(root,"batch-*.json");
+            if(entries.Length!=16 || !entries.Any(n=>File.ReadAllText(n).Contains("Assets/AtlasImports-18.txt")) ||
+               Directory.GetFiles(root,"*.pending").Length!=0)throw new InvalidDataException("Import ring lost events.");
+            Debug.Log("[Atlas imports] 19 imports, 16 local slots, newest event present.");
+        }
+        finally {AtlasImports.Enabled=false;}
+    }
+
     public static void Models()
     {
         Check();

@@ -5,6 +5,8 @@
     <CheckBox Content="{Binding L.MGenerateLods}" IsChecked="{Binding Editor.GenerateLods,Mode=TwoWay}" Name="MeshGenerateLods"/>
     <TextBlock Classes="small dim wrap" LineHeight="17" Text="{Binding L.MLodNote}"/>
     <StackPanel IsVisible="{Binding Editor.GenerateLods}" Spacing="8">
+      <CheckBox Name="UnityGroup" Content="{Binding L.MUnityGroup}" IsChecked="{Binding Editor.UnityGroup,Mode=TwoWay}"/>
+      <TextBlock IsVisible="{Binding Editor.UnityGroup}" Text="{Binding L.MUnityHelp}" Classes="small dim wrap" LineHeight="17"/>
       <ItemsControl ItemsSource="{Binding Editor.Levels}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:LodEditor">

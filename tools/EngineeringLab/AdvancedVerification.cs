@@ -61,11 +61,35 @@ internal static partial class AdvancedVerification
         Console.WriteLine(output);
         switch(args[0])
         {
+            case "imports": await Measure("imports",()=>VerifyImports(args[1]));break;
             case "beacon": await Measure("beacon",Beacon);break;
             case "lease": await Measure("lease",()=>VerifyLease(args[1],args[2]));break;
             case "capture": await Measure("capture",()=>VerifyCapture(args[1],args.Length>2 && args[2]=="watch"));break;
             default: throw new ArgumentException();
         }
+    }
+
+    static Task<object> VerifyImports(string label)
+    {
+        string root=Lab(label);
+        var state=new LocalState(Directory.CreateDirectory(Path.Combine(output,"Data")).FullName);
+        var project=new AtlasDatabase(state).Register(new ProjectProbe().Inspect(root));
+        var rule=new AutomationRule(AutomationRule.NewId(),"Track imported notes",AutomationEvent.Imported,
+            new(RuleFact.Extension,Value:"txt"),[new(AutoAction.Review)],Enabled:true);
+        var book=new RuleBook(new(),[new(rule)]);
+        // Explicitly replay a completed, isolated Unity run. Normal watches begin at activation.
+        using var watch=new AutomationWatch(project,book,since:0);
+        long now=Units.Now;
+        Observations Read(int seconds)=>watch.Poll(book.Policy,now+seconds*TimeSpan.TicksPerSecond,Ct,true);
+        var batches=new[]{Read(0),Read(2),Read(4)};
+        var observed=batches.SelectMany(b=>b.Signals).Single();
+        var plan=RulePlanner.Plan(book,observed,now,false,Ct).Single();
+        var paths=plan.Actions.Single().Paths.Order().ToArray();
+        var expected=Enumerable.Range(3,16).Select(i=>$"Assets/AtlasImports-{i:D2}.txt").ToArray();
+        if(batches.Any(b=>b.Issues.Length>0) || batches[1].Signals.Length!=1 || observed.Event!=AutomationEvent.Imported ||
+            !paths.SequenceEqual(expected) || plan.Block!="" || plan.Actions.Single().Problem!="")
+            throw new InvalidDataException("Unexpected import stream.");
+        return Task.FromResult<object>(new {lab=label,project.Info.Version,signals=1,matched=paths.Length,paths});
     }
 
     static async Task<object> VerifyCapture(string label,bool watch)
