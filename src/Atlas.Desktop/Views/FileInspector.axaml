@@ -50,6 +50,7 @@
         </StackPanel>
         <Border Classes="rule"/>
         <StackPanel Spacing="2">
+          <Button Classes="row" Command="{Binding UsageCommand}" Content="{Binding L.IntelligenceTitle}" IsVisible="{Binding CanTrace}"/>
           <Button Classes="row" Command="{Binding GraphCommand}" Content="{Binding L.OpenGraph}"/>
           <Button Classes="row" Command="{Binding RevealCommand}" Content="{Binding L.Reveal}"/>
           <Button Classes="row" Command="{Binding OpenExternalCommand}" Content="{Binding L.OpenExternal}"/>

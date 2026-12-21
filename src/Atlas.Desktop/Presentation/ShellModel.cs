@@ -325,7 +325,8 @@ public sealed partial class ShellModel : ObservableObject, IDisposable
             if (currentGeneration != generation || disposed) return;
             UnknownProgress = value.Percent is null;
             Percent = value.Percent ?? 0;
-            OperationItem = (value.Total.HasValue ? $"{value.Done:N0} / {value.Total:N0}" : $"{value.Done:N0}") +
+            OperationItem = value.Stage=="editLease"?L.T("Approve in Unity · Coordinate asset quarantine · ","Aprueba en Unity · Coordinate asset quarantine · ")+value.Item:
+                (value.Total.HasValue ? $"{value.Done:N0} / {value.Total:N0}" : $"{value.Done:N0}") +
                 (value.Bytes > 0 ? "   ·   " + Units.Size(value.Bytes) : "") + "   " + value.Item;
         });
     }

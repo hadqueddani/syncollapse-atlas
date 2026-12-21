@@ -25,7 +25,16 @@ public sealed partial class ShellModel
     void RegisterTools(IServiceProvider services)
     {
         Add(new PerformanceModel(this,services.GetRequiredService<PerformanceSessions>()));
+        Add(new IntelligenceModel(this,services.GetRequiredService<AssetIntelligence>(),services.GetRequiredService<AssetSimilarity>(),
+            services.GetRequiredService<PerformanceSessions>(),services.GetRequiredService<Atlas.Optimizer.EngineDiscovery>()));
     }
+
+    public Task GoUsageAsync(string path)=>TryAsync(async()=>
+    {
+        if(Busy || Active==null)return;
+        Section<IntelligenceModel>().Request(path.EndsWith(".meta",StringComparison.OrdinalIgnoreCase)?path[..^5]:path);
+        await NavigateAsync(Area.Intelligence);
+    });
 
     [RelayCommand] public Task ToggleToolsAsync()=>TryAsync(()=>NavigateAsync(ToolsMode?Area.Overview:Area.Performance));
 

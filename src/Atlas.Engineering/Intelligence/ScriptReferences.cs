@@ -14,7 +14,7 @@ public sealed record LoaderRule(string Method,string Pattern);
 public sealed record UsageOptions(string[]? Roots=null,string[]? Exclude=null,LoaderRule[]? Loaders=null,
     string[]? Symbols=null,string[]? External=null,string Platform="Standalone",int SessionCount=5)
 {
-    internal void Check()
+    public void Check()
     {
         try {Validate();}
         catch(InvalidDataException e){throw new EngineeringException("profile",e);}

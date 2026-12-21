@@ -54,6 +54,8 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
     [ObservableProperty] private bool previewLoading;
     [ObservableProperty] private bool viewMeta;
     [ObservableProperty] private string? previewIssue;
+    public bool CanTrace=>Selected is {} row && (AssetRules.IsAsset(row.Path) || row.Path.StartsWith("Packages/",StringComparison.Ordinal));
+    [RelayCommand] Task UsageAsync()=>CanTrace?Shell.GoUsageAsync(Selected!.Path):Task.CompletedTask;
     public bool CanOptimize => Selected!=null && Atlas.Optimizer.Formats.Category(Atlas.Optimizer.Formats.Suffix(Selected.Path))!=null;
     [RelayCommand] Task OptimizeAsync()=>Safe(()=>Selected==null || Active==null?Task.CompletedTask:
         Shell.Media.ImportAsync([RelativePath.Resolve(Active.Root,Selected.Path)]));
@@ -315,7 +317,7 @@ public sealed partial class AssetsModel(ShellModel shell, PreviewService preview
 
     void NotifyPreview()
     {
-        foreach (string key in new[] { nameof(HasSelection), nameof(CanOptimize), nameof(CanExport), nameof(HasImage), nameof(HasGuid), nameof(HasText), nameof(HasMeta),
+        foreach (string key in new[] { nameof(HasSelection), nameof(CanTrace), nameof(CanOptimize), nameof(CanExport), nameof(HasImage), nameof(HasGuid), nameof(HasText), nameof(HasMeta),
             nameof(HasFormat), nameof(HasPreviewIssue), nameof(EmptyPreview), nameof(PlayLabel) }) OnPropertyChanged(key);
     }
 

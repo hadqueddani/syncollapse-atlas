@@ -10,6 +10,8 @@ public sealed record TraceChoice(int Key,string Title,bool Enabled);
 
 public sealed partial class PerformanceModel(ShellModel shell,PerformanceSessions sessions):EngineeringPage(shell)
 {
+    (Capture Item,int Index)? requested;
+    public void Request(Capture capture,int index=0)=>requested=(capture,index);
     public override Area Area=>Area.Performance;
     public override string Title=>L.PerformanceTitle;
     const string SettingsKey="frame-tools.v1";
@@ -129,8 +131,18 @@ public sealed partial class PerformanceModel(ShellModel shell,PerformanceSession
         catch(EngineeringException){value=new();}
         options=value with {Channels=value.Channels is >0 and <=127?value.Channels:127};
         await Reload(ct);
-        var chosen=Captures.FirstOrDefault(x=>x.Id==options.Id)??Captures.FirstOrDefault();
-        if(chosen?.Value is {} capture)await Open(capture,ct);
+        var pending=requested;
+        requested=null;
+        var chosen=Captures.FirstOrDefault(x=>x.Id==(pending?.Item.Id??options.Id))??Captures.FirstOrDefault();
+        if(chosen?.Value is {} capture)
+        {
+            await Open(capture,ct);
+            if(pending is {} target && capture.Id==target.Item.Id && Series!=null)
+            {
+                at=Math.Clamp(target.Index,0,Series.Count-1);
+                await ProjectAsync(ct);
+            }
+        }
         else
         {
             Inspect(Title,"","Performance",L.Inspector,[],[IntroHelp]);

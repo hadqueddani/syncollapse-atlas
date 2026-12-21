@@ -216,6 +216,7 @@ public sealed partial class DependenciesModel(ShellModel shell, CompanionReader 
         }
         return LoadAsync();
     });
+    [RelayCommand] Task UsageAsync()=>IndexedFile?Shell.GoUsageAsync(Key):Task.CompletedTask;
     [RelayCommand] Task InAssetsAsync() => Safe(() => Shell.GoFileAsync(Key));
     [RelayCommand] Task OpenPackageAsync() => Safe(() =>
     {

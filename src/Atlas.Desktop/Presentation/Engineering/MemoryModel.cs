@@ -6,6 +6,8 @@ namespace Atlas.Desktop;
 
 public sealed partial class MemoryModel(ShellModel shell) : EngineeringPage(shell)
 {
+    Capture? requested;
+    public void Request(Capture capture)=>requested=capture;
     public override Area Area=>Area.Memory;
     public override string Title=>L.MemoryTool;
     int tab;
@@ -79,6 +81,16 @@ public sealed partial class MemoryModel(ShellModel shell) : EngineeringPage(shel
         {
             ClearResult();
             result=stored;
+        }
+        if(requested is {} item)
+        {
+            requested=null;
+            if(Hub.Sessions.Any(x=>x.Id==item.Id))
+            {
+                tab=1;
+                await ChooseSession(item,ct);
+                return;
+            }
         }
         if(Sessions)await LoadSession(ct);
         await Refilter(ct);

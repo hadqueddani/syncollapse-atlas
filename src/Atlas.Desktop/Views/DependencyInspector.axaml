@@ -10,6 +10,7 @@
       <Border Classes="rule"/>
       <StackPanel IsVisible="{Binding HasAsset}" Spacing="9">
         <SelectableTextBlock Text="{Binding Key}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        <Button Content="{Binding L.IntelligenceTitle}" Command="{Binding UsageCommand}" IsVisible="{Binding IndexedFile}" HorizontalAlignment="Stretch"/>
         <TextBlock Text="GUID" IsVisible="{Binding HasGuid}" Classes="caption"/>
         <SelectableTextBlock Text="{Binding Guid}" IsVisible="{Binding HasGuid}" TextWrapping="Wrap" Classes="mono"/>
         <StackPanel Spacing="7" IsVisible="{Binding HasEditorInfo}">
