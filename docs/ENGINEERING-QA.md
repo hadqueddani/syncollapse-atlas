@@ -75,7 +75,7 @@ Windows 10, macOS, Linux, additional graphics backends, custom asset processors,
 
 ## Verified Windows candidate
 
-The [release evidence](../validation/distribution.json) identifies source `16665db3cebd4299a47b5aba0f8e892b326e9a3bdcadb4b4359943e79ae861a1`. The subsequent validation commit holds reports and the optional upgrade test. No binaries changed after the release export. The Release solution compiled with zero warnings and zero errors. **All 240 cases passed** across 173 methods with the media tools and Unity fixture enabled. No failures or skips. The [grouped test report](../validation/engineering/tests.json) retains the raw TRX digest without local paths. Release testing used Git archive, a locked restore and a self-contained win-x64 publish.
+The [release evidence](../validation/distribution-1.2.json) identifies source `16665db3cebd4299a47b5aba0f8e892b326e9a3bdcadb4b4359943e79ae861a1`. The subsequent validation commit holds reports and the optional upgrade test. No binaries changed after the release export. The Release solution compiled with zero warnings and zero errors. **All 240 cases passed** across 173 methods with the media tools and Unity fixture enabled. No failures or skips. The [grouped test report](../validation/engineering/tests.json) retains the raw TRX digest without local paths. Release testing used Git archive, a locked restore and a self-contained win-x64 publish.
 
 | Artifact in `Distribution/1.2.0-rc.1` | Bytes | SHA-256 |
 | --- | ---: | --- |

@@ -1,0 +1,262 @@
+[
+  {
+    "name": "Microsoft.NETCore.App.Runtime.win-x64",
+    "version": "10.0.16",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "gnVIqE78xDQTDYvgtPmXeD34YvMTOsNE31MFmnYTA3C+WtfW89ZOdaNaSsA44q5dKJwxEtxy1WKgVhJQmFxW9A==",
+    "nugetContentSha512": "WtGHIv6W+EzhrYGCJbbIricSp/67LL28w/sX9GdPx39i39+kuRESaRaJAhBu/2KtOQxF0S7uWDI3KEuaTPlmcA==",
+    "source": "https://www.nuget.org/packages/Microsoft.NETCore.App.Runtime.win-x64/10.0.16"
+  },
+  {
+    "name": "Avalonia",
+    "version": "12.2.2",
+    "license": "MIT",
+    "publisher": "Avalonia Team",
+    "copyright": "Copyright 2013-2026 © The AvaloniaUI Project",
+    "archiveSha512": "9mB+8NJzN8j5ci0ZAzPp+HxbbSBoLAiN6r4IeSN6ndtFfC8gVUnoAOVJIL98eEGMScAENJsd9m+ehqC6vBXU4g==",
+    "nugetContentSha512": "QQqkyzVA9f/jr01WP502B/2qIK77BVAGwW76Rzi2D4RgTO+0QOcN1udbmE2wCDxUg1yE1sko7xSQXBxqTyLd+A==",
+    "source": "https://www.nuget.org/packages/Avalonia/12.2.2"
+  },
+  {
+    "name": "Avalonia.Angle.Windows.Natives",
+    "version": "2.1.27548.20260419",
+    "license": "BSD-3-Clause",
+    "publisher": "Avalonia Team",
+    "copyright": "Copyright 2013-2026 © The AvaloniaUI Project",
+    "archiveSha512": "j3QyVAPEDkI4/jp3rEpbvi5Q4CwBRJLV0jO/QlRuDU8t7415herWcNxcjh7VZ6xTpTx4gZvz+unnBe4h86PdyA==",
+    "nugetContentSha512": "l17nI3XVDN3oMnpjf2pnmJg0YTwK4m6NLsn/itAjDMdObTFxN77D5F1M9sRMSfViSY3KKcse1ROczwgoWLJsnA==",
+    "source": "https://www.nuget.org/packages/Avalonia.Angle.Windows.Natives/2.1.27548.20260419"
+  },
+  {
+    "name": "Avalonia.HarfBuzz",
+    "version": "12.2.2",
+    "license": "MIT",
+    "publisher": "Avalonia Team",
+    "copyright": "Copyright 2013-2026 © The AvaloniaUI Project",
+    "archiveSha512": "3EZrI8+VMiwAo2mYjmM1r1RQ+KwO0IUAD74CeKTdBoIlDEYw5QYhelzOZVz4Vtw/Wdr/MNU5KSI1h/ySgW0ing==",
+    "nugetContentSha512": "sjAKlDSR7ja5KSTqqP82H5Uiio8CrH5Is0mThRZgsnvCj0B1pz0qNu7NHuDLK5L1to5KPhmzJoTKARZE44EfLQ==",
+    "source": "https://www.nuget.org/packages/Avalonia.HarfBuzz/12.2.2"
+  },
+  {
+    "name": "Avalonia.Remote.Protocol",
+    "version": "12.2.2",
+    "license": "MIT",
+    "publisher": "Avalonia Team",
+    "copyright": "Copyright 2013-2026 © The AvaloniaUI Project",
+    "archiveSha512": "kggTK5R394QSlYqIW8XD12tO4X88qmYL+eh2SIHRD2j5YCwNVBr6J1iEg9yn38lxwnS7L2G0guxHfyVJOXeXkQ==",
+    "nugetContentSha512": "B9GkI3TUEINRPs+zUWSZP9Qw2U9GWRb4KYNgcvy/V5s4yuPUDRfWGFwc/eq72oYAAaWjOGO0LgXYZE7zoEyvgw==",
+    "source": "https://www.nuget.org/packages/Avalonia.Remote.Protocol/12.2.2"
+  },
+  {
+    "name": "Avalonia.Skia",
+    "version": "12.2.2",
+    "license": "MIT",
+    "publisher": "Avalonia Team",
+    "copyright": "Copyright 2013-2026 © The AvaloniaUI Project",
+    "archiveSha512": "qS6gmHfm2vyAEMtPgGxySt3lpaFjpT5ZjK54HMj9kSnJW9OZMkS4aCZdVagld8pFUrI2wGKg0yLsMYjrlKtgBA==",
+    "nugetContentSha512": "6WOPZDozQJRd+HL+fKrFUMartftxMfx+1ArS0V3V+Hfc2XdKNS9lImk7VY4OoahJQUdANpW/3/gkaUg5ZCJE4g==",
+    "source": "https://www.nuget.org/packages/Avalonia.Skia/12.2.2"
+  },
+  {
+    "name": "Avalonia.Themes.Fluent",
+    "version": "12.2.2",
+    "license": "MIT",
+    "publisher": "Avalonia Team",
+    "copyright": "Copyright 2013-2026 © The AvaloniaUI Project",
+    "archiveSha512": "BrgsLFYuFgjh3rtVcAbM41NRi1dwxbgXLck2z4lbJZsdhJYeZypV0eu5KQcR1rlp/LELkQ2sw/E0EQPUmNgKWg==",
+    "nugetContentSha512": "bK+BEe9eORVknbfNDcjk3XFHtgkIqTOnyT4SX5IMkvN/ZVV4eby3MclqpboZam32KJLpGxLteFll2CWmg5JddA==",
+    "source": "https://www.nuget.org/packages/Avalonia.Themes.Fluent/12.2.2"
+  },
+  {
+    "name": "Avalonia.Win32",
+    "version": "12.2.2",
+    "license": "MIT",
+    "publisher": "Avalonia Team",
+    "copyright": "Copyright 2013-2026 © The AvaloniaUI Project",
+    "archiveSha512": "v+zJ+N3BstgKu96mww5hhbL/QdV8YGg6Yt4uv/1pPWh8ecqzb4mJjZMxWskbuTN6D6CSVYjhO74mfWTYAG3QlQ==",
+    "nugetContentSha512": "Hw5xSljFSFpvMM9eS4KDb5SyYIfUVhsHX4acsx0S1pyOZq+53Vvr2Mu3F0OPzoKsR22KVtK/vcKYjefuh6OO6A==",
+    "source": "https://www.nuget.org/packages/Avalonia.Win32/12.2.2"
+  },
+  {
+    "name": "CommunityToolkit.Mvvm",
+    "version": "8.4.2",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "(c) .NET Foundation and Contributors. All rights reserved.",
+    "archiveSha512": "RaMGdvVHQt/XSAZaaVK0VjvZ+KoZh39ZL5tUvUZL80+tyYLEs/HHFw2S+zTVmWbVvQX2p5Bqv65goSfqoO3KUw==",
+    "nugetContentSha512": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg==",
+    "source": "https://www.nuget.org/packages/CommunityToolkit.Mvvm/8.4.2"
+  },
+  {
+    "name": "HarfBuzzSharp",
+    "version": "8.3.1.3",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "hJOzboi+7fyA4S8T47mG+x5VYMTI34bmcsHK0kpiP6Nq3JoagvVm/aN4T3otWJddECc+plt7yxGa/BJrEaRSyA==",
+    "nugetContentSha512": "NGZ2+ZVNPM+NdHB/asW0/ykWngyHWwcqjrbN2nDeH1B/aptPGlCUl8wkQ2cSJxw5fdWgdmIPmNuTPWpLwNVXWg==",
+    "source": "https://www.nuget.org/packages/HarfBuzzSharp/8.3.1.3"
+  },
+  {
+    "name": "HarfBuzzSharp.NativeAssets.Win32",
+    "version": "8.3.1.3",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "FWqyRqea61CWcrEMEJofop5Zs60euXE6wzHi8RtrrEt6lry3Zaji2k0/WbtU1bZI6HCurk0iVDusoosXywRvzw==",
+    "nugetContentSha512": "bx8CE8Js+XGX8PUxAHCBDEORt5aaBYtMN4Hr9QFs57Xithh6yjUyYqksizH6eRDhJkwsGI+SXWmPmMm8lZC9Pw==",
+    "source": "https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.Win32/8.3.1.3"
+  },
+  {
+    "name": "MicroCom.Runtime",
+    "version": "0.11.7",
+    "license": "MIT",
+    "publisher": "MicroCom.Runtime",
+    "copyright": "Copyright 2021 © Nikita Tsukanov",
+    "archiveSha512": "nyV9fBugIHTZy77hY/W9r45ADqaccQZ76eorEozGzR52ZV0pgDi2IZw6DJgxtPb+FOPHBEQPQvG5x7YKzVMY1Q==",
+    "nugetContentSha512": "zCwrbHqXE77aR5+fMh+WVDBfnAFSqwsC69pM9iutyuuxGWXAB0KeAhhX7akWsqRcXSbgRNvRsVweXP2zVeVaEg==",
+    "source": "https://www.nuget.org/packages/MicroCom.Runtime/0.11.7"
+  },
+  {
+    "name": "Microsoft.CodeAnalysis.Common",
+    "version": "5.13.0",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "gT+NiUAfiuXBTvvujfkRbAph4KIaeJa21yKoBBvRDi4JRu3sMlJigyI0oL6PNl6g9VfGlr/1LxSovB5YK0lMRA==",
+    "nugetContentSha512": "3Yh1eSLhMvki0prAEsJPJpp4dl+k3XrGpWwF9mc5aZXJmoHgnM72WoW8rRr+GpYe+L7+tw6mnI36PCR8Q8Fj+w==",
+    "source": "https://www.nuget.org/packages/Microsoft.CodeAnalysis.Common/5.13.0"
+  },
+  {
+    "name": "Microsoft.CodeAnalysis.CSharp",
+    "version": "5.13.0",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "Qc/gGllyCx0gltZYK0s14n6WL6DvwSGkj1yVdZ72r064+P7wjsp6GNMx8Wg86SwO6BX+o2XDmhOIIuEbWJIsIQ==",
+    "nugetContentSha512": "vMvpCybWy/IpjAwV9ADLBalQ/QWxwNlqCodFgqAqChdIqj/J17Nfr4upaQgmWrKZf5MsBc+RwWw7WPG9/T3EyQ==",
+    "source": "https://www.nuget.org/packages/Microsoft.CodeAnalysis.CSharp/5.13.0"
+  },
+  {
+    "name": "Microsoft.Data.Sqlite",
+    "version": "10.0.16",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "5B9bEGxvw62yexQBj+6dgJn8+RGl6Qpv5VpkKECL9xOSBR5JHaGkvyM9MeqAhiG3Zm6AUIsU825xcdYtwFNmFA==",
+    "nugetContentSha512": "98azstUy8QV2x7su+vY6fTRiEDBny1kBd+v+TzXbI0gIt7PfTHoSFh/jrPKKsWCqWSNNm91d0LxK5A5gUcLWmQ==",
+    "source": "https://www.nuget.org/packages/Microsoft.Data.Sqlite/10.0.16"
+  },
+  {
+    "name": "Microsoft.Data.Sqlite.Core",
+    "version": "10.0.16",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "w0qH5+JgxjOA8zi3NzJLT5FQZ0LG9+SNeX/yS9lori8gNHy8BrmlKrsrn5sJHGtOnsgTwNksAw1f2knu4uMnxg==",
+    "nugetContentSha512": "urQtOA8DwfmcgTXWWyXznvk1UkVkYDz8it3AT/6G6EZ5CREjBnPUFnX0OTB43qVeLRYau5ns1CZy5xsi9VA5zw==",
+    "source": "https://www.nuget.org/packages/Microsoft.Data.Sqlite.Core/10.0.16"
+  },
+  {
+    "name": "Microsoft.Extensions.DependencyInjection",
+    "version": "10.0.16",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "eHE/ZD1/vMDC79eJRVy9OPfh12ljE0i8/BPbd2PiI4DlNxI+23cD5GoVzTB9h9vHZEhKzIdfasW5veuvtOb83w==",
+    "nugetContentSha512": "lsWeN69Zagl5ohY+2dPJ+QgdAuDGwqPpYQmGgVKZ+o+FHrIB7YaUc9TpmnH+2HFJwtt0sZBTxPRRVr+z4HTbhQ==",
+    "source": "https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection/10.0.16"
+  },
+  {
+    "name": "Microsoft.Extensions.DependencyInjection.Abstractions",
+    "version": "10.0.16",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "MI/Dy0Hbif8ZuVgmyT0gpWqq2S4GpY6+sJZANPif7/DYJJEir9SrkMM8pSOEX8OGVssZXXOLGdEk/rwV7T3o3A==",
+    "nugetContentSha512": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw==",
+    "source": "https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection.Abstractions/10.0.16"
+  },
+  {
+    "name": "NAudio.Core",
+    "version": "2.4.0",
+    "license": "MIT",
+    "publisher": "Mark Heath",
+    "copyright": "© Mark Heath 2026",
+    "archiveSha512": "OuPzAi1X/+rD/R+fwgr284o1Dg554ho8iImP7K7wAnRv2BWr8KfQTssOiDGzkYDA7PpWzmQsPMOCxgZoEZ6/PA==",
+    "nugetContentSha512": "VDXi1Wp1CUFgMxYyyajaG8sM9c9v5Mf2AdJkYUnksqwENSqVlrXsPe9l/mG55pNIv9eMYXGHiIxVuhS7+a3BQg==",
+    "source": "https://www.nuget.org/packages/NAudio.Core/2.4.0"
+  },
+  {
+    "name": "NAudio.WinMM",
+    "version": "2.4.0",
+    "license": "MIT",
+    "publisher": "NAudio.WinMM",
+    "copyright": "© Mark Heath 2023",
+    "archiveSha512": "bcD/YQL8W4rO3czNJtcVCeD1aVX6uyRCdbmviravg50BJQD0tMLwjnnilN7tNbccyvuUqWNqtRFnj6xrWMPmtw==",
+    "nugetContentSha512": "mipx4Wx/C2c/ajptYaInJyakSq+33TjfQWSjFuOoq7JnU2E7nIkZj6pf9Qx4AwExPQ094Gn9R/jt52agiETkwQ==",
+    "source": "https://www.nuget.org/packages/NAudio.WinMM/2.4.0"
+  },
+  {
+    "name": "SkiaSharp",
+    "version": "3.119.4",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "cSkl+6zfvTTF18Brzlsq4ZxQYtz0AAqlfsLERrS2zWgnxYFTAn4cYJDsJk8Jl7NH9EWZlciMIdsJTE2SQMqVpQ==",
+    "nugetContentSha512": "53NOSUZ1Us+91Sm0uCkIivh/k7jOowRErZT2sIWwPFN9mLUvdxnE6rS4sWo4255+Rd2MWUSF+j0NMZHD6Cke+Q==",
+    "source": "https://www.nuget.org/packages/SkiaSharp/3.119.4"
+  },
+  {
+    "name": "SkiaSharp.NativeAssets.Win32",
+    "version": "3.119.4",
+    "license": "MIT",
+    "publisher": "Microsoft",
+    "copyright": "© Microsoft Corporation. All rights reserved.",
+    "archiveSha512": "RFv9fJMFUi44URCmcqQ/Fay/s2tcmFxa9UDbU0+ZzrOn3fkzogWH7gUnsU7fGxnLmxZ+eBvqJ1yis7d9mgJZzw==",
+    "nugetContentSha512": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg==",
+    "source": "https://www.nuget.org/packages/SkiaSharp.NativeAssets.Win32/3.119.4"
+  },
+  {
+    "name": "SQLitePCLRaw.bundle_e_sqlite3",
+    "version": "2.1.14",
+    "license": "Apache-2.0",
+    "publisher": "Eric Sink",
+    "copyright": "Copyright 2014-2024 SourceGear, LLC",
+    "archiveSha512": "j/g9F8XbcmnNbrllJ9wTj3+CP2PjwKWFASgtrO8ClSPT3qQrAAwbhjUhHef3s4i4L4baIrJH5EPfbn1sRx/KHg==",
+    "nugetContentSha512": "Y6K7m+7ODFmGwAC/ApJY3c68Rq4WPgoIj4GOceagaTow5tLzaJwD9invSWzU8bSMTcKOR101a1ZaU0LQ5SoX/Q==",
+    "source": "https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/2.1.14"
+  },
+  {
+    "name": "SQLitePCLRaw.core",
+    "version": "2.1.14",
+    "license": "Apache-2.0",
+    "publisher": "Eric Sink",
+    "copyright": "Copyright 2014-2024 SourceGear, LLC",
+    "archiveSha512": "vxQqUv9cJrqFcFTzufoRAG3eumjsyO/FEVcFlSRxp/Bf8D7Y7TTC2aFi0gPQJcccstNo4sliSN9/THCHDgIWuw==",
+    "nugetContentSha512": "LqyPmc38sTnZGivatrJ918DhnohR4SUg+I+9ps+nYrh3VC1sRakjpbJfiRLHRstRT7O9l+BOP/zser8vw+qPPw==",
+    "source": "https://www.nuget.org/packages/SQLitePCLRaw.core/2.1.14"
+  },
+  {
+    "name": "SQLitePCLRaw.lib.e_sqlite3",
+    "version": "2.1.14",
+    "license": "Apache-2.0",
+    "publisher": "Eric Sink",
+    "copyright": "Copyright 2014-2024 SourceGear, LLC",
+    "archiveSha512": "6oIc2tLdN5JFjHgm6Csa/NbKMfy2U0yww0VN5lO7u5K0dPC8Eo5MwPjZKpF4QHLrhAFpy67CBx1LuXArlQgDJw==",
+    "nugetContentSha512": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g==",
+    "source": "https://www.nuget.org/packages/SQLitePCLRaw.lib.e_sqlite3/2.1.14"
+  },
+  {
+    "name": "SQLitePCLRaw.provider.e_sqlite3",
+    "version": "2.1.14",
+    "license": "Apache-2.0",
+    "publisher": "Eric Sink",
+    "copyright": "Copyright 2014-2024 SourceGear, LLC",
+    "archiveSha512": "EERldz5SfCg2vJf/yaHstvuGSM9CD5rHSWq34fn3oyADLMInrlQ5qwkemmy2Cp0eEGvpl2awYFsfWhPS7PtLlA==",
+    "nugetContentSha512": "53lrHTKoz5jCmwUjiiYD/mZUr34XCAk+Cd2T5fBrCGs7zI956cBSouWoX5owO67QA45YlzsWKSUJE/Ajc5h1bQ==",
+    "source": "https://www.nuget.org/packages/SQLitePCLRaw.provider.e_sqlite3/2.1.14"
+  }
+]

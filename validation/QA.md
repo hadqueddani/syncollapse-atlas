@@ -33,7 +33,7 @@ Two new copies of the sample and companion from the distributed ZIP passed a [ro
 
 ## Test scope
 
-See the [acceptance matrix](../docs/ACCEPTANCE.md) and [engineering notes](../docs/OPTIMIZER-ENGINEERING.md). The [release script](../scripts/Release.ps1) uses a clean Git export, locked NuGet restore, a Release build and the integration suite. With the [Unity fixture](UNITY.md) supplied, every test must run and pass. The latest completed package evidence is in [distribution.json](distribution.json). Use the label and source commit in that file to identify a verified build.
+See the [acceptance matrix](../docs/ACCEPTANCE.md) and [engineering notes](../docs/OPTIMIZER-ENGINEERING.md). The [release script](../scripts/Release.ps1) uses a clean Git export, locked NuGet restore, a Release build and the integration suite. With the [Unity fixture](UNITY.md) supplied, every test must run and pass. The 1.1.0 RC 1 package evidence is in [distribution-1.1.json](distribution-1.1.json). Use the label and source commit in that file to identify a verified build.
 
 | Area | Checks and limitations |
 | --- | --- |

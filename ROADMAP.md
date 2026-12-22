@@ -2,7 +2,7 @@
 
 The deliverable is a standalone, local Windows x64 workstation for Unity developers. Release work is tracked in [PROGRESS.md](PROGRESS.md). A phase is complete when its implementation, relevant automated tests and evidence exist. Failed checks and pending hardware or platform checks remain explicit.
 
-**20 December 2026** · The initial six phases shipped locally as 1.0.0 RC 1. The 1.1.0 RC 1 milestone adds the integrated AssetOptimizer and self-contained tool distributions. [QA results and remaining release checks](validation/QA.md) cover the acceptance matrix. [Build and distribution evidence](validation/distribution.json) identifies the exact source revision behind the installer and portable edition. Public release is separate and requires publisher review.
+**20 December 2026** · The initial six phases shipped locally as 1.0.0 RC 1. The 1.1.0 RC 1 milestone adds the integrated AssetOptimizer and self-contained tool distributions. [QA results and remaining release checks](validation/QA.md) cover the acceptance matrix. [Build and distribution evidence](validation/distribution-1.1.json) identifies the exact source revision behind the installer and portable edition. Public release is separate and requires publisher review.
 
 **21 December 2026** · 1.2.0 RC 1 adds the three connected engineering workspaces for local evaluation. [Trace](docs/ENGINEERING-LOG.md) and [technical evidence](docs/ENGINEERING-QA.md). Public distribution is a separate publisher action.
 
@@ -62,6 +62,6 @@ The deliverable is a standalone, local Windows x64 workstation for Unity develop
 - Integrate opt-in frame recording, range inspection, usage evidence, version comparison, local automation and static mesh optimization with the existing workspaces.
 - Exercise the tools on the expanded Signal Harbor and compare against the preserved 1.2 reference. Keep partial evidence, weak inferences and unsupported model channels visible.
 - Measure the native desktop, synthetic trees and timelines, recorder overhead and dense meshes. Verify recovery, package integrity and the offline manuals. See the [audit ledger](validation/AUDIT-WORKLOG.md) and [measurements](validation/SCALE-WORKLOG.md).
-- Keep this preview local. Preserve prior builds, catalogs and all publisher decisions.
+- Distribute the verified Windows packages, Unity Companion and SHA-256 checksums as an [unsigned GitHub pre-release](https://github.com/hadqueddani/syncollapse-atlas/releases/tag/v1.3.0-preview.1). Preserve prior builds and catalogs.
 
 Before general availability, qualify Windows 10 and additional Unity versions, real Addressables package layouts and targets outside the tested Windows platform. Complete publisher signing, review licensing and test the signed installer again. Keep source projects and public releases under user control.

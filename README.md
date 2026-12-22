@@ -1,20 +1,24 @@
 # SYNCOLLAPSE Atlas
 
-**1.3.0 Preview 1 · Windows x64 · local evaluation** adds Performance Analyzer, Asset Intelligence, Project Diff, Automation and Mesh Optimizer. The MSI and portable builds are unsigned. Start with the [guided exercise](docs/ADVANCED.md), [guía en español](docs/AVANZADO.md) and [technical reference](docs/ADVANCED-FORMATS.md).
+Manage Unity projects on Windows without opening the editor. Trace asset dependencies, find duplicates, optimize media and 3D models, and create verified backups. Atlas runs locally without a login. The interface and offline guides are available in English and Spanish.
 
-Previous public build · **[1.1.0 RC 1 · Windows x64](https://github.com/hadqueddani/syncollapse-atlas/releases/tag/v1.1.0-rc.1)** · Unsigned pre-release
+## [1.3.0 Preview 1 · Windows x64](https://github.com/hadqueddani/syncollapse-atlas/releases/tag/v1.3.0-preview.1)
 
-[Download MSI installer](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.1.0-rc.1/SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64.msi) · [Download portable ZIP](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.1.0-rc.1/SYNCOLLAPSE-Atlas-1.1.0-rc.1-win-x64-portable.zip) · [SHA-256 checksums](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.1.0-rc.1/SHA256SUMS.txt)
+**[MSI installer](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64.msi)** · **[Portable ZIP](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64-portable.zip)** · [Unity Companion (.tgz)](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SYNCOLLAPSE-Atlas-Companion-1.3.0-preview.1.tgz) · [SHA-256 checksums](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SHA256SUMS.txt)
 
-A local workspace for Unity projects, assets, storage analysis, dependency inspection, version control and verified recovery. **AssetOptimizer** also works on independent images, audio, video and 3D models. English and Spanish, light and dark themes. The application works without Unity running and has no sign-in, telemetry client, subscription or remote activation.
+This is an **unsigned pre-release**. Windows may show an unknown publisher warning. Close Atlas and back up your workspace before upgrading. Choose one Windows download. The optional Companion adds Unity Editor snapshots, build information and Play Mode recording.
 
-[Install](docs/INSTALL.md) · [English manual](docs/index.html) · [Guía en español](docs/es.html) · [Privacy](docs/PRIVACY.md) · [Release notes](CHANGELOG.md) · [Verification](validation/AUDIT-WORKLOG.md) · [Informe y pruebas de 1.3](validation/advanced/INFORME.md) · [Galería local](validation/advanced/GALERIA.html)
+[Installation](docs/INSTALL.md) · [English guide](docs/USER_GUIDE.md) · [Guía en español](docs/GUIA.md) · [Release notes](CHANGELOG.md) · [Privacy](docs/PRIVACY.md)
 
-![Atlas first launch with the original Signal Harbor project](validation/first-use.png)
+This preview adds Performance Analyzer, Asset Intelligence, Project Diff, Automation and Mesh Optimizer. Try the Signal Harbor walkthrough in [English](docs/ADVANCED.md) or [Spanish](docs/AVANZADO.md). See the [format reference](docs/ADVANCED-FORMATS.md), [test results](validation/AUDIT-WORKLOG.md), [informe de evaluación](validation/advanced/INFORME.md) and [39 screenshots](validation/advanced/GALERIA.md).
+
+![First launch with the original Signal Harbor project](validation/first-use.png)
 
 ## Run the application
 
-For 1.3 use the local packages in `Distribution/1.3.0-preview.1` or build from source. The public links above provide 1.1. [Verify the checksum](docs/INSTALL.md#check-your-download), then run the MSI to install Atlas for your account or extract the entire portable ZIP and open `Atlas.Desktop.exe`. Keep the libraries and content directories with the executable. Both packages include .NET, FFmpeg, FFprobe, CPU codecs, MeshKit, a Git fallback and source archives for the standalone tools. We tested these packages on Windows 11 x64. Windows 10 validation is pending.
+[Verify the checksum](docs/INSTALL.md#check-your-download), then run the MSI to install Atlas for your account or extract the entire portable ZIP and open `Atlas.Desktop.exe`. Keep the libraries and content directories with the executable. Both packages include .NET, FFmpeg, FFprobe, CPU codecs, MeshKit, a Git fallback and source archives for the standalone tools. We tested these packages on Windows 11 x64. Windows 10 validation is pending.
+
+For Unity integration, save the [Companion archive](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SYNCOLLAPSE-Atlas-Companion-1.3.0-preview.1.tgz) in a stable folder. In Unity Package Manager choose **Install package from tarball** and select the `.tgz` file. See the [Companion guide](packages/com.syncollapse.atlas/README.md) for recording and import options.
 
 Choose **Create demo copy** for an independent working copy of Signal Harbor. Inspect **North Light.prefab**, follow its audio and material dependencies and compare the two identical images in **Diagnostics → Duplicates**. Try a backup to a separate folder and restore it under a new name. The sample requires no account, Git service or Unity installation for these operations.
 
@@ -73,5 +77,7 @@ The integration tests create synthetic Unicode projects, Git repositories and ba
 - [Acceptance matrix](docs/ACCEPTANCE.md) and [quality evidence](validation/QA.md)
 - [Media pipeline and decisions](docs/OPTIMIZER-ENGINEERING.md), [FFmpeg build](tools/MediaKit/README.md), [Git build](tools/GitKit/README.md)
 - [Unity companion source](packages/com.syncollapse.atlas) and [Signal Harbor](samples/Signal%20Harbor)
+
+[Previous pre-release · 1.1.0 RC 1](https://github.com/hadqueddani/syncollapse-atlas/releases/tag/v1.1.0-rc.1) · [All releases](https://github.com/hadqueddani/syncollapse-atlas/releases)
 
 Independent software by SYNCOLLAPSE. Unity Technologies has no affiliation with or endorsement of Atlas.

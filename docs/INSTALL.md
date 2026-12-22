@@ -4,9 +4,11 @@ This guide covers **1.3.0 Preview 1 for Windows x64**. The release targets Windo
 
 The application includes the .NET runtime, SkiaSharp, SQLite, FFmpeg, FFprobe, software codecs, a compact Git CLI and MeshKit for 3D files. AssetOptimizer works offline with no driver-specific encoder required. Hardware acceleration is optional. Use the entire installation folder, including MediaKit, MeshKit and GitKit. Local project browsing, analysis, backups and recovery work without installing an editor, SDK, command-line tools or an account. Allow room for the application, a growing index and any copies or backups you plan to make. Use local, writable storage.
 
+Get the [Windows installer](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64.msi) or [portable ZIP](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64-portable.zip) from the [GitHub pre-release](https://github.com/hadqueddani/syncollapse-atlas/releases/tag/v1.3.0-preview.1). The [Unity Companion](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SYNCOLLAPSE-Atlas-Companion-1.3.0-preview.1.tgz) is optional. GitHub's automatically generated source archives contain the build inputs.
+
 ## Check your download
 
-This preview is **unsigned**. Windows may show an unknown publisher. Use only a copy obtained from a trusted source. If you cannot establish its origin, stop. Compare the SHA-256 digest with a trusted copy of `SHA256SUMS.txt`. In PowerShell, inside the download directory, run
+This preview is **unsigned**. Windows may show an unknown publisher. Use only a copy obtained from a trusted source. If you cannot establish its origin, stop. Compare the SHA-256 digest with the published [SHA256SUMS.txt](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SHA256SUMS.txt). In PowerShell, inside the download directory, run
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64.msi'

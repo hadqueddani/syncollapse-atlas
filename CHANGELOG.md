@@ -10,7 +10,7 @@
 - Expanded Signal Harbor with Marker Run, recordings, example rules and a reference revision. Added frame and geometry recommendations to Smart Optimization and opened evidence search across workspaces.
 - Added the optional Unity package as a local tarball. Includes opt-in capture and import reporting, editor coordination and a static LODGroup importer.
 - Added comparison storage settings, improved large-index writes and fixed a retained analysis when leaving the inspector. Updated the English and Spanish guides, recovery and privacy information.
-- This local evaluation build is unsigned. Keep a private copy of the complete closed workspace before upgrading. Validate exported assets in your target engine before replacing anything.
+- The [Windows preview and optional Unity Companion](https://github.com/hadqueddani/syncollapse-atlas/releases/tag/v1.3.0-preview.1) are available on GitHub. The Windows packages are unsigned. Keep a private copy of the complete closed workspace before upgrading. Validate exported assets in your target engine before replacing anything.
 
 ## 1.2.0 RC 1 · 21 December 2026
 

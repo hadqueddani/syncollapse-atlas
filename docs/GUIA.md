@@ -4,9 +4,11 @@ Atlas permite gestionar proyectos de Unity desde Windows y funciona sin cuenta. 
 
 ## Instalación y primer inicio
 
+Descarga el [instalador MSI](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64.msi) o el [ZIP portable](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64-portable.zip) desde la [versión preliminar en GitHub](https://github.com/hadqueddani/syncollapse-atlas/releases/tag/v1.3.0-preview.1). El [complemento de Unity](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SYNCOLLAPSE-Atlas-Companion-1.3.0-preview.1.tgz) es opcional. Los archivos que GitHub identifica como *Source code* contienen el código fuente.
+
 La versión preliminar 1.3.0 Preview 1 se dirige a Windows 11 y Windows 10 22H2 de 64 bits. El entorno de validación fue Windows 11 Pro, compilación 26200. Windows 10 requiere una prueba independiente. Se incluyen .NET, SQLite, SkiaSharp, FFmpeg, FFprobe, códecs por CPU, un motor 3D y Git básico. Mantén las carpetas MediaKit, MeshKit y GitKit junto al ejecutable. Puedes procesar archivos locales sin instalar componentes adicionales.
 
-**El instalador y el programa carecen de firma de editor en esta versión.** Usa una copia de procedencia conocida. Compara el SHA-256 con una copia de confianza del archivo `SHA256SUMS.txt`. La coincidencia ayuda a comprobar la integridad, pero por sí sola no identifica al editor. Desde PowerShell en la carpeta de descarga puedes ejecutar
+**El instalador y el programa carecen de firma de editor en esta versión.** Usa una copia de procedencia conocida. Compara el SHA-256 con el [archivo de sumas SHA-256](https://github.com/hadqueddani/syncollapse-atlas/releases/download/v1.3.0-preview.1/SHA256SUMS.txt). La coincidencia ayuda a comprobar la integridad, pero por sí sola no identifica al editor. Desde PowerShell en la carpeta de descarga puedes ejecutar
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath '.\SYNCOLLAPSE-Atlas-1.3.0-preview.1-win-x64.msi'
